@@ -31,46 +31,27 @@ export async function proxy(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
 
-  // Open to everyone, never redirected: legal pages (users must be able to read
-  // what they agree to) and the Stripe webhook (an unauthenticated server-to-
-  // server POST that authenticates via signature, not a session cookie).
-  const openPaths = ["/terms", "/privacy", "/cookies", "/api/stripe/webhook"];
-  if (openPaths.some((p) => pathname.startsWith(p))) {
-    return supabaseResponse;
-  }
-
-  // Auth pages are for signed-out users only.
+  // Thinkr is open to browse: books, thoughts, clubs, and profiles need no account.
+  // Posting and shelving are protected by row-level security and the API routes.
   const authPaths = ["/login", "/signup"];
   const isAuthPage = authPaths.some((p) => pathname.startsWith(p));
 
-  if (!user && !isAuthPage) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    return NextResponse.redirect(url);
-  }
-
-  // Suspended users are locked out of the app (kept reversible — not deleted).
+  // Suspended users are locked out of their account (kept reversible, not deleted).
   if (user) {
     const { data: me } = await supabase.from("profiles").select("suspended").eq("id", user.id).single();
     if (me?.suspended) {
-      if (pathname !== "/suspended") {
+      if (pathname !== "/suspended" && !pathname.startsWith("/terms") && !pathname.startsWith("/privacy")) {
         const url = request.nextUrl.clone();
         url.pathname = "/suspended";
         return NextResponse.redirect(url);
       }
       return supabaseResponse;
     }
-    if (pathname === "/suspended") {
+    if (pathname === "/suspended" || isAuthPage) {
       const url = request.nextUrl.clone();
-      url.pathname = "/flux";
+      url.pathname = "/";
       return NextResponse.redirect(url);
     }
-  }
-
-  if (user && isAuthPage) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/flux";
-    return NextResponse.redirect(url);
   }
 
   return supabaseResponse;

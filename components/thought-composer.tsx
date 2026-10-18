@@ -1,103 +1,88 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import type { ThoughtWithMeta } from "@/lib/types";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { THEMES } from "@/lib/books";
 
 export default function ThoughtComposer({
-  circleId,
-  parentThought,
-  onPosted,
-  onCancel,
+  bookId,
+  bookTitle,
+  clubId,
+  signedIn,
+  defaultTheme = "other",
 }: {
-  circleId?: string;
-  parentThought?: ThoughtWithMeta;
-  onPosted: () => void;
-  onCancel?: () => void;
+  bookId: string;
+  bookTitle: string;
+  clubId?: string;
+  signedIn: boolean;
+  defaultTheme?: string;
 }) {
+  const router = useRouter();
   const [body, setBody] = useState("");
-  const [posting, setPosting] = useState(false);
-  const [error, setError] = useState("");
-  const MAX = 2000;
+  const [quote, setQuote] = useState("");
+  const [showQuote, setShowQuote] = useState(false);
+  const [theme, setTheme] = useState(defaultTheme);
+  const [spoiler, setSpoiler] = useState(false);
+  const [mature, setMature] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ text: string; err?: boolean } | null>(null);
 
-  async function post() {
-    if (!body.trim()) return;
-    setPosting(true);
-    setError("");
+  if (!signedIn) {
+    return (
+      <div className="panel row" style={{ justifyContent: "space-between" }}>
+        <span>Want to share what you think of <b>{bookTitle}</b>?</span>
+        <span className="row"><Link href="/signup" className="btn stamp sm">Join Thinkr</Link><Link href="/login" className="btn ghost sm">Sign in</Link></span>
+      </div>
+    );
+  }
 
-    const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { setPosting(false); return; }
-
-    const { error } = await supabase.from("thoughts").insert({
-      author_id: user.id,
-      body: body.trim(),
-      parent_id: parentThought?.id ?? null,
-      circle_id: circleId ?? null,
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setMsg(null);
+    const res = await fetch("/api/thoughts", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ bookId, body, quote: showQuote ? quote : "", theme, spoiler, mature, clubId }),
     });
-
-    if (error) {
-      setError(error.message);
-    } else {
-      setBody("");
-      onPosted();
-    }
-    setPosting(false);
+    const json = await res.json().catch(() => ({}));
+    setBusy(false);
+    if (!res.ok) return setMsg({ text: json.error || "Couldn't post.", err: true });
+    setBody(""); setQuote(""); setShowQuote(false); setSpoiler(false); setMature(false);
+    setMsg({ text: json.markedMature ? "Posted, with a mature-themes label." : "Posted." });
+    router.refresh();
   }
 
   return (
-    <div className="rounded-2xl bg-white border border-black/6 px-5 py-4 space-y-3">
-      {parentThought && (
-        <div className="text-xs opacity-40 border-l-2 pl-3 italic" style={{ borderColor: "var(--amber)" }}>
-          branching from: {parentThought.body.slice(0, 80)}
-          {parentThought.body.length > 80 ? "…" : ""}
-        </div>
+    <form className="panel stack" onSubmit={submit}>
+      <label className="field">
+        Your thought on {bookTitle}
+        <textarea id="thought-body" value={body} onChange={(e) => setBody(e.target.value)} maxLength={2000} required placeholder="What stayed with you? What do you disagree with? What changed how you see things?" />
+      </label>
+      {showQuote ? (
+        <label className="field">
+          A line from the book
+          <textarea id="thought-quote" value={quote} onChange={(e) => setQuote(e.target.value)} maxLength={600} style={{ minHeight: 64, fontFamily: "var(--display)" }} placeholder="Copy a short passage you want to talk about" />
+        </label>
+      ) : (
+        <button type="button" className="linkish small" style={{ alignSelf: "flex-start" }} onClick={() => setShowQuote(true)}>Add a quote from the book</button>
       )}
-
-      <textarea
-        value={body}
-        onChange={(e) => setBody(e.target.value)}
-        maxLength={MAX}
-        placeholder={
-          parentThought
-            ? "Where does this thought take you?"
-            : "What are you thinking?"
-        }
-        className="w-full resize-none text-sm leading-relaxed bg-transparent focus:outline-none placeholder:opacity-30"
-        rows={3}
-      />
-
-      <div className="flex items-center justify-between">
-        <span
-          className="text-xs opacity-30"
-          style={{ fontFamily: "'Space Mono', monospace" }}
-        >
-          {body.length}/{MAX}
-        </span>
-
-        <div className="flex gap-2">
-          {onCancel && (
-            <button
-              onClick={onCancel}
-              className="px-4 py-2 rounded-xl text-sm opacity-50 hover:opacity-70 transition-opacity"
-            >
-              cancel
-            </button>
-          )}
-          <button
-            onClick={post}
-            disabled={posting || !body.trim()}
-            className="px-4 py-2 rounded-xl text-white text-sm font-medium transition-opacity disabled:opacity-40"
-            style={{ background: "var(--flame)" }}
-          >
-            {posting ? "posting…" : "post thought"}
-          </button>
+      <div className="row" style={{ justifyContent: "space-between" }}>
+        <div className="row">
+          <label className="field" style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            Theme
+            <select id="thought-theme" value={theme} onChange={(e) => setTheme(e.target.value)} style={{ width: "auto" }}>
+              {THEMES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+            </select>
+          </label>
+          <label className="check"><input type="checkbox" checked={spoiler} onChange={(e) => setSpoiler(e.target.checked)} />Spoilers</label>
+          <label className="check"><input type="checkbox" checked={mature} onChange={(e) => setMature(e.target.checked)} />Mature themes</label>
         </div>
+        <button className="btn stamp" type="submit" disabled={busy || !body.trim()}>{busy ? "Posting…" : "Post"}</button>
       </div>
-
-      {error && (
-        <p className="text-xs text-red-600">{error}</p>
-      )}
-    </div>
+      {msg && <p className={`msg${msg.err ? " err" : ""}`} role="status">{msg.text}</p>}
+      <p className="tiny muted">Thinkr is for readers 13 and up. Talk about hard themes in books, but keep posts respectful and free of personal info.</p>
+    </form>
   );
 }

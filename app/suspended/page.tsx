@@ -22,7 +22,7 @@ export default function SuspendedPage() {
         </h1>
         <p className="mt-3 text-[15px]" style={{ color: "var(--ink-60)", lineHeight: 1.6 }}>
           Your account has been suspended following a safety review for a possible violation of Thinkr&apos;s Terms and
-          Community Guidelines. Messaging, posting, and matching are disabled.
+          Community Guidelines. Posting, shelving, and club activity are disabled.
         </p>
         <p className="mt-3 text-[14px]" style={{ color: "var(--ink-60)", lineHeight: 1.6 }}>
           If you believe this was a mistake, you can appeal by emailing{" "}
