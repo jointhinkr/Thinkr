@@ -4,21 +4,21 @@ import CookieConsent from "@/components/cookie-consent";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://thinkr.social"),
-  title: { default: "Thinkr — find your thought twin", template: "%s · Thinkr" },
+  title: { default: "Thinkr · a social network for readers", template: "%s · Thinkr" },
   description:
-    "Find the people who actually get you — matched by how you think, not by followers or likes. No likes. No performing. Just your people.",
+    "Share what books make you think, find free ways to read them, and start a book club with readers anywhere. Philosophy, poetry, scripture, history, and novels from every culture.",
   openGraph: {
-    title: "Thinkr — find the people who actually get you",
+    title: "Thinkr · a social network for readers",
     description:
-      "A connection-first social platform. Matched by how you think. No likes, no follower counts, no performing.",
+      "Share what books make you think, find free ways to read them, and read together in book clubs.",
     url: "https://thinkr.social",
     siteName: "Thinkr",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Thinkr — find the people who actually get you",
-    description: "Matched by how you think. No likes. No performing. Just your people.",
+    title: "Thinkr · a social network for readers",
+    description: "Share what books make you think, and find free ways to read them.",
   },
 };
 
@@ -29,7 +29,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="h-full">
-      <body className="min-h-full flex flex-col" style={{ fontFamily: "'Hanken Grotesk', sans-serif" }}>
+      <body className="min-h-full flex flex-col">
         {children}
         <CookieConsent />
       </body>

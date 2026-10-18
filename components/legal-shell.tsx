@@ -21,7 +21,7 @@ export function LegalShell({
           <Link href="/" className="font-display italic text-[20px]" style={{ color: "var(--flame)", fontWeight: 600 }}>
             Thinkr
           </Link>
-          <Link href="/flux" className="text-[13px] font-semibold" style={{ color: "var(--ink-60)" }}>
+          <Link href="/" className="text-[13px] font-semibold" style={{ color: "var(--ink-60)" }}>
             ← Back to Thinkr
           </Link>
         </div>
