@@ -1,12 +1,7 @@
-# Netlify build config for the Thinkr Next.js app.
-# The official Next.js plugin handles SSR, the proxy.ts auth guard, and routing.
+# thinkr.social now serves the static tutoring network site in tutoring-site/.
+# The Next.js app code is untouched. To switch back, restore
+# netlify.nextjs.toml.bak as netlify.toml.
 
 [build]
-  command = "next build"
-
-[build.environment]
-  # Next.js 16 + its tooling need Node 20.19+ (or 22). "20" pulls the latest 20.x.
-  NODE_VERSION = "20"
-
-[[plugins]]
-  package = "@netlify/plugin-nextjs"
+  command = "echo 'static tutoring site'"
+  publish = "tutoring-site"
