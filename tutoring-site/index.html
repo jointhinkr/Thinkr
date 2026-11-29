@@ -154,6 +154,12 @@ section + section{border-top:1px solid var(--rule)}
 @media (max-width:520px){.prices{grid-template-columns:1fr}}
 .price{border:1px solid var(--rule);border-radius:var(--r);padding:24px;display:grid;gap:12px;align-content:start}
 .price.feature{border:2px solid var(--pen)}
+.price.wide{grid-column:1/-1;grid-template-columns:auto 1fr;align-items:center;column-gap:28px}
+@media (max-width:620px){.price.wide{grid-template-columns:1fr}}
+.class-card{border:1px solid var(--rule);border-radius:var(--r);padding:24px;display:grid;gap:14px;background:var(--paper)}
+.class-card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 18px}
+.class-card dt{font-family:var(--font-mono);font-size:.8rem;color:var(--ink-2);padding-top:2px}
+.class-card dd{margin:0;font-weight:500}
 .price .amt{font-family:var(--font-display);font-size:2.6rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .price .amt small{font-family:var(--font-body);font-size:.95rem;font-weight:500;color:var(--ink-2)}
 .price p{color:var(--ink-2);font-size:.95rem}
@@ -207,6 +213,7 @@ footer a:hover{color:var(--ink)}
   <a class="logo" href="#home">thinkr<span>✦</span></a>
   <nav class="links" aria-label="Main">
     <a href="#how">How it works</a>
+    <a href="#classes">Classes</a>
     <a href="#tutors">Become a tutor</a>
     <a href="#parents">Parents and safety</a>
     <a href="#pricing">Pricing</a>
@@ -289,6 +296,25 @@ footer a:hover{color:var(--ink)}
 
   <section><div class="wrap grid2" style="align-items:center">
     <div class="head" style="margin:0">
+      <p class="eyebrow">Classes</p>
+      <h2>Missed a unit? Catch up in a live class.</h2>
+      <p class="lede">Classes are live online lessons on one unit of a course, taught by a student lecturer to a group of 5 to 30 students. They are a good fit when a game, a debate tournament or a trip means missing part of a unit at school.</p>
+      <div class="row"><a class="btn" href="#classes">How classes work</a></div>
+    </div>
+    <div class="class-card" aria-label="Sample class">
+      <div class="row" style="justify-content:space-between;margin:0"><span class="eyebrow">Sample class</span><span class="placeholder">Example only</span></div>
+      <h3 style="margin:0">AP Calculus BC, Unit 4: Applications of derivatives</h3>
+      <dl>
+        <dt>Lecturer</dt><dd>College student, earned a 5 on the exam</dd>
+        <dt>Format</dt><dd>Two 60-minute live lessons</dd>
+        <dt>Class size</dt><dd>5 to 30 students</dd>
+        <dt>Language</dt><dd>English</dd>
+      </dl>
+    </div>
+  </div></section>
+
+  <section><div class="wrap grid2" style="align-items:center">
+    <div class="head" style="margin:0">
       <p class="eyebrow">For parents</p>
       <h2>You can see every session.</h2>
       <p class="lede">You create the account, approve the tutor and can watch any session recording. Moderators and automated checks review sessions as well.</p>
@@ -325,7 +351,7 @@ footer a:hover{color:var(--ink)}
       <li><div><h3>Answer a few questions about learning style</h3><p>Your child answers short questions, such as whether they prefer diagrams or written explanations, and practice problems or theory first.</p></div></li>
       <li><div><h3>Choose a tutor</h3><p>Review suggested tutors, including the grade each one earned in the course, when they took it and the languages they speak.</p></div></li>
       <li><div><h3>Meet online</h3><p>Sessions include video, a shared whiteboard and chat, all inside Thinkr. Every session is recorded.</p></div></li>
-      <li><div><h3>Pay per session</h3><p>Book again with the same tutor or try someone new. Study partners and live study sessions are available separately through the <a href="#study">Study Network</a>.</p></div></li>
+      <li><div><h3>Pay per session</h3><p>Book again with the same tutor or try someone new. To review a whole unit with other students, you can also sign up for a <a href="#classes">class</a>. Study partners and live study sessions are available separately through the <a href="#study">Study Network</a>.</p></div></li>
     </ol>
     <div class="row" style="margin-top:36px"><a class="btn primary" href="#join">Join the waitlist</a></div>
   </div></section>
@@ -400,8 +426,52 @@ footer a:hover{color:var(--ink)}
       <div class="price feature"><span class="eyebrow">College tutor</span><div class="amt">$35<small> / hour</small></div><p>Excelled in the course in high school or studies the subject now. A good fit for AP and IB exams and the SAT.</p></div>
       <div class="price"><span class="eyebrow">Graduate tutor</span><div class="amt">$50<small> / hour</small></div><p>Master's or PhD student in the subject. A good fit for Higher Level courses, extended essays and advanced material.</p></div>
       <div class="price"><span class="eyebrow">Small groups</span><div class="amt">$15<small> / student / hour</small></div><p>Three or four students from the same course with one tutor, at a lower cost per student.</p></div>
+      <div class="price wide"><div><span class="eyebrow">Classes</span><div class="amt">$10<small> / student / hour</small></div></div><p>A live lesson on one unit of a course, taught by a student lecturer to 5 to 30 students. <a href="#classes">How classes work</a></p></div>
     </div>
     <p class="note" style="margin-top:28px">Every tutoring session includes moderation and recording. Tutors receive most of the session fee, and Thinkr keeps a share to run the platform. Interested in the monthly membership? Learn about the <a href="#study">Study Network</a>.</p>
+  </div></section>
+</div>
+
+<!-- CLASSES -->
+<div class="view" id="v-classes" data-view="classes">
+  <section><div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Classes</p>
+      <h1>Missed a unit? Catch up in a <mark>live class</mark>.</h1>
+      <p class="lede">Thinkr Classes are live online lessons that cover one unit of a course at a time. Each class is taught by a student lecturer who took the course recently and earned a top grade in it. Classes are a good fit for students who missed school for a game, a debate tournament, a trip or an illness and need to learn the unit before the test.</p>
+    </div>
+    <div class="grid3">
+      <div class="point"><span class="tag">5 to 30 students</span><h3>A real class, kept small enough for questions</h3><p>A class opens once at least five students sign up for the same unit. Each class is capped at 30 students so the lecturer can still answer questions.</p></div>
+      <div class="point"><span class="tag">One unit at a time</span><h3>Follows your child's curriculum</h3><p>Each class covers a single unit of a specific course, such as AP, IB, honors or standard, and follows the order and content of that course.</p></div>
+      <div class="point"><span class="tag">Student lecturers</span><h3>Taught by someone who did well in the course</h3><p>Lecturers are high school, college and graduate students. They meet the same standard as our tutors, with a verified grade in the course and a demo lesson.</p></div>
+    </div>
+  </div></section>
+
+  <section><div class="wrap">
+    <div class="head">
+      <p class="eyebrow">How a class works</p>
+      <h2>From sign-up to the last lesson</h2>
+    </div>
+    <ol class="steps">
+      <li><div><h3>Find the unit</h3><p>Search by course and unit, or ask us to open a class for a unit your child needs.</p></div></li>
+      <li><div><h3>Sign up</h3><p>A parent signs the student up and gives consent for recording. If fewer than five students sign up, the class does not run and we let you know.</p></div></li>
+      <li><div><h3>Attend live</h3><p>The lecturer teaches the unit and works through practice problems. Students can ask questions in the chat or out loud.</p></div></li>
+      <li><div><h3>Review afterward</h3><p>Students can watch the recording afterward to go over the material again before the test.</p></div></li>
+    </ol>
+  </div></section>
+
+  <section><div class="wrap grid2" style="align-items:center">
+    <div class="head" style="margin:0">
+      <p class="eyebrow">Safety</p>
+      <h2>The same standards as tutoring.</h2>
+      <p class="lede">Parents sign students up, every class is recorded, and a moderator attends each class. You can watch the recording at any time.</p>
+      <div class="row"><a class="btn" href="#parents">How we keep sessions safe</a></div>
+    </div>
+    <div class="price"><span class="eyebrow">Price</span><div class="amt">$10<small> / student / hour</small></div><p>Classes cost less per student than private tutoring. <span class="placeholder">Example price, not final</span></p></div>
+  </div></section>
+
+  <section><div class="wrap">
+    <div class="row"><a class="btn primary" href="#join" data-role="parent">Join the waitlist</a><a class="btn" href="#tutors">Teach a class</a></div>
   </div></section>
 </div>
 
@@ -477,13 +547,13 @@ footer a:hover{color:var(--ink)}
 
 <footer><div class="wrap">
   <div><strong style="color:var(--ink)">thinkr<span style="color:var(--pen)">✦</span></strong> Online tutoring from high school and college students. Based in Miami.</div>
-  <nav aria-label="Footer"><a href="#how">How it works</a><a href="#tutors">Tutors</a><a href="#parents">Safety</a><a href="#pricing">Pricing</a><a href="#study">Study Network</a><a href="#join">Waitlist</a></nav>
+  <nav aria-label="Footer"><a href="#how">How it works</a><a href="#classes">Classes</a><a href="#tutors">Tutors</a><a href="#parents">Safety</a><a href="#pricing">Pricing</a><a href="#study">Study Network</a><a href="#join">Waitlist</a></nav>
   <div>Instagram and TikTok coming soon</div>
 </div></footer>
 
 <script>
 (function(){
-  var views=["home","how","tutors","parents","pricing","study","join"];
+  var views=["home","how","classes","tutors","parents","pricing","study","join"];
   function show(){
     var h=(location.hash||"").replace("#","");
     if(views.indexOf(h)<0) h="home";
