@@ -5,3 +5,8 @@
 [build]
   command = "echo 'static tutoring site'"
   publish = "tutoring-site"
+
+[build.environment]
+  # The Next.js runtime is installed on this Netlify project; tell it to stand
+  # aside while the static site is served.
+  NETLIFY_NEXT_PLUGIN_SKIP = "true"
