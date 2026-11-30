@@ -335,7 +335,7 @@ function renderHome(){
     {done: readGuidelines, title:"Read the guidelines", sub:"Safety, professionalism, pay and privacy.", go:"guidelines"},
     {done: !!t.agreement_signed_at, title:"Confirm you'll follow the guidelines", sub: t.agreement_signed_at ? "Confirmed " + new Date(t.agreement_signed_at).toLocaleDateString() : "One click at the end of the Guidelines.", go:"guidelines/removal"},
     {done: done === training.length && training.length > 0, title:`Complete training (${done} of ${training.length})`, sub:"About ten minutes per module.", go:"training"},
-    {done: false, title:"Grab the slideshow templates", sub:"Make a copy for each student.", go:"templates", optional:true}
+    {done: S.progress.has(TEMPLATES_SLUG), title:"Grab the slideshow templates", sub: S.progress.has(TEMPLATES_SLUG) ? "Downloaded. Make a copy for each student." : "Download at least one and make a copy for each student.", go:"templates", optional:true}
   ] : [];
   app.innerHTML = `
     <p class="eyebrow">Tutor portal</p>
@@ -538,6 +538,13 @@ function renderProfile(){
 }
 
 /* ---------------- templates ---------------- */
+const TEMPLATES_SLUG = "templates-downloaded";
+async function markTemplatesDone(){
+  if (!S.tutor || S.progress.has(TEMPLATES_SLUG)) return;
+  S.progress.add(TEMPLATES_SLUG);
+  const { error } = await sb.from("portal_progress").insert({user_id:S.user.id, slug:TEMPLATES_SLUG});
+  if (error && error.code !== "23505") S.progress.delete(TEMPLATES_SLUG);
+}
 function renderTemplates(){
   app.innerHTML = `
     <p class="eyebrow">Templates</p><h1>Session slideshows</h1>
@@ -545,8 +552,9 @@ function renderTemplates(){
     <div class="grid2">${TEMPLATES.map(t => `<div class="card tpl">
       <div class="thumb ${t.cls}">${esc(t.title)}</div>
       <strong>${esc(t.title)}</strong><p class="muted" style="margin:0">${esc(t.text)}</p>
-      <a class="btn small" style="justify-self:start" href="templates/${encodeURIComponent(t.file)}" download>Download</a></div>`).join("")}</div>
+      <a class="btn small" style="justify-self:start" href="templates/${encodeURIComponent(t.file)}" download data-tpl>Download</a></div>`).join("")}</div>
     <p class="muted" style="margin-top:24px;font-size:.95rem">To open in Google Slides: go to Google Drive, choose New, then File upload, and open the file with Google Slides.</p>`;
+  app.querySelectorAll("[data-tpl]").forEach(a => a.addEventListener("click", markTemplatesDone));
 }
 
 /* ---------------- admin ---------------- */
