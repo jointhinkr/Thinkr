@@ -967,20 +967,49 @@ footer a:hover{color:var(--ink)}
   // c classes approved to teach [course, grade], l languages, s sessions or classes they are hosting (optional), e tutoring experience (optional)
   // {i:"S",n:"Sofia R.",y:"High school senior",h:"Makes calculus click",b:"Bio from her application.",p:"tutors/sofia.jpg",c:[["AP Calculus BC","5"]],l:["English","Español"],s:["AP Calc BC review class, Saturday Dec 6"]}
   var TUTORS=[];
-  (function(){
-    if(!TUTORS.length)return;
+  // Approved tutors also load from the tutor portal: Supabase function public_tutor_cards() returns only active, published tutors.
+  var SB_URL="https://annjjvxxpfkxqzznwlcv.supabase.co",SB_KEY="sb_publishable_dK08uph5F6d0qx146CJi4g_VUDM-pHD";
+  function renderTutors(TUTORS){
+    if(!TUTORS||!TUTORS.length)return;
     function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
     var html=TUTORS.map(function(t){
+      t.c=t.c||[];t.l=t.l||[];
       return '<article class="tcard"><div class="top"><span>Tutor</span>'+(t.ph?'<span class="placeholder">Placeholder</span>':'<span class="verified">✓ Grades verified</span>')+'</div><div class="body">'+
         '<div class="who"><div class="avatar">'+(t.p?'<img src="'+esc(t.p)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">':esc(t.i))+'</div><div><strong>'+esc(t.n)+'</strong><small>'+esc(t.y)+'</small></div></div>'+
-        (t.h?'<p style="margin:0;font-weight:600">'+esc(t.h)+'</p>':'')+(t.b?'<p class="hint" style="margin:0">'+esc(t.b)+'</p>':'')+(t.e?'<details class="exp"><summary>Experience</summary><p class="hint" style="margin:6px 0 0">'+esc(t.e)+'</p></details>':'')+
+        (t.h?'<p style="margin:0;font-weight:600">'+esc(t.h)+'</p>':'')+(t.b?'<p class="hint" style="margin:0">'+esc(t.b)+'</p>':'')+(t.e?'<details class="exp"><summary>Experience</summary><p class="hint" style="margin:6px 0 0">'+esc(t.e)+'</p></details>':'')+(t.f?'<p class="hint" style="margin:0">Offers '+esc(t.f)+'</p>':'')+
         '<div><p class="label">Approved to teach</p><dl class="ledger">'+t.c.map(function(c){return '<div><dt>'+esc(c[0])+'</dt><dd>'+esc(c[1])+'</dd></div>'}).join("")+'</dl></div>'+
         (t.s&&t.s.length?'<div><p class="label">Hosting</p><ul class="hosting">'+t.s.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':'')+
         '<div class="chips">'+t.l.map(function(x){return '<span class="lang">'+esc(x)+'</span>'}).join("")+'</div></div></article>';
     }).join("");
     document.querySelectorAll(".tutorrow").forEach(function(r){r.innerHTML=html});
     document.querySelectorAll(".tutorwrap,.tutornav").forEach(function(w){w.hidden=false});
-  })();
+  }
+  renderTutors(TUTORS);
+  function photoUrl(path){
+    if(!path||/^[a-z]+:/i.test(path)||path.indexOf("..")>=0)return "";
+    return SB_URL+"/storage/v1/object/public/tutor-photos/"+String(path).replace(/^\/+/,"").split("/").map(encodeURIComponent).join("/");
+  }
+  function cls(c){
+    if(Array.isArray(c))return [c[0]||"",c[1]||""];
+    if(c&&typeof c==="object")return [c.course||c.name||c.class||c.subject||"",c.grade||c.score||""];
+    return [String(c||""),""];
+  }
+  if(window.fetch){
+    fetch(SB_URL+"/rest/v1/rpc/public_tutor_cards",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:"{}"})
+      .then(function(r){return r.ok?r.json():[]})
+      .then(function(rows){
+        if(!Array.isArray(rows)||!rows.length)return;
+        renderTutors(TUTORS.concat(rows.map(function(r){
+          var first=r.first_name||"",li=String(r.last_initial||"").replace(/\.$/,"");
+          var c=r.classes;if(typeof c==="string"){try{c=JSON.parse(c)}catch(e){c=[]}}
+          var formats=(r.formats||[]).join(", ");
+          return {i:first.charAt(0)||"T",n:first+(li?" "+li+".":""),y:[r.year,r.level].filter(Boolean).join(", "),
+            h:r.one_line,b:r.bio,e:r.experience,p:photoUrl(r.photo_path),
+            c:(Array.isArray(c)?c:[]).map(cls).filter(function(x){return x[0]}),
+            l:r.languages||[],f:formats};
+        })));
+      }).catch(function(){});
+  }
 
   var T=[
     {i:"S",n:"Sofia R.",y:"High school senior, Miami",c:"AP Calculus BC",g:"5",w:"May 2026",cur:"College Board AP",m:"Visual, step by step",v:"✓ Score report verified",l:["English","Español"]},
