@@ -511,6 +511,7 @@ footer a:hover{color:var(--ink)}
       <div><h3>Moderators review sessions</h3><p>Trained moderators join a random selection of sessions and review anything that has been flagged.</p></div>
       <div><h3>Sessions only on Thinkr's Zoom links</h3><p>Tutors meet students only on the Zoom links Thinkr sends, and payments go through Thinkr. Tutors may not ask for phone numbers or social media accounts.</p></div>
       <div><h3>Weekly goals and progress notes</h3><p>Each session ends with goals for the week. The tutor checks in by email between sessions, with you copied, and sends you a short progress note after every session.</p></div>
+      <div><h3>Questions or concerns</h3><p>For any conflict, question or concern, email <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a> or <a href="#help">send us a report</a>. We read every one.</p></div>
       <div><h3>Verified grades</h3><p>Tutors can only teach courses they have shown proof for. We review transcripts and score reports before a tutor's profile is published.</p></div>
     </div>
     <div class="row" style="margin-top:40px"><a class="btn primary" href="#book">Book a free 10-minute call</a></div>
@@ -543,7 +544,7 @@ footer a:hover{color:var(--ink)}
     </div>
     <div class="grid2" style="margin-top:40px">
       <div class="point"><span class="tag">Free</span><h3>The first call is free</h3><p>We recommend a free 10-minute call to get to know the student and choose a tutor. There is no charge and no commitment. If you already know what you need, you can skip it and book a tutor directly.</p></div>
-      <div class="point"><span class="tag">Paying for sessions</span><h3>Pay per session, by secure link</h3><ol class="paysteps"><li>After the call, we email you a payment link for each session you schedule.</li><li>You pay by card on a secure payment page. Thinkr never sees or stores your card number.</li><li>Once it is paid, we send the Zoom link for the session.</li><li>Need to cancel? Just let us know at least 24 hours before the session and we will refund it or move it to another time. Sessions cancelled with less than 24 hours' notice cannot be refunded.</li><li>Tipping is optional. If your child had a great session, you can add a tip for the tutor afterward, and all of it goes to the tutor.</li></ol></div>
+      <div class="point"><span class="tag">Paying for sessions</span><h3>Pay per session, by secure link</h3><ol class="paysteps"><li>Payment is due before each session. We email you a secure payment link for each session you schedule.</li><li>You pay by card on a secure payment page. Thinkr never sees or stores your card number.</li><li>Once it is paid, we send the Zoom link for the session.</li><li>Need to cancel? Just let us know at least 24 hours before the session and we will refund it or move it to another time. Sessions cancelled with less than 24 hours' notice cannot be refunded.</li><li>Questions or a problem with a session? Email <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a> or <a href="#help">tell us here</a>.</li><li>Tipping is optional. If your child had a great session, you can add a tip for the tutor afterward, and all of it goes to the tutor.</li></ol></div>
     </div>
     <p class="note" style="margin-top:28px">Every tutoring session is recorded with your consent. Tutors are paid for every session, and Thinkr keeps a share to run the platform. Interested in the monthly membership? Learn about the <a href="#study">Study Network</a>.</p>
   </div></section>
@@ -752,7 +753,7 @@ footer a:hover{color:var(--ink)}
         <h3>Confirm</h3>
         <label class="check"><input type="checkbox" name="confirm" value="yes" required> <span>I am the student's parent or guardian, or I am a student who is 18 or older.</span></label>
         <label class="check"><input type="checkbox" name="recording_consent" value="yes" required> <span>I understand that tutoring sessions are recorded on Zoom and the recording is shared with me. The free call is not recorded.</span></label>
-        <p class="hint">The call is free. Tutoring sessions are paid ahead of time by secure link, and a session cancelled less than 24 hours before it starts cannot be refunded.</p>
+        <p class="hint">The call is free. Payment is due before each tutoring session, by secure link. Cancel at least 24 hours before a session for a full refund. Later cancellations cannot be refunded.</p>
       </div>
       <div><button class="btn primary" type="submit" id="bk-submit">Book the free call</button></div>
       <p class="note" data-err hidden></p>
@@ -764,6 +765,39 @@ footer a:hover{color:var(--ink)}
     <div class="scheduler" id="scheduler" hidden>
       <div id="sched-embed"></div>
       <p class="hint" id="sched-link" hidden>Calendar not loading? <a id="sched-a" href="#" target="_blank" rel="noopener">Open the booking page in a new tab</a>.</p>
+    </div>
+  </div></section>
+</div>
+
+<!-- HELP -->
+<div class="view" id="v-help" data-view="help">
+  <section><div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Questions or concerns</p>
+      <h1>We are here to help.</h1>
+      <p class="lede">For any conflict, question or concern about a tutor, a session or a payment, email us at <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>. To report a problem, you can also use the form below. We read every message and reply by email.</p>
+    </div>
+    <form id="concernform" class="formgrid" name="concern" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+      <input type="hidden" name="form-name" value="concern">
+      <p hidden><label>Leave this empty <input name="bot-field"></label></p>
+      <div class="formpart">
+        <h3>Report a problem</h3>
+        <div class="two">
+          <label>Your name<input name="name" autocomplete="name"></label>
+          <label>Email <span class="req" aria-hidden="true">*</span><input name="email" type="email" autocomplete="email" required aria-required="true"></label>
+        </div>
+        <div class="two">
+          <label>Tutor's name (if it applies)<input name="tutor_name"></label>
+          <label>Session date (if it applies)<input name="session_date" type="date"></label>
+        </div>
+        <label>What happened? <span class="req" aria-hidden="true">*</span><textarea name="details" required aria-required="true" placeholder="Tell us what happened and how we can help."></textarea></label>
+      </div>
+      <div><button class="btn primary" type="submit">Send report</button></div>
+      <p class="note" data-err hidden></p>
+    </form>
+    <div class="done" id="concerndone" hidden>
+      <h3>Thank you. We received your report.</h3>
+      <p class="note">We will look into it and reply by email. If it is urgent, email <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>.</p>
     </div>
   </div></section>
 </div>
@@ -889,13 +923,13 @@ footer a:hover{color:var(--ink)}
 
 <footer><div class="wrap">
   <div><strong style="color:var(--ink)">thinkr<span style="color:var(--pen)">✦</span></strong> Online tutoring from high school and college students. Based in Miami.</div>
-  <nav aria-label="Footer"><a href="#how">How it works</a><a href="#classes">Classes</a><a href="#tutors">Become a tutor</a><a href="#parents">Safety</a><a href="#pricing">Pricing</a><a href="#study">Study Network</a><a href="#find">Find a tutor</a><a href="#meet" class="tutornav" hidden>Get to know your tutors</a><a href="#book">Book a free call</a></nav>
+  <nav aria-label="Footer"><a href="#how">How it works</a><a href="#classes">Classes</a><a href="#tutors">Become a tutor</a><a href="#parents">Safety</a><a href="#pricing">Pricing</a><a href="#study">Study Network</a><a href="#find">Find a tutor</a><a href="#meet" class="tutornav" hidden>Get to know your tutors</a><a href="#book">Book a free call</a><a href="#help">Questions or concerns</a></nav>
   <div>Instagram and TikTok coming soon</div>
 </div></footer>
 
 <script>
 (function(){
-  var views=["home","how","classes","tutors","parents","pricing","study","find","apply"];
+  var views=["home","how","classes","tutors","parents","pricing","study","find","apply","help"];
   function show(){
     var h=(location.hash||"").replace("#","");
     var anchor=null;
@@ -1056,6 +1090,7 @@ footer a:hover{color:var(--ink)}
     openScheduler();
   });
   wire("applyform","applydone");
+  wire("concernform","concerndone");
 })();
 </script>
 
