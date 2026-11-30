@@ -55,10 +55,10 @@ footer{border-top:1px solid var(--rule);padding:24px 0;font-size:.9rem;color:var
     <input type="hidden" name="form-name" value="parent-consent">
     <p hidden><label>Leave this empty <input name="bot-field"></label></p>
 
-    <label>Applicant's full name <span class="req">*</span><input type="text" name="applicant_name" id="pc-applicant" required autocomplete="off"></label>
+    <label><span>Applicant's full name <span class="req">*</span></span><input type="text" name="applicant_name" id="pc-applicant" required autocomplete="off"></label>
     <div class="two">
-      <label>Your full name <span class="req">*</span><input type="text" name="guardian_name" id="pc-name" required autocomplete="name"></label>
-      <label>Relationship to the applicant <span class="req">*</span>
+      <label><span>Your full name <span class="req">*</span></span><input type="text" name="guardian_name" id="pc-name" required autocomplete="name"></label>
+      <label><span>Relationship to the applicant <span class="req">*</span></span>
         <select name="relationship" required>
           <option value="">Choose one</option>
           <option>Parent</option>
@@ -67,14 +67,14 @@ footer{border-top:1px solid var(--rule);padding:24px 0;font-size:.9rem;color:var
         </select>
       </label>
     </div>
-    <label>Your email <span class="req">*</span><input type="email" name="guardian_email" required autocomplete="email"></label>
+    <label><span>Your email <span class="req">*</span></span><input type="email" name="guardian_email" required autocomplete="email"></label>
 
     <label class="check"><input type="checkbox" name="consent" value="Yes, I agree" required>
       <span>I am the parent or legal guardian of the applicant named above. I agree to them applying to tutor with Thinkr and, if they are accepted, tutoring students online through Thinkr, including sessions that are recorded on Google Meet.</span></label>
 
     <div class="two">
-      <label>Type your full name as your signature <span class="req">*</span><input type="text" name="signature" required autocomplete="off"></label>
-      <label>Date <span class="req">*</span><input type="date" name="date" id="pc-date" required></label>
+      <label><span>Type your full name as your signature <span class="req">*</span></span><input type="text" name="signature" required autocomplete="off"></label>
+      <label><span>Date <span class="req">*</span></span><input type="date" name="date" id="pc-date" required></label>
     </div>
     <p class="hint">If the applicant is accepted, you will also sign the tutor agreement together before they start. Questions? Email <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>.</p>
     <p class="err" id="pc-err" hidden></p>
