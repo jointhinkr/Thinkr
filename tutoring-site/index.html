@@ -387,9 +387,9 @@ footer a:hover{color:var(--ink)}
 
   <section class="tutorwrap" hidden><div class="wrap">
     <div class="head" style="margin-bottom:22px">
-      <p class="eyebrow">Meet our tutors</p>
-      <h2>Get to know some of our tutors.</h2>
-      <p class="hint">Each tutor teaches only the classes they have shown us a grade or score report for. Scroll to see more.</p>
+      <p class="eyebrow">Our tutors</p>
+      <h2>Get to know your tutors</h2>
+      <p class="hint">Every tutor here was reviewed and approved by Thinkr, and teaches only the classes they have shown us a grade or score report for. Scroll to see more.</p>
     </div>
     <div class="tutors tutorrow"></div>
   </div></section>
@@ -633,10 +633,10 @@ footer a:hover{color:var(--ink)}
       <p class="lede">Book a free 10-minute call. We will get to know your child and choose the right tutor together.</p>
       <div class="row"><a class="btn primary" href="#book">Book a free 10-minute call</a></div>
     </div>
-    <div class="tutorwrap" hidden>
+    <div class="tutorwrap" id="meet" hidden>
     <div class="head" style="margin-bottom:22px">
-      <h2>Meet the tutors</h2>
-      <p class="hint">Each tutor teaches only courses they have shown us a grade or score report for.</p>
+      <h2>Get to know your tutors</h2>
+      <p class="hint">Every tutor here was reviewed and approved by Thinkr, and teaches only courses they have shown us a grade or score report for.</p>
     </div>
     <div class="tutors tutorrow"></div>
     </div>
@@ -889,7 +889,7 @@ footer a:hover{color:var(--ink)}
 
 <footer><div class="wrap">
   <div><strong style="color:var(--ink)">thinkr<span style="color:var(--pen)">✦</span></strong> Online tutoring from high school and college students. Based in Miami.</div>
-  <nav aria-label="Footer"><a href="#how">How it works</a><a href="#classes">Classes</a><a href="#tutors">Become a tutor</a><a href="#parents">Safety</a><a href="#pricing">Pricing</a><a href="#study">Study Network</a><a href="#find">Find a tutor</a><a href="#book">Book a free call</a></nav>
+  <nav aria-label="Footer"><a href="#how">How it works</a><a href="#classes">Classes</a><a href="#tutors">Become a tutor</a><a href="#parents">Safety</a><a href="#pricing">Pricing</a><a href="#study">Study Network</a><a href="#find">Find a tutor</a><a href="#meet" class="tutornav" hidden>Get to know your tutors</a><a href="#book">Book a free call</a></nav>
   <div>Instagram and TikTok coming soon</div>
 </div></footer>
 
@@ -900,6 +900,7 @@ footer a:hover{color:var(--ink)}
     var h=(location.hash||"").replace("#","");
     var anchor=null;
     if(h==="request"||h==="book"){anchor="book";h="find"}
+    if(h==="meet"){anchor="meet";h="find"}
     if(views.indexOf(h)<0) h="home";
     document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.dataset.view===h)});
     document.querySelectorAll("nav.links a").forEach(function(a){
@@ -908,7 +909,7 @@ footer a:hover{color:var(--ink)}
   }
   window.addEventListener("hashchange",function(){
     show();
-    if(location.hash==="#request"||location.hash==="#book"){var el=document.getElementById("book");if(el)el.scrollIntoView();}
+    if(location.hash==="#request"||location.hash==="#book"||location.hash==="#meet"){var el=document.getElementById(location.hash==="#meet"?"meet":"book");if(el)el.scrollIntoView();}
     else window.scrollTo(0,0);
   });
   show();
@@ -934,7 +935,7 @@ footer a:hover{color:var(--ink)}
         '<div class="chips">'+t.l.map(function(x){return '<span class="lang">'+esc(x)+'</span>'}).join("")+'</div></div></article>';
     }).join("");
     document.querySelectorAll(".tutorrow").forEach(function(r){r.innerHTML=html});
-    document.querySelectorAll(".tutorwrap").forEach(function(w){w.hidden=false});
+    document.querySelectorAll(".tutorwrap,.tutornav").forEach(function(w){w.hidden=false});
   })();
 
   var T=[
