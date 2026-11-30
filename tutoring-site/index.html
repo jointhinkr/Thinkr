@@ -888,17 +888,23 @@ footer a:hover{color:var(--ink)}
 
       <div class="formpart">
         <h3>References</h3>
-        <p class="hint">Two people who know you well. A reference can be a family member, a sports coach, a teacher or anyone else who knows you well.</p>
+        <p class="hint">Two people who know you well, such as a family member, a sports coach or a teacher. One can be family, but at least one must be someone outside your family.</p>
         <div class="two">
           <label>Reference 1 name<input name="ref1_name" required></label>
           <label>How they know you<input name="ref1_relation" placeholder="AP Calculus teacher" required></label>
         </div>
-        <label>Reference 1 email<input name="ref1_email" type="email" required></label>
+        <div class="two">
+          <label>Reference 1 email<input name="ref1_email" type="email" required></label>
+          <label>Family member?<select name="ref1_family" id="ref1-fam" required><option value="">Choose one</option><option value="No">No</option><option value="Yes">Yes</option></select></label>
+        </div>
         <div class="two">
           <label>Reference 2 name<input name="ref2_name" required></label>
           <label>How they know you<input name="ref2_relation" placeholder="Debate coach" required></label>
         </div>
-        <label>Reference 2 email<input name="ref2_email" type="email" required></label>
+        <div class="two">
+          <label>Reference 2 email<input name="ref2_email" type="email" required></label>
+          <label>Family member?<select name="ref2_family" id="ref2-fam" required><option value="">Choose one</option><option value="No">No</option><option value="Yes">Yes</option></select></label>
+        </div>
       </div>
 
       <div class="formpart">
@@ -1097,6 +1103,7 @@ footer a:hover{color:var(--ink)}
         else if(f.type==="email"&&!/^\S+@\S+\.\S+$/.test(f.value)) bad=f;
       });
       if(bad){err.textContent="Please fill in the required fields, including the boxes at the end.";err.hidden=false;bad.focus();return}
+      if(formId==="applyform"&&$("ref1-fam").value==="Yes"&&$("ref2-fam").value==="Yes"){err.textContent="At least one of your references must be someone outside your family, like a teacher or coach.";err.hidden=false;$("ref2-fam").focus();return}
       var big=null;form.querySelectorAll('input[type="file"]').forEach(function(f){var mb=f.name==="profile_photo"?2:5;if(!big&&f.files[0]&&f.files[0].size>mb*1024*1024)big=[f,mb]});
       if(big){err.textContent="That file is larger than "+big[1]+" MB. Please upload a smaller one.";err.hidden=false;big[0].focus();return}
       err.hidden=true;
