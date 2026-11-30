@@ -208,7 +208,8 @@ function showLogin(msg){
     <p class="muted" style="margin-top:10px">New here? Create your password first. Already have one? Sign in below.</p></div>
     <div class="card soft stack" id="createBox">
       <strong style="font-size:1.05rem">First time here? Create your password</strong>
-      <p class="muted" style="margin:0;font-size:.95rem">Enter the email Cami approved. We'll email you a link. Open it and pick your password.</p>
+      <p class="muted" style="margin:0;font-size:.95rem">Enter the email Thinkr approved. We'll email you a link. Open it and pick your password.</p>
+      ${msg ? `<p class="msg bad" style="margin:0">${esc(msg)}</p>` : ""}
       <form class="stack" id="resetForm">
         <label>Email<input type="email" name="email" autocomplete="username" required></label>
         <div id="resetMsg"></div>
@@ -219,10 +220,10 @@ function showLogin(msg){
       <strong style="font-size:1.05rem">Sign in</strong>
       <label>Email<input type="email" name="email" autocomplete="username" required></label>
       <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
-      <div id="loginMsg">${msg ? `<p class="msg bad">${esc(msg)}</p>` : ""}</div>
+      <div id="loginMsg"></div>
       <button class="btn" type="submit">Sign in</button>
     </form>
-    <p class="muted" style="font-size:.95rem">Forgot your password? Use "Email me the link" above to make a new one, or message Cami.<br>
+    <p class="muted" style="font-size:.95rem">Forgot your password? Use "Email me the link" above to make a new one, or message the Thinkr team at jointhinkr@gmail.com.<br>
     Want to tutor with Thinkr? <a href="/#apply">Apply here</a>.</p>
   </div>`;
   document.getElementById("resetForm").onsubmit = async e => {
@@ -231,8 +232,8 @@ function showLogin(msg){
     btn.disabled = true;
     const { error } = await sb.auth.resetPasswordForEmail(f.get("email").trim(), {redirectTo: location.origin + "/portal/"});
     btn.disabled = false;
-    m.innerHTML = error ? `<p class="msg bad">That didn't go through. Message Cami and she'll set up your password for you.</p>`
-      : `<p class="msg ok">If Cami has approved that email, a link is on its way from Supabase Auth. Check spam too. If you ask more than once, only the newest email works.</p>`;
+    m.innerHTML = error ? `<p class="msg bad">That didn't go through. Message the Thinkr team at jointhinkr@gmail.com and we'll set up your password for you.</p>`
+      : `<p class="msg ok">If Thinkr has approved that email, a link is on its way from Supabase Auth. Check spam too. If you ask more than once, only the newest email works.</p>`;
   };
   document.getElementById("loginForm").onsubmit = async e => {
     e.preventDefault();
@@ -254,7 +255,7 @@ async function loadMe(){
   S.tutor = t.data; S.admin = !!a.data;
   if (!S.admin && (!S.tutor || !S.tutor.active)) {
     tabsEl.hidden = true;
-    app.innerHTML = `<div class="login"><h1>Almost there</h1><p class="muted">This login isn't set up as an active Thinkr tutor account. If you think that's a mistake, message Cami.</p><button class="btn" id="out">Sign out</button></div>`;
+    app.innerHTML = `<div class="login"><h1>Almost there</h1><p class="muted">This login isn't set up as an active Thinkr tutor account. If you think that's a mistake, message the Thinkr team at jointhinkr@gmail.com.</p><button class="btn" id="out">Sign out</button></div>`;
     document.getElementById("out").onclick = () => sb.auth.signOut();
     return;
   }
@@ -330,7 +331,7 @@ function renderHome(){
   const profileState = !t ? "admin" : t.published ? "live" : t.draft_status === "submitted" ? "review" : t.draft_status === "changes_requested" ? "changes" : "todo";
   const steps = t ? [
     {done: profileState === "live" || profileState === "review", title:"Finish your profile and send it for review",
-     sub: profileState === "live" ? "Your card is live for families." : profileState === "review" ? "Cami is reviewing it." : profileState === "changes" ? "Cami asked for a few changes." : "Families see this when they choose a tutor.", go:"profile"},
+     sub: profileState === "live" ? "Your card is live for families." : profileState === "review" ? "The Thinkr team is reviewing it." : profileState === "changes" ? "The Thinkr team asked for a few changes." : "Families see this when they choose a tutor.", go:"profile"},
     {done: readGuidelines, title:"Read the guidelines", sub:"Safety, professionalism, pay and privacy.", go:"guidelines"},
     {done: !!t.agreement_signed_at, title:"Confirm you'll follow the guidelines", sub: t.agreement_signed_at ? "Confirmed " + new Date(t.agreement_signed_at).toLocaleDateString() : "One click at the end of the Guidelines.", go:"guidelines/removal"},
     {done: done === training.length && training.length > 0, title:`Complete training (${done} of ${training.length})`, sub:"About ten minutes per module.", go:"training"},
@@ -349,7 +350,7 @@ function renderHome(){
         <div class="bar"><span style="width:${training.length ? Math.round(done/training.length*100) : 0}%"></span></div>
         <p class="muted" style="margin:0">${done} of ${training.length} modules complete.</p>
         <p class="eyebrow" style="margin:12px 0 0">Need help?</p>
-        <p style="margin:0">Message Cami anytime. If a student is ever in danger, call 911 first.</p>
+        <p style="margin:0">Message the Thinkr team anytime at jointhinkr@gmail.com. If a student is ever in danger, call 911 first.</p>
       </div></div>` : `<button class="btn primary" data-go="admin">Open Admin</button>`}`;
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
 }
@@ -448,13 +449,13 @@ function cardHTML(p){
 function renderProfile(){
   const t = S.tutor; if (!t) return renderHome();
   const p = profileData();
-  const status = t.draft_status === "submitted" ? `<p class="msg info">Your changes are with Cami for review. You can keep editing, and they'll stay in review.</p>`
-    : t.draft_status === "changes_requested" ? `<p class="msg bad"><strong>Cami asked for changes:</strong> ${esc(t.review_note || "See her message.")}</p>`
-    : t.published ? `<p class="msg ok">Your card is live in Get to know your tutors. Any change you make goes to Cami before it shows.</p>`
-    : `<p class="msg info">Fill this in and send it to Cami. Once she approves it, the card on the right goes up in Get to know your tutors on thinkr.social.</p>`;
+  const status = t.draft_status === "submitted" ? `<p class="msg info">Your changes are with the Thinkr team for review. You can keep editing, and they'll stay in review.</p>`
+    : t.draft_status === "changes_requested" ? `<p class="msg bad"><strong>The Thinkr team asked for changes:</strong> ${esc(t.review_note || "See our message.")}</p>`
+    : t.published ? `<p class="msg ok">Your card is live in Get to know your tutors. Any change you make goes to the Thinkr team before it shows.</p>`
+    : `<p class="msg info">Fill this in and send it to the Thinkr team. Once it's approved, the card on the right goes up in Get to know your tutors on thinkr.social.</p>`;
   app.innerHTML = `
     <p class="eyebrow">My profile</p><h1>Your tutor card</h1>
-    <p class="lead">Families only ever see your first name and last initial. Everything you write here is reviewed by Cami before it goes live.</p>
+    <p class="lead">Families only ever see your first name and last initial. Everything you write here is reviewed by the Thinkr team before it goes live.</p>
     ${status}
     <div class="grid2" style="align-items:start;margin-top:18px">
       <form class="stack" id="pf">
@@ -469,7 +470,7 @@ function renderProfile(){
         <label>One line about you <small>Up to 90 characters</small><input name="one_line" value="${esc(p.one_line)}" maxlength="90" placeholder="I make chemistry feel like common sense."></label>
         <label>Short bio <small>Up to 600 characters. What you're like as a tutor and what you just took.</small><textarea name="bio" maxlength="600">${esc(p.bio)}</textarea></label>
         <label>Tutoring experience <small>Optional</small><textarea name="experience" maxlength="400" style="min-height:80px">${esc(p.experience)}</textarea></label>
-        <div style="display:grid;gap:8px"><strong style="font-size:.95rem">Classes you took and your grade <small class="muted" style="font-weight:400">Cami checks these against your transcript</small></strong>
+        <div style="display:grid;gap:8px"><strong style="font-size:.95rem">Classes you took and your grade <small class="muted" style="font-weight:400">We check these against your transcript</small></strong>
           <div id="classes"></div><button type="button" class="btn small quiet" id="addClass" style="justify-self:start">Add a class</button></div>
         <label>Languages you can tutor in <small>Separate with commas</small><input name="languages" value="${esc((p.languages||[]).join(", "))}" placeholder="English, Spanish"></label>
         <fieldset style="border:0;padding:0;margin:0;display:grid;gap:8px"><legend style="font-weight:600;font-size:.95rem;margin-bottom:6px">I can teach</legend>
@@ -477,7 +478,7 @@ function renderProfile(){
         <label>When you're available <small>Days and times, Eastern time. Only Thinkr sees this.</small><textarea name="availability" maxlength="400" style="min-height:80px">${esc(p.availability)}</textarea></label>
         <label>Phone <small>Only Thinkr sees this.</small><input name="phone" value="${esc(p.phone)}" maxlength="30" autocomplete="tel"></label>
         <div id="pfMsg"></div>
-        <div class="row"><button class="btn primary" type="submit" data-submit="1">Send to Cami for review</button>
+        <div class="row"><button class="btn primary" type="submit" data-submit="1">Send for review</button>
           <button class="btn quiet" type="submit" data-submit="0">Save draft</button></div>
       </form>
       <div style="position:sticky;top:90px;display:grid;gap:10px"><p class="eyebrow" style="margin:0">What families will see</p><div id="preview">${cardHTML(p)}</div></div>
@@ -508,7 +509,7 @@ function renderProfile(){
     m.innerHTML = `<p class="msg info">Uploading…</p>`;
     const { error } = await sb.storage.from("tutor-photos").upload(path, file, {contentType:file.type});
     if (error) { m.innerHTML = `<p class="msg bad">Upload didn't work: ${esc(error.message)}</p>`; return; }
-    photoPath = path; m.innerHTML = `<p class="msg ok">Photo added. It goes live after Cami approves your profile.</p>`;
+    photoPath = path; m.innerHTML = `<p class="msg ok">Photo added. It goes live after your profile is approved.</p>`;
     document.getElementById("pfAvatar").innerHTML = `<img src="${esc(photoUrl(path))}" alt="">`; update();
   };
   form.onsubmit = async e => {
@@ -519,7 +520,7 @@ function renderProfile(){
     if (error) { m.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
     const { data: fresh } = await sb.from("portal_tutors").select("*").eq("user_id", S.user.id).single();
     S.tutor = fresh; renderProfile();
-    document.getElementById("pfMsg").innerHTML = `<p class="msg ok">${submit ? "Sent to Cami. You'll see her answer here." : "Draft saved."}</p>`;
+    document.getElementById("pfMsg").innerHTML = `<p class="msg ok">${submit ? "Sent for review. You'll see the answer here." : "Draft saved."}</p>`;
   };
 }
 
