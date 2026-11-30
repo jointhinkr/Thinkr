@@ -221,6 +221,7 @@ legend{font-weight:600;margin-bottom:6px;padding:0}
 .subjects{border-bottom:1px solid var(--rule);background:var(--paper)}
 .subjects .wrap{display:grid;gap:8px;padding-block:10px}
 .exp summary{cursor:pointer;font-size:.88rem;font-weight:600}
+.req{color:#c0392b;font-weight:700}
 .levels,.subrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .levels::-webkit-scrollbar,.subrow::-webkit-scrollbar{display:none}
 .levels button{font:inherit;font-size:.85rem;font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid var(--rule);background:none;color:var(--ink-2);cursor:pointer;white-space:nowrap}
@@ -784,8 +785,9 @@ footer a:hover{color:var(--ink)}
         <h3>About you</h3>
         <div class="two">
           <label>Full name<input name="name" autocomplete="name" required></label>
-          <label>Email<input name="email" type="email" autocomplete="email" required></label>
+          <label>Email <span class="req" aria-hidden="true">*</span><input name="email" type="email" autocomplete="email" required aria-required="true"></label>
         </div>
+        <p class="hint">Required. Once a family books you, we share your email with that family so the parents can contact you about sessions. It never appears on your public profile.</p>
         <div class="two">
           <label>I am a<select name="level" required><option value="">Choose one</option><option>High school student</option><option>College student</option><option>Graduate student</option></select></label>
           <label>School<input name="school" placeholder="Your current school"></label>
