@@ -220,6 +220,7 @@ legend{font-weight:600;margin-bottom:6px;padding:0}
 .tcard .hosting{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:.9rem}
 .subjects{border-bottom:1px solid var(--rule);background:var(--paper)}
 .subjects .wrap{display:grid;gap:8px;padding-block:10px}
+.exp summary{cursor:pointer;font-size:.88rem;font-weight:600}
 .levels,.subrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .levels::-webkit-scrollbar,.subrow::-webkit-scrollbar{display:none}
 .levels button{font:inherit;font-size:.85rem;font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid var(--rule);background:none;color:var(--ink-2);cursor:pointer;white-space:nowrap}
@@ -273,7 +274,7 @@ footer a:hover{color:var(--ink)}
       <div class="levels" role="tablist"><button type="button" role="tab" data-level="el" aria-selected="false">Elementary</button><button type="button" role="tab" data-level="ms" aria-selected="false">Middle school</button><button type="button" role="tab" data-level="hs" aria-selected="true">High school</button><button type="button" role="tab" data-level="co" aria-selected="false">College</button></div>
       <div class="subrow" data-level="el" hidden><a href="#book" data-subject="Reading" data-grade="Kindergarten to 5th grade">Reading</a><a href="#book" data-subject="Writing" data-grade="Kindergarten to 5th grade">Writing</a><a href="#book" data-subject="Math" data-grade="Kindergarten to 5th grade">Math</a><a href="#book" data-subject="Science" data-grade="Kindergarten to 5th grade">Science</a><a href="#book" data-subject="Spanish" data-grade="Kindergarten to 5th grade">Spanish</a></div>
       <div class="subrow" data-level="ms" hidden><a href="#book" data-subject="Pre-algebra" data-grade="6th to 8th grade">Pre-algebra</a><a href="#book" data-subject="Algebra 1" data-grade="6th to 8th grade">Algebra 1</a><a href="#book" data-subject="English" data-grade="6th to 8th grade">English</a><a href="#book" data-subject="Science" data-grade="6th to 8th grade">Science</a><a href="#book" data-subject="History" data-grade="6th to 8th grade">History</a><a href="#book" data-subject="Spanish" data-grade="6th to 8th grade">Spanish</a></div>
-      <div class="subrow" data-level="hs"><a href="#book" data-subject="Algebra 2" data-grade="">Algebra 2</a><a href="#book" data-subject="Geometry" data-grade="">Geometry</a><a href="#book" data-subject="Precalculus" data-grade="">Precalculus</a><a href="#book" data-subject="AP Calculus AB" data-grade="">AP Calculus AB</a><a href="#book" data-subject="AP Calculus BC" data-grade="">AP Calculus BC</a><a href="#book" data-subject="AP U.S. Government and Politics" data-grade="">AP U.S. Government and Politics</a><a href="#book" data-subject="AP U.S. History" data-grade="">AP U.S. History</a><a href="#book" data-subject="AP Biology" data-grade="">AP Biology</a><a href="#book" data-subject="AP English Language" data-grade="">AP English Language</a><a href="#book" data-subject="Chemistry" data-grade="">Chemistry</a><a href="#book" data-subject="Physics" data-grade="">Physics</a><a href="#book" data-subject="SAT and ACT prep" data-grade="">SAT and ACT prep</a></div>
+      <div class="subrow" data-level="hs"><a href="#book" data-subject="Algebra 2" data-grade="">Algebra 2</a><a href="#book" data-subject="Geometry" data-grade="">Geometry</a><a href="#book" data-subject="Precalculus" data-grade="">Precalculus</a><a href="#book" data-subject="AP Calculus AB" data-grade="">AP Calculus AB</a><a href="#book" data-subject="AP Calculus BC" data-grade="">AP Calculus BC</a><a href="#book" data-subject="AP U.S. Government and Politics" data-grade="">AP U.S. Government and Politics</a><a href="#book" data-subject="AP U.S. History" data-grade="">AP U.S. History</a><a href="#book" data-subject="AP Biology" data-grade="">AP Biology</a><a href="#book" data-subject="AP English Language" data-grade="">AP English Language</a><a href="#book" data-subject="Chemistry" data-grade="">Chemistry</a><a href="#book" data-subject="Physics" data-grade="">Physics</a><a href="#book" data-subject="SAT" data-grade="">SAT</a><a href="#book" data-subject="ACT" data-grade="">ACT</a><a href="#book" data-subject="PSAT/NMSQT" data-grade="">PSAT/NMSQT</a></div>
       <div class="subrow" data-level="co" hidden><a href="#book" data-subject="Calculus" data-grade="College">Calculus</a><a href="#book" data-subject="Statistics" data-grade="College">Statistics</a><a href="#book" data-subject="Writing" data-grade="College">Writing</a><a href="#book" data-subject="Economics" data-grade="College">Economics</a><a href="#book" data-subject="Chemistry" data-grade="College">Chemistry</a></div>
 </div></nav>
 
@@ -326,7 +327,7 @@ footer a:hover{color:var(--ink)}
     </div>
     <div class="grid3">
       <div class="point"><span class="tag">Same course</span><h3>Matched to your child's course</h3><p>Tutors are matched to the exact class your child is taking, including AP, IB, SAT prep, honors and standard courses, so they know the material and how it is taught.</p></div>
-      <div class="point"><span class="tag">Verified grades</span><h3>Proof of how they did</h3><p>Each tutor's profile shows the grade or exam score they earned in the course. We review a transcript or score report before a tutor can teach that subject.</p></div>
+      <div class="point"><span class="tag">Verified grades</span><h3>Proof of how they did</h3><p>Each tutor's profile shows the grade or exam score they earned in the course. SAT tutors scored 1450 or higher, and ACT tutors 32 or higher. We review a transcript or score report before a tutor can teach that subject.</p></div>
       <div class="point"><span class="tag">Recent experience</span><h3>They remember what was difficult</h3><p>Because they took the course recently, they know which topics students usually struggle with and how to explain them clearly.</p></div>
     </div>
   </div></section>
@@ -417,6 +418,30 @@ footer a:hover{color:var(--ink)}
       <li><div><h3>Pay before each session</h3><p>We email you a secure payment link for each session. Once it is paid, you receive the Zoom link for the session.</p></div></li>
       <li><div><h3>Meet on Zoom</h3><p>Sessions take place on Zoom and are recorded with your consent. Use them for homework help, reviewing for a test or quiz, or going over a graded test. We send you the recording afterward. Book again with the same tutor or ask us for someone new. To review a whole unit with other students, you can also sign up for a <a href="#classes">class</a>.</p></div></li>
     </ol>
+    <div class="head" style="margin-top:48px">
+      <p class="eyebrow">Between sessions</p>
+      <h2>Homework accountability, every week.</h2>
+      <p class="lede">An hour a week only helps if the work gets done in between. Every one-on-one tutor follows the same routine.</p>
+    </div>
+    <div class="safe">
+      <div><h3>A goal for the week</h3><p>Each session ends with one to three specific goals the student agrees to before the next session, such as finishing a problem set or redoing the questions they missed.</p></div>
+      <div><h3>A check-in between sessions</h3><p>Midway between sessions, the tutor sends a short check-in by email, with a parent copied, to see how the goals are going and help if the student is stuck.</p></div>
+      <div><h3>A progress note for parents</h3><p>After every session, you get a short note from the tutor: what they worked on, how last week's goals went and the goals for this week.</p></div>
+      <div><h3>The next session starts with the goals</h3><p>Every session opens by going over the goals from the week before, so unfinished work gets noticed and finished.</p></div>
+    </div>
+    <div class="head" style="margin-top:48px">
+      <p class="eyebrow">SAT and ACT prep</p>
+      <h2>What actually works for the SAT and ACT.</h2>
+      <p class="lede">SAT tutors scored 1450 or higher and ACT tutors scored 32 or higher, checked against their College Board or ACT account. Most score gains come from a few habits done consistently, and these are the ones our tutors use.</p>
+    </div>
+    <ol class="steps">
+      <li><div><h3>Take full-length tests under real conditions</h3><p>For the SAT, take the free practice tests in Bluebook, the College Board app used for the digital SAT, timed and in one sitting, on the device your child will test on. For the ACT, use ACT's own official practice tests. Save a few tests for the last weeks before the exam.</p></div></li>
+      <li><div><h3>Keep a mistake log</h3><p>For every question missed, write down why: didn't know the content, misread the question or ran out of time. A few days later, redo it without looking at the answer.</p></div></li>
+      <li><div><h3>Drill the weakest skills</h3><p>The College Board's Student Question Bank lets students filter official questions by skill and difficulty, so practice goes where the points are.</p></div></li>
+      <li><div><h3>Learn the skill first, then practice it</h3><p>Khan Academy's free Official SAT Prep has lessons and videos for skills your child hasn't covered in class yet.</p></div></li>
+      <li><div><h3>Add more questions when official ones run out</h3><p>UWorld, a paid question bank for both tests, explains each answer in detail and is useful for extra practice once your child has worked through the official material.</p></div></li>
+    </ol>
+    <p class="hint" style="margin-top:20px">Thinkr is independent and is not affiliated with or endorsed by College Board, ACT, Khan Academy or UWorld.</p>
     <div class="row" style="margin-top:36px"><a class="btn primary" href="#book">Book a free 10-minute call</a></div>
   </div></section>
 </div>
@@ -444,7 +469,7 @@ footer a:hover{color:var(--ink)}
     </div>
     <ol class="steps">
       <li><div><h3>Apply online</h3><p>Tell us which courses you want to teach, the grades you earned, two references and when you are available. Upload a report card or score report if you have one. It takes about ten minutes.</p></div></li>
-      <li><div><h3>Grade check and references</h3><p>You need an A or B in the class, or a passing AP or IB score, for every course you teach. We compare the grades you list with your uploaded report card or score report, and we contact both of your references.</p></div></li>
+      <li><div><h3>Grade check and references</h3><p>You need an A or B in the class, or a passing AP or IB score, for every course you teach. To tutor the SAT, you need a 1450 or higher, and to tutor the ACT, a 32 or higher. We compare the grades you list with your uploaded report card or score report, and we contact both of your references.</p></div></li>
       <li><div><h3>Video interview, ID and grade check, demo lesson</h3><p>You meet with us on Zoom. You show a government photo ID or school ID on camera so we can confirm who you are, and you open your school portal or College Board account on screen so we can match your grades to the original. We do not copy or keep either. Then you explain one concept as if you were teaching a student.</p></div></li>
       <li><div><h3>Safety screening</h3><p>We search the public sex offender registry for every tutor. Tutors 18 or older also agree to a criminal background check before meeting any student.</p></div></li>
       <li><div><h3>Sign the tutor agreement</h3><p>You review and sign the tutor agreement, the session rules and consent to recording. If you are under 18, a parent or guardian signs with you. Then your profile goes up on the tutors page.</p></div></li>
@@ -484,6 +509,7 @@ footer a:hover{color:var(--ink)}
       <div><h3>Automated monitoring</h3><p>Software reviews sessions and flags concerns, such as sharing personal contact information or attempts to move the conversation to another app.</p></div>
       <div><h3>Moderators review sessions</h3><p>Trained moderators join a random selection of sessions and review anything that has been flagged.</p></div>
       <div><h3>Sessions only on Thinkr's Zoom links</h3><p>Tutors meet students only on the Zoom links Thinkr sends, and payments go through Thinkr. Tutors may not ask for phone numbers or social media accounts.</p></div>
+      <div><h3>Weekly goals and progress notes</h3><p>Each session ends with goals for the week. The tutor checks in by email between sessions, with you copied, and sends you a short progress note after every session.</p></div>
       <div><h3>Verified grades</h3><p>Tutors can only teach courses they have shown proof for. We review transcripts and score reports before a tutor's profile is published.</p></div>
     </div>
     <div class="row" style="margin-top:40px"><a class="btn primary" href="#book">Book a free 10-minute call</a></div>
@@ -784,7 +810,7 @@ footer a:hover{color:var(--ink)}
 
       <div class="formpart">
         <h3>What you would teach</h3>
-        <label>Courses you want to tutor, with the grade or score you earned<textarea name="courses" required placeholder="AP Calculus BC, 5 on the exam (May 2026)&#10;AP Government, A in the class (2025-26)"></textarea></label>
+        <label>Courses you want to tutor, with the grade or score you earned<textarea name="courses" required placeholder="AP Calculus BC, 5 on the exam (May 2026)&#10;AP Government, A in the class (2025-26)&#10;SAT, 1510 (March 2026)"></textarea></label>
         <label>Report card, transcript or score report (optional now, needed before approval)<input type="file" name="grades_file" id="ap-file" accept=".pdf,.png,.jpg,.jpeg,.heic"></label>
         <p class="hint">PDF or photo, up to 5 MB. Cover or remove any student ID number before uploading.</p>
         <div class="two">
@@ -812,6 +838,7 @@ footer a:hover{color:var(--ink)}
           <label>One line about you<input name="profile_headline" placeholder="Senior who loves making calculus click" maxlength="70" required></label>
         </div>
         <label>Short bio for parents and students<textarea name="profile_bio" maxlength="600" required placeholder="What you like about the subjects you teach, how you explain things, and what a first session with you looks like. Three to five sentences."></textarea></label>
+        <label>Tutoring experience (optional)<textarea name="profile_experience" maxlength="400" placeholder="Past tutoring, mentoring or teaching. For example: tutored 6th grade math through my school's peer tutoring program for a year."></textarea></label>
         <label>Profile photo (optional)<input type="file" name="profile_photo" accept=".png,.jpg,.jpeg,.heic"></label>
         <p class="hint">A clear, friendly photo of your face, up to 2 MB. No school logos or uniforms with your school's name. You can also add a photo later.</p>
       </div>
@@ -840,6 +867,7 @@ footer a:hover{color:var(--ink)}
         <h3>Confirm</h3>
         <label class="check"><input type="checkbox" name="recording" value="yes" required> <span>I understand that every Thinkr session is recorded and that parents and Thinkr can watch the recordings.</span></label>
         <label class="check"><input type="checkbox" name="safety_rules" value="yes" required> <span>I will meet students only on the Zoom links Thinkr sends, and I will not contact students by phone, text or social media.</span></label>
+        <label class="check"><input type="checkbox" name="accountability" value="yes" required> <span>After each one-on-one session, I will set weekly goals with the student, send a midweek check-in by email with a parent copied, and send parents a short progress note.</span></label>
         <label class="check"><input type="checkbox" name="grades_true" value="yes" required> <span>The information in this application is accurate, including every grade and score I listed, and I will show the originals on the video call.</span></label>
         <label class="check"><input type="checkbox" name="screening" value="yes" required> <span>I agree to show a photo ID on a video call, to a search of the public sex offender registry, and, if I am 18 or older, to a criminal background check.</span></label>
         <label class="check"><input type="checkbox" name="guardian_aware" value="yes" id="ap-gaware"> <span>If I am under 18, my parent or guardian knows I am applying.</span></label>
@@ -889,7 +917,7 @@ footer a:hover{color:var(--ink)}
   var CALENDLY_URL="";
   // TUTORS: one entry per tutor, only after they (and a parent, if under 18) say yes to being listed
   // Entry fields: i initial, n name (first name + last initial), y year, h one line, b bio, p photo file (optional),
-  // c classes approved to teach [course, grade], l languages, s sessions or classes they are hosting (optional)
+  // c classes approved to teach [course, grade], l languages, s sessions or classes they are hosting (optional), e tutoring experience (optional)
   // {i:"S",n:"Sofia R.",y:"High school senior",h:"Makes calculus click",b:"Bio from her application.",p:"tutors/sofia.jpg",c:[["AP Calculus BC","5"]],l:["English","Español"],s:["AP Calc BC review class, Saturday Dec 6"]}
   var TUTORS=[];
   (function(){
@@ -898,7 +926,7 @@ footer a:hover{color:var(--ink)}
     var html=TUTORS.map(function(t){
       return '<article class="tcard"><div class="top"><span>Tutor</span>'+(t.ph?'<span class="placeholder">Placeholder</span>':'<span class="verified">✓ Grades verified</span>')+'</div><div class="body">'+
         '<div class="who"><div class="avatar">'+(t.p?'<img src="'+esc(t.p)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">':esc(t.i))+'</div><div><strong>'+esc(t.n)+'</strong><small>'+esc(t.y)+'</small></div></div>'+
-        (t.h?'<p style="margin:0;font-weight:600">'+esc(t.h)+'</p>':'')+(t.b?'<p class="hint" style="margin:0">'+esc(t.b)+'</p>':'')+
+        (t.h?'<p style="margin:0;font-weight:600">'+esc(t.h)+'</p>':'')+(t.b?'<p class="hint" style="margin:0">'+esc(t.b)+'</p>':'')+(t.e?'<details class="exp"><summary>Experience</summary><p class="hint" style="margin:6px 0 0">'+esc(t.e)+'</p></details>':'')+
         '<div><p class="label">Approved to teach</p><dl class="ledger">'+t.c.map(function(c){return '<div><dt>'+esc(c[0])+'</dt><dd>'+esc(c[1])+'</dd></div>'}).join("")+'</dl></div>'+
         (t.s&&t.s.length?'<div><p class="label">Hosting</p><ul class="hosting">'+t.s.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':'')+
         '<div class="chips">'+t.l.map(function(x){return '<span class="lang">'+esc(x)+'</span>'}).join("")+'</div></div></article>';
@@ -1017,7 +1045,7 @@ footer a:hover{color:var(--ink)}
     var sub=a.dataset.subject,g=a.dataset.grade;
     $("bk-course").value=sub;
     if(g)$("bk-grade").value=g;
-    $("bk-cur").value=/^AP /.test(sub)?"AP":/SAT/.test(sub)?"SAT or ACT prep":g==="College"?"College course":"Not sure";
+    $("bk-cur").value=/^AP /.test(sub)?"AP":/SAT|ACT/.test(sub)?"SAT or ACT prep":g==="College"?"College course":"Not sure";
     if(location.hash==="#book"){var el=$("book");if(el)el.scrollIntoView()}
   })});
   wire("bookform","bookdone",function(){
