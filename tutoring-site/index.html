@@ -211,6 +211,10 @@ legend{font-weight:600;margin-bottom:6px;padding:0}
 .pricelist{margin:0;padding:0;list-style:none;display:grid;gap:0}
 .pricelist li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--rule)}
 .pricelist li span:last-child{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.paylist{margin:0;padding:0;list-style:none;display:grid}
+.paylist li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px;padding:14px 0;border-top:1px solid var(--rule)}
+.paylist li > span{min-width:0}
+.paylist .amtsm{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto}
 .done{border:2px solid var(--pen);border-radius:var(--r);padding:22px;display:grid;gap:8px;max-width:640px}
 
 /* tutors + booking */
@@ -421,7 +425,7 @@ footer a:hover{color:var(--ink)}
       <li><div><h3>Get to know each other</h3><p>On the call we talk with your child, with you there or on their own, whichever you prefer. We ask about the course, what feels hard right now, any upcoming tests and how they like to learn. The free call is not recorded.</p></div></li>
       <li><div><h3>Choose a tutor and set the schedule</h3><p>Before the call ends, we suggest a tutor and set up the first sessions at times that work for your family.</p></div></li>
       <li><div><h3>Your tutor gets the notes</h3><p>We share the notes from the call with your child's tutor, so the first session starts with what your child actually needs.</p></div></li>
-      <li><div><h3>Pay before each session</h3><p>We email you a secure payment link for each session. Once it is paid, you receive the Google Meet link for the session.</p></div></li>
+      <li><div><h3>Pay before each session</h3><p>Once we confirm your tutor and time, you pay for the session on our <a href="#pay">payment page</a> or with the link we email you. Once it is paid, you receive the Google Meet link for the session.</p></div></li>
       <li><div><h3>Sessions on Google Meet</h3><p>Sessions take place on Google Meet and are recorded with your consent. Use them for homework help, reviewing for a test or quiz, or going over a graded test. We send you the recording afterward. Book again with the same tutor or ask us for someone new. To review a whole unit with other students, you can also sign up for a <a href="#classes">class</a>.</p></div></li>
     </ol>
     <div class="head" style="margin-top:48px">
@@ -549,7 +553,19 @@ footer a:hover{color:var(--ink)}
     </div>
     <div class="grid2" style="margin-top:40px">
       <div class="point"><span class="tag">Free</span><h3>The first call is free</h3><p>We recommend a free 10-minute call to get to know the student and choose a tutor. There is no charge and no commitment. If you already know what you need, you can skip it and book a tutor directly.</p></div>
-      <div class="point"><span class="tag">Paying for sessions</span><h3>Pay per session, by secure link</h3><ol class="paysteps"><li>Payment is due before each session. We email you a secure payment link for each session you schedule.</li><li>You pay by card on a secure payment page. Thinkr never sees or stores your card number.</li><li>Once it is paid, we send the Google Meet link for the session.</li><li>Need to cancel? Just let us know at least 24 hours before the session and we will refund it or move it to another time. Sessions cancelled with less than 24 hours' notice cannot be refunded.</li><li>Questions or a problem with a session? Email <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a> or <a href="#help">tell us here</a>.</li><li>Tipping is optional. If your child had a great session, you can add a tip for the tutor afterward, and all of it goes to the tutor.</li></ol></div>
+      <div class="point"><span class="tag">Paying for sessions</span><h3>Pay per session, by secure link</h3><ol class="paysteps"><li>Payment is due before each session. Once we confirm your tutor and session time, pay with the matching button under <a href="#pay">Pay for a session</a>, or use the link we email you.</li><li>You pay by card on a secure payment page. Thinkr never sees or stores your card number.</li><li>Once it is paid, we send the Google Meet link for the session.</li><li>Need to cancel? Just let us know at least 24 hours before the session and we will refund it or move it to another time. Sessions cancelled with less than 24 hours' notice cannot be refunded.</li><li>Questions or a problem with a session? Email <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a> or <a href="#help">tell us here</a>.</li><li>Tipping is optional. If your child had a great session, you can add a tip for the tutor afterward, and all of it goes to the tutor.</li></ol></div>
+    </div>
+    <div id="pay" style="margin-top:40px;border:1px solid var(--rule);border-radius:var(--r);padding:28px;display:grid;gap:16px">
+      <div><p class="eyebrow">Pay for a session</p><h2 style="margin:6px 0 0">Pay after we confirm your session</h2></div>
+      <p class="note" style="margin:0">Please pay only once we have confirmed your tutor and session time by email. Choose the type of session we confirmed. For a session longer than one hour, change the number of hours at checkout. For a group or class, pay once for each student.</p>
+      <ul class="paylist">
+        <li><span>High school tutor, one-on-one</span><span class="amtsm">$50 / hour</span><a class="btn" href="https://buy.stripe.com/28EdR93fLcxGb6Y49T2cg01" target="_blank" rel="noopener">Pay</a></li>
+        <li><span>College tutor, one-on-one</span><span class="amtsm">$65 / hour</span><a class="btn" href="https://buy.stripe.com/cNi4gzg2x0OYa2Uayh2cg02" target="_blank" rel="noopener">Pay</a></li>
+        <li><span>Graduate tutor, one-on-one</span><span class="amtsm">$75 / hour</span><a class="btn" href="https://buy.stripe.com/bJe28rg2xdBK5MEdKt2cg03" target="_blank" rel="noopener">Pay</a></li>
+        <li><span>Small group, per student</span><span class="amtsm">$30 / hour</span><a class="btn" href="https://buy.stripe.com/aFa28r6rX0OY7UMeOx2cg04" target="_blank" rel="noopener">Pay</a></li>
+        <li><span>Class, per student</span><span class="amtsm">$30 / hour</span><a class="btn" href="https://buy.stripe.com/3cI5kDeYt69ia2U5dX2cg05" target="_blank" rel="noopener">Pay</a></li>
+      </ul>
+      <p class="hint">Payments go through Stripe, a secure payment company. Thinkr never sees your card number. After you pay, we email you the Google Meet link for the session.</p>
     </div>
     <p class="note" style="margin-top:28px">Every tutoring session is recorded with your consent. Tutors are paid for every session, and Thinkr keeps a share to run the platform. Interested in the monthly membership? Learn about the <a href="#study">Study Network</a>.</p>
   </div></section>
@@ -946,7 +962,7 @@ footer a:hover{color:var(--ink)}
 
 <footer><div class="wrap">
   <div><strong style="color:var(--ink)">thinkr<span style="color:var(--pen)">✦</span></strong> Online tutoring from high school and college students. Based in Miami.</div>
-  <nav aria-label="Footer"><a href="#how">How it works</a><a href="#classes">Classes</a><a href="#tutors">Become a tutor</a><a href="#parents">Safety</a><a href="#pricing">Pricing</a><a href="#study">Study Network</a><a href="#find">Find a tutor</a><a href="#meet" class="tutornav" hidden>Get to know your tutors</a><a href="#book">Book a free call</a><a href="#about">About and contact</a><a href="/portal/">Tutor login</a></nav>
+  <nav aria-label="Footer"><a href="#how">How it works</a><a href="#classes">Classes</a><a href="#tutors">Become a tutor</a><a href="#parents">Safety</a><a href="#pricing">Pricing</a><a href="#study">Study Network</a><a href="#find">Find a tutor</a><a href="#meet" class="tutornav" hidden>Get to know your tutors</a><a href="#book">Book a free call</a><a href="#about">About and contact</a><a href="/portal/">Tutor login</a><a href="/terms/">Terms and privacy</a></nav>
   <div><a href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener">Instagram @jointhinkr</a> · <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a></div>
 </div></footer>
 
@@ -959,6 +975,7 @@ footer a:hover{color:var(--ink)}
     if(h==="request"||h==="book"){anchor="book";h="find"}
     if(h==="meet"){anchor="meet";h="find"}
     if(h==="help"||h==="contact"){h="about"}
+    if(h==="pay"){h="pricing"}
     if(views.indexOf(h)<0) h="home";
     document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.dataset.view===h)});
     document.querySelectorAll("nav.links a").forEach(function(a){
@@ -967,12 +984,13 @@ footer a:hover{color:var(--ink)}
   }
   window.addEventListener("hashchange",function(){
     show();
-    if(location.hash==="#request"||location.hash==="#book"||location.hash==="#meet"||location.hash==="#help"){var el=document.getElementById({"#meet":"meet","#help":"concernform"}[location.hash]||"book");if(el)el.scrollIntoView();}
+    if(location.hash==="#request"||location.hash==="#book"||location.hash==="#meet"||location.hash==="#help"||location.hash==="#pay"){var el=document.getElementById({"#meet":"meet","#help":"concernform","#pay":"pay"}[location.hash]||"book");if(el)el.scrollIntoView();}
     else window.scrollTo(0,0);
   });
   show();
   if(location.hash==="#book"||location.hash==="#request"){var b0=document.getElementById("book");if(b0)b0.scrollIntoView();}
   if(location.hash==="#help"){var c0=document.getElementById("concernform");if(c0)c0.scrollIntoView();}
+  if(location.hash==="#pay"){var p0=document.getElementById("pay");if(p0)p0.scrollIntoView();}
 
   // ---- Settings Cami fills in before publishing ----
   // CALENDLY_URL: the link to the free 10-minute call in Calendly, e.g. "https://calendly.com/your-name/free-call"
