@@ -21,7 +21,7 @@ function textBody(first) {
     "",
     "You will hear back from us by email within 3 to 5 business days. If you have not heard from us by then, email us at jointhinkr@gmail.com.",
     "",
-    "If your application looks like a good fit, we will invite you to a short video interview on Google Meet. It takes 5 to 10 minutes.",
+    "The next step is a short video interview with us on Google Meet. Book your 5 to 10 minute interview at a time that works for you: https://calendly.com/jointhinkr/thinkr-tutor-interview",
     "",
     "If you have a question or concern in the meantime, just reply to this email or write to jointhinkr@gmail.com. You can also follow us on Instagram at @jointhinkr (https://www.instagram.com/jointhinkr/).",
     "",
@@ -36,7 +36,7 @@ function htmlBody(first) {
 <p>${first ? `Hi ${first},` : "Hi,"}</p>
 <p>Thank you for applying to tutor with Thinkr. We received your application and we read every one.</p>
 <p>You will hear back from us by email within 3 to 5 business days. If you have not heard from us by then, email us at <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>.</p>
-<p>If your application looks like a good fit, we will invite you to a short video interview on Google Meet. It takes 5 to 10 minutes.</p>
+<p>The next step is a short video interview with us on Google Meet. <a href="https://calendly.com/jointhinkr/thinkr-tutor-interview">Book your 5 to 10 minute interview</a> at a time that works for you.</p>
 <p>If you have a question or concern in the meantime, just reply to this email or write to <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>. You can also follow us on Instagram at <a href="https://www.instagram.com/jointhinkr/">@jointhinkr</a>.</p>
 <p>Thank you,<br>The Thinkr team<br><a href="https://thinkr.social">thinkr.social</a></p>
 </div>`;
@@ -86,7 +86,7 @@ function guardianText(gFirst, child, data) {
     "",
     "What happens next",
     "- We review the application within 3 to 5 business days.",
-    "- If it looks like a good fit, we set up a short video interview on Google Meet. It takes 5 to 10 minutes.",
+    "- Your teen books a short video interview with us on Google Meet. It takes 5 to 10 minutes.",
     `- Before the interview, please fill out this short parent consent form. Nothing moves forward for ${c2} without it: ${consentLink(data)}`,
     `- If ${c2} is accepted, you sign the tutor agreement together.`,
     "",
@@ -115,7 +115,7 @@ function guardianHtml(gFirst, child, data) {
 <h2 ${h}>What happens next</h2>
 <ul>
 <li>We review the application within 3 to 5 business days.</li>
-<li>If it looks like a good fit, we set up a short video interview on Google Meet. It takes 5 to 10 minutes.</li>
+<li>Your teen books a short video interview with us on Google Meet. It takes 5 to 10 minutes.</li>
 <li>Before the interview, please fill out this <a href="${esc(consentLink(data))}">short parent consent form</a>. Nothing moves forward for ${c2} without it.</li>
 <li>If ${c2} is accepted, you sign the tutor agreement together.</li>
 </ul>
