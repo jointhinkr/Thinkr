@@ -139,9 +139,38 @@ async function send(key, to, subject, text, html, label) {
   }
 }
 
+// Family booking requests also go on the tutor portal's session board.
+// The board shows tutors the course, grade and times only. Contact details stay
+// private until Thinkr confirms a match. Uses the public (anon) key, which can only
+// call portal_submit_request; it cannot read anything back.
+const SUPABASE_URL = "https://annjjvxxpfkxqzznwlcv.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFubmpqdnh4cGZreHF6em53bGN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwNDU1NzMsImV4cCI6MjA5NjYyMTU3M30.UZ_K_WFRf5ceplC1k6CqDJiY2zFpxVwKMbi9G2cTDAM";
+const BOARD_FIELDS = ["request_type", "tutor_type", "student_grade", "course", "curriculum", "needs", "language",
+  "availability", "preferred_time", "last_minute", "parent_name", "email", "student_first_name", "call_with"];
+
+async function addToBoard(data) {
+  const p = {};
+  for (const k of BOARD_FIELDS) if (data[k] != null && String(data[k]).trim() !== "") p[k] = String(data[k]).trim();
+  if (!p.course) return;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/portal_submit_request`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ p }),
+    });
+    if (!res.ok) console.log("Session board: request not added. Status:", res.status);
+  } catch (err) {
+    console.log("Session board: request not added:", err && err.message);
+  }
+}
+
 exports.handler = async (event) => {
   try {
     const payload = JSON.parse(event.body || "{}").payload || {};
+    if (payload.form_name === "diagnostic-call") {
+      await addToBoard(payload.data || {});
+      return { statusCode: 200 };
+    }
     if (payload.form_name !== "tutor-application") return { statusCode: 200 };
 
     const data = payload.data || {};

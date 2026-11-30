@@ -144,6 +144,37 @@ table.list th{font:500 .75rem var(--font-mono);text-transform:uppercase;letter-s
 .diff dt{color:var(--ink-2);font-family:var(--font-mono);font-size:.8rem}
 .diff dd{margin:0;white-space:pre-wrap}
 .code{font:500 1.05rem var(--font-mono);background:var(--paper-2);padding:10px 14px;border-radius:10px;user-select:all;word-break:break-all}
+/* session board */
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:14px}
+.wk .day{border:1px solid var(--rule);border-radius:12px;padding:10px;min-height:140px;display:grid;align-content:start;gap:6px;background:var(--paper)}
+.wk .day.today{border-color:var(--pen)}
+.wk .dh{font:500 .75rem var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);display:flex;justify-content:space-between}
+.wk .dh b{font:800 1.05rem var(--font-display);color:var(--ink);letter-spacing:0;text-transform:none}
+.slot{display:block;width:100%;text-align:left;font:500 .8rem var(--font-body);line-height:1.3;border-radius:8px;padding:6px 8px;border:1px solid var(--rule);background:var(--paper-2);color:var(--ink);cursor:pointer}
+.slot small{display:block;color:var(--ink-2);font-size:.74rem}
+.slot.mine{background:var(--pen);border-color:var(--pen);color:var(--pen-ink)}
+.slot.mine small{color:inherit;opacity:.85}
+.slot.wait{background:color-mix(in srgb,var(--hl) 45%,transparent);border-color:transparent;color:var(--hl-ink)}
+.slot.wait small{color:inherit}
+.wk .none{font-size:.78rem;color:var(--ink-2)}
+@media (max-width:820px){.wk{grid-template-columns:1fr}.wk .day{min-height:0}}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.85rem;color:var(--ink-2);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px;border:1px solid var(--rule);background:var(--paper-2)}
+.legend i.mine{background:var(--pen);border-color:var(--pen)}
+.legend i.wait{background:color-mix(in srgb,var(--hl) 45%,transparent);border-color:transparent}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:26px 0 14px}
+.filters label{font-size:.85rem}
+.filters select{width:auto;padding:7px 10px}
+.reqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.req{border:1px solid var(--rule);border-radius:var(--r);padding:18px;display:grid;gap:10px;align-content:start;background:var(--paper);scroll-margin-top:100px}
+.req.flash{outline:3px solid var(--pen);outline-offset:2px}
+.req h3{margin:0;font-size:1.15rem}
+.req dl{margin:0;display:grid;gap:4px;font-size:.92rem}
+.req dl div{display:grid;grid-template-columns:92px 1fr;gap:8px}
+.req dt{color:var(--ink-2);font:500 .74rem var(--font-mono);text-transform:uppercase;letter-spacing:.05em;padding-top:3px}
+.req dd{margin:0}
+.req textarea{min-height:70px;font-size:.95rem}
+.lock{display:grid;gap:14px;max-width:640px}
 footer{border-top:1px solid var(--rule);padding-block:24px;font-size:.9rem;color:var(--ink-2)}
 </style>
 </head>
@@ -184,7 +215,7 @@ if (URL_HASH.has("error") || URL_HASH.has("error_code")) history.replaceState(nu
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true, autoRefreshToken:true}});
 const app = document.getElementById("app");
 const tabsEl = document.getElementById("tabs");
-const S = {user:null, tutor:null, admin:false, content:[], progress:new Set(), tab:"home", page:{}};
+const S = {user:null, tutor:null, admin:false, ready:false, content:[], progress:new Set(), tab:"home", page:{}, week:0, filter:{level:"", fit:false}};
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const h = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content; };
@@ -267,9 +298,10 @@ async function loadMe(){
   ]);
   S.content = c.data || [];
   S.progress = new Set((p.data || []).map(r => r.slug));
+  await checkReady();
   buildTabs();
   const startTab = location.hash.replace("#","");
-  go(startTab && !startTab.includes("=") ? startTab : "home");
+  go(startTab && !startTab.includes("=") ? startTab : (S.ready ? "board" : "home"));
 }
 
 function showNewPassword(){
@@ -300,7 +332,7 @@ function showNewPassword(){
 
 /* ---------------- shell ---------------- */
 function buildTabs(){
-  const tabs = [["home","Home"]];
+  const tabs = [["home","Home"], ["board","Session board"]];
   if (S.tutor) tabs.push(["profile","My profile"]);
   tabs.push(["guide","Guide"],["guidelines","Guidelines"],["training","Training"],["templates","Templates"]);
   if (S.admin) tabs.push(["admin","Admin"]);
@@ -317,7 +349,7 @@ function go(tab){
   history.replaceState(null, "", "#" + tab);
   tabsEl.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === t ? "page" : "false"));
   window.scrollTo(0,0);
-  ({home:renderHome, profile:renderProfile, guide:renderReading, guidelines:renderReading, training:renderReading,
+  ({home:renderHome, board:renderBoard, profile:renderProfile, guide:renderReading, guidelines:renderReading, training:renderReading,
     templates:renderTemplates, admin:renderAdmin}[t] || renderHome)();
 }
 window.addEventListener("hashchange", () => { if (S.user && S.content.length) { const t = location.hash.slice(1); if (t && t !== S.tab + (S.page[S.tab] ? "/" + S.page[S.tab] : "")) go(t); } });
@@ -325,6 +357,7 @@ window.addEventListener("hashchange", () => { if (S.user && S.content.length) { 
 /* ---------------- home ---------------- */
 function renderHome(){
   const t = S.tutor;
+  if (t && !S.ready && !readyGaps().length) checkReady().then(() => { if (S.ready && S.tab === "home") { renderHome(); } });
   const training = S.content.filter(c => c.section === "training");
   const done = training.filter(c => S.progress.has(c.slug)).length;
   const readGuidelines = S.content.filter(c => c.section === "guidelines").every(c => S.progress.has(c.slug));
@@ -340,7 +373,8 @@ function renderHome(){
   app.innerHTML = `
     <p class="eyebrow">Tutor portal</p>
     <h1>Hi${t ? ", " + esc(t.first_name) : ""}.</h1>
-    <p class="lead">${t ? "Here's what's left before you're matched with students." : "You're signed in as an admin. The Admin tab is where you add tutors and review profiles."}</p>
+    <p class="lead">${t ? (S.ready ? "Your checklist is done. Pick students on the session board." : "Here's what's left before you can pick students on the session board.") : "You're signed in as an admin. The Admin tab is where you add tutors, review profiles and confirm matches."}</p>
+    ${t && S.ready ? `<div class="card soft row" style="justify-content:space-between;margin-bottom:22px"><span><strong>Your session board is open.</strong> <span class="muted">Families looking for a tutor, by subject and time.</span></span><button class="btn primary small" data-go="board">Open the board</button></div>` : ""}
     ${t ? `<div class="grid2" style="align-items:start">
       <ol class="steps">${steps.map(s => `<li class="${s.done ? "done" : ""}"><span class="dot">${s.done ? "✓" : ""}</span>
         <div class="grow"><strong>${s.title}</strong><br><span class="muted" style="font-size:.92rem">${esc(s.sub)}</span></div>
@@ -537,6 +571,206 @@ function renderProfile(){
   };
 }
 
+/* ---------------- session board ---------------- */
+async function checkReady(){
+  S.ready = false;
+  if (!S.tutor) return;
+  const { data, error } = await sb.rpc("portal_board_ready");
+  S.ready = !error && data === true;
+}
+function readyGaps(){
+  const t = S.tutor; if (!t) return [];
+  const gaps = [];
+  if (!t.published) gaps.push(t.draft_status === "submitted" ? "Your profile is with the Thinkr team for review. The board opens once it's approved." : "Finish your profile and send it for review. The board opens once it's approved.");
+  if (!S.content.filter(c => c.section === "guidelines").every(c => S.progress.has(c.slug))) gaps.push("Read the guidelines.");
+  if (!t.agreement_signed_at) gaps.push("Confirm you'll follow the guidelines.");
+  const tr = S.content.filter(c => c.section === "training"), d = tr.filter(c => S.progress.has(c.slug)).length;
+  if (d < tr.length) gaps.push(`Finish training (${d} of ${tr.length} modules).`);
+  return gaps;
+}
+const LEVELS = [["","All grades"],["elem","Elementary"],["middle","Middle school"],["hs","High school"],["college","College"]];
+function levelOf(g){ g = String(g || "");
+  if (/kindergarten|5th/i.test(g)) return "elem"; if (/\b(6th|7th|8th)\b/i.test(g)) return "middle";
+  if (/\b(9th|10th|11th|12th)\b/i.test(g)) return "hs"; if (/college/i.test(g)) return "college"; return ""; }
+const STOPWORDS = new Set("honors class course grade with and the prep help intro introduction advanced level".split(" "));
+const toks = s => String(s || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(w => w.length > 2 && !STOPWORDS.has(w));
+function fitsMe(r){ const mine = new Set((S.tutor?.classes || []).flatMap(c => toks(c.course))); return toks(r.course).some(w => mine.has(w)); }
+function askedFor(tt){ tt = String(tt || "").replace(/\s*\(.*?\)\s*/g, " ").trim(); return !tt || /not sure/i.test(tt) ? "" : tt; }
+function daysFor(r){
+  const a = String(r.availability || ""), out = [], wd = [];
+  if (/afternoon/i.test(a)) wd.push("afternoons"); if (/evening/i.test(a)) wd.push("evenings");
+  if (wd.length) for (let i = 0; i < 5; i++) out.push([i, wd.join(" or ")]);
+  if (/saturday/i.test(a)) out.push([5, "any time"]);
+  if (/sunday/i.test(a)) out.push([6, "any time"]);
+  return out;
+}
+function weekStart(offset){ const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + offset * 7); return d; }
+const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+const fmtTime = d => d.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
+const fmtDay = d => d.toLocaleDateString([], {weekday:"long", month:"short", day:"numeric"});
+function sessionsOn(r, day){
+  if (!r.session_start) return null;
+  const st = new Date(r.session_start);
+  if (sameDay(st, day)) return st;
+  if (r.weekly && day > st && day.getDay() === st.getDay()) { const x = new Date(day); x.setHours(st.getHours(), st.getMinutes(), 0, 0); return x; }
+  return null;
+}
+function timesText(r){
+  const parts = [];
+  if (r.availability) parts.push(r.availability);
+  if (r.preferred_time) parts.push("First session: " + r.preferred_time);
+  return parts.join(". ") || "Flexible. Thinkr sets the time with the family.";
+}
+
+async function renderBoard(){
+  await checkReady();
+  const t = S.tutor;
+  if (t && !S.ready) {
+    const gaps = readyGaps();
+    app.innerHTML = `<div class="lock"><p class="eyebrow">Session board</p><h1>Almost ready to pick students</h1>
+      <p class="lead" style="margin:0">The session board shows families looking for a tutor, by subject and time. It opens once your checklist is done.</p>
+      <ul class="steps">${(gaps.length ? gaps : ["Reload the page to check again."]).map(g => `<li><span class="dot"></span><div class="grow">${esc(g)}</div></li>`).join("")}</ul>
+      <div><button class="btn primary" data-go="home">Back to your checklist</button></div></div>`;
+    app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+    return;
+  }
+  app.innerHTML = `<p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1><p class="muted">Loading…</p>`;
+  const { data, error } = await sb.rpc("portal_board");
+  if (error) { app.innerHTML = `<p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1><p class="msg bad">The board didn't load. Reload the page, or message the Thinkr team at jointhinkr@gmail.com.</p>`; return; }
+  S.board = data || [];
+  drawBoard();
+}
+
+function drawBoard(){
+  const t = S.tutor, rows = S.board || [];
+  const mine = rows.filter(r => r.mine);
+  const matched = mine.filter(r => r.status === "matched"), waiting = mine.filter(r => r.status === "claimed");
+  let open = rows.filter(r => r.status === "open");
+  if (S.filter.level) open = open.filter(r => levelOf(r.student_grade) === S.filter.level);
+  if (S.filter.fit && t) open = open.filter(fitsMe);
+  if (t) open = [...open].sort((a, b) => (b.last_minute - a.last_minute) || (fitsMe(b) - fitsMe(a)) || (a.created_at < b.created_at ? -1 : 1));
+
+  const ws = weekStart(S.week), days = [...Array(7)].map((_, i) => { const d = new Date(ws); d.setDate(ws.getDate() + i); return d; });
+  const today = new Date();
+  const weekLabel = S.week === 0 ? "This week" : S.week === 1 ? "Next week" : S.week === -1 ? "Last week" :
+    `Week of ${ws.toLocaleDateString([], {month:"short", day:"numeric"})}`;
+  const dayCells = days.map((d, i) => {
+    const sess = matched.map(r => [r, sessionsOn(r, d)]).filter(x => x[1]).sort((a, b) => a[1] - b[1]);
+    const wait = waiting.filter(r => daysFor(r).some(x => x[0] === i));
+    const opn = open.map(r => [r, daysFor(r).find(x => x[0] === i)]).filter(x => x[1]);
+    const shown = opn.slice(0, 5);
+    return `<div class="day${sameDay(d, today) ? " today" : ""}"><div class="dh"><span>${d.toLocaleDateString([], {weekday:"short"})}</span><b>${d.getDate()}</b></div>
+      ${sess.map(([r, at]) => `<button class="slot mine" data-jump="${r.id}">${esc(fmtTime(at))} ${esc(r.course)}<small>Your student</small></button>`).join("")}
+      ${wait.map(r => `<button class="slot wait" data-jump="${r.id}">${esc(r.course)}<small>Waiting for Thinkr</small></button>`).join("")}
+      ${shown.map(([r, x]) => `<button class="slot" data-jump="${r.id}">${esc(r.course)}<small>${esc(x[1])}${r.student_grade ? " · " + esc(r.student_grade) : ""}</small></button>`).join("")}
+      ${opn.length > shown.length ? `<span class="none">+${opn.length - shown.length} more below</span>` : ""}
+      ${!sess.length && !wait.length && !opn.length ? `<span class="none">Nothing yet</span>` : ""}</div>`;
+  }).join("");
+
+  app.innerHTML = `
+    <p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1>
+    <p class="lead">${t ? "Pick the students you want. The Thinkr team confirms every match, sets the first session with the family and gives you the Google Meet link. Family names and emails stay private until then."
+      : "This is what ready tutors see. Confirm matches in the Admin tab."}</p>
+
+    <div class="row" style="justify-content:space-between">
+      <h2>${esc(weekLabel)}</h2>
+      <div class="row"><button class="btn small quiet" data-wk="-1" aria-label="Previous week">←</button><button class="btn small quiet" data-wk="0">This week</button><button class="btn small quiet" data-wk="1" aria-label="Next week">→</button></div>
+    </div>
+    <div class="wk">${dayCells}</div>
+    <div class="legend"><span><i class="mine"></i>Your confirmed sessions</span><span><i class="wait"></i>Picked, waiting for Thinkr</span><span><i></i>Open requests, by the times the family gave</span></div>
+
+    ${matched.length ? `<h2 style="margin-top:44px">Your students</h2><div class="reqs" style="margin-top:16px">${matched.map(reqCard).join("")}</div>` : ""}
+    ${waiting.length ? `<h2 style="margin-top:44px">Waiting for Thinkr to confirm</h2><div class="reqs" style="margin-top:16px">${waiting.map(reqCard).join("")}</div>` : ""}
+
+    <h2 style="margin-top:44px">Open requests</h2>
+    <div class="filters">
+      <label>Grade<select id="fLevel">${LEVELS.map(([k, l]) => `<option value="${k}" ${S.filter.level === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      ${t ? `<label class="check" style="padding-bottom:6px"><input type="checkbox" id="fFit" ${S.filter.fit ? "checked" : ""}> Only classes I teach</label>` : ""}
+      <span class="muted" style="font-size:.9rem;padding-bottom:6px">${open.length} open</span>
+    </div>
+    ${open.length ? `<div class="reqs">${open.map(reqCard).join("")}</div>`
+      : `<p class="card soft muted" style="margin:0">${rows.some(r => r.status === "open") ? "Nothing matches these filters." : "No open requests right now. New ones show up here as families book on thinkr.social."}</p>`}`;
+
+  app.querySelectorAll("[data-wk]").forEach(b => b.onclick = () => { const v = +b.dataset.wk; S.week = v === 0 ? 0 : S.week + v; drawBoard(); });
+  app.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => { const c = document.getElementById("req-" + b.dataset.jump); if (!c) return;
+    c.scrollIntoView({behavior:"smooth", block:"start"}); c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 1600); });
+  document.getElementById("fLevel").onchange = e => { S.filter.level = e.target.value; drawBoard(); };
+  const fit = document.getElementById("fFit"); if (fit) fit.onchange = e => { S.filter.fit = e.target.checked; drawBoard(); };
+  wireReqs();
+  matched.forEach(loadContact);
+}
+
+function reqCard(r){
+  const asked = askedFor(r.tutor_type);
+  const call = /call/i.test(r.request_type || "");
+  const badges = [r.last_minute ? `<span class="pill wait">Within 24 hours</span>` : "",
+    S.tutor && r.status === "open" && fitsMe(r) ? `<span class="pill go">Fits your classes</span>` : "",
+    r.status === "claimed" ? `<span class="pill wait">Waiting for Thinkr</span>` : "",
+    r.status === "matched" ? `<span class="pill go">Confirmed</span>` : ""].join("");
+  let action = "";
+  if (r.status === "open" && S.tutor) action = `
+    <div data-pickbox hidden style="display:grid;gap:8px">
+      <label>Why you're a good fit <small>Optional. Only the Thinkr team sees this.</small><textarea data-note maxlength="400" placeholder="I took AP Calc BC last year and got a 5."></textarea></label>
+      <div class="row"><button class="btn primary small" data-claim>Send to Thinkr</button><button class="btn small quiet" data-cancel>Cancel</button></div>
+    </div>
+    <button class="btn primary small" style="justify-self:start" data-pick>Pick this student</button>`;
+  if (r.status === "claimed") action = `<p class="muted" style="margin:0;font-size:.9rem">You picked this student. The Thinkr team will confirm and send you the details here.</p>
+    <button class="btn small quiet" style="justify-self:start" data-release>Give it back</button>`;
+  if (r.status === "matched") {
+    const st = r.session_start ? new Date(r.session_start) : null;
+    action = `<dl>
+      ${st ? `<div><dt>First session</dt><dd>${esc(fmtDay(st))}, ${esc(fmtTime(st))}${r.session_minutes ? ` · ${r.session_minutes} min` : ""}${r.weekly ? "<br>Then every week at this time" : ""}</dd></div>` : ""}
+      ${r.meet_link ? `<div><dt>Meet link</dt><dd><a href="${esc(r.meet_link)}" target="_blank" rel="noopener">${esc(r.meet_link.replace(/^https:\/\//, ""))}</a></dd></div>` : ""}
+      <div data-contact="${r.id}"><dt>Family</dt><dd class="muted">Loading…</dd></div>
+      ${r.needs ? `<div><dt>Family notes</dt><dd>${esc(r.needs)}</dd></div>` : ""}
+    </dl>
+    <p class="muted" style="margin:0;font-size:.88rem">The Thinkr team has told the family you're their tutor. Email the parent to introduce yourself before the first session, and copy a parent on every message to the student.</p>`;
+  }
+  return `<article class="req" id="req-${r.id}">
+    ${badges ? `<div class="chips">${badges}</div>` : ""}
+    <h3>${esc(r.course)}</h3>
+    <dl>
+      ${r.student_grade ? `<div><dt>Student</dt><dd>${esc(r.student_grade)}${r.curriculum && !/not sure|standard/i.test(r.curriculum) ? " · " + esc(r.curriculum) : ""}</dd></div>` : ""}
+      <div><dt>When</dt><dd>${esc(timesText(r))}</dd></div>
+      ${r.language && r.language !== "English" ? `<div><dt>Language</dt><dd>${esc(r.language)}</dd></div>` : ""}
+      ${asked ? `<div><dt>Asked for</dt><dd>${esc(asked)}</dd></div>` : ""}
+      <div><dt>Start</dt><dd>${call ? "Free 10-minute call with Thinkr first" : "Booking directly"}</dd></div>
+    </dl>
+    ${action}
+    <p class="muted" style="margin:0;font-size:.8rem">Posted ${esc(new Date(r.created_at).toLocaleDateString([], {month:"short", day:"numeric"}))}</p>
+  </article>`;
+}
+
+function wireReqs(){
+  app.querySelectorAll(".req").forEach(card => {
+    const id = card.id.slice(4), box = card.querySelector("[data-pickbox]"), pick = card.querySelector("[data-pick]");
+    if (pick) pick.onclick = () => { box.hidden = false; pick.hidden = true; box.querySelector("textarea").focus(); };
+    const cancel = card.querySelector("[data-cancel]"); if (cancel) cancel.onclick = () => { box.hidden = true; pick.hidden = false; };
+    const claim = card.querySelector("[data-claim]");
+    if (claim) claim.onclick = async () => {
+      claim.disabled = true;
+      const { error } = await sb.rpc("portal_claim_request", {p_id:id, p_note:card.querySelector("[data-note]").value || null});
+      if (error) { claim.disabled = false; box.insertAdjacentHTML("beforeend", `<p class="msg bad" style="margin:0">${esc(error.message)}</p>`); return; }
+      renderBoard();
+    };
+    const rel = card.querySelector("[data-release]");
+    if (rel) rel.onclick = async () => {
+      if (!confirm("Give this student back to the board? Another tutor can pick them.")) return;
+      const { error } = await sb.rpc("portal_release_request", {p_id:id});
+      if (error) return alert(error.message); renderBoard();
+    };
+  });
+}
+
+async function loadContact(r){
+  const el = app.querySelector(`[data-contact="${r.id}"] dd`); if (!el) return;
+  const { data } = await sb.rpc("portal_match_contact", {p_id:r.id});
+  const c = (data || [])[0];
+  el.classList.remove("muted");
+  el.innerHTML = c ? `${esc(c.parent_name || "Parent")}${c.student_first_name ? ` (student: ${esc(c.student_first_name)})` : ""}<br><a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`
+    : `<span class="muted">Ask the Thinkr team for the family's details.</span>`;
+}
+
 /* ---------------- templates ---------------- */
 const TEMPLATES_SLUG = "templates-downloaded";
 async function markTemplatesDone(){
@@ -557,6 +791,102 @@ function renderTemplates(){
   app.querySelectorAll("[data-tpl]").forEach(a => a.addEventListener("click", markTemplatesDone));
 }
 
+/* ---------------- admin: session requests ---------------- */
+const GRADES = ["Kindergarten to 5th grade","6th to 8th grade","9th grade","10th grade","11th grade","12th grade","College"];
+async function renderRequestsAdmin(tutors){
+  const box = document.getElementById("reqAdm"); if (!box) return;
+  const [{data: reqs, error}, {data: contacts}] = await Promise.all([
+    sb.from("session_requests").select("*").order("created_at"),
+    sb.from("session_request_contacts").select("*")
+  ]);
+  if (error) { box.innerHTML = `<p class="msg bad">Session requests didn't load: ${esc(error.message)}</p>`; return; }
+  const cOf = id => (contacts || []).find(c => c.request_id === id) || {};
+  const tName = uid => { const t = (tutors || []).find(x => x.user_id === uid); return t ? `${t.first_name} ${t.last_initial}.` : "A tutor"; };
+  const fam = r => { const c = cOf(r.id); return `${esc(c.parent_name || "No name")}${c.student_first_name ? ` (student: ${esc(c.student_first_name)})` : ""}<br>${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ""}`; };
+  const when = r => esc(timesText(r));
+  const claimed = (reqs || []).filter(r => r.status === "claimed"), open = (reqs || []).filter(r => r.status === "open"),
+        matched = (reqs || []).filter(r => r.status === "matched"), closed = (reqs || []).filter(r => r.status === "closed");
+  box.innerHTML = `
+    <h2 style="margin-top:8px">Session requests</h2>
+    <p class="muted">Families who booked on thinkr.social land here and on the tutors' session board. Tutors never see the family's name or email until you confirm a match.</p>
+    ${claimed.length ? `<h3>Picked by a tutor, waiting for you</h3><div style="display:grid;gap:18px;margin:14px 0 30px">${claimed.map(r => `
+      <div class="card grid2" data-req="${r.id}" style="align-items:start">
+        <div><h3 style="margin:0 0 8px">${esc(r.course)}</h3><dl class="diff">
+          <div><dt>Tutor</dt><dd><strong>${esc(tName(r.claimed_by))}</strong>${r.claim_note ? `<br>"${esc(r.claim_note)}"` : ""}</dd></div>
+          <div><dt>Student</dt><dd>${esc(r.student_grade || "")}${r.curriculum ? " · " + esc(r.curriculum) : ""}</dd></div>
+          <div><dt>When</dt><dd>${when(r)}</dd></div>
+          <div><dt>Family</dt><dd>${fam(r)}</dd></div>
+          ${r.needs ? `<div><dt>Notes</dt><dd>${esc(r.needs)}</dd></div>` : ""}
+          <div><dt>Start</dt><dd>${esc(r.request_type || "")}</dd></div></dl></div>
+        <form class="stack" data-confirm>
+          <label>First session <small>Your time zone</small><input type="datetime-local" name="start" required></label>
+          <div class="grid2"><label>Length<select name="minutes"><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>60 min</option><option value="90">90 min</option></select></label>
+          <label class="check" style="align-self:end;padding-bottom:10px"><input type="checkbox" name="weekly"> Every week</label></div>
+          <label>Google Meet link<input type="url" name="meet" placeholder="https://meet.google.com/abc-defg-hij" pattern="https://.*"></label>
+          <div class="row"><button class="btn primary small" type="submit">Confirm match</button><button class="btn small quiet" type="button" data-reopen>Back to the board</button></div>
+          <p class="muted" style="font-size:.88rem;margin:0">Confirming shows ${esc(tName(r.claimed_by))} the family's name, email, notes and the Meet link. Then email the family the tutor's first name, the time, the Meet link and the payment link.</p>
+        </form></div>`).join("")}</div>` : `<p class="card soft muted" style="margin:14px 0 24px">No tutor picks waiting for you.</p>`}
+
+    <h3>Open on the board (${open.length})</h3>
+    <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Course</th><th>When</th><th>Family</th><th>Posted</th><th></th></tr></thead><tbody>
+      ${open.length ? open.map(r => `<tr data-req="${r.id}"><td><strong>${esc(r.course)}</strong><br><span class="muted" style="font-size:.85rem">${esc(r.student_grade || "")}${r.last_minute ? " · within 24 hours" : ""}</span></td>
+        <td style="font-size:.9rem">${when(r)}</td><td style="font-size:.9rem">${fam(r)}</td>
+        <td style="font-size:.85rem">${esc(new Date(r.created_at).toLocaleDateString())}</td><td><button class="btn small quiet" data-close>Close</button></td></tr>`).join("")
+        : `<tr><td colspan="5" class="muted">Nothing open.</td></tr>`}</tbody></table></div>
+
+    <h3>Confirmed matches (${matched.length})</h3>
+    <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Course</th><th>Tutor</th><th>First session</th><th>Family</th><th></th></tr></thead><tbody>
+      ${matched.length ? matched.map(r => `<tr data-req="${r.id}"><td><strong>${esc(r.course)}</strong></td><td>${esc(tName(r.claimed_by))}</td>
+        <td style="font-size:.9rem">${r.session_start ? esc(fmtDay(new Date(r.session_start)) + ", " + fmtTime(new Date(r.session_start))) : ""}${r.weekly ? "<br>Weekly" : ""}</td>
+        <td style="font-size:.9rem">${fam(r)}</td><td><div class="row"><button class="btn small quiet" data-reopen>Back to the board</button><button class="btn small quiet" data-close>Close</button></div></td></tr>`).join("")
+        : `<tr><td colspan="5" class="muted">None yet.</td></tr>`}</tbody></table></div>
+    ${closed.length ? `<p class="muted" style="font-size:.9rem">${closed.length} closed request${closed.length === 1 ? "" : "s"} hidden.</p>` : ""}
+
+    <details class="card soft" style="margin:6px 0 40px"><summary style="cursor:pointer;font-weight:600">Add a request yourself</summary>
+      <p class="muted" style="margin:10px 0 0;font-size:.92rem">For families who reach you by Instagram or email. It goes on the board like a site booking.</p>
+      <form class="stack" id="reqAdd" style="margin-top:14px">
+        <div class="grid2"><label>Parent or guardian name<input name="parent_name" maxlength="120"></label><label>Email<input type="email" name="email" maxlength="200"></label></div>
+        <div class="grid2"><label>Student's first name<input name="student_first_name" maxlength="60"></label><label>Grade<select name="student_grade">${GRADES.map(g => `<option>${g}</option>`).join("")}</select></label></div>
+        <div class="grid2"><label>Course<input name="course" required maxlength="120" placeholder="AP Biology"></label><label>Language<select name="language"><option>English</option><option>Spanish</option><option>Portuguese</option><option>Haitian Creole</option><option>French</option><option>Other</option></select></label></div>
+        <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:.95rem;margin-bottom:6px">Times that work</legend><div class="row">
+          ${["Weekday afternoons","Weekday evenings","Saturdays","Sundays"].map(v => `<label class="check"><input type="checkbox" name="avail" value="${v}"> ${v}</label>`).join("")}</div></fieldset>
+        <label>Preferred first session <small>Optional</small><input name="preferred_time" maxlength="160" placeholder="Tuesday after 4 PM"></label>
+        <label>Notes <small>Only the matched tutor sees these</small><textarea name="needs" maxlength="1200" style="min-height:70px"></textarea></label>
+        <label class="check"><input type="checkbox" name="last_minute"> Within the next 24 hours</label>
+        <div id="reqAddMsg"></div>
+        <button class="btn primary" type="submit" style="justify-self:start">Add to the board</button>
+      </form></details>`;
+
+  const fail = (el, m) => el.insertAdjacentHTML("beforeend", `<p class="msg bad" style="margin:8px 0 0">${esc(m)}</p>`);
+  box.querySelectorAll("[data-req]").forEach(el => {
+    const id = el.dataset.req;
+    const f = el.querySelector("[data-confirm]");
+    if (f) f.onsubmit = async e => {
+      e.preventDefault(); const d = new FormData(f);
+      const { error } = await sb.rpc("portal_admin_request", {p_id:id, p_action:"confirm", p_start:new Date(d.get("start")).toISOString(),
+        p_minutes:+d.get("minutes"), p_weekly:!!d.get("weekly"), p_note:null, p_meet:(d.get("meet") || "").trim() || null});
+      if (error) return fail(f, error.message); renderAdmin();
+    };
+    const ro = el.querySelector("[data-reopen]");
+    if (ro) ro.onclick = async () => { const { error } = await sb.rpc("portal_admin_request", {p_id:id, p_action:"reopen"}); if (error) return fail(el, error.message); renderAdmin(); };
+    const cl = el.querySelector("[data-close]");
+    if (cl) cl.onclick = async () => { if (!confirm("Close this request? It comes off the board.")) return;
+      const { error } = await sb.rpc("portal_admin_request", {p_id:id, p_action:"close"}); if (error) return fail(el, error.message); renderAdmin(); };
+  });
+  document.getElementById("reqAdd").onsubmit = async e => {
+    e.preventDefault(); const f = e.target, d = new FormData(f), m = document.getElementById("reqAddMsg");
+    const id = crypto.randomUUID();
+    const { error } = await sb.from("session_requests").insert({id, source:"admin", request_type:"Added by Thinkr", course:d.get("course").trim(),
+      student_grade:d.get("student_grade"), language:d.get("language"), availability:d.getAll("avail").join(", ") || null,
+      preferred_time:d.get("preferred_time").trim() || null, needs:d.get("needs").trim() || null, last_minute:!!d.get("last_minute")});
+    if (error) { m.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
+    const { error: e2 } = await sb.from("session_request_contacts").insert({request_id:id, parent_name:d.get("parent_name").trim() || null,
+      email:d.get("email").trim() || null, student_first_name:d.get("student_first_name").trim() || null});
+    if (e2) { m.innerHTML = `<p class="msg bad">The request is on the board, but the family's details didn't save: ${esc(e2.message)}</p>`; return; }
+    renderAdmin();
+  };
+}
+
 /* ---------------- admin ---------------- */
 async function callAdmin(body){
   const { data, error } = await sb.functions.invoke("portal-admin", {body});
@@ -565,7 +895,7 @@ async function callAdmin(body){
 }
 async function renderAdmin(){
   if (!S.admin) return renderHome();
-  app.innerHTML = `<p class="eyebrow">Admin</p><h1>Tutors</h1><p class="lead">Add approved tutors and review their profiles. Nobody appears on the site until you approve them, and every later edit waits for you too.</p><div id="adm"><p class="muted">Loading…</p></div>`;
+  app.innerHTML = `<p class="eyebrow">Admin</p><h1>Tutors and sessions</h1><p class="lead">Confirm the students tutors pick, add approved tutors and review their profiles. Nobody appears on the site until you approve them, and every later edit waits for you too.</p><div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div>`;
   const [{data: tutors}, {data: prog}] = await Promise.all([
     sb.from("portal_tutors").select("*").order("created_at"),
     sb.from("portal_progress").select("user_id, slug")
@@ -574,8 +904,9 @@ async function renderAdmin(){
   const count = uid => (prog||[]).filter(p => p.user_id === uid && trainingSlugs.has(p.slug)).length;
   const reviews = (tutors||[]).filter(t => t.draft_status === "submitted");
   const adm = document.getElementById("adm");
+  renderRequestsAdmin(tutors);
   adm.innerHTML = `
-    ${reviews.length ? `<h2 style="margin-top:8px">Waiting for your review</h2><div style="display:grid;gap:18px;margin:16px 0 40px">${reviews.map(t => {
+    ${reviews.length ? `<h2 style="margin-top:8px">Profiles waiting for your review</h2><div style="display:grid;gap:18px;margin:16px 0 40px">${reviews.map(t => {
       const d = t.draft || {};
       return `<div class="card grid2" data-review="${t.user_id}" style="align-items:start">
         <div>${cardHTML({...t, ...d})}</div>
