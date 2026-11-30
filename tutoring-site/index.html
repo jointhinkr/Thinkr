@@ -888,7 +888,7 @@ footer a:hover{color:var(--ink)}
 
       <div class="formpart">
         <h3>References</h3>
-        <p class="hint">Two people who know you well, such as a family member, a sports coach or a teacher. One can be family, but at least one must be someone outside your family.</p>
+        <p class="hint">Two adults, 18 or older, who know you well, such as a family member, a sports coach or a teacher. One can be family, but at least one must be someone outside your family.</p>
         <div class="two">
           <label>Reference 1 name<input name="ref1_name" required></label>
           <label>How they know you<input name="ref1_relation" placeholder="AP Calculus teacher" required></label>
@@ -897,6 +897,7 @@ footer a:hover{color:var(--ink)}
           <label>Reference 1 email<input name="ref1_email" type="email" required></label>
           <label>Family member?<select name="ref1_family" id="ref1-fam" required><option value="">Choose one</option><option value="No">No</option><option value="Yes">Yes</option></select></label>
         </div>
+        <label class="check"><input type="checkbox" name="ref1_adult" value="yes" required> <span>Reference 1 is 18 or older.</span></label>
         <div class="two">
           <label>Reference 2 name<input name="ref2_name" required></label>
           <label>How they know you<input name="ref2_relation" placeholder="Debate coach" required></label>
@@ -905,6 +906,7 @@ footer a:hover{color:var(--ink)}
           <label>Reference 2 email<input name="ref2_email" type="email" required></label>
           <label>Family member?<select name="ref2_family" id="ref2-fam" required><option value="">Choose one</option><option value="No">No</option><option value="Yes">Yes</option></select></label>
         </div>
+        <label class="check"><input type="checkbox" name="ref2_adult" value="yes" required> <span>Reference 2 is 18 or older.</span></label>
       </div>
 
       <div class="formpart">
