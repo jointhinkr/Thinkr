@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tutor Portal | Thinkr</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --paper:#FFFFFF; --paper-2:#F3F4F8; --ink:#15161C; --ink-2:#555866; --rule:#E2E4EC;
+  --pen:#2B3FD6; --pen-ink:#FFFFFF; --hl:#FBE46A; --hl-ink:#15161C; --ok:#1C7C4A; --warn:#A35B00; --bad:#B3261E;
+  --font-display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
+  --font-body:"Figtree","Helvetica Neue",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#111218; --paper-2:#1A1C25; --ink:#F1F1F5; --ink-2:#A3A6B5; --rule:#2B2E3B;
+  --pen:#8A98FF; --pen-ink:#0E0F15; --hl:#F2D84E; --ok:#5CCB8E; --warn:#F0B45A; --bad:#FF8A80; color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111218; --paper-2:#1A1C25; --ink:#F1F1F5; --ink-2:#A3A6B5; --rule:#2B2E3B;
+  --pen:#8A98FF; --pen-ink:#0E0F15; --hl:#F2D84E; --ok:#5CCB8E; --warn:#F0B45A; --bad:#FF8A80; color-scheme:dark}
+*{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--font-body);-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+a{color:var(--pen)}
+h1,h2,h3{font-family:var(--font-display);letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,5vw,3rem);font-weight:800}
+h2{font-size:clamp(1.5rem,3.4vw,2rem);font-weight:800}
+h3{font-size:1.2rem;font-weight:600;margin-top:1.6em}
+p{margin:0 0 .9em}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:16px}
+.eyebrow{font:500 .78rem var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.muted{color:var(--ink-2)}
+mark{background:linear-gradient(transparent 12%,var(--hl) 12%,var(--hl) 88%,transparent 88%);color:var(--hl-ink);padding:0 .12em;border-radius:3px}
+
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+header.top .wrap{display:flex;align-items:center;gap:14px;padding-block:12px;flex-wrap:wrap}
+.logo{font:800 1.45rem var(--font-display);letter-spacing:-.03em;text-decoration:none;color:var(--ink)}
+.logo span{color:var(--pen)}
+.badge{font:500 .72rem var(--font-mono);text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--rule);border-radius:999px;padding:3px 10px;color:var(--ink-2)}
+nav.tabs{display:flex;gap:4px;margin-left:auto;overflow-x:auto;max-width:100%}
+nav.tabs button{font:500 .95rem var(--font-body);border:0;background:none;color:var(--ink-2);padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-current="page"],nav.tabs button:hover{background:var(--paper-2);color:var(--ink)}
+@media (max-width:760px){nav.tabs{margin-left:0;width:100%}}
+
+main{padding-block:40px 80px}
+.btn{display:inline-flex;align-items:center;gap:8px;font:600 .98rem var(--font-body);padding:11px 20px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--pen);border-color:var(--pen);color:var(--pen-ink)}
+.btn.small{padding:6px 14px;font-size:.88rem}
+.btn.quiet{border-color:var(--rule)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+.card{border:1px solid var(--rule);border-radius:var(--r);padding:22px;background:var(--paper)}
+.card.soft{background:var(--paper-2)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:820px){.grid2,.grid3{grid-template-columns:1fr}}
+
+label{display:grid;gap:6px;font-weight:600;font-size:.95rem}
+label small{font-weight:400;color:var(--ink-2)}
+input,select,textarea{font:400 1rem var(--font-body);color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.check{display:flex;gap:10px;align-items:center;font-weight:500}
+.check input{width:auto}
+form.stack{display:grid;gap:16px}
+.msg{padding:10px 14px;border-radius:10px;font-size:.95rem}
+.msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.msg.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.msg.info{background:var(--paper-2);color:var(--ink-2)}
+
+/* login */
+.login{max-width:440px;margin:6vh auto 0;display:grid;gap:22px}
+
+/* home checklist */
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{display:flex;gap:14px;align-items:center;padding:14px 16px;border:1px solid var(--rule);border-radius:12px}
+.dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--rule);flex:none;display:grid;place-items:center;font-size:.8rem;font-weight:700}
+.done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.steps li .grow{flex:1}
+.bar{height:8px;background:var(--paper-2);border-radius:99px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--pen)}
+
+/* reading pages */
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;align-items:start}
+@media (max-width:820px){.layout{grid-template-columns:1fr;gap:20px}}
+.side{display:grid;gap:4px;position:sticky;top:90px}
+@media (max-width:820px){.side{position:static;display:flex;overflow-x:auto}}
+.side button{text-align:left;font:500 .95rem var(--font-body);border:0;background:none;color:var(--ink-2);padding:9px 12px;border-radius:10px;cursor:pointer;display:flex;gap:8px;justify-content:space-between;white-space:nowrap}
+.side button[aria-current="page"]{background:var(--paper-2);color:var(--ink)}
+.side .tick{color:var(--ok)}
+.prose{max-width:68ch}
+.prose ul,.prose ol{padding-left:1.2em}
+.prose li{margin:.45em 0}
+.prose table.plan{border-collapse:collapse;width:100%;font-size:.95rem;margin:1em 0}
+.prose table.plan th,.prose table.plan td{border-bottom:1px solid var(--rule);padding:10px 8px;text-align:left;vertical-align:top}
+.prose table.plan td:first-child{font-family:var(--font-mono);font-size:.85rem;white-space:nowrap;color:var(--ink-2)}
+.prose .example{border-left:3px solid var(--hl);background:var(--paper-2);padding:12px 16px;border-radius:0 10px 10px 0;margin:.8em 0}
+.prose .example p{margin:0}
+.lead{font-size:1.15rem;color:var(--ink-2);margin:.4em 0 1.4em}
+
+.quiz{margin-top:28px;display:grid;gap:18px}
+.q{border:1px solid var(--rule);border-radius:12px;padding:16px}
+.q p{font-weight:600}
+.q .opts{display:grid;gap:8px}
+.q .opts button{text-align:left;font:400 1rem var(--font-body);background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;cursor:pointer}
+.q .opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.q .opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.q .why{margin-top:10px;font-size:.95rem;color:var(--ink-2)}
+
+/* tutor card preview */
+.tcard{border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;box-shadow:0 18px 50px -28px rgba(20,24,60,.35)}
+.tcard .top{display:flex;justify-content:space-between;padding:10px 16px;background:var(--paper-2);border-bottom:1px solid var(--rule);font:500 .72rem var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
+.tcard .body{padding:18px;display:grid;gap:12px}
+.who{display:flex;gap:14px;align-items:center}
+.avatar{width:56px;height:56px;border-radius:50%;background:var(--pen);color:var(--pen-ink);display:grid;place-items:center;font:800 1.3rem var(--font-display);flex:none;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 .8rem var(--font-mono);padding:3px 9px;border-radius:6px;background:var(--paper-2);color:var(--ink-2)}
+.classrow{display:grid;grid-template-columns:1fr 110px 40px;gap:8px}
+
+/* templates */
+.tpl{display:grid;gap:10px;align-content:start}
+.tpl .thumb{aspect-ratio:16/9;border-radius:10px;background:var(--pen);color:#fff;display:grid;align-content:end;padding:14px;font:800 1.2rem var(--font-display)}
+.tpl .thumb.alt{background:var(--ink)}
+.tpl .thumb.soft{background:var(--paper-2);color:var(--ink);border:1px solid var(--rule)}
+
+/* admin */
+table.list{width:100%;border-collapse:collapse;font-size:.95rem}
+table.list th,table.list td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+table.list th{font:500 .75rem var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
+.scroll{overflow-x:auto}
+.pill{font:500 .75rem var(--font-mono);padding:2px 8px;border-radius:99px;background:var(--paper-2);color:var(--ink-2);white-space:nowrap}
+.pill.go{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.pill.wait{background:color-mix(in srgb,var(--hl) 60%,transparent);color:var(--hl-ink)}
+.diff{display:grid;gap:8px;font-size:.95rem}
+.diff div{display:grid;grid-template-columns:130px 1fr;gap:10px}
+.diff dt{color:var(--ink-2);font-family:var(--font-mono);font-size:.8rem}
+.diff dd{margin:0;white-space:pre-wrap}
+.code{font:500 1.05rem var(--font-mono);background:var(--paper-2);padding:10px 14px;border-radius:10px;user-select:all;word-break:break-all}
+footer{border-top:1px solid var(--rule);padding-block:24px;font-size:.9rem;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/">Think<span>r</span></a>
+    <span class="badge">Tutor portal</span>
+    <nav class="tabs" id="tabs" hidden aria-label="Portal sections"></nav>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <p class="muted">Loading…</p>
+</main>
+
+<footer><div class="wrap row" style="justify-content:space-between">
+  <span>Thinkr tutor portal. For approved Thinkr tutors only.</span>
+  <a href="/">Back to thinkr.social</a>
+</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL = "https://annjjvxxpfkxqzznwlcv.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFubmpqdnh4cGZreHF6em53bGN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwNDU1NzMsImV4cCI6MjA5NjYyMTU3M30.UZ_K_WFRf5ceplC1k6CqDJiY2zFpxVwKMbi9G2cTDAM";
+const TEMPLATES = [
+  {file:"Thinkr - First session.pptx", title:"First session", cls:"", text:"Introduce yourself, go over the diagnostic notes, share what you know about the class, and set first goals."},
+  {file:"Thinkr - Lesson.pptx", title:"Lesson", cls:"alt", text:"Your everyday deck: goals check, warm up, explain, worked example, their turn, wrap up."},
+  {file:"Thinkr - Test review.pptx", title:"Test review", cls:"soft", text:"What's on the test, a confidence check, timed practice, a mistake log and a study plan."},
+  {file:"Thinkr - Weekly goals.pptx", title:"Weekly goals", cls:"soft", text:"One slide to share at the end of any session and copy into your progress note."}
+];
+
+// A "set your password" email link lands here with type=recovery, or with an error if it expired.
+const URL_HASH = new URLSearchParams(location.hash.slice(1));
+const FROM_RESET_LINK = URL_HASH.get("type") === "recovery";
+const RESET_LINK_ERROR = URL_HASH.get("error_code") || URL_HASH.get("error") ? "That link has expired or was already used. Ask for a new one below." : "";
+if (URL_HASH.has("error") || URL_HASH.has("error_code")) history.replaceState(null, "", location.pathname);
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true, autoRefreshToken:true}});
+const app = document.getElementById("app");
+const tabsEl = document.getElementById("tabs");
+const S = {user:null, tutor:null, admin:false, content:[], progress:new Set(), tab:"home", page:{}};
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const h = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content; };
+const photoUrl = p => p ? sb.storage.from("tutor-photos").getPublicUrl(p).data.publicUrl : "";
+function genPassword(){ const a="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789"; const b=new Uint32Array(12); crypto.getRandomValues(b); return Array.from(b,x=>a[x%a.length]).join(""); }
+
+/* ---------------- auth ---------------- */
+async function boot(){
+  const { data } = await sb.auth.getSession();
+  S.user = data.session?.user ?? null;
+  if (!S.user) return showLogin(RESET_LINK_ERROR);
+  await loadMe();
+}
+sb.auth.onAuthStateChange((ev, session) => { if (ev === "SIGNED_OUT") { S.user = null; showLogin(); } });
+
+function showLogin(msg){
+  tabsEl.hidden = true;
+  app.innerHTML = `
+  <div class="login">
+    <div><p class="eyebrow">For approved tutors</p><h1>Welcome back</h1>
+    <p class="muted" style="margin-top:10px">Sign in with the email and password Thinkr gave you.</p></div>
+    <form class="stack card" id="loginForm">
+      <label>Email<input type="email" name="email" autocomplete="username" required></label>
+      <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+      <div id="loginMsg">${msg ? `<p class="msg bad">${esc(msg)}</p>` : ""}</div>
+      <button class="btn primary" type="submit">Sign in</button>
+    </form>
+    <p class="muted" style="font-size:.95rem">Forgot your password? Message Cami and she'll set a new temporary one for you.<br>
+    Want to tutor with Thinkr? <a href="/#apply">Apply here</a>.</p>
+    <details class="card soft"><summary style="cursor:pointer;font-weight:600">Email me a link to set my password</summary>
+      <form class="stack" id="resetForm" style="margin-top:12px">
+        <label>Email<input type="email" name="email" autocomplete="username" required></label>
+        <div id="resetMsg"></div>
+        <button class="btn" type="submit">Send the link</button>
+      </form></details>
+  </div>`;
+  document.getElementById("resetForm").onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target), btn = e.target.querySelector("button"), m = document.getElementById("resetMsg");
+    btn.disabled = true;
+    const { error } = await sb.auth.resetPasswordForEmail(f.get("email").trim(), {redirectTo: location.origin + "/portal/"});
+    btn.disabled = false;
+    m.innerHTML = error ? `<p class="msg bad">That didn't go through. Message Cami and she'll set a new temporary password for you.</p>`
+      : `<p class="msg ok">If that email has a Thinkr login, a link is on its way. Check spam too.</p>`;
+  };
+  document.getElementById("loginForm").onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target), btn = e.target.querySelector("button");
+    btn.disabled = true;
+    const { data, error } = await sb.auth.signInWithPassword({email:f.get("email").trim(), password:f.get("password")});
+    btn.disabled = false;
+    if (error) { document.getElementById("loginMsg").innerHTML = `<p class="msg bad">That email and password don't match. Try again, or ask Cami to reset it.</p>`; return; }
+    S.user = data.user; await loadMe();
+  };
+}
+
+async function loadMe(){
+  const uid = S.user.id;
+  const [t, a] = await Promise.all([
+    sb.from("portal_tutors").select("*").eq("user_id", uid).maybeSingle(),
+    sb.from("portal_admins").select("user_id").eq("user_id", uid).maybeSingle()
+  ]);
+  S.tutor = t.data; S.admin = !!a.data;
+  if (!S.admin && (!S.tutor || !S.tutor.active)) {
+    tabsEl.hidden = true;
+    app.innerHTML = `<div class="login"><h1>Almost there</h1><p class="muted">This login isn't set up as an active Thinkr tutor account. If you think that's a mistake, message Cami.</p><button class="btn" id="out">Sign out</button></div>`;
+    document.getElementById("out").onclick = () => sb.auth.signOut();
+    return;
+  }
+  if (FROM_RESET_LINK && !S.resetDone) return showNewPassword();
+  if (S.tutor && S.tutor.must_change_password) return showNewPassword();
+  const [c, p] = await Promise.all([
+    sb.from("portal_content").select("*").order("sort"),
+    sb.from("portal_progress").select("slug").eq("user_id", uid)
+  ]);
+  S.content = c.data || [];
+  S.progress = new Set((p.data || []).map(r => r.slug));
+  buildTabs();
+  const startTab = location.hash.replace("#","");
+  go(startTab && !startTab.includes("=") ? startTab : "home");
+}
+
+function showNewPassword(){
+  tabsEl.hidden = true;
+  app.innerHTML = `
+  <div class="login">
+    <div><p class="eyebrow">${FROM_RESET_LINK ? "Your password" : "First sign-in"}</p><h1>Pick your own password</h1>
+    <p class="muted" style="margin-top:10px">${FROM_RESET_LINK ? "Choose a password only you know." : "Replace the temporary password with one only you know."} At least 10 characters.</p></div>
+    <form class="stack card" id="pwForm">
+      <label>New password<input type="password" name="p1" minlength="10" autocomplete="new-password" required></label>
+      <label>Type it again<input type="password" name="p2" minlength="10" autocomplete="new-password" required></label>
+      <div id="pwMsg"></div>
+      <button class="btn primary" type="submit">Save password</button>
+    </form>
+  </div>`;
+  document.getElementById("pwForm").onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target), m = document.getElementById("pwMsg");
+    if (f.get("p1") !== f.get("p2")) { m.innerHTML = `<p class="msg bad">Those don't match.</p>`; return; }
+    const { error } = await sb.auth.updateUser({password:f.get("p1")});
+    if (error) { m.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
+    await sb.rpc("portal_mark_password_changed");
+    if (S.tutor) S.tutor.must_change_password = false;
+    S.resetDone = true; history.replaceState(null, "", location.pathname);
+    loadMe();
+  };
+}
+
+/* ---------------- shell ---------------- */
+function buildTabs(){
+  const tabs = [["home","Home"]];
+  if (S.tutor) tabs.push(["profile","My profile"]);
+  tabs.push(["guide","Guide"],["guidelines","Guidelines"],["training","Training"],["templates","Templates"]);
+  if (S.admin) tabs.push(["admin","Admin"]);
+  tabs.push(["signout","Sign out"]);
+  tabsEl.innerHTML = tabs.map(([k,l]) => `<button data-tab="${k}">${l}</button>`).join("");
+  tabsEl.hidden = false;
+  tabsEl.onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.tab === "signout") return sb.auth.signOut();
+    go(b.dataset.tab); };
+}
+function go(tab){
+  const [t, slug] = tab.split("/");
+  S.tab = t; if (slug) S.page[t] = slug;
+  history.replaceState(null, "", "#" + tab);
+  tabsEl.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === t ? "page" : "false"));
+  window.scrollTo(0,0);
+  ({home:renderHome, profile:renderProfile, guide:renderReading, guidelines:renderReading, training:renderReading,
+    templates:renderTemplates, admin:renderAdmin}[t] || renderHome)();
+}
+window.addEventListener("hashchange", () => { if (S.user && S.content.length) { const t = location.hash.slice(1); if (t && t !== S.tab + (S.page[S.tab] ? "/" + S.page[S.tab] : "")) go(t); } });
+
+/* ---------------- home ---------------- */
+function renderHome(){
+  const t = S.tutor;
+  const training = S.content.filter(c => c.section === "training");
+  const done = training.filter(c => S.progress.has(c.slug)).length;
+  const readGuidelines = S.content.filter(c => c.section === "guidelines").every(c => S.progress.has(c.slug));
+  const profileState = !t ? "admin" : t.published ? "live" : t.draft_status === "submitted" ? "review" : t.draft_status === "changes_requested" ? "changes" : "todo";
+  const steps = t ? [
+    {done: profileState === "live" || profileState === "review", title:"Finish your profile and send it for review",
+     sub: profileState === "live" ? "Your card is live for families." : profileState === "review" ? "Cami is reviewing it." : profileState === "changes" ? "Cami asked for a few changes." : "Families see this when they choose a tutor.", go:"profile"},
+    {done: readGuidelines, title:"Read the guidelines", sub:"Safety, professionalism, pay and privacy.", go:"guidelines"},
+    {done: !!t.agreement_signed_at, title:"Confirm you'll follow the guidelines", sub: t.agreement_signed_at ? "Confirmed " + new Date(t.agreement_signed_at).toLocaleDateString() : "One click at the end of the Guidelines.", go:"guidelines/removal"},
+    {done: done === training.length && training.length > 0, title:`Complete training (${done} of ${training.length})`, sub:"About ten minutes per module.", go:"training"},
+    {done: false, title:"Grab the slideshow templates", sub:"Make a copy for each student.", go:"templates", optional:true}
+  ] : [];
+  app.innerHTML = `
+    <p class="eyebrow">Tutor portal</p>
+    <h1>Hi${t ? ", " + esc(t.first_name) : ""}.</h1>
+    <p class="lead">${t ? "Here's what's left before you're matched with students." : "You're signed in as an admin. The Admin tab is where you add tutors and review profiles."}</p>
+    ${t ? `<div class="grid2" style="align-items:start">
+      <ol class="steps">${steps.map(s => `<li class="${s.done ? "done" : ""}"><span class="dot">${s.done ? "✓" : ""}</span>
+        <div class="grow"><strong>${s.title}</strong><br><span class="muted" style="font-size:.92rem">${esc(s.sub)}</span></div>
+        <button class="btn small quiet" data-go="${s.go}">Open</button></li>`).join("")}</ol>
+      <div class="card soft" style="display:grid;gap:12px">
+        <p class="eyebrow" style="margin:0">Training progress</p>
+        <div class="bar"><span style="width:${training.length ? Math.round(done/training.length*100) : 0}%"></span></div>
+        <p class="muted" style="margin:0">${done} of ${training.length} modules complete.</p>
+        <p class="eyebrow" style="margin:12px 0 0">Need help?</p>
+        <p style="margin:0">Message Cami anytime. If a student is ever in danger, call 911 first.</p>
+      </div></div>` : `<button class="btn primary" data-go="admin">Open Admin</button>`}`;
+  app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+}
+
+/* ---------------- reading: guide, guidelines, training ---------------- */
+function renderReading(){
+  const sec = S.tab, items = S.content.filter(c => c.section === sec);
+  const titles = {guide:"Guide", guidelines:"Guidelines", training:"Training"};
+  const ledes = {guide:"How Thinkr sessions work, from the first call to the weekly routine.",
+    guidelines:"The rules every Thinkr tutor follows. Please read all of them.",
+    training:"Seven short modules. Read each one, answer the questions, and mark it complete."};
+  const cur = items.find(c => c.slug === S.page[sec]) || items[0];
+  if (!cur) { app.innerHTML = `<p class="muted">Nothing here yet.</p>`; return; }
+  S.page[sec] = cur.slug;
+  const idx = items.indexOf(cur), next = items[idx+1];
+  const isDone = S.progress.has(cur.slug);
+  const lastGuideline = sec === "guidelines" && !next;
+  app.innerHTML = `
+    <p class="eyebrow">${titles[sec]}</p><h1>${titles[sec]}</h1><p class="lead">${ledes[sec]}</p>
+    <div class="layout">
+      <nav class="side" aria-label="${titles[sec]} pages">${items.map(c => `<button data-slug="${c.slug}" aria-current="${c.slug===cur.slug?"page":"false"}">
+        <span>${esc(c.title.replace(/^Module \d+: /, (m) => m))}</span>${S.progress.has(c.slug) ? `<span class="tick" aria-label="done">✓</span>` : ""}</button>`).join("")}</nav>
+      <article class="prose">
+        <h2>${esc(cur.title)}</h2>
+        <p class="lead">${esc(cur.summary || "")}</p>
+        ${cur.html}
+        ${cur.quiz && cur.quiz.length ? `<div class="quiz" id="quiz">${cur.quiz.map((q,i) => `
+          <div class="q" data-i="${i}"><p>${esc(q.q)}</p><div class="opts">${q.options.map((o,j) => `<button data-j="${j}">${esc(o)}</button>`).join("")}</div><div class="why" hidden></div></div>`).join("")}</div>` : ""}
+        <div class="row" style="margin-top:28px">
+          ${S.tutor ? `<button class="btn ${isDone ? "quiet" : "primary"}" id="markBtn" ${cur.quiz?.length && !isDone ? "disabled" : ""}>${isDone ? "Done ✓" : sec === "training" ? "Mark module complete" : "I've read this"}</button>` : ""}
+          ${next ? `<button class="btn quiet" id="nextBtn">Next: ${esc(next.title)}</button>` : ""}
+        </div>
+        ${lastGuideline && S.tutor ? `<div class="card soft" style="margin-top:28px;display:grid;gap:12px">
+          <strong>Confirm the guidelines</strong>
+          ${S.tutor.agreement_signed_at ? `<p class="msg ok" style="margin:0">You confirmed on ${new Date(S.tutor.agreement_signed_at).toLocaleDateString()}. Thank you.</p>` :
+          `<p style="margin:0">Once you've read every page in Guidelines, confirm that you'll follow them.</p>
+           <button class="btn primary" id="agreeBtn" ${items.every(c => S.progress.has(c.slug) || c.slug === cur.slug) ? "" : "disabled"}>I've read the guidelines and will follow them</button>`}
+        </div>` : ""}
+      </article>
+    </div>`;
+  app.querySelectorAll(".side button").forEach(b => b.onclick = () => go(sec + "/" + b.dataset.slug));
+  const nb = document.getElementById("nextBtn"); if (nb) nb.onclick = () => go(sec + "/" + next.slug);
+  const mb = document.getElementById("markBtn");
+  if (mb) mb.onclick = async () => {
+    if (S.progress.has(cur.slug)) return;
+    mb.disabled = true;
+    const { error } = await sb.from("portal_progress").insert({user_id:S.user.id, slug:cur.slug});
+    if (!error) { S.progress.add(cur.slug); renderReading(); } else mb.disabled = false;
+  };
+  const ab = document.getElementById("agreeBtn");
+  if (ab) ab.onclick = async () => {
+    ab.disabled = true;
+    if (!S.progress.has(cur.slug)) { await sb.from("portal_progress").insert({user_id:S.user.id, slug:cur.slug}); S.progress.add(cur.slug); }
+    const { error } = await sb.rpc("portal_sign_agreement");
+    if (!error) { S.tutor.agreement_signed_at = new Date().toISOString(); renderReading(); } else ab.disabled = false;
+  };
+  const quiz = document.getElementById("quiz");
+  if (quiz) {
+    const answered = new Set();
+    quiz.querySelectorAll(".q").forEach(qel => {
+      const q = cur.quiz[+qel.dataset.i];
+      qel.querySelectorAll(".opts button").forEach(b => b.onclick = () => {
+        const j = +b.dataset.j, why = qel.querySelector(".why");
+        qel.querySelectorAll(".opts button").forEach(x => x.classList.remove("right","wrong"));
+        if (j === q.answer) { b.classList.add("right"); why.textContent = "That's right. " + q.why; answered.add(qel.dataset.i); }
+        else { b.classList.add("wrong"); why.textContent = "Not quite. Try again."; }
+        why.hidden = false;
+        if (mb && !S.progress.has(cur.slug)) mb.disabled = answered.size < cur.quiz.length;
+      });
+    });
+  }
+}
+
+/* ---------------- profile ---------------- */
+function profileData(){
+  const t = S.tutor, d = t.draft || {};
+  const pick = k => (k in d) ? d[k] : t[k];
+  return {first_name:pick("first_name"), last_initial:pick("last_initial"), level:pick("level"), year:pick("year"),
+    one_line:pick("one_line"), bio:pick("bio"), experience:pick("experience"), classes:pick("classes") || [],
+    languages:pick("languages") || [], formats:pick("formats") || [], availability:pick("availability"),
+    photo_path:pick("photo_path"), phone:pick("phone")};
+}
+function cardHTML(p){
+  const img = photoUrl(p.photo_path);
+  return `<div class="tcard"><div class="top"><span>Thinkr tutor</span><span>${esc(p.level || "")}</span></div>
+    <div class="body">
+      <div class="who"><div class="avatar">${img ? `<img src="${esc(img)}" alt="">` : esc((p.first_name||"?")[0])}</div>
+        <div><strong style="font-size:1.1rem">${esc(p.first_name || "First name")} ${esc(p.last_initial || "L")}.</strong><br><span class="muted" style="font-size:.92rem">${esc(p.year || "")}</span></div></div>
+      ${p.one_line ? `<p style="margin:0;font-weight:600">${esc(p.one_line)}</p>` : ""}
+      ${p.bio ? `<p class="muted" style="margin:0">${esc(p.bio)}</p>` : ""}
+      ${(p.classes||[]).length ? `<div><p class="eyebrow" style="margin:0 0 6px">Classes</p><div class="chips">${p.classes.map(c => `<span class="chip">${esc(c.course)}${c.grade ? " · " + esc(c.grade) : ""}</span>`).join("")}</div></div>` : ""}
+      ${(p.languages||[]).length ? `<div class="chips">${p.languages.map(l => `<span class="chip">${esc(l)}</span>`).join("")}</div>` : ""}
+      ${(p.formats||[]).length ? `<p class="muted" style="margin:0;font-size:.9rem">${esc(p.formats.join(" · "))}</p>` : ""}
+    </div></div>`;
+}
+function renderProfile(){
+  const t = S.tutor; if (!t) return renderHome();
+  const p = profileData();
+  const status = t.draft_status === "submitted" ? `<p class="msg info">Your changes are with Cami for review. You can keep editing, and they'll stay in review.</p>`
+    : t.draft_status === "changes_requested" ? `<p class="msg bad"><strong>Cami asked for changes:</strong> ${esc(t.review_note || "See her message.")}</p>`
+    : t.published ? `<p class="msg ok">Your card is live in Get to know your tutors. Any change you make goes to Cami before it shows.</p>`
+    : `<p class="msg info">Fill this in and send it to Cami. Once she approves it, the card on the right goes up in Get to know your tutors on thinkr.social.</p>`;
+  app.innerHTML = `
+    <p class="eyebrow">My profile</p><h1>Your tutor card</h1>
+    <p class="lead">Families only ever see your first name and last initial. Everything you write here is reviewed by Cami before it goes live.</p>
+    ${status}
+    <div class="grid2" style="align-items:start;margin-top:18px">
+      <form class="stack" id="pf">
+        <div class="row" style="align-items:center;gap:16px">
+          <div class="avatar" style="width:72px;height:72px" id="pfAvatar">${p.photo_path ? `<img src="${esc(photoUrl(p.photo_path))}" alt="">` : esc((p.first_name||"?")[0])}</div>
+          <label style="flex:1">Photo <small>Optional. A clear, friendly headshot. JPG or PNG, under 2 MB.</small><input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
+        </div>
+        <div class="grid2"><label>First name<input name="first_name" value="${esc(p.first_name)}" maxlength="30" required></label>
+          <label>Last initial<input name="last_initial" value="${esc(p.last_initial)}" maxlength="1" required></label></div>
+        <div class="grid2"><label>You're in<select name="level">${["High school","College","Graduate"].map(o => `<option ${p.level===o?"selected":""}>${o}</option>`).join("")}</select></label>
+          <label>Year <small>e.g. Senior, or Sophomore at FIU</small><input name="year" value="${esc(p.year)}" maxlength="40"></label></div>
+        <label>One line about you <small>Up to 90 characters</small><input name="one_line" value="${esc(p.one_line)}" maxlength="90" placeholder="I make chemistry feel like common sense."></label>
+        <label>Short bio <small>Up to 600 characters. What you're like as a tutor and what you just took.</small><textarea name="bio" maxlength="600">${esc(p.bio)}</textarea></label>
+        <label>Tutoring experience <small>Optional</small><textarea name="experience" maxlength="400" style="min-height:80px">${esc(p.experience)}</textarea></label>
+        <div style="display:grid;gap:8px"><strong style="font-size:.95rem">Classes you took and your grade <small class="muted" style="font-weight:400">Cami checks these against your transcript</small></strong>
+          <div id="classes"></div><button type="button" class="btn small quiet" id="addClass" style="justify-self:start">Add a class</button></div>
+        <label>Languages you can tutor in <small>Separate with commas</small><input name="languages" value="${esc((p.languages||[]).join(", "))}" placeholder="English, Spanish"></label>
+        <fieldset style="border:0;padding:0;margin:0;display:grid;gap:8px"><legend style="font-weight:600;font-size:.95rem;margin-bottom:6px">I can teach</legend>
+          ${["One-on-one","Small groups","Classes"].map(f => `<label class="check"><input type="checkbox" name="formats" value="${f}" ${(p.formats||[]).includes(f)?"checked":""}> ${f}</label>`).join("")}</fieldset>
+        <label>When you're available <small>Days and times, Eastern time. Only Thinkr sees this.</small><textarea name="availability" maxlength="400" style="min-height:80px">${esc(p.availability)}</textarea></label>
+        <label>Phone <small>Only Thinkr sees this.</small><input name="phone" value="${esc(p.phone)}" maxlength="30" autocomplete="tel"></label>
+        <div id="pfMsg"></div>
+        <div class="row"><button class="btn primary" type="submit" data-submit="1">Send to Cami for review</button>
+          <button class="btn quiet" type="submit" data-submit="0">Save draft</button></div>
+      </form>
+      <div style="position:sticky;top:90px;display:grid;gap:10px"><p class="eyebrow" style="margin:0">What families will see</p><div id="preview">${cardHTML(p)}</div></div>
+    </div>`;
+  let photoPath = p.photo_path || "";
+  const classesEl = document.getElementById("classes");
+  const addRow = (c={}) => { classesEl.appendChild(h(`<div class="classrow"><input placeholder="Course, e.g. AP Chemistry" value="${esc(c.course||"")}" maxlength="60" aria-label="Course"><input placeholder="Grade" value="${esc(c.grade||"")}" maxlength="10" aria-label="Grade"><button type="button" class="btn small quiet" aria-label="Remove">×</button></div>`)); };
+  (p.classes.length ? p.classes : [{}]).forEach(addRow);
+  classesEl.onclick = e => { if (e.target.matches("button")) { e.target.parentElement.remove(); update(); } };
+  document.getElementById("addClass").onclick = () => addRow();
+  const form = document.getElementById("pf");
+  const collect = () => {
+    const f = new FormData(form);
+    return {first_name:f.get("first_name").trim(), last_initial:f.get("last_initial").trim().toUpperCase(), level:f.get("level"),
+      year:f.get("year").trim(), one_line:f.get("one_line").trim(), bio:f.get("bio").trim(), experience:f.get("experience").trim(),
+      classes:[...classesEl.querySelectorAll(".classrow")].map(r => ({course:r.children[0].value.trim(), grade:r.children[1].value.trim()})).filter(c => c.course),
+      languages:f.get("languages").split(",").map(s => s.trim()).filter(Boolean), formats:f.getAll("formats"),
+      availability:f.get("availability").trim(), phone:f.get("phone").trim(), photo_path:photoPath};
+  };
+  const update = () => { document.getElementById("preview").innerHTML = cardHTML(collect()); };
+  form.addEventListener("input", update);
+  document.getElementById("photo").onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    const m = document.getElementById("pfMsg");
+    if (file.size > 2*1024*1024) { m.innerHTML = `<p class="msg bad">That photo is over 2 MB. Try a smaller one.</p>`; return; }
+    const ext = (file.type.split("/")[1] || "jpg").replace("jpeg","jpg");
+    const path = `${S.user.id}/photo-${Date.now()}.${ext}`;
+    m.innerHTML = `<p class="msg info">Uploading…</p>`;
+    const { error } = await sb.storage.from("tutor-photos").upload(path, file, {contentType:file.type});
+    if (error) { m.innerHTML = `<p class="msg bad">Upload didn't work: ${esc(error.message)}</p>`; return; }
+    photoPath = path; m.innerHTML = `<p class="msg ok">Photo added. It goes live after Cami approves your profile.</p>`;
+    document.getElementById("pfAvatar").innerHTML = `<img src="${esc(photoUrl(path))}" alt="">`; update();
+  };
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const submit = e.submitter?.dataset.submit === "1", m = document.getElementById("pfMsg"), data = collect();
+    if (submit && (!data.one_line || !data.bio || !data.classes.length)) { m.innerHTML = `<p class="msg bad">Add your one line, bio and at least one class before sending.</p>`; return; }
+    const { error } = await sb.rpc("portal_save_draft", {p_draft:data, p_submit:submit});
+    if (error) { m.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
+    const { data: fresh } = await sb.from("portal_tutors").select("*").eq("user_id", S.user.id).single();
+    S.tutor = fresh; renderProfile();
+    document.getElementById("pfMsg").innerHTML = `<p class="msg ok">${submit ? "Sent to Cami. You'll see her answer here." : "Draft saved."}</p>`;
+  };
+}
+
+/* ---------------- templates ---------------- */
+function renderTemplates(){
+  app.innerHTML = `
+    <p class="eyebrow">Templates</p><h1>Session slideshows</h1>
+    <p class="lead">Download a template, then open it in Google Slides, Keynote or PowerPoint and make a copy for each student. The Guide has tips on using them.</p>
+    <div class="grid2">${TEMPLATES.map(t => `<div class="card tpl">
+      <div class="thumb ${t.cls}">${esc(t.title)}</div>
+      <strong>${esc(t.title)}</strong><p class="muted" style="margin:0">${esc(t.text)}</p>
+      <a class="btn small" style="justify-self:start" href="templates/${encodeURIComponent(t.file)}" download>Download</a></div>`).join("")}</div>
+    <p class="muted" style="margin-top:24px;font-size:.95rem">To open in Google Slides: go to Google Drive, choose New, then File upload, and open the file with Google Slides.</p>`;
+}
+
+/* ---------------- admin ---------------- */
+async function callAdmin(body){
+  const { data, error } = await sb.functions.invoke("portal-admin", {body});
+  if (error) { let msg = error.message; try { msg = (await error.context.json()).error || msg; } catch(_){} throw new Error(msg); }
+  return data;
+}
+async function renderAdmin(){
+  if (!S.admin) return renderHome();
+  app.innerHTML = `<p class="eyebrow">Admin</p><h1>Tutors</h1><p class="lead">Add approved tutors and review their profiles. Nobody appears on the site until you approve them, and every later edit waits for you too.</p><div id="adm"><p class="muted">Loading…</p></div>`;
+  const [{data: tutors}, {data: prog}] = await Promise.all([
+    sb.from("portal_tutors").select("*").order("created_at"),
+    sb.from("portal_progress").select("user_id, slug")
+  ]);
+  const trainingSlugs = new Set(S.content.filter(c => c.section === "training").map(c => c.slug));
+  const count = uid => (prog||[]).filter(p => p.user_id === uid && trainingSlugs.has(p.slug)).length;
+  const reviews = (tutors||[]).filter(t => t.draft_status === "submitted");
+  const adm = document.getElementById("adm");
+  adm.innerHTML = `
+    ${reviews.length ? `<h2 style="margin-top:8px">Waiting for your review</h2><div style="display:grid;gap:18px;margin:16px 0 40px">${reviews.map(t => {
+      const d = t.draft || {};
+      return `<div class="card grid2" data-review="${t.user_id}" style="align-items:start">
+        <div>${cardHTML({...t, ...d})}</div>
+        <div style="display:grid;gap:12px">
+          <dl class="diff">${Object.entries(d).filter(([k]) => !["photo_path"].includes(k)).map(([k,v]) => `<div><dt>${esc(k.replace("_"," "))}</dt><dd>${esc(Array.isArray(v) ? v.map(x => typeof x === "object" ? x.course + (x.grade ? " (" + x.grade + ")" : "") : x).join(", ") : v)}</dd></div>`).join("")}</dl>
+          <label>Note to ${esc(t.first_name)} <small>Optional. Required if you send it back.</small><textarea data-note style="min-height:70px"></textarea></label>
+          <div class="row"><button class="btn primary small" data-approve>Approve and post</button><button class="btn small quiet" data-back>Send back</button></div>
+          <p class="muted" style="font-size:.88rem;margin:0">Approving puts this card in "Get to know your tutors" on the site. Check classes and grades against their transcript first.</p>
+        </div></div>`; }).join("")}</div>` : ""}
+
+    <h2>All tutors</h2>
+    <div class="scroll" style="margin:16px 0 40px"><table class="list"><thead><tr><th>Tutor</th><th>Profile</th><th>Training</th><th>Guidelines</th><th>On site</th><th></th></tr></thead><tbody>
+    ${(tutors||[]).length ? tutors.map(t => `<tr data-id="${t.user_id}">
+      <td><strong>${esc(t.first_name)} ${esc(t.last_initial)}.</strong><br><span class="muted" style="font-size:.85rem">${esc(t.full_name || "")}${t.is_minor ? " · under 18" : ""}<br>${esc(t.email || "")}</span></td>
+      <td>${!t.active ? `<span class="pill">Removed</span>` : t.draft_status === "submitted" ? `<span class="pill wait">In review</span>` : t.published ? `<span class="pill go">Live</span>` : `<span class="pill">Not sent yet</span>`}</td>
+      <td>${count(t.user_id)} of ${trainingSlugs.size}</td>
+      <td>${t.agreement_signed_at ? "Confirmed" : "Not yet"}</td>
+      <td><label class="check"><input type="checkbox" data-publish ${t.published ? "checked" : ""} ${!t.active || !t.one_line ? "disabled" : ""}> Show</label></td>
+      <td><div class="row"><button class="btn small quiet" data-reset>New password</button><button class="btn small quiet" data-active="${t.active ? 0 : 1}">${t.active ? "Remove" : "Restore"}</button></div></td>
+    </tr>`).join("") : `<tr><td colspan="6" class="muted">No tutors yet. Add your first one below.</td></tr>`}
+    </tbody></table></div>
+    <div id="admMsg"></div>
+
+    <div class="grid2" style="align-items:start">
+    <form class="stack card" id="addForm">
+      <h2>Add an approved tutor</h2>
+      <p class="muted" style="margin:0">Only add someone after they've passed every vetting step: grades, references, the Google Meet interview with ID, the registry check and the signed agreement.</p>
+      <label>Email <small>Their login</small><input type="email" name="email" required></label>
+      <div class="grid2"><label>First name<input name="first_name" required maxlength="30"></label><label>Last initial<input name="last_initial" required maxlength="1"></label></div>
+      <label>Full name <small>Private</small><input name="full_name" maxlength="80"></label>
+      <div class="grid2"><label>Level<select name="level"><option>High school</option><option>College</option><option>Graduate</option></select></label><label>School <small>Private</small><input name="school" maxlength="80"></label></div>
+      <label class="check"><input type="checkbox" name="is_minor" id="minor"> Under 18</label>
+      <div class="grid2" id="parentFields" hidden><label>Parent name<input name="parent_name" maxlength="80"></label><label>Parent email<input type="email" name="parent_email"></label></div>
+      <label>Temporary password <small>They'll pick their own the first time they sign in</small>
+        <div class="row" style="flex-wrap:nowrap"><input name="password" id="tmpPw" minlength="10" required><button type="button" class="btn small quiet" id="genPw">New</button></div></label>
+      <div id="addMsg"></div>
+      <button class="btn primary" type="submit">Create tutor login</button>
+    </form>
+    <div class="card soft" style="display:grid;gap:10px">
+      <strong>How tutors get in</strong>
+      <ol style="margin:0;padding-left:1.2em">
+        <li>Create their login here.</li>
+        <li>Send them the portal link, their email and the temporary password. For a tutor under 18, copy a parent.</li>
+        <li>They sign in, choose their own password, fill in their profile and send it to you.</li>
+        <li>You approve it here, and their card goes up in "Get to know your tutors" on the site. Untick Show anytime to hide it.</li>
+      </ol>
+      <p class="muted" style="margin:0;font-size:.92rem">Forgot password? Use New password and send them the new temporary one.</p>
+    </div></div>`;
+
+  const msg = (html) => document.getElementById("admMsg").innerHTML = html;
+  adm.querySelectorAll("[data-review]").forEach(card => {
+    const uid = card.dataset.review, note = card.querySelector("[data-note]");
+    card.querySelector("[data-approve]").onclick = async () => {
+      const { error } = await sb.rpc("portal_review_draft", {p_user:uid, p_approve:true, p_note:note.value || null});
+      if (error) return alertBox(error.message); renderAdmin();
+    };
+    card.querySelector("[data-back]").onclick = async () => {
+      if (!note.value.trim()) { note.focus(); note.placeholder = "Tell them what to change"; return; }
+      const { error } = await sb.rpc("portal_review_draft", {p_user:uid, p_approve:false, p_note:note.value.trim()});
+      if (error) return alertBox(error.message); renderAdmin();
+    };
+  });
+  const alertBox = m => msg(`<p class="msg bad">${esc(m)}</p>`);
+  adm.querySelectorAll("tr[data-id]").forEach(tr => {
+    const uid = tr.dataset.id;
+    tr.querySelector("[data-publish]").onchange = async e => {
+      const on = e.target.checked;
+      const { error } = await sb.from("portal_tutors").update({published:on, published_at: on ? new Date().toISOString() : null}).eq("user_id", uid);
+      if (error) alertBox(error.message); else msg(`<p class="msg ok">${on ? "Their card now shows on the site." : "Their card is hidden from the site."}</p>`);
+    };
+    tr.querySelector("[data-reset]").onclick = async () => {
+      const pw = genPassword();
+      try { await callAdmin({action:"reset_password", user_id:uid, password:pw});
+        msg(`<div class="msg ok">New temporary password. Send it to them, they'll pick their own when they sign in:<div class="code" style="margin-top:8px">${esc(pw)}</div></div>`); }
+      catch (err) { alertBox(err.message); }
+    };
+    tr.querySelector("[data-active]").onclick = async e => {
+      const active = e.target.dataset.active === "1";
+      if (!active && !confirm("Remove this tutor? Their card comes off the site and they can't sign in until you restore them.")) return;
+      try { await callAdmin({action:"set_active", user_id:uid, active}); renderAdmin(); } catch (err) { alertBox(err.message); }
+    };
+  });
+  const pw = document.getElementById("tmpPw"); pw.value = genPassword();
+  document.getElementById("genPw").onclick = () => pw.value = genPassword();
+  document.getElementById("minor").onchange = e => document.getElementById("parentFields").hidden = !e.target.checked;
+  document.getElementById("addForm").onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target), m = document.getElementById("addMsg"), btn = e.target.querySelector("[type=submit]");
+    const body = Object.fromEntries(f.entries()); body.action = "create_tutor"; body.is_minor = !!f.get("is_minor");
+    btn.disabled = true; m.innerHTML = `<p class="msg info">Creating…</p>`;
+    try {
+      await callAdmin(body);
+      const link = location.origin + location.pathname;
+      m.innerHTML = `<div class="msg ok">Done. Send ${esc(body.first_name)} this:<div class="code" style="margin-top:8px">Portal: ${esc(link)}<br>Email: ${esc(body.email)}<br>Temporary password: ${esc(body.password)}</div></div>`;
+      e.target.reset(); pw.value = genPassword();
+      setTimeout(renderAdmin, 15000);
+    } catch (err) { m.innerHTML = `<p class="msg bad">${esc(err.message)}</p>`; }
+    btn.disabled = false;
+  };
+}
+
+boot();
+</script>
+</body>
+</html>
