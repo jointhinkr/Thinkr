@@ -179,7 +179,7 @@ const TEMPLATES = [
 // A "set your password" email link lands here with type=recovery, or with an error if it expired.
 const URL_HASH = new URLSearchParams(location.hash.slice(1));
 const FROM_RESET_LINK = URL_HASH.get("type") === "recovery";
-const RESET_LINK_ERROR = URL_HASH.get("error_code") || URL_HASH.get("error") ? "That link has expired or was already used. Ask for a new one below." : "";
+const RESET_LINK_ERROR = URL_HASH.get("error_code") || URL_HASH.get("error") ? "That link has expired or was already used. Ask for a new one with \"Email me the link\" and open only the newest email." : "";
 if (URL_HASH.has("error") || URL_HASH.has("error_code")) history.replaceState(null, "", location.pathname);
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true, autoRefreshToken:true}});
 const app = document.getElementById("app");
@@ -204,22 +204,26 @@ function showLogin(msg){
   tabsEl.hidden = true;
   app.innerHTML = `
   <div class="login">
-    <div><p class="eyebrow">For approved tutors</p><h1>Welcome back</h1>
-    <p class="muted" style="margin-top:10px">Sign in with the email and password Thinkr gave you.</p></div>
+    <div><p class="eyebrow">For approved tutors</p><h1>Tutor sign in</h1>
+    <p class="muted" style="margin-top:10px">New here? Create your password first. Already have one? Sign in below.</p></div>
+    <div class="card soft stack" id="createBox">
+      <strong style="font-size:1.05rem">First time here? Create your password</strong>
+      <p class="muted" style="margin:0;font-size:.95rem">Enter the email Cami approved. We'll email you a link. Open it and pick your password.</p>
+      <form class="stack" id="resetForm">
+        <label>Email<input type="email" name="email" autocomplete="username" required></label>
+        <div id="resetMsg"></div>
+        <button class="btn primary" type="submit">Email me the link</button>
+      </form>
+    </div>
     <form class="stack card" id="loginForm">
+      <strong style="font-size:1.05rem">Sign in</strong>
       <label>Email<input type="email" name="email" autocomplete="username" required></label>
       <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
       <div id="loginMsg">${msg ? `<p class="msg bad">${esc(msg)}</p>` : ""}</div>
-      <button class="btn primary" type="submit">Sign in</button>
+      <button class="btn" type="submit">Sign in</button>
     </form>
-    <p class="muted" style="font-size:.95rem">Forgot your password? Message Cami and she'll set a new temporary one for you.<br>
+    <p class="muted" style="font-size:.95rem">Forgot your password? Use "Email me the link" above to make a new one, or message Cami.<br>
     Want to tutor with Thinkr? <a href="/#apply">Apply here</a>.</p>
-    <details class="card soft"><summary style="cursor:pointer;font-weight:600">Email me a link to set my password</summary>
-      <form class="stack" id="resetForm" style="margin-top:12px">
-        <label>Email<input type="email" name="email" autocomplete="username" required></label>
-        <div id="resetMsg"></div>
-        <button class="btn" type="submit">Send the link</button>
-      </form></details>
   </div>`;
   document.getElementById("resetForm").onsubmit = async e => {
     e.preventDefault();
@@ -227,8 +231,8 @@ function showLogin(msg){
     btn.disabled = true;
     const { error } = await sb.auth.resetPasswordForEmail(f.get("email").trim(), {redirectTo: location.origin + "/portal/"});
     btn.disabled = false;
-    m.innerHTML = error ? `<p class="msg bad">That didn't go through. Message Cami and she'll set a new temporary password for you.</p>`
-      : `<p class="msg ok">If that email has a Thinkr login, a link is on its way. Check spam too.</p>`;
+    m.innerHTML = error ? `<p class="msg bad">That didn't go through. Message Cami and she'll set up your password for you.</p>`
+      : `<p class="msg ok">If Cami has approved that email, a link is on its way from Supabase Auth. Check spam too. If you ask more than once, only the newest email works.</p>`;
   };
   document.getElementById("loginForm").onsubmit = async e => {
     e.preventDefault();
@@ -236,7 +240,7 @@ function showLogin(msg){
     btn.disabled = true;
     const { data, error } = await sb.auth.signInWithPassword({email:f.get("email").trim(), password:f.get("password")});
     btn.disabled = false;
-    if (error) { document.getElementById("loginMsg").innerHTML = `<p class="msg bad">That email and password don't match. Try again, or ask Cami to reset it.</p>`; return; }
+    if (error) { document.getElementById("loginMsg").innerHTML = `<p class="msg bad">That email and password don't match. If you haven't made a password yet, use "Email me the link" above.</p>`; return; }
     S.user = data.user; await loadMe();
   };
 }
