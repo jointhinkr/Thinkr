@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parent consent | Thinkr</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+:root{--paper:#FFFFFF;--paper-2:#F3F4F8;--ink:#15161C;--ink-2:#555866;--rule:#E2E4EC;--pen:#2B3FD6;--pen-ink:#FFFFFF;--err:#B3261E;
+  --font-display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;--font-body:"Figtree","Helvetica Neue",system-ui,sans-serif;--font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme: dark){:root{--paper:#111218;--paper-2:#1A1C25;--ink:#F1F1F5;--ink-2:#A3A6B5;--rule:#2B2E3B;--pen:#8A98FF;--pen-ink:#0E0F15;--err:#FF8A80;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+header{border-bottom:1px solid var(--rule)}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+header .wrap{padding-top:14px;padding-bottom:14px}
+.logo{font:800 1.35rem var(--font-display);color:var(--ink);text-decoration:none}
+.logo span{color:var(--pen)}
+main{padding:48px 0 72px}
+.eyebrow{font-family:var(--font-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+h1{font:800 clamp(2rem,6vw,2.8rem)/1.1 var(--font-display);margin:10px 0 16px;letter-spacing:-.02em}
+.lede{font-size:1.1rem;color:var(--ink-2);margin:0 0 14px}
+form{display:grid;gap:18px}
+label{display:grid;gap:6px;font-weight:600;font-size:.95rem}
+input[type=text],input[type=email],input[type=date],select{font:400 1rem var(--font-body);padding:12px 14px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);color:var(--ink);width:100%}
+.req{color:var(--err)}
+.check{display:flex;gap:12px;align-items:flex-start;font-weight:400;padding:16px;border:1px solid var(--rule);border-radius:12px;background:var(--paper-2)}
+.check input{margin-top:5px;width:18px;height:18px;flex:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:560px){.two{grid-template-columns:1fr}}
+.hint{font-size:.9rem;color:var(--ink-2);margin:0}
+.err{color:var(--err);font-size:.95rem;margin:0}
+.btn{justify-self:start;font:600 1rem var(--font-body);padding:13px 22px;border-radius:999px;border:1.5px solid var(--pen);background:var(--pen);color:var(--pen-ink);cursor:pointer}
+.btn:disabled{opacity:.6;cursor:default}
+a{color:var(--pen)}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.done h2{font:800 1.6rem var(--font-display);margin:0 0 8px}
+footer{border-top:1px solid var(--rule);padding:24px 0;font-size:.9rem;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="/">thinkr<span>✦</span></a></div></header>
+<main><div class="wrap">
+  <p class="eyebrow">For parents and guardians</p>
+  <h1>Parent consent</h1>
+  <p class="lede">Tutors under 18 need a parent or guardian's consent before their interview. This takes about a minute, and we never ask for ID numbers or payment details here.</p>
+  <p class="hint" style="margin-bottom:28px">Thinkr is an online tutoring network where high school and college students tutor other students in courses they recently took and did well in. Sessions take place on Google Meet and are recorded, and tutors are paid for every session they teach. <a href="/">Learn more at thinkr.social</a>.</p>
+
+  <form id="consentform" name="parent-consent" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+    <input type="hidden" name="form-name" value="parent-consent">
+    <p hidden><label>Leave this empty <input name="bot-field"></label></p>
+
+    <label>Applicant's full name <span class="req">*</span><input type="text" name="applicant_name" id="pc-applicant" required autocomplete="off"></label>
+    <div class="two">
+      <label>Your full name <span class="req">*</span><input type="text" name="guardian_name" id="pc-name" required autocomplete="name"></label>
+      <label>Relationship to the applicant <span class="req">*</span>
+        <select name="relationship" required>
+          <option value="">Choose one</option>
+          <option>Parent</option>
+          <option>Legal guardian</option>
+          <option>Other legal caregiver</option>
+        </select>
+      </label>
+    </div>
+    <label>Your email <span class="req">*</span><input type="email" name="guardian_email" required autocomplete="email"></label>
+
+    <label class="check"><input type="checkbox" name="consent" value="Yes, I agree" required>
+      <span>I am the parent or legal guardian of the applicant named above. I agree to them applying to tutor with Thinkr and, if they are accepted, tutoring students online through Thinkr, including sessions that are recorded on Google Meet.</span></label>
+
+    <div class="two">
+      <label>Type your full name as your signature <span class="req">*</span><input type="text" name="signature" required autocomplete="off"></label>
+      <label>Date <span class="req">*</span><input type="date" name="date" id="pc-date" required></label>
+    </div>
+    <p class="hint">If the applicant is accepted, you will also sign the tutor agreement together before they start. Questions? Email <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>.</p>
+    <p class="err" id="pc-err" hidden></p>
+    <button class="btn" type="submit">Send consent</button>
+  </form>
+
+  <div class="done" id="consentdone" hidden>
+    <h2>Thank you. We received your consent.</h2>
+    <p>We will email you before the applicant's interview. If you have any questions in the meantime, write to us at <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>.</p>
+    <p><a href="/">Back to thinkr.social</a></p>
+  </div>
+</div></main>
+<footer><div class="wrap">Thinkr · Online tutoring from high school and college students · <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a></div></footer>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  try{
+    var a=new URLSearchParams(location.search).get("applicant");
+    if(a)$("pc-applicant").value=a.replace(/[<>]/g,"").slice(0,80);
+  }catch(e){}
+  var d=new Date();$("pc-date").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  var form=$("consentform"),err=$("pc-err");
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    var bad=null;
+    form.querySelectorAll("[required]").forEach(function(f){
+      if(bad)return;
+      if(f.type==="checkbox"?!f.checked:!String(f.value).trim())bad=f;
+      else if(f.type==="email"&&!/^\S+@\S+\.\S+$/.test(f.value))bad=f;
+    });
+    if(bad){err.textContent="Please fill in every field marked with a star and tick the consent box.";err.hidden=false;bad.focus();return}
+    err.hidden=true;
+    var btn=form.querySelector("button");btn.disabled=true;
+    fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(new FormData(form)).toString()})
+      .then(function(r){if(!r.ok)throw new Error(r.status);form.hidden=true;$("consentdone").hidden=false;window.scrollTo(0,0)})
+      .catch(function(){btn.disabled=false;err.textContent="Something went wrong and your consent was not saved. Please try again in a moment.";err.hidden=false});
+  });
+})();
+</script>
+</body>
+</html>

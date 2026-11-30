@@ -39,15 +39,53 @@ function htmlBody(first) {
 </div>`;
 }
 
-function guardianText(gFirst, child) {
+function esc(v) {
+  return String(v || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+}
+
+function clip(v, n) {
+  return String(v || "").replace(/\s+/g, " ").trim().slice(0, n);
+}
+
+const ABOUT =
+  "Thinkr is an online tutoring network where high school and college students tutor other students in courses they recently took and did well in. " +
+  "Sessions take place on Google Meet and are recorded, and tutors are paid for every session they teach. " +
+  "Before Thinkr approves a tutor, we check their grades and references, hold a video interview and search the public sex offender registry.";
+
+function summaryRows(data) {
+  return [
+    ["Name", clip(data.name, 80)],
+    ["School", clip(data.school, 120)],
+    ["Grade or year", clip(data.grade_year, 80)],
+    ["Courses offered", clip(String(data.courses || "").replace(/\s*\n\s*/g, "; "), 400)],
+    ["Languages", clip(data.languages, 120)],
+    ["Hours per week", clip(data.hours, 40)],
+  ].filter((r) => r[1]);
+}
+
+function consentLink(data) {
+  return "https://thinkr.social/parent-consent?applicant=" + encodeURIComponent(clip(data.name, 80));
+}
+
+function guardianText(gFirst, child, data) {
+  const c = child || "The applicant";
+  const c2 = child || "the applicant";
   return [
     gFirst ? `Hi ${gFirst},` : "Hi,",
     "",
-    `${child || "Your child"} applied to tutor with Thinkr, and you are listed as their parent or guardian. Because they are under 18, we want you to know what happens next.`,
+    `${c} applied to tutor with Thinkr and listed you as their parent or guardian. Because ${c2} is under 18, we want you to know what Thinkr is and what happens next.`,
     "",
+    "What Thinkr is",
+    ABOUT + " You can learn more at https://thinkr.social.",
+    "",
+    `What ${c2} sent us`,
+    ...summaryRows(data).map((r) => `${r[0]}: ${r[1]}`),
+    "",
+    "What happens next",
     "- We review the application within 3 to 5 business days.",
     "- If it looks like a good fit, we set up a short video interview.",
-    "- Nothing starts without your consent. We will email you before the interview, and you sign the tutor agreement together with your child.",
+    `- Before the interview, please fill out this short parent consent form. Nothing moves forward for ${c2} without it: ${consentLink(data)}`,
+    `- If ${c2} is accepted, you sign the tutor agreement together.`,
     "",
     "If you have any questions, or you did not expect this email, reply to this email or write to us at jointhinkr@gmail.com.",
     "",
@@ -57,14 +95,26 @@ function guardianText(gFirst, child) {
   ].join("\n");
 }
 
-function guardianHtml(gFirst, child) {
+function guardianHtml(gFirst, child, data) {
+  const c = esc(child || "The applicant");
+  const c2 = esc(child || "the applicant");
+  const rows = summaryRows(data)
+    .map((r) => `<tr><td style="padding:4px 16px 4px 0;color:#555866;vertical-align:top;white-space:nowrap">${r[0]}</td><td style="padding:4px 0">${esc(r[1])}</td></tr>`)
+    .join("");
+  const h = 'style="font-size:16px;margin:24px 0 8px"';
   return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a">
-<p>${gFirst ? `Hi ${gFirst},` : "Hi,"}</p>
-<p>${child || "Your child"} applied to tutor with Thinkr, and you are listed as their parent or guardian. Because they are under 18, we want you to know what happens next.</p>
+<p>${gFirst ? `Hi ${esc(gFirst)},` : "Hi,"}</p>
+<p>${c} applied to tutor with Thinkr and listed you as their parent or guardian. Because ${c2} is under 18, we want you to know what Thinkr is and what happens next.</p>
+<h2 ${h}>What Thinkr is</h2>
+<p>${ABOUT} You can learn more at <a href="https://thinkr.social">thinkr.social</a>.</p>
+<h2 ${h}>What ${c2} sent us</h2>
+<table style="border-collapse:collapse;font-size:15px">${rows}</table>
+<h2 ${h}>What happens next</h2>
 <ul>
 <li>We review the application within 3 to 5 business days.</li>
 <li>If it looks like a good fit, we set up a short video interview.</li>
-<li>Nothing starts without your consent. We will email you before the interview, and you sign the tutor agreement together with your child.</li>
+<li>Before the interview, please fill out this <a href="${esc(consentLink(data))}">short parent consent form</a>. Nothing moves forward for ${c2} without it.</li>
+<li>If ${c2} is accepted, you sign the tutor agreement together.</li>
 </ul>
 <p>If you have any questions, or you did not expect this email, reply to this email or write to us at <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>.</p>
 <p>Thank you,<br>The Thinkr team<br><a href="https://thinkr.social">thinkr.social</a></p>
@@ -109,7 +159,7 @@ exports.handler = async (event) => {
     const gEmail = String(data.guardian_email || "").trim();
     if (under18 && EMAIL_RE.test(gEmail) && gEmail.toLowerCase() !== to.toLowerCase()) {
       const gFirst = firstName(data.guardian_name);
-      await send(key, gEmail, `${first || "Your child"} applied to tutor with Thinkr`, guardianText(gFirst, first), guardianHtml(gFirst, first), "Guardian");
+      await send(key, gEmail, `${first || "A student"} applied to tutor with Thinkr`, guardianText(gFirst, first, data), guardianHtml(gFirst, first, data), "Guardian");
     }
   } catch (err) {
     console.log("Thank-you email not sent:", err && err.message);
