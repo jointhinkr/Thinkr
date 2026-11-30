@@ -213,9 +213,19 @@ legend{font-weight:600;margin-bottom:6px;padding:0}
 .done{border:2px solid var(--pen);border-radius:var(--r);padding:22px;display:grid;gap:8px;max-width:640px}
 
 /* tutors + booking */
-.tutors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-@media (max-width:900px){.tutors{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:560px){.tutors{grid-template-columns:1fr}}
+.tutors{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,300px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;-webkit-overflow-scrolling:touch}
+.tutors .tcard{scroll-snap-align:start}
+@media (max-width:560px){.tutors{grid-auto-columns:82%}}
+.tcard .label{font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);margin:0 0 4px}
+.tcard .hosting{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:.9rem}
+.subjects{border-bottom:1px solid var(--rule);background:var(--paper)}
+.subjects .wrap{display:grid;gap:8px;padding-block:10px}
+.levels,.subrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.levels::-webkit-scrollbar,.subrow::-webkit-scrollbar{display:none}
+.levels button{font:inherit;font-size:.85rem;font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid var(--rule);background:none;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.levels button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.subrow a{white-space:nowrap;text-decoration:none;font-size:.88rem;padding:5px 12px;border-radius:999px;background:var(--paper-2);color:var(--ink)}
+.subrow a:hover{background:var(--hl);color:var(--hl-ink)}
 .tcard{border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;display:grid;align-content:start;background:var(--paper);min-width:0}
 .tcard .top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;background:var(--paper-2);border-bottom:1px solid var(--rule);font-family:var(--font-mono);font-size:.72rem;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
 .tcard .body{padding:16px;display:grid;gap:12px}
@@ -259,6 +269,13 @@ footer a:hover{color:var(--ink)}
     <a href="#find" class="cta">Find a tutor</a>
   </nav>
 </div></header>
+<nav class="subjects" aria-label="Popular subjects"><div class="wrap">
+      <div class="levels" role="tablist"><button type="button" role="tab" data-level="el" aria-selected="false">Elementary</button><button type="button" role="tab" data-level="ms" aria-selected="false">Middle school</button><button type="button" role="tab" data-level="hs" aria-selected="true">High school</button><button type="button" role="tab" data-level="co" aria-selected="false">College</button></div>
+      <div class="subrow" data-level="el" hidden><a href="#book" data-subject="Reading" data-grade="Kindergarten to 5th grade">Reading</a><a href="#book" data-subject="Writing" data-grade="Kindergarten to 5th grade">Writing</a><a href="#book" data-subject="Math" data-grade="Kindergarten to 5th grade">Math</a><a href="#book" data-subject="Science" data-grade="Kindergarten to 5th grade">Science</a><a href="#book" data-subject="Spanish" data-grade="Kindergarten to 5th grade">Spanish</a></div>
+      <div class="subrow" data-level="ms" hidden><a href="#book" data-subject="Pre-algebra" data-grade="6th to 8th grade">Pre-algebra</a><a href="#book" data-subject="Algebra 1" data-grade="6th to 8th grade">Algebra 1</a><a href="#book" data-subject="English" data-grade="6th to 8th grade">English</a><a href="#book" data-subject="Science" data-grade="6th to 8th grade">Science</a><a href="#book" data-subject="History" data-grade="6th to 8th grade">History</a><a href="#book" data-subject="Spanish" data-grade="6th to 8th grade">Spanish</a></div>
+      <div class="subrow" data-level="hs"><a href="#book" data-subject="Algebra 2" data-grade="">Algebra 2</a><a href="#book" data-subject="Geometry" data-grade="">Geometry</a><a href="#book" data-subject="Precalculus" data-grade="">Precalculus</a><a href="#book" data-subject="AP Calculus AB" data-grade="">AP Calculus AB</a><a href="#book" data-subject="AP Calculus BC" data-grade="">AP Calculus BC</a><a href="#book" data-subject="AP U.S. Government and Politics" data-grade="">AP U.S. Government and Politics</a><a href="#book" data-subject="AP U.S. History" data-grade="">AP U.S. History</a><a href="#book" data-subject="AP Biology" data-grade="">AP Biology</a><a href="#book" data-subject="AP English Language" data-grade="">AP English Language</a><a href="#book" data-subject="Chemistry" data-grade="">Chemistry</a><a href="#book" data-subject="Physics" data-grade="">Physics</a><a href="#book" data-subject="SAT and ACT prep" data-grade="">SAT and ACT prep</a></div>
+      <div class="subrow" data-level="co" hidden><a href="#book" data-subject="Calculus" data-grade="College">Calculus</a><a href="#book" data-subject="Statistics" data-grade="College">Statistics</a><a href="#book" data-subject="Writing" data-grade="College">Writing</a><a href="#book" data-subject="Economics" data-grade="College">Economics</a><a href="#book" data-subject="Chemistry" data-grade="College">Chemistry</a></div>
+</div></nav>
 
 <main>
 
@@ -364,6 +381,15 @@ footer a:hover{color:var(--ink)}
       <p class="lede">We welcome high school, college and graduate students. Apply with proof of your grade, complete a short demo session and choose the hours that work for you.</p>
       <div class="row"><a class="btn" href="#tutors">Become a tutor</a></div>
     </div>
+  </div></section>
+
+  <section class="tutorwrap" hidden><div class="wrap">
+    <div class="head" style="margin-bottom:22px">
+      <p class="eyebrow">Meet our tutors</p>
+      <h2>Get to know some of our tutors.</h2>
+      <p class="hint">Each tutor teaches only the classes they have shown us a grade or score report for. Scroll to see more.</p>
+    </div>
+    <div class="tutors tutorrow"></div>
   </div></section>
 
   <section><div class="wrap">
@@ -580,12 +606,12 @@ footer a:hover{color:var(--ink)}
       <p class="lede">Book a free 10-minute call. We will get to know your child and choose the right tutor together.</p>
       <div class="row"><a class="btn primary" href="#book">Book a free 10-minute call</a></div>
     </div>
-    <div id="tutorblock" hidden>
+    <div class="tutorwrap" hidden>
     <div class="head" style="margin-bottom:22px">
       <h2>Meet the tutors</h2>
       <p class="hint">Each tutor teaches only courses they have shown us a grade or score report for.</p>
     </div>
-    <div class="tutors" id="tutorlist"></div>
+    <div class="tutors tutorrow"></div>
     </div>
   </div></section>
 
@@ -862,19 +888,23 @@ footer a:hover{color:var(--ink)}
   // CALENDLY_URL: the link to the free 10-minute call in Calendly, e.g. "https://calendly.com/your-name/free-call"
   var CALENDLY_URL="";
   // TUTORS: one entry per tutor, only after they (and a parent, if under 18) say yes to being listed
-  // Example entry (h = one line, b = bio, p = photo file in the site folder, optional):
-  // {i:"S",n:"Sofia R.",y:"High school senior",h:"Makes calculus click",b:"Short bio from her application.",p:"tutors/sofia.jpg",c:[["AP Calculus BC","5"],["AP Gov","A"]],l:["English","Español"]}
+  // Entry fields: i initial, n name (first name + last initial), y year, h one line, b bio, p photo file (optional),
+  // c classes approved to teach [course, grade], l languages, s sessions or classes they are hosting (optional)
+  // {i:"S",n:"Sofia R.",y:"High school senior",h:"Makes calculus click",b:"Bio from her application.",p:"tutors/sofia.jpg",c:[["AP Calculus BC","5"]],l:["English","Español"],s:["AP Calc BC review class, Saturday Dec 6"]}
   var TUTORS=[];
   (function(){
-    var box=document.getElementById("tutorlist");if(!box||!TUTORS.length)return;document.getElementById("tutorblock").hidden=false;
+    if(!TUTORS.length)return;
     function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-    box.innerHTML=TUTORS.map(function(t){
+    var html=TUTORS.map(function(t){
       return '<article class="tcard"><div class="top"><span>Tutor</span>'+(t.ph?'<span class="placeholder">Placeholder</span>':'<span class="verified">✓ Grades verified</span>')+'</div><div class="body">'+
         '<div class="who"><div class="avatar">'+(t.p?'<img src="'+esc(t.p)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">':esc(t.i))+'</div><div><strong>'+esc(t.n)+'</strong><small>'+esc(t.y)+'</small></div></div>'+
         (t.h?'<p style="margin:0;font-weight:600">'+esc(t.h)+'</p>':'')+(t.b?'<p class="hint" style="margin:0">'+esc(t.b)+'</p>':'')+
-        '<dl class="ledger">'+t.c.map(function(c){return '<div><dt>'+esc(c[0])+'</dt><dd>'+esc(c[1])+'</dd></div>'}).join("")+'</dl>'+
+        '<div><p class="label">Approved to teach</p><dl class="ledger">'+t.c.map(function(c){return '<div><dt>'+esc(c[0])+'</dt><dd>'+esc(c[1])+'</dd></div>'}).join("")+'</dl></div>'+
+        (t.s&&t.s.length?'<div><p class="label">Hosting</p><ul class="hosting">'+t.s.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':'')+
         '<div class="chips">'+t.l.map(function(x){return '<span class="lang">'+esc(x)+'</span>'}).join("")+'</div></div></article>';
     }).join("");
+    document.querySelectorAll(".tutorrow").forEach(function(r){r.innerHTML=html});
+    document.querySelectorAll(".tutorwrap").forEach(function(w){w.hidden=false});
   })();
 
   var T=[
@@ -978,6 +1008,17 @@ footer a:hover{color:var(--ink)}
   document.querySelectorAll('input[name="request_type"]').forEach(function(r){r.addEventListener("change",function(){
     var d=isDirect();$("bk-direct").hidden=!d;$("bk-ttype").required=d;$("bk-ptime").required=d;$("bk-withl").hidden=d;
     $("bk-submit").textContent=d?"Request a tutor":"Book the free call";
+  })});
+  document.querySelectorAll(".levels button").forEach(function(b){b.addEventListener("click",function(){
+    document.querySelectorAll(".levels button").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false")});
+    document.querySelectorAll(".subrow").forEach(function(r){r.hidden=r.dataset.level!==b.dataset.level});
+  })});
+  document.querySelectorAll(".subrow a").forEach(function(a){a.addEventListener("click",function(){
+    var sub=a.dataset.subject,g=a.dataset.grade;
+    $("bk-course").value=sub;
+    if(g)$("bk-grade").value=g;
+    $("bk-cur").value=/^AP /.test(sub)?"AP":/SAT/.test(sub)?"SAT or ACT prep":g==="College"?"College course":"Not sure";
+    if(location.hash==="#book"){var el=$("book");if(el)el.scrollIntoView()}
   })});
   wire("bookform","bookdone",function(){
     if(isDirect()){$("done-h").textContent="Thank you. We received your request.";$("done-p").textContent="We will email you to confirm your tutor and the session time, with a payment link and the Zoom link.";return}
