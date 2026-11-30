@@ -431,14 +431,22 @@ function profileData(){
   return {first_name:pick("first_name"), last_initial:pick("last_initial"), level:pick("level"), year:pick("year"),
     one_line:pick("one_line"), bio:pick("bio"), experience:pick("experience"), classes:pick("classes") || [],
     languages:pick("languages") || [], formats:pick("formats") || [], availability:pick("availability"),
-    photo_path:pick("photo_path"), phone:pick("phone")};
+    photo_path:pick("photo_path"), phone:pick("phone"), college:pick("college"), major:pick("major"), last_minute:pick("last_minute") === true};
+}
+function cardLines(p){
+  const lv = p.level || "", yr = String(p.year || "").trim();
+  if (lv === "High school") { const g = yr.split(/\s+(?:at|from)\s+|,|@/i)[0].trim(); return ["High school " + (g ? g.toLowerCase() : "student"), ""]; }
+  const y = yr ? (lv === "Graduate" ? yr : (lv ? lv + " " : "") + yr.toLowerCase()) : (lv ? lv + " student" : "");
+  const maj = p.major ? (lv !== "College" || /major$/i.test(p.major) ? p.major : p.major + " major") : "";
+  return [y, [p.college, maj].filter(Boolean).join(" · ")];
 }
 function cardHTML(p){
   const img = photoUrl(p.photo_path);
-  return `<div class="tcard"><div class="top"><span>Thinkr tutor</span><span>${esc(p.level || "")}</span></div>
+  const [line1, line2] = cardLines(p);
+  return `<div class="tcard"><div class="top"><span>Thinkr tutor</span>${p.last_minute ? `<span class="pill go">Last-minute OK</span>` : `<span>${esc(p.level || "")}</span>`}</div>
     <div class="body">
       <div class="who"><div class="avatar">${img ? `<img src="${esc(img)}" alt="">` : esc((p.first_name||"?")[0])}</div>
-        <div><strong style="font-size:1.1rem">${esc(p.first_name || "First name")} ${esc(p.last_initial || "L")}.</strong><br><span class="muted" style="font-size:.92rem">${esc(p.year || "")}</span></div></div>
+        <div><strong style="font-size:1.1rem">${esc(p.first_name || "First name")} ${esc(p.last_initial || "L")}.</strong><br><span class="muted" style="font-size:.92rem">${esc(line1)}</span>${line2 ? `<br><span class="muted" style="font-size:.92rem">${esc(line2)}</span>` : ""}</div></div>
       ${p.one_line ? `<p style="margin:0;font-weight:600">${esc(p.one_line)}</p>` : ""}
       ${p.bio ? `<p class="muted" style="margin:0">${esc(p.bio)}</p>` : ""}
       ${(p.classes||[]).length ? `<div><p class="eyebrow" style="margin:0 0 6px">Classes</p><div class="chips">${p.classes.map(c => `<span class="chip">${esc(c.course)}${c.grade ? " · " + esc(c.grade) : ""}</span>`).join("")}</div></div>` : ""}
@@ -466,7 +474,9 @@ function renderProfile(){
         <div class="grid2"><label>First name<input name="first_name" value="${esc(p.first_name)}" maxlength="30" required></label>
           <label>Last initial<input name="last_initial" value="${esc(p.last_initial)}" maxlength="1" required></label></div>
         <div class="grid2"><label>You're in<select name="level">${["High school","College","Graduate"].map(o => `<option ${p.level===o?"selected":""}>${o}</option>`).join("")}</select></label>
-          <label>Year <small>e.g. Senior, or Sophomore at FIU</small><input name="year" value="${esc(p.year)}" maxlength="40"></label></div>
+          <label>Year <small>e.g. Junior, or Sophomore. High school tutors: please leave your school's name out.</small><input name="year" value="${esc(p.year)}" maxlength="40"></label></div>
+        <div class="grid2" id="collegeFields" ${p.level === "College" || p.level === "Graduate" ? "" : "hidden"}><label>University or college<input name="college" value="${esc(p.college)}" maxlength="80" placeholder="University of Miami"></label>
+          <label>Major or field<input name="major" value="${esc(p.major)}" maxlength="80" placeholder="Biology"></label></div>
         <label>One line about you <small>Up to 90 characters</small><input name="one_line" value="${esc(p.one_line)}" maxlength="90" placeholder="I make chemistry feel like common sense."></label>
         <label>Short bio <small>Up to 600 characters. What you're like as a tutor and what you just took.</small><textarea name="bio" maxlength="600">${esc(p.bio)}</textarea></label>
         <label>Tutoring experience <small>Optional</small><textarea name="experience" maxlength="400" style="min-height:80px">${esc(p.experience)}</textarea></label>
@@ -475,6 +485,7 @@ function renderProfile(){
         <label>Languages you can tutor in <small>Separate with commas</small><input name="languages" value="${esc((p.languages||[]).join(", "))}" placeholder="English, Spanish"></label>
         <fieldset style="border:0;padding:0;margin:0;display:grid;gap:8px"><legend style="font-weight:600;font-size:.95rem;margin-bottom:6px">I can teach</legend>
           ${["One-on-one","Small groups","Classes"].map(f => `<label class="check"><input type="checkbox" name="formats" value="${f}" ${(p.formats||[]).includes(f)?"checked":""}> ${f}</label>`).join("")}</fieldset>
+        <label class="check"><input type="checkbox" name="last_minute" ${p.last_minute ? "checked" : ""}> <span>I'm open to last-minute sessions (same day or short notice). Families ask, and you confirm before anything is booked. Your card shows a Last-minute OK badge.</span></label>
         <label>When you're available <small>Days and times, Eastern time. Only Thinkr sees this.</small><textarea name="availability" maxlength="400" style="min-height:80px">${esc(p.availability)}</textarea></label>
         <label>Phone <small>Only Thinkr sees this.</small><input name="phone" value="${esc(p.phone)}" maxlength="30" autocomplete="tel"></label>
         <div id="pfMsg"></div>
@@ -491,14 +502,16 @@ function renderProfile(){
   document.getElementById("addClass").onclick = () => addRow();
   const form = document.getElementById("pf");
   const collect = () => {
-    const f = new FormData(form);
+    const f = new FormData(form), college = f.get("level") === "College" || f.get("level") === "Graduate";
     return {first_name:f.get("first_name").trim(), last_initial:f.get("last_initial").trim().toUpperCase(), level:f.get("level"),
       year:f.get("year").trim(), one_line:f.get("one_line").trim(), bio:f.get("bio").trim(), experience:f.get("experience").trim(),
       classes:[...classesEl.querySelectorAll(".classrow")].map(r => ({course:r.children[0].value.trim(), grade:r.children[1].value.trim()})).filter(c => c.course),
       languages:f.get("languages").split(",").map(s => s.trim()).filter(Boolean), formats:f.getAll("formats"),
-      availability:f.get("availability").trim(), phone:f.get("phone").trim(), photo_path:photoPath};
+      availability:f.get("availability").trim(), phone:f.get("phone").trim(), photo_path:photoPath,
+      college:college ? (f.get("college") || "").trim() : "", major:college ? (f.get("major") || "").trim() : "", last_minute:f.get("last_minute") === "on"};
   };
-  const update = () => { document.getElementById("preview").innerHTML = cardHTML(collect()); };
+  const update = () => { const d = collect(); document.getElementById("collegeFields").hidden = !(d.level === "College" || d.level === "Graduate"); document.getElementById("preview").innerHTML = cardHTML(d); };
+  form.addEventListener("change", update);
   form.addEventListener("input", update);
   document.getElementById("photo").onchange = async e => {
     const file = e.target.files[0]; if (!file) return;

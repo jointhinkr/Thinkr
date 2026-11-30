@@ -232,6 +232,7 @@ legend{font-weight:600;margin-bottom:6px;padding:0}
 .tcard{border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;display:grid;align-content:start;background:var(--paper);min-width:0}
 .tcard .top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;background:var(--paper-2);border-bottom:1px solid var(--rule);font-family:var(--font-mono);font-size:.72rem;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
 .tcard .body{padding:16px;display:grid;gap:12px}
+.tcard .lmbadge{margin-left:auto;border:1px solid var(--pen);color:var(--ink);border-radius:999px;padding:2px 8px;font-size:.68rem;white-space:nowrap}
 .tcard .ledger dd{white-space:nowrap}
 .booksteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;margin-bottom:40px}
 .booksteps > div{padding:20px 22px;display:grid;gap:6px;align-content:start;min-width:0}
@@ -333,6 +334,7 @@ footer a:hover{color:var(--ink)}
       <div class="point"><span class="tag">Same course</span><h3>Matched to your child's course</h3><p>Tutors are matched to the exact class your child is taking, including AP, IB, SAT prep, honors and standard courses, so they know the material and how it is taught.</p></div>
       <div class="point"><span class="tag">Verified grades</span><h3>Proof of how they did</h3><p>Each tutor's profile shows the grade or exam score they earned in the course. SAT tutors scored 1450 or higher, and ACT tutors 32 or higher. We review a transcript or score report before a tutor can teach that subject.</p></div>
       <div class="point"><span class="tag">Recent experience</span><h3>They remember what was difficult</h3><p>Because they took the course recently, they know which topics students usually struggle with and how to explain them clearly.</p></div>
+      <div class="point" style="grid-column:1/-1"><span class="tag">Flexible times</span><h3>Help when you need it, even last minute</h3><p>Tutors set their own weekly hours, so it is easy to find a time that fits around school and activities. Some tutors also take same-day or short-notice sessions, so a test tomorrow does not have to mean studying alone tonight. Just ask, and the tutor confirms before the session is booked. Look for the <strong>Last-minute OK</strong> badge on a tutor's profile.</p></div>
     </div>
   </div></section>
 
@@ -686,7 +688,7 @@ footer a:hover{color:var(--ink)}
         </div>
         <div>
           <h3>Availability</h3>
-          <p class="hint">Tutors set their own hours. Most sessions take place on weekday afternoons and evenings and on weekends, Eastern time. Tell us which times work for your family and we will match you with a tutor who is free then. <span class="placeholder">Hours confirmed at launch</span></p>
+          <p class="hint">Tutors set their own hours. Most sessions take place on weekday afternoons and evenings and on weekends, Eastern time. Tell us which times work for your family and we will match you with a tutor who is free then. Need a session today or tomorrow? Some tutors take last-minute sessions. Ask for one when you book, and we confirm with the tutor before it is set.</p>
         </div>
       </div>
     </div>
@@ -719,6 +721,7 @@ footer a:hover{color:var(--ink)}
           <label>Type of tutor<select name="tutor_type" id="bk-ttype"><option value="">Choose one</option><option>High school tutor, one-on-one ($50 / hour)</option><option>College tutor, one-on-one ($65 / hour)</option><option>Graduate tutor, one-on-one ($75 / hour)</option><option>Small group, 3 or 4 students ($30 / student / hour)</option><option>Not sure, match us</option></select></label>
           <label>Preferred day and time for the first session<input name="preferred_time" id="bk-ptime" placeholder="Tuesday after 4 PM"></label>
         </div>
+        <label class="check"><input type="checkbox" name="last_minute" value="yes"> <span>This is last minute, within the next 24 hours. We ask a tutor who takes short-notice sessions, and the session is booked only once they confirm.</span></label>
       </div>
       <div class="formpart">
         <h3>About you</h3>
@@ -984,8 +987,8 @@ footer a:hover{color:var(--ink)}
     function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
     var html=TUTORS.map(function(t){
       t.c=t.c||[];t.l=t.l||[];
-      return '<article class="tcard"><div class="top"><span>Tutor</span>'+(t.ph?'<span class="placeholder">Placeholder</span>':'<span class="verified">✓ Grades verified</span>')+'</div><div class="body">'+
-        '<div class="who"><div class="avatar">'+(t.p?'<img src="'+esc(t.p)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">':esc(t.i))+'</div><div><strong>'+esc(t.n)+'</strong><small>'+esc(t.y)+'</small></div></div>'+
+      return '<article class="tcard"><div class="top"><span>Tutor</span>'+(t.lm?'<span class="lmbadge">Last-minute OK</span>':'')+(t.ph?'<span class="placeholder">Placeholder</span>':'<span class="verified">✓ Grades verified</span>')+'</div><div class="body">'+
+        '<div class="who"><div class="avatar">'+(t.p?'<img src="'+esc(t.p)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">':esc(t.i))+'</div><div><strong>'+esc(t.n)+'</strong><small>'+esc(t.y)+'</small>'+(t.u?'<small>'+esc(t.u)+'</small>':'')+'</div></div>'+
         (t.h?'<p style="margin:0;font-weight:600">'+esc(t.h)+'</p>':'')+(t.b?'<p class="hint" style="margin:0">'+esc(t.b)+'</p>':'')+(t.e?'<details class="exp"><summary>Experience</summary><p class="hint" style="margin:6px 0 0">'+esc(t.e)+'</p></details>':'')+(t.f?'<p class="hint" style="margin:0">Offers '+esc(t.f)+'</p>':'')+
         '<div><p class="label">Approved to teach</p><dl class="ledger">'+t.c.map(function(c){return '<div><dt>'+esc(c[0])+'</dt><dd>'+esc(c[1])+'</dd></div>'}).join("")+'</dl></div>'+
         (t.s&&t.s.length?'<div><p class="label">Hosting</p><ul class="hosting">'+t.s.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':'')+
@@ -1013,7 +1016,11 @@ footer a:hover{color:var(--ink)}
           var first=r.first_name||"",li=String(r.last_initial||"").replace(/\.$/,"");
           var c=r.classes;if(typeof c==="string"){try{c=JSON.parse(c)}catch(e){c=[]}}
           var formats=(r.formats||[]).join(", ");
-          return {i:first.charAt(0)||"T",n:first+(li?" "+li+".":""),y:[r.year,r.level].filter(Boolean).join(", "),
+          var lv=r.level||"",yr=String(r.year||"").trim(),y,u="";
+          if(lv==="High school"){yr=yr.split(/\s+(?:at|from)\s+|,|@/i)[0].trim();y="High school "+(yr?yr.toLowerCase():"student")}
+          else{y=yr?(lv==="Graduate"?yr:(lv?lv+" ":"")+yr.toLowerCase()):(lv==="Graduate"?"Graduate student":lv?lv+" student":"");
+            u=[r.college,r.major?(lv!=="College"||/major$/i.test(r.major)?r.major:r.major+" major"):""].filter(Boolean).join(" · ")}
+          return {i:first.charAt(0)||"T",n:first+(li?" "+li+".":""),y:y,u:u,lm:r.last_minute===true,
             h:r.one_line,b:r.bio,e:r.experience,p:photoUrl(r.photo_path),
             c:(Array.isArray(c)?c:[]).map(cls).filter(function(x){return x[0]}),
             l:r.languages||[],f:formats};
