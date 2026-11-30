@@ -69,8 +69,9 @@ nav.links a{text-decoration:none;font-weight:500;font-size:.95rem;padding:6px 12
 nav.links a:hover,nav.links a[aria-current="page"]{color:var(--ink);background:var(--paper-2)}
 nav.links a.cta{background:var(--pen);color:var(--pen-ink)}
 nav.links a.side{border:1px solid var(--rule)}
+nav.links a.tutor{border:1px solid var(--pen);color:var(--ink)}
 nav.links a.side::before{content:"✦ ";color:var(--pen)}
-@media (max-width:760px){nav.links{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap}nav.links a{white-space:nowrap}}
+@media (max-width:760px){nav.links{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap}nav.links a{white-space:nowrap}nav.links a.cta{order:-2}nav.links a.tutor{order:-1}}
 
 .btn{display:inline-flex;align-items:center;gap:8px;font:600 1rem var(--font-body);padding:13px 22px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);text-decoration:none;cursor:pointer}
 .btn.primary{background:var(--pen);border-color:var(--pen);color:var(--pen-ink)}
@@ -253,8 +254,8 @@ footer a:hover{color:var(--ink)}
     <a href="#classes">Classes</a>
     <a href="#parents">Parents and safety</a>
     <a href="#pricing">Pricing</a>
-    <a href="#tutors">Join the network</a>
     <a href="#study" class="side">Study Network</a>
+    <a href="#tutors" class="tutor">Become a tutor</a>
     <a href="#find" class="cta">Find a tutor</a>
   </nav>
 </div></header>
@@ -361,7 +362,7 @@ footer a:hover{color:var(--ink)}
       <p class="eyebrow">For tutors</p>
       <h2>Earn money tutoring a course you did well in.</h2>
       <p class="lede">We welcome high school, college and graduate students. Apply with proof of your grade, complete a short demo session and choose the hours that work for you.</p>
-      <div class="row"><a class="btn" href="#tutors">Join the network</a></div>
+      <div class="row"><a class="btn" href="#tutors">Become a tutor</a></div>
     </div>
   </div></section>
 
@@ -398,7 +399,7 @@ footer a:hover{color:var(--ink)}
 <div class="view" id="v-tutors" data-view="tutors">
   <section><div class="wrap">
     <div class="head">
-      <p class="eyebrow">Join the network</p>
+      <p class="eyebrow">Become a tutor</p>
       <h1>Tutor <mark>a course you did well in</mark>, and get paid for it.</h1>
       <p class="lede">Younger students benefit from working with someone who recently took the same class. If you earned a strong grade, you can help them do the same.</p>
     </div>
@@ -687,7 +688,7 @@ footer a:hover{color:var(--ink)}
 <div class="view" id="v-apply" data-view="apply">
   <section><div class="wrap">
     <div class="head">
-      <p class="eyebrow">Join the network</p>
+      <p class="eyebrow">Become a tutor</p>
       <h1>Apply to tutor with Thinkr.</h1>
       <p class="lede">This application is the first step. We review every application and reply by email. Please do not include your Social Security number, ID numbers, photos of your ID or bank details here. We check ID on a video call, and approved tutors provide payment and tax information later through a secure payment provider.</p>
     </div>
@@ -801,7 +802,7 @@ footer a:hover{color:var(--ink)}
 
 <footer><div class="wrap">
   <div><strong style="color:var(--ink)">thinkr<span style="color:var(--pen)">✦</span></strong> Online tutoring from high school and college students. Based in Miami.</div>
-  <nav aria-label="Footer"><a href="#how">How it works</a><a href="#classes">Classes</a><a href="#tutors">Join the network</a><a href="#parents">Safety</a><a href="#pricing">Pricing</a><a href="#study">Study Network</a><a href="#find">Find a tutor</a><a href="#book">Book a free call</a></nav>
+  <nav aria-label="Footer"><a href="#how">How it works</a><a href="#classes">Classes</a><a href="#tutors">Become a tutor</a><a href="#parents">Safety</a><a href="#pricing">Pricing</a><a href="#study">Study Network</a><a href="#find">Find a tutor</a><a href="#book">Book a free call</a></nav>
   <div>Instagram and TikTok coming soon</div>
 </div></footer>
 
