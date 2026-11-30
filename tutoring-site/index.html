@@ -652,8 +652,8 @@ footer a:hover{color:var(--ink)}
     <div class="head">
       <p class="eyebrow">Find a tutor</p>
       <h1>Find the right tutor for your child.</h1>
-      <p class="lede">Book a free 10-minute call. We will get to know your child and choose the right tutor together.</p>
-      <div class="row"><a class="btn primary" href="#book">Book a free 10-minute call</a></div>
+      <p class="lede">Book a free 10-minute call and we will choose the right tutor together. Already know what you need? Skip the call and book a tutor directly.</p>
+      <div class="row"><a class="btn primary" href="#book">Book a free 10-minute call</a><a class="btn" href="#book" data-direct>Book a tutor directly</a></div>
     </div>
     <div class="tutorwrap" id="meet" hidden>
     <div class="head" style="margin-bottom:22px">
@@ -689,7 +689,7 @@ footer a:hover{color:var(--ink)}
           <div class="amt" id="r-price"></div>
           <p id="r-why" style="margin:0;color:var(--ink-2)"></p>
           <p id="r-style" style="margin:0;color:var(--ink-2)"></p>
-          <div class="row" style="margin:0"><a class="btn primary" href="#book">Book a free 10-minute call</a></div>
+          <div class="row" style="margin:0"><a class="btn primary" href="#book">Book a free 10-minute call</a><a class="btn" href="#book" data-direct>Book a tutor directly</a></div>
         </div>
         <div>
           <h3>Prices</h3>
@@ -1072,10 +1072,13 @@ footer a:hover{color:var(--ink)}
     hs:{t:"A high school tutor",p:"$50<small> / hour</small>",w:"A student who took this course recently and earned a top grade. A good fit for homework help and staying on track."},
     col:{t:"A college tutor",p:"$65<small> / hour</small>",w:"A college student who excelled in the course. A good fit for AP and IB courses and test preparation."},
     grad:{t:"A graduate tutor",p:"$75<small> / hour</small>",w:"A master's or PhD student in the subject. A good fit for Higher Level and college-level material and longer projects."},
+    hscol:{t:"A high school or college tutor",p:"$50 or $65<small> / hour</small>",w:"A student who took this course recently and earned a top grade. A high school tutor is a good fit for homework help and staying on track, and a college tutor for AP and IB courses and test preparation. We help you choose on the call."},
     cls:{t:"A class for the unit, or a high school tutor",p:"$30<small> / student / hour for a class</small>",w:"If other students need the same unit, a class covers it in one or two lessons. For one-on-one help, a high school tutor who took the course recently is a good fit."}
   };
   var STY={visual:"We will look for a tutor who explains with diagrams and works step by step.",practice:"We will look for a tutor who teaches through practice problems.",talk:"We will look for a tutor who teaches through discussion and questions.",read:"We will look for a tutor who gives clear written explanations and notes."};
   function match(){
+    if(A.grade==="college") return "col";
+    if(A.grade==="high") return "hscol";
     if(A.need==="missed") return "cls";
     if(A.course==="advanced"||A.need==="deeper"||A.grade==="college") return "grad";
     if(A.course==="apib"||A.course==="test"||A.need==="exam") return "col";
@@ -1146,6 +1149,11 @@ footer a:hover{color:var(--ink)}
         .catch(function(){btn.disabled=false;err.textContent="Something went wrong and your details were not saved. Please try again in a moment.";err.hidden=false});
     });
   }
+  document.querySelectorAll("[data-direct]").forEach(function(a){a.addEventListener("click",function(){
+    var r=document.querySelector('input[name="request_type"][value="Book a tutor directly"]');
+    if(r){r.checked=true;r.dispatchEvent(new Event("change"))}
+    if(location.hash==="#book"){setTimeout(function(){var b=document.getElementById("book");if(b)b.scrollIntoView()},0)}
+  })});
   function isDirect(){var r=document.querySelector('input[name="request_type"]:checked');return r&&r.value==="Book a tutor directly"}
   document.querySelectorAll('input[name="request_type"]').forEach(function(r){r.addEventListener("change",function(){
     var d=isDirect();$("bk-direct").hidden=!d;$("bk-ttype").required=d;$("bk-ptime").required=d;$("bk-withl").hidden=d;
