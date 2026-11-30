@@ -266,6 +266,7 @@ footer a:hover{color:var(--ink)}
     <a href="#classes">Classes</a>
     <a href="#parents">Parents and safety</a>
     <a href="#pricing">Pricing</a>
+    <a href="#about">About and contact</a>
     <a href="#study" class="side">Study Network</a>
     <a href="#tutors" class="tutor">Become a tutor</a>
     <a href="#find" class="cta">Find a tutor</a>
@@ -770,12 +771,19 @@ footer a:hover{color:var(--ink)}
 </div>
 
 <!-- HELP -->
-<div class="view" id="v-help" data-view="help">
+<div class="view" id="v-about" data-view="about">
   <section><div class="wrap">
     <div class="head">
-      <p class="eyebrow">Questions or concerns</p>
-      <h1>We are here to help.</h1>
-      <p class="lede">For any conflict, question or concern about a tutor, a session or a payment, email us at <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>. To report a problem, you can also use the form below. We read every message and reply by email.</p>
+      <p class="eyebrow">About and contact</p>
+      <h1>Why I started Thinkr.</h1>
+      <p class="lede">I started Thinkr because I think the best person to help a student through a class is someone who just took it and did well. They remember which units are hardest, how the tests are set up and what finally made things click. Thinkr pairs families with those students, checks their grades before they teach, and lets parents see every session. My goal is simple: have your kid look forward to tutoring.</p>
+      <p class="hint">Founder, Thinkr</p>
+    </div>
+    <div class="safe" style="margin-bottom:40px">
+      <div><h3>Instagram</h3><p><a href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener">@jointhinkr</a>. Our DMs are always open, so message us there any time.</p></div>
+      <div><h3>Call us</h3><p><a href="tel:+17868284283">(786) 828-4283</a>. If we miss your call, leave a message and we will call you back.</p></div>
+      <div><h3>Email</h3><p><a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>. We reply to every email.</p></div>
+      <div><h3>Questions or concerns</h3><p>For any conflict, question or concern about a tutor, a session or a payment, contact us any of these ways or <a href="#help">use the form below</a>.</p></div>
     </div>
     <form id="concernform" class="formgrid" name="concern" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
       <input type="hidden" name="form-name" value="concern">
@@ -797,7 +805,7 @@ footer a:hover{color:var(--ink)}
     </form>
     <div class="done" id="concerndone" hidden>
       <h3>Thank you. We received your report.</h3>
-      <p class="note">We will look into it and reply by email. If it is urgent, email <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>.</p>
+      <p class="note">We will look into it and reply by email. If it is urgent, call us at <a href="tel:+17868284283">(786) 828-4283</a>.</p>
     </div>
   </div></section>
 </div>
@@ -923,18 +931,19 @@ footer a:hover{color:var(--ink)}
 
 <footer><div class="wrap">
   <div><strong style="color:var(--ink)">thinkr<span style="color:var(--pen)">✦</span></strong> Online tutoring from high school and college students. Based in Miami.</div>
-  <nav aria-label="Footer"><a href="#how">How it works</a><a href="#classes">Classes</a><a href="#tutors">Become a tutor</a><a href="#parents">Safety</a><a href="#pricing">Pricing</a><a href="#study">Study Network</a><a href="#find">Find a tutor</a><a href="#meet" class="tutornav" hidden>Get to know your tutors</a><a href="#book">Book a free call</a><a href="#help">Questions or concerns</a></nav>
-  <div>Instagram and TikTok coming soon</div>
+  <nav aria-label="Footer"><a href="#how">How it works</a><a href="#classes">Classes</a><a href="#tutors">Become a tutor</a><a href="#parents">Safety</a><a href="#pricing">Pricing</a><a href="#study">Study Network</a><a href="#find">Find a tutor</a><a href="#meet" class="tutornav" hidden>Get to know your tutors</a><a href="#book">Book a free call</a><a href="#about">About and contact</a></nav>
+  <div><a href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener">Instagram @jointhinkr</a> · <a href="tel:+17868284283">(786) 828-4283</a> · <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a></div>
 </div></footer>
 
 <script>
 (function(){
-  var views=["home","how","classes","tutors","parents","pricing","study","find","apply","help"];
+  var views=["home","how","classes","tutors","parents","pricing","study","find","apply","about"];
   function show(){
     var h=(location.hash||"").replace("#","");
     var anchor=null;
     if(h==="request"||h==="book"){anchor="book";h="find"}
     if(h==="meet"){anchor="meet";h="find"}
+    if(h==="help"||h==="contact"){h="about"}
     if(views.indexOf(h)<0) h="home";
     document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.dataset.view===h)});
     document.querySelectorAll("nav.links a").forEach(function(a){
@@ -943,11 +952,12 @@ footer a:hover{color:var(--ink)}
   }
   window.addEventListener("hashchange",function(){
     show();
-    if(location.hash==="#request"||location.hash==="#book"||location.hash==="#meet"){var el=document.getElementById(location.hash==="#meet"?"meet":"book");if(el)el.scrollIntoView();}
+    if(location.hash==="#request"||location.hash==="#book"||location.hash==="#meet"||location.hash==="#help"){var el=document.getElementById({"#meet":"meet","#help":"concernform"}[location.hash]||"book");if(el)el.scrollIntoView();}
     else window.scrollTo(0,0);
   });
   show();
   if(location.hash==="#book"||location.hash==="#request"){var b0=document.getElementById("book");if(b0)b0.scrollIntoView();}
+  if(location.hash==="#help"){var c0=document.getElementById("concernform");if(c0)c0.scrollIntoView();}
 
   // ---- Settings Cami fills in before publishing ----
   // CALENDLY_URL: the link to the free 10-minute call in Calendly, e.g. "https://calendly.com/your-name/free-call"
