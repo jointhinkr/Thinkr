@@ -211,6 +211,24 @@ legend{font-weight:600;margin-bottom:6px;padding:0}
 .pricelist li span:last-child{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .done{border:2px solid var(--pen);border-radius:var(--r);padding:22px;display:grid;gap:8px;max-width:640px}
 
+/* tutors + booking */
+.tutors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.tutors{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.tutors{grid-template-columns:1fr}}
+.tcard{border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;display:grid;align-content:start;background:var(--paper);min-width:0}
+.tcard .top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;background:var(--paper-2);border-bottom:1px solid var(--rule);font-family:var(--font-mono);font-size:.72rem;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+.tcard .body{padding:16px;display:grid;gap:12px}
+.tcard .ledger dd{white-space:nowrap}
+.booksteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;margin-bottom:40px}
+.booksteps > div{padding:20px 22px;display:grid;gap:6px;align-content:start;min-width:0}
+.booksteps > div + div{border-left:1px solid var(--rule)}
+.booksteps .tag{font-family:var(--font-mono);font-size:.8rem;color:var(--pen)}
+.booksteps p{color:var(--ink-2);font-size:.95rem}
+@media (max-width:760px){.booksteps{grid-template-columns:1fr}.booksteps > div + div{border-left:0;border-top:1px solid var(--rule)}}
+.scheduler{border:1.5px dashed var(--pen);border-radius:var(--r);padding:24px;display:grid;gap:12px;max-width:760px}
+.calendly-inline-widget{min-width:300px;height:700px;max-width:100%}
+.paysteps{margin:0;padding-left:1.2em;color:var(--ink-2);display:grid;gap:8px}
+
 footer{border-top:1px solid var(--rule);color:var(--ink-2);font-size:.92rem}
 footer .wrap{padding-block:36px;display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between}
 footer nav{display:flex;gap:18px;flex-wrap:wrap}
@@ -251,8 +269,8 @@ footer a:hover{color:var(--ink)}
       <h1>Have your kid <mark>look forward to</mark> tutoring.</h1>
       <p class="lede">Thinkr connects students with tutors who recently took the same course and earned a top grade in it. Sessions are online, available in English, Spanish and other languages, and every session is recorded so you can see how it went.</p>
       <div class="row">
-        <a class="btn primary" href="#find">Find a tutor</a>
-        <a class="btn" href="#tutors">Become a tutor</a>
+        <a class="btn primary" href="#book">Book a free 10-minute call</a>
+        <a class="btn" href="#how">How it works</a>
       </div>
     </div>
 
@@ -299,7 +317,7 @@ footer a:hover{color:var(--ink)}
     <div class="head" style="margin:0">
       <p class="eyebrow">Matched by learning style</p>
       <h2>A tutor who explains things the way your child learns.</h2>
-      <p class="lede">Before the first session, your child answers a few short questions about how they learn best. We use the answers to suggest tutors whose teaching style is a good fit.</p>
+      <p class="lede">Every family starts with a free 10-minute video call. We get to know your child, find out what they need and how they learn, and choose a tutor whose teaching style is a good fit.</p>
     </div>
     <div class="compare">
       <div><h3>Peer tutoring at school</h3><ul><li>Usually limited to whoever is available that period</li><li>Easy to cancel when practice or activities run late</li><li>Limited choice of subjects and languages</li></ul></div>
@@ -336,7 +354,7 @@ footer a:hover{color:var(--ink)}
     <div class="head" style="margin:0">
       <p class="eyebrow">For parents</p>
       <h2>You can see every session.</h2>
-      <p class="lede">You create the account, approve the tutor and can watch any session recording. Moderators and automated checks review sessions as well.</p>
+      <p class="lede">You approve the tutor and the schedule, and every tutoring session is recorded with your consent so you can watch it afterward.</p>
       <div class="row"><a class="btn" href="#parents">How we keep sessions safe</a></div>
     </div>
     <div class="head" style="margin:0">
@@ -362,17 +380,17 @@ footer a:hover{color:var(--ink)}
     <div class="head">
       <p class="eyebrow">Getting started</p>
       <h1>How Thinkr works</h1>
-      <p class="lede">Parents manage the account, and students choose the tutor they want to work with.</p>
+      <p class="lede">Every family starts with a free 10-minute call. From there, a parent approves the tutor and the schedule, and the student works with someone who took the same course recently.</p>
     </div>
     <ol class="steps">
-      <li><div><h3>Create a parent account</h3><p>Students under 18 join through a parent or guardian. You approve each tutor and the schedule, and you give consent for sessions to be recorded.</p></div></li>
-      <li><div><h3>Tell us about the course</h3><p>Share the course name and curriculum (AP, IB, SAT, honors or standard), the language you prefer and what your child needs help with.</p></div></li>
-      <li><div><h3>Answer a few questions about learning style</h3><p>Your child answers short questions, such as whether they prefer diagrams or written explanations, and practice problems or theory first.</p></div></li>
-      <li><div><h3>Choose a tutor</h3><p>Review suggested tutors, including the grade each one earned in the course, when they took it and the languages they speak.</p></div></li>
-      <li><div><h3>Meet online</h3><p>Sessions include video, a shared whiteboard and chat, all inside Thinkr. Every session is recorded.</p></div></li>
-      <li><div><h3>Pay per session</h3><p>Book again with the same tutor or try someone new. To review a whole unit with other students, you can also sign up for a <a href="#classes">class</a>. Study partners and live study sessions are available separately through the <a href="#study">Study Network</a>.</p></div></li>
+      <li><div><h3>Book a free 10-minute call</h3><p>A parent or guardian fills out a short form about the student and the course. We set a time for the call and email you the Zoom link.</p></div></li>
+      <li><div><h3>Get to know each other</h3><p>On the call we talk with your child, with you there or on their own, whichever you prefer. We ask about the course, what feels hard right now, any upcoming tests and how they like to learn. The free call is not recorded.</p></div></li>
+      <li><div><h3>Choose a tutor and set the schedule</h3><p>Before the call ends, we suggest a tutor and set up the first sessions at times that work for your family.</p></div></li>
+      <li><div><h3>Your tutor gets the notes</h3><p>We share the notes from the call with your child's tutor, so the first session starts with what your child actually needs.</p></div></li>
+      <li><div><h3>Pay before each session</h3><p>We email you a secure payment link for each session. Once it is paid, you receive the Zoom link for the session.</p></div></li>
+      <li><div><h3>Meet on Zoom</h3><p>Sessions take place on Zoom and are recorded with your consent. We send you the recording afterward. Book again with the same tutor or ask us for someone new. To review a whole unit with other students, you can also sign up for a <a href="#classes">class</a>.</p></div></li>
     </ol>
-    <div class="row" style="margin-top:36px"><a class="btn primary" href="#find">Find a tutor</a></div>
+    <div class="row" style="margin-top:36px"><a class="btn primary" href="#book">Book a free 10-minute call</a></div>
   </div></section>
 </div>
 
@@ -395,15 +413,15 @@ footer a:hover{color:var(--ink)}
     <div class="head" style="margin:0">
       <p class="eyebrow">Application process</p>
       <h2>Six steps from application to your first session</h2>
-      <p class="lede">Every tutor and class lecturer goes through the same review before they can teach.</p>
+      <p class="lede">Every tutor and class lecturer goes through the same review before they can teach. Tutors must be at least 16.</p>
     </div>
     <ol class="steps">
-      <li><div><h3>Apply online</h3><p>Tell us which courses you want to teach, the grades you earned, the languages you speak and when you are available. It takes about ten minutes.</p></div></li>
-      <li><div><h3>Send proof of your grades</h3><p>If your application moves forward, we will ask for a transcript or score report for each course.</p></div></li>
-      <li><div><h3>Interview and demo lesson</h3><p>You meet with our team online and explain one concept as if you were teaching a student.</p></div></li>
-      <li><div><h3>Sign the tutor agreement</h3><p>You review and sign the tutor agreement and consent to session recording. If you are under 18, a parent or guardian signs with you.</p></div></li>
-      <li><div><h3>Set up payment and taxes</h3><p>Approved tutors enter their payment and tax information through a secure payment provider, not on this website. If you are under 18, a parent or guardian helps with this step.</p></div></li>
-      <li><div><h3>Complete safety training</h3><p>A short training on session rules, what we monitor and why all communication stays on Thinkr.</p></div></li>
+      <li><div><h3>Apply online</h3><p>Tell us which courses you want to teach, the grades you earned, two references and when you are available. Upload a report card or score report if you have one. It takes about ten minutes.</p></div></li>
+      <li><div><h3>Grade check and references</h3><p>You need an A or B in the class, or a passing AP or IB score, for every course you teach. We compare the grades you list with your uploaded report card or score report, and we contact both of your references.</p></div></li>
+      <li><div><h3>Video interview, ID and grade check, demo lesson</h3><p>You meet with us on Zoom. You show a government photo ID or school ID on camera so we can confirm who you are, and you open your school portal or College Board account on screen so we can match your grades to the original. We do not copy or keep either. Then you explain one concept as if you were teaching a student.</p></div></li>
+      <li><div><h3>Safety screening</h3><p>We search the public sex offender registry for every tutor. Tutors 18 or older also agree to a criminal background check before meeting any student.</p></div></li>
+      <li><div><h3>Sign the tutor agreement</h3><p>You review and sign the tutor agreement, the session rules and consent to recording. If you are under 18, a parent or guardian signs with you. Then your profile goes up on the tutors page.</p></div></li>
+      <li><div><h3>Set up payment</h3><p>Approved tutors enter their payment and tax information through a secure payment provider, not on this website. If you are under 18, a parent or guardian helps with this step.</p></div></li>
     </ol>
   </div></section>
 
@@ -424,14 +442,14 @@ footer a:hover{color:var(--ink)}
       <p class="lede">We designed Thinkr so parents always know who their child is working with and what happens in each session. <span class="placeholder">How it will work at launch</span></p>
     </div>
     <div class="safe">
-      <div><h3>Parents manage the account</h3><p>Students under 18 join through a parent or guardian. You approve each tutor and can see the schedule. Tutors under 18 also need consent from their own parent.</p></div>
-      <div><h3>Every session is recorded</h3><p>Recordings are saved and available to you. Everyone in a session consents to recording when they sign up, as Florida law requires.</p></div>
+      <div><h3>Parents approve the tutor and schedule</h3><p>Students under 18 are signed up by a parent or guardian. You approve the tutor and the schedule, and you are copied on every scheduling email. Tutors under 18 also need consent from their own parent.</p></div>
+      <div><h3>Every tutoring session is recorded</h3><p>Sessions are recorded on Zoom, and Zoom shows everyone that the session is being recorded. Parents and tutors agree to recording in writing before the first session, as Florida law requires, and we send you the recording afterward.</p></div>
       <div><h3>Automated monitoring</h3><p>Software reviews sessions and flags concerns, such as sharing personal contact information or attempts to move the conversation to another app.</p></div>
       <div><h3>Moderators review sessions</h3><p>Trained moderators join a random selection of sessions and review anything that has been flagged.</p></div>
-      <div><h3>All communication stays on Thinkr</h3><p>Video, messages, files and payments happen inside the platform. Tutors may not ask for phone numbers or social media accounts.</p></div>
+      <div><h3>Sessions only on Thinkr's Zoom links</h3><p>Tutors meet students only on the Zoom links Thinkr sends, and payments go through Thinkr. Tutors may not ask for phone numbers or social media accounts.</p></div>
       <div><h3>Verified grades</h3><p>Tutors can only teach courses they have shown proof for. We review transcripts and score reports before a tutor's profile is published.</p></div>
     </div>
-    <div class="row" style="margin-top:40px"><a class="btn primary" href="#find">Find a tutor</a></div>
+    <div class="row" style="margin-top:40px"><a class="btn primary" href="#book">Book a free 10-minute call</a></div>
   </div></section>
 </div>
 
@@ -450,7 +468,11 @@ footer a:hover{color:var(--ink)}
       <div class="price"><span class="eyebrow">Small groups</span><div class="amt">$15<small> / student / hour</small></div><p>Three or four students from the same course with one tutor, at a lower cost per student.</p></div>
       <div class="price wide"><div><span class="eyebrow">Classes</span><div class="amt">$10<small> / student / hour</small></div></div><p>A live lesson on one unit of a course, taught by a student lecturer to 5 to 30 students. <a href="#classes">How classes work</a></p></div>
     </div>
-    <p class="note" style="margin-top:28px">Every tutoring session includes moderation and recording. Tutors receive most of the session fee, and Thinkr keeps a share to run the platform. Interested in the monthly membership? Learn about the <a href="#study">Study Network</a>.</p>
+    <div class="grid2" style="margin-top:40px">
+      <div class="point"><span class="tag">Free</span><h3>The first call is free</h3><p>Every family starts with a free 10-minute call to get to know the student and choose a tutor. There is no charge and no commitment.</p></div>
+      <div class="point"><span class="tag">Paying for sessions</span><h3>Pay per session, by secure link</h3><ol class="paysteps"><li>After the call, we email you a payment link for each session you schedule.</li><li>You pay by card on a secure payment page. Thinkr never sees or stores your card number.</li><li>Once it is paid, we send the Zoom link for the session.</li><li>If you cancel at least 24 hours before a session, we refund it or move it to another time. <span class="placeholder">Policy to confirm</span></li></ol></div>
+    </div>
+    <p class="note" style="margin-top:28px">Every tutoring session is recorded with your consent. Tutors receive most of the session fee, and Thinkr keeps a share to run the platform. Interested in the monthly membership? Learn about the <a href="#study">Study Network</a>.</p>
   </div></section>
 </div>
 
@@ -535,7 +557,23 @@ footer a:hover{color:var(--ink)}
     <div class="head">
       <p class="eyebrow">Find a tutor</p>
       <h1>Find the right tutor for your child.</h1>
-      <p class="lede">Answer four short questions and we will suggest the type of tutor that fits best. Then send us a request with the course and the times that work for your family.</p>
+      <p class="lede">Book a free 10-minute call. We will get to know your child and choose the right tutor together.</p>
+      <div class="row"><a class="btn primary" href="#book">Book a free 10-minute call</a></div>
+    </div>
+    <div id="tutorblock" hidden>
+    <div class="head" style="margin-bottom:22px">
+      <h2>Meet the tutors</h2>
+      <p class="hint">Each tutor teaches only courses they have shown us a grade or score report for.</p>
+    </div>
+    <div class="tutors" id="tutorlist"></div>
+    </div>
+  </div></section>
+
+  <section><div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Not sure where to start?</p>
+      <h2>Answer four questions for a suggested match.</h2>
+      <p class="lede">This gives you an idea of the type of tutor and the price. We confirm the match on the free call.</p>
     </div>
     <div class="grid2" style="align-items:start">
       <div class="quiz" id="quiz">
@@ -556,7 +594,7 @@ footer a:hover{color:var(--ink)}
           <div class="amt" id="r-price"></div>
           <p id="r-why" style="margin:0;color:var(--ink-2)"></p>
           <p id="r-style" style="margin:0;color:var(--ink-2)"></p>
-          <div class="row" style="margin:0"><a class="btn primary" href="#request">Request a tutor</a></div>
+          <div class="row" style="margin:0"><a class="btn primary" href="#book">Book a free 10-minute call</a></div>
         </div>
         <div>
           <h3>Prices</h3>
@@ -577,54 +615,69 @@ footer a:hover{color:var(--ink)}
     </div>
   </div></section>
 
-  <section id="request"><div class="wrap">
+  <section id="book"><div class="wrap">
     <div class="head">
-      <p class="eyebrow">Sign up</p>
-      <h2>Request a tutor</h2>
-      <p class="lede">A parent or guardian fills this out for students under 18. We will contact you by email with the next steps.</p>
+      <p class="eyebrow">Free 10-minute call</p>
+      <h2>Book a free call to get started</h2>
+      <p class="lede">A parent or guardian fills this out for students under 18. It takes about two minutes.</p>
     </div>
-    <form id="requestform" class="formgrid" name="tutor-request" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
-      <input type="hidden" name="form-name" value="tutor-request">
+    <div class="booksteps">
+      <div><span class="tag">Step 1</span><h3>Tell us about your child</h3><p>The course, what feels hard and how they like to learn.</p></div>
+      <div><span class="tag">Step 2</span><h3>Set a time</h3><p>We confirm a time for the call and email you the Zoom link.</p></div>
+      <div><span class="tag">Step 3</span><h3>Meet on Zoom</h3><p>We get to know your child, choose a tutor and set up the first sessions.</p></div>
+    </div>
+    <form id="bookform" class="formgrid" name="diagnostic-call" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+      <input type="hidden" name="form-name" value="diagnostic-call">
       <input type="hidden" name="suggested_match" id="rq-match" value="">
       <input type="hidden" name="availability" id="rq-avail" value="">
       <p hidden><label>Leave this empty <input name="bot-field"></label></p>
-      <div class="two">
-        <label>Parent or guardian name<input name="parent_name" autocomplete="name" required></label>
-        <label>Email<input name="email" type="email" autocomplete="email" required></label>
-      </div>
-      <div class="two">
-        <label>Student's first name<input name="student_first_name"></label>
-        <label>Student's grade<select name="student_grade"><option value="">Choose one</option><option>Kindergarten to 5th grade</option><option>6th to 8th grade</option><option>9th grade</option><option>10th grade</option><option>11th grade</option><option>12th grade</option><option>College</option></select></label>
-      </div>
-      <div class="two">
-        <label>Course and unit, if you know it<input name="course" placeholder="AP Calculus BC, Unit 4"></label>
-        <label>Session language<select name="language"><option>English</option><option>Spanish</option><option>Portuguese</option><option>Haitian Creole</option><option>French</option><option>Other</option></select></label>
-      </div>
-      <fieldset>
-        <legend>Times that work for your family</legend>
-        <div class="checks" data-for="rq-avail">
-          <label><input type="checkbox" value="Weekday afternoons"> Weekday afternoons</label>
-          <label><input type="checkbox" value="Weekday evenings"> Weekday evenings</label>
-          <label><input type="checkbox" value="Saturdays"> Saturdays</label>
-          <label><input type="checkbox" value="Sundays"> Sundays</label>
+      <div class="formpart">
+        <h3>About you</h3>
+        <div class="two">
+          <label>Parent or guardian name<input name="parent_name" id="bk-name" autocomplete="name" required></label>
+          <label>Email<input name="email" id="bk-email" type="email" autocomplete="email" required></label>
         </div>
-      </fieldset>
-      <fieldset>
-        <legend>What are you looking for?</legend>
-        <div class="checks">
-          <label><input type="radio" name="format" value="Private tutoring" checked> Private tutoring</label>
-          <label><input type="radio" name="format" value="Small group"> Small group</label>
-          <label><input type="radio" name="format" value="Class for one unit"> A class for one unit</label>
+      </div>
+      <div class="formpart">
+        <h3>About the student</h3>
+        <div class="two">
+          <label>Student's first name<input name="student_first_name" id="bk-student" required></label>
+          <label>Grade<select name="student_grade" id="bk-grade" required><option value="">Choose one</option><option>Kindergarten to 5th grade</option><option>6th to 8th grade</option><option>9th grade</option><option>10th grade</option><option>11th grade</option><option>12th grade</option><option>College</option></select></label>
         </div>
-      </fieldset>
-      <label>Anything else we should know?<textarea name="notes" placeholder="For example, a test date or a topic your child finds difficult."></textarea></label>
-      <label class="check"><input type="checkbox" name="confirm" value="yes" required> <span>I am the student's parent or guardian, or I am a student who is 18 or older.</span></label>
-      <div><button class="btn primary" type="submit">Request a tutor</button></div>
+        <div class="two">
+          <label>Course they need help with<input name="course" id="bk-course" placeholder="AP Calculus BC, or 8th grade math" required></label>
+          <label>Curriculum<select name="curriculum" id="bk-cur"><option>Not sure</option><option>Standard</option><option>Honors</option><option>AP</option><option>IB</option><option>SAT or ACT prep</option><option>College course</option></select></label>
+        </div>
+        <label>What feels hard right now, and is there a test coming up?<textarea name="needs" id="bk-needs" placeholder="For example: unit 4 on derivatives, test on December 12."></textarea></label>
+        <div class="two">
+          <label>Session language<select name="language" id="bk-lang"><option>English</option><option>Spanish</option><option>Portuguese</option><option>Haitian Creole</option><option>French</option><option>Other</option></select></label>
+          <label>Who will join the free call?<select name="call_with" id="bk-with"><option>Student and parent</option><option>Student on their own</option><option>Parent only</option></select></label>
+        </div>
+        <fieldset>
+          <legend>Times that usually work for tutoring sessions</legend>
+          <div class="checks" data-for="rq-avail">
+            <label><input type="checkbox" value="Weekday afternoons"> Weekday afternoons</label>
+            <label><input type="checkbox" value="Weekday evenings"> Weekday evenings</label>
+            <label><input type="checkbox" value="Saturdays"> Saturdays</label>
+            <label><input type="checkbox" value="Sundays"> Sundays</label>
+          </div>
+        </fieldset>
+      </div>
+      <div class="formpart">
+        <h3>Confirm</h3>
+        <label class="check"><input type="checkbox" name="confirm" value="yes" required> <span>I am the student's parent or guardian, or I am a student who is 18 or older.</span></label>
+        <label class="check"><input type="checkbox" name="recording_consent" value="yes" required> <span>I understand that tutoring sessions are recorded on Zoom and the recording is shared with me. The free call is not recorded.</span></label>
+      </div>
+      <div><button class="btn primary" type="submit">Book the free call</button></div>
       <p class="note" data-err hidden></p>
     </form>
-    <div class="done" id="requestdone" hidden>
-      <h3>Thank you. We received your request.</h3>
-      <p class="note">We will email you with next steps. Thinkr is starting in Miami, so matching may take a little longer while tutors join.</p>
+    <div class="done" id="bookdone" hidden>
+      <h3 id="done-h">Thank you. We received your details.</h3>
+      <p class="note" id="done-p">We will email you to set a time for the free call and send you the Zoom link.</p>
+    </div>
+    <div class="scheduler" id="scheduler" hidden>
+      <div id="sched-embed"></div>
+      <p class="hint" id="sched-link" hidden>Calendar not loading? <a id="sched-a" href="#" target="_blank" rel="noopener">Open the booking page in a new tab</a>.</p>
     </div>
   </div></section>
 </div>
@@ -635,9 +688,9 @@ footer a:hover{color:var(--ink)}
     <div class="head">
       <p class="eyebrow">Join the network</p>
       <h1>Apply to tutor with Thinkr.</h1>
-      <p class="lede">This application is the first step. We review every application and reply by email. Please do not include your Social Security number, ID numbers or bank details here. Approved tutors provide payment and tax information later through a secure payment provider.</p>
+      <p class="lede">This application is the first step. We review every application and reply by email. Please do not include your Social Security number, ID numbers, photos of your ID or bank details here. We check ID on a video call, and approved tutors provide payment and tax information later through a secure payment provider.</p>
     </div>
-    <form id="applyform" class="formgrid" name="tutor-application" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+    <form id="applyform" class="formgrid" name="tutor-application" method="POST" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field" novalidate>
       <input type="hidden" name="form-name" value="tutor-application">
       <input type="hidden" name="availability" id="ap-avail" value="">
       <p hidden><label>Leave this empty <input name="bot-field"></label></p>
@@ -654,22 +707,27 @@ footer a:hover{color:var(--ink)}
         </div>
         <div class="two">
           <label>Grade or year<input name="grade_year" placeholder="11th grade, sophomore, first-year PhD"></label>
-          <label>Age<select name="age_group" id="ap-age" required><option value="">Choose one</option><option value="Under 18">Under 18</option><option value="18 or older">18 or older</option></select></label>
+          <label>Age<select name="age_group" id="ap-age" required><option value="">Choose one</option><option value="16 or 17">16 or 17</option><option value="18 or older">18 or older</option><option value="Under 16">Under 16</option></select></label>
         </div>
       </div>
 
       <div class="formpart" id="ap-guardian" hidden>
         <h3>Parent or guardian</h3>
-        <p class="hint">Applicants under 18 need a parent or guardian's consent. We will email them before your interview.</p>
+        <p class="hint">Applicants under 18 need a parent or guardian's consent. We will email them before your interview, and they sign the tutor agreement with you.</p>
         <div class="two">
           <label>Parent or guardian name<input name="guardian_name" id="ap-gname"></label>
           <label>Parent or guardian email<input name="guardian_email" id="ap-gemail" type="email"></label>
         </div>
       </div>
+      <div class="formpart" id="ap-young" hidden>
+        <p class="note">Thank you for your interest. Tutors need to be at least 16, so we cannot accept your application yet. We would be glad to hear from you when you turn 16.</p>
+      </div>
 
       <div class="formpart">
         <h3>What you would teach</h3>
-        <label>Courses you want to tutor, with the grade or score you earned<textarea name="courses" required placeholder="AP Calculus BC, 5 on the exam (May 2026)&#10;IB Spanish B HL, 7"></textarea></label>
+        <label>Courses you want to tutor, with the grade or score you earned<textarea name="courses" required placeholder="AP Calculus BC, 5 on the exam (May 2026)&#10;AP Government, A in the class (2025-26)"></textarea></label>
+        <label>Report card, transcript or score report (optional now, needed before approval)<input type="file" name="grades_file" id="ap-file" accept=".pdf,.png,.jpg,.jpeg,.heic"></label>
+        <p class="hint">PDF or photo, up to 5 MB. Cover or remove any student ID number before uploading.</p>
         <div class="two">
           <label>Languages you can tutor in<input name="languages" placeholder="English, Spanish"></label>
           <label>Interested in teaching classes of 5 to 30 students?<select name="classes"><option>Maybe</option><option>Yes</option><option>No, private tutoring only</option></select></label>
@@ -688,15 +746,44 @@ footer a:hover{color:var(--ink)}
       </div>
 
       <div class="formpart">
+        <h3>Your tutor profile</h3>
+        <p class="hint">Families see this on our tutors page once you are approved. We review every profile before it appears and may edit it for length. Profiles show your first name and last initial only, never your school or contact details.</p>
+        <div class="two">
+          <label>Name on your profile<input name="profile_name" placeholder="Sofia R." maxlength="40" required></label>
+          <label>One line about you<input name="profile_headline" placeholder="Senior who loves making calculus click" maxlength="70" required></label>
+        </div>
+        <label>Short bio for parents and students<textarea name="profile_bio" maxlength="600" required placeholder="What you like about the subjects you teach, how you explain things, and what a first session with you looks like. Three to five sentences."></textarea></label>
+        <label>Profile photo (optional)<input type="file" name="profile_photo" accept=".png,.jpg,.jpeg,.heic"></label>
+        <p class="hint">A clear, friendly photo of your face, up to 2 MB. No school logos or uniforms with your school's name. You can also add a photo later.</p>
+      </div>
+
+      <div class="formpart">
+        <h3>References</h3>
+        <p class="hint">Two adults who know you well and are not family, such as a teacher, coach, counselor or employer.</p>
+        <div class="two">
+          <label>Reference 1 name<input name="ref1_name" required></label>
+          <label>How they know you<input name="ref1_relation" placeholder="AP Calculus teacher" required></label>
+        </div>
+        <label>Reference 1 email<input name="ref1_email" type="email" required></label>
+        <div class="two">
+          <label>Reference 2 name<input name="ref2_name" required></label>
+          <label>How they know you<input name="ref2_relation" placeholder="Debate coach" required></label>
+        </div>
+        <label>Reference 2 email<input name="ref2_email" type="email" required></label>
+      </div>
+
+      <div class="formpart">
         <h3>A short question</h3>
         <label>A student is stuck on a concept you know well. How would you help them understand it? A few sentences is enough.<textarea name="short_answer" required></textarea></label>
       </div>
 
       <div class="formpart">
         <h3>Confirm</h3>
-        <label class="check"><input type="checkbox" name="accurate" value="yes" required> <span>The information in this application is accurate, and I can provide a transcript or score report for each course I listed.</span></label>
-        <label class="check"><input type="checkbox" name="recording" value="yes" required> <span>I understand that every Thinkr session is recorded and may be reviewed by moderators and parents.</span></label>
-        <label class="check"><input type="checkbox" name="guardian_aware" value="yes"> <span>If I am under 18, my parent or guardian knows I am applying.</span></label>
+        <label class="check"><input type="checkbox" name="recording" value="yes" required> <span>I understand that every Thinkr session is recorded and that parents and Thinkr can watch the recordings.</span></label>
+        <label class="check"><input type="checkbox" name="safety_rules" value="yes" required> <span>I will meet students only on the Zoom links Thinkr sends, and I will not contact students by phone, text or social media.</span></label>
+        <label class="check"><input type="checkbox" name="grades_true" value="yes" required> <span>The information in this application is accurate, including every grade and score I listed, and I will show the originals on the video call.</span></label>
+        <label class="check"><input type="checkbox" name="screening" value="yes" required> <span>I agree to show a photo ID on a video call, to a search of the public sex offender registry, and, if I am 18 or older, to a criminal background check.</span></label>
+        <label class="check"><input type="checkbox" name="guardian_aware" value="yes" id="ap-gaware"> <span>If I am under 18, my parent or guardian knows I am applying.</span></label>
       </div>
 
       <div><button class="btn primary" type="submit">Submit application</button></div>
@@ -713,7 +800,7 @@ footer a:hover{color:var(--ink)}
 
 <footer><div class="wrap">
   <div><strong style="color:var(--ink)">thinkr<span style="color:var(--pen)">✦</span></strong> Online tutoring from high school and college students. Based in Miami.</div>
-  <nav aria-label="Footer"><a href="#how">How it works</a><a href="#classes">Classes</a><a href="#tutors">Join the network</a><a href="#parents">Safety</a><a href="#pricing">Pricing</a><a href="#study">Study Network</a><a href="#find">Find a tutor</a></nav>
+  <nav aria-label="Footer"><a href="#how">How it works</a><a href="#classes">Classes</a><a href="#tutors">Join the network</a><a href="#parents">Safety</a><a href="#pricing">Pricing</a><a href="#study">Study Network</a><a href="#find">Find a tutor</a><a href="#book">Book a free call</a></nav>
   <div>Instagram and TikTok coming soon</div>
 </div></footer>
 
@@ -723,7 +810,7 @@ footer a:hover{color:var(--ink)}
   function show(){
     var h=(location.hash||"").replace("#","");
     var anchor=null;
-    if(h==="request"){anchor="request";h="find"}
+    if(h==="request"||h==="book"){anchor="book";h="find"}
     if(views.indexOf(h)<0) h="home";
     document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.dataset.view===h)});
     document.querySelectorAll("nav.links a").forEach(function(a){
@@ -732,10 +819,30 @@ footer a:hover{color:var(--ink)}
   }
   window.addEventListener("hashchange",function(){
     show();
-    if(location.hash==="#request"){var el=document.getElementById("request");if(el)el.scrollIntoView();}
+    if(location.hash==="#request"||location.hash==="#book"){var el=document.getElementById("book");if(el)el.scrollIntoView();}
     else window.scrollTo(0,0);
   });
   show();
+  if(location.hash==="#book"||location.hash==="#request"){var b0=document.getElementById("book");if(b0)b0.scrollIntoView();}
+
+  // ---- Settings Cami fills in before publishing ----
+  // CALENDLY_URL: the link to the free 10-minute call in Calendly, e.g. "https://calendly.com/your-name/free-call"
+  var CALENDLY_URL="";
+  // TUTORS: one entry per tutor, only after they (and a parent, if under 18) say yes to being listed
+  // Example entry (h = one line, b = bio, p = photo file in the site folder, optional):
+  // {i:"S",n:"Sofia R.",y:"High school senior",h:"Makes calculus click",b:"Short bio from her application.",p:"tutors/sofia.jpg",c:[["AP Calculus BC","5"],["AP Gov","A"]],l:["English","Español"]}
+  var TUTORS=[];
+  (function(){
+    var box=document.getElementById("tutorlist");if(!box||!TUTORS.length)return;document.getElementById("tutorblock").hidden=false;
+    function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+    box.innerHTML=TUTORS.map(function(t){
+      return '<article class="tcard"><div class="top"><span>Tutor</span>'+(t.ph?'<span class="placeholder">Placeholder</span>':'<span class="verified">✓ Grades verified</span>')+'</div><div class="body">'+
+        '<div class="who"><div class="avatar">'+(t.p?'<img src="'+esc(t.p)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">':esc(t.i))+'</div><div><strong>'+esc(t.n)+'</strong><small>'+esc(t.y)+'</small></div></div>'+
+        (t.h?'<p style="margin:0;font-weight:600">'+esc(t.h)+'</p>':'')+(t.b?'<p class="hint" style="margin:0">'+esc(t.b)+'</p>':'')+
+        '<dl class="ledger">'+t.c.map(function(c){return '<div><dt>'+esc(c[0])+'</dt><dd>'+esc(c[1])+'</dd></div>'}).join("")+'</dl>'+
+        '<div class="chips">'+t.l.map(function(x){return '<span class="lang">'+esc(x)+'</span>'}).join("")+'</div></div></article>';
+    }).join("");
+  })();
 
   var T=[
     {i:"S",n:"Sofia R.",y:"High school senior, Miami",c:"AP Calculus BC",g:"5",w:"May 2026",cur:"College Board AP",m:"Visual, step by step",v:"✓ Score report verified",l:["English","Español"]},
@@ -789,13 +896,27 @@ footer a:hover{color:var(--ink)}
 
   // under 18 applicants
   $("ap-age").addEventListener("change",function(){
-    var u=this.value==="Under 18";$("ap-guardian").hidden=!u;
-    $("ap-gname").required=u;$("ap-gemail").required=u;
+    var u=this.value==="16 or 17",y=this.value==="Under 16";$("ap-guardian").hidden=!u;$("ap-young").hidden=!y;
+    $("ap-gname").required=u;$("ap-gemail").required=u;$("ap-gaware").required=u;
+    $("applyform").querySelector('button[type="submit"]').disabled=y;
   });
 
   // forms
   var LIVE=/(^|\.)thinkr\.social$|netlify\.app$/.test(location.hostname);
-  function wire(formId,doneId){
+  function openScheduler(){
+    if(!CALENDLY_URL)return;
+    var sc=$("scheduler");sc.hidden=false;
+    $("done-h").textContent="Thank you. Now pick a time for the call.";
+    $("done-p").textContent="Choose a 10-minute slot below. The Zoom link is emailed to you as soon as you book.";
+    var q="?hide_gdpr_banner=1&name="+encodeURIComponent($("bk-name").value)+"&email="+encodeURIComponent($("bk-email").value)+"&a1="+encodeURIComponent($("bk-student").value+", "+$("bk-course").value);
+    var url=CALENDLY_URL+q;
+    $("sched-a").href=url;$("sched-link").hidden=false;
+    var w=document.createElement("div");w.className="calendly-inline-widget";w.setAttribute("data-url",url);
+    $("sched-embed").appendChild(w);
+    var sc2=document.createElement("script");sc2.src="https://assets.calendly.com/assets/external/widget.js";sc2.async=true;document.body.appendChild(sc2);
+    sc.scrollIntoView();
+  }
+  function wire(formId,doneId,after){
     var form=$(formId);
     form.addEventListener("submit",function(e){
       e.preventDefault();
@@ -809,15 +930,18 @@ footer a:hover{color:var(--ink)}
         else if(f.type==="email"&&!/^\S+@\S+\.\S+$/.test(f.value)) bad=f;
       });
       if(bad){err.textContent="Please fill in the required fields, including the boxes at the end.";err.hidden=false;bad.focus();return}
+      var big=null;form.querySelectorAll('input[type="file"]').forEach(function(f){var mb=f.name==="profile_photo"?2:5;if(!big&&f.files[0]&&f.files[0].size>mb*1024*1024)big=[f,mb]});
+      if(big){err.textContent="That file is larger than "+big[1]+" MB. Please upload a smaller one.";err.hidden=false;big[0].focus();return}
       err.hidden=true;
-      if(!LIVE){form.hidden=true;$(doneId).hidden=false;return}
+      if(!LIVE){form.hidden=true;$(doneId).hidden=false;if(after)after();return}
       var btn=form.querySelector('button[type="submit"]');btn.disabled=true;
-      fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(new FormData(form)).toString()})
-        .then(function(r){if(!r.ok)throw new Error(r.status);form.hidden=true;$(doneId).hidden=false})
+      var multi=form.enctype==="multipart/form-data";
+      fetch("/",multi?{method:"POST",body:new FormData(form)}:{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(new FormData(form)).toString()})
+        .then(function(r){if(!r.ok)throw new Error(r.status);form.hidden=true;$(doneId).hidden=false;if(after)after()})
         .catch(function(){btn.disabled=false;err.textContent="Something went wrong and your details were not saved. Please try again in a moment.";err.hidden=false});
     });
   }
-  wire("requestform","requestdone");
+  wire("bookform","bookdone",openScheduler);
   wire("applyform","applydone");
 })();
 </script>
