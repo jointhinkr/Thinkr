@@ -1,0 +1,114 @@
+// Sends a family their "your session is set" email with a link to their family page,
+// where they pay and then see the Google Meet link and their tutor's card.
+// Called from the tutor portal's Admin page right after the admin confirms a match.
+// Only works for a signed-in portal admin: it checks the caller's own Supabase session,
+// and reads the request with that session, so it can't see anything the admin can't.
+// Needs RESEND_API_KEY in Netlify's environment variables.
+
+const SUPABASE_URL = "https://annjjvxxpfkxqzznwlcv.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFubmpqdnh4cGZreHF6em53bGN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwNDU1NzMsImV4cCI6MjA5NjYyMTU3M30.UZ_K_WFRf5ceplC1k6CqDJiY2zFpxVwKMbi9G2cTDAM";
+const FROM = "Thinkr <hello@thinkr.social>";
+const REPLY_TO = "jointhinkr@gmail.com";
+const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+const PRICE = { hs: 5000, college: 6500, grad: 7500, group: 3000, class: 3000 };
+
+const json = (statusCode, body) => ({ statusCode, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const esc = (v) => String(v || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const firstName = (n) => String(n || "").trim().split(/\s+/)[0].replace(/[<>&"]/g, "").slice(0, 40);
+const money = (c) => "$" + (c / 100).toFixed(c % 100 ? 2 : 0);
+
+async function sbGet(path, jwt) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${jwt}` } });
+  if (!res.ok) throw new Error("Supabase " + res.status);
+  return res.json();
+}
+
+function whenText(iso) {
+  const d = new Date(iso), tz = { timeZone: "America/New_York" };
+  return d.toLocaleDateString("en-US", { ...tz, weekday: "long", month: "long", day: "numeric" }) + " at " +
+    d.toLocaleTimeString("en-US", { ...tz, hour: "numeric", minute: "2-digit" }) + " Eastern time";
+}
+
+function buildText(v) {
+  return [
+    v.parent ? `Hi ${v.parent},` : "Hi,",
+    "",
+    `${v.student ? v.student + "'s" : "Your student's"} first ${v.course} session is set${v.tutor ? ` with ${v.tutor}` : ""}.`,
+    "",
+    `When: ${v.when}, ${v.minutes} minutes${v.weekly ? ", then every week at the same time" : ""}`,
+    ...(v.total ? [`Price: ${v.total}`] : []),
+    "",
+    "To finish booking, open your family page and pay with Stripe. Once you have paid, the Google Meet link appears on the same page, along with a little about your tutor:",
+    v.link,
+    "",
+    "Please pay before the session. If you need to cancel, let us know at least 24 hours ahead for a full refund.",
+    "",
+    "If you have a question, just reply to this email or write to jointhinkr@gmail.com.",
+    "",
+    "Thank you,",
+    "The Thinkr team",
+    "https://thinkr.social",
+  ].join("\n");
+}
+
+function buildHtml(v) {
+  const e = { ...v, parent: esc(v.parent), student: esc(v.student), course: esc(v.course), tutor: esc(v.tutor) };
+  return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a">
+<p>${e.parent ? `Hi ${e.parent},` : "Hi,"}</p>
+<p>${e.student ? e.student + "'s" : "Your student's"} first ${e.course} session is set${e.tutor ? ` with ${e.tutor}` : ""}.</p>
+<p><strong>When:</strong> ${esc(v.when)}, ${v.minutes} minutes${v.weekly ? ", then every week at the same time" : ""}${v.total ? `<br><strong>Price:</strong> ${esc(v.total)}` : ""}</p>
+<p>To finish booking, open your family page and pay with Stripe. Once you have paid, the Google Meet link appears on the same page, along with a little about your tutor.</p>
+<p><a href="${v.link}" style="display:inline-block;background:#2B3FD6;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Open your family page</a></p>
+<p>Please pay before the session. If you need to cancel, let us know at least 24 hours ahead for a full refund.</p>
+<p>If you have a question, just reply to this email or write to <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>.</p>
+<p>Thank you,<br>The Thinkr team<br><a href="https://thinkr.social">thinkr.social</a></p>
+</div>`;
+}
+
+exports.handler = async (event) => {
+  if (event.httpMethod !== "POST") return json(405, { error: "Use POST." });
+  const jwt = String(event.headers.authorization || event.headers.Authorization || "").replace(/^Bearer\s+/i, "");
+  let id;
+  try { id = JSON.parse(event.body || "{}").id; } catch (_) {}
+  if (!jwt || !/^[0-9a-f-]{36}$/.test(String(id || ""))) return json(400, { error: "Missing request or sign-in." });
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return json(500, { error: "Email isn't set up on the site yet (RESEND_API_KEY is missing)." });
+  try {
+    const admin = await fetch(`${SUPABASE_URL}/rest/v1/rpc/is_portal_admin`, {
+      method: "POST", headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${jwt}`, "Content-Type": "application/json" }, body: "{}",
+    });
+    if (!admin.ok || (await admin.json()) !== true) return json(403, { error: "Only the Thinkr admin can send this." });
+
+    const [r] = await sbGet(`session_requests?id=eq.${id}&select=*`, jwt);
+    if (!r) return json(404, { error: "That request wasn't found." });
+    if (r.status !== "matched" || !r.session_start) return json(400, { error: "Confirm the match with a time first." });
+    const [c] = await sbGet(`session_request_contacts?request_id=eq.${id}&select=*`, jwt);
+    const to = String((c && c.email) || "").trim();
+    if (!EMAIL_RE.test(to)) return json(400, { error: "This family has no valid email address." });
+    const [t] = r.claimed_by ? await sbGet(`portal_tutors?user_id=eq.${r.claimed_by}&select=first_name`, jwt) : [];
+
+    const minutes = r.session_minutes || 60;
+    const cents = PRICE[r.price_key] ? Math.round((PRICE[r.price_key] * minutes) / 60) : 0;
+    const v = {
+      parent: firstName(c.parent_name), student: firstName(c.student_first_name), course: String(r.course).slice(0, 120),
+      tutor: t ? firstName(t.first_name) : "", when: whenText(r.session_start), minutes, weekly: !!r.weekly,
+      total: cents ? money(cents) + (r.price_key === "group" || r.price_key === "class" ? " per student" : "") : "",
+      link: "https://thinkr.social/family/#" + r.family_token,
+    };
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: FROM, to: [to], reply_to: REPLY_TO, subject: v.student ? `${v.student}'s tutoring session is set` : "Your tutoring session is set", text: buildText(v), html: buildHtml(v) }),
+    });
+    if (!res.ok) return json(502, { error: "The email didn't send. Resend status " + res.status + "." });
+    await fetch(`${SUPABASE_URL}/rest/v1/session_requests?id=eq.${id}`, {
+      method: "PATCH",
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${jwt}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ family_emailed_at: new Date().toISOString() }),
+    });
+    return json(200, { ok: true, to });
+  } catch (err) {
+    console.log("Match email not sent:", err && err.message);
+    return json(500, { error: "Something went wrong sending the email. Try again in a minute." });
+  }
+};

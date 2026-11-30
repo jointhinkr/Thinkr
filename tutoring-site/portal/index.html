@@ -795,15 +795,28 @@ function renderTemplates(){
 const GRADES = ["Kindergarten to 5th grade","6th to 8th grade","9th grade","10th grade","11th grade","12th grade","College"];
 async function renderRequestsAdmin(tutors){
   const box = document.getElementById("reqAdm"); if (!box) return;
-  const [{data: reqs, error}, {data: contacts}] = await Promise.all([
+  const [{data: reqs, error}, {data: contacts}, {data: payments}] = await Promise.all([
     sb.from("session_requests").select("*").order("created_at"),
-    sb.from("session_request_contacts").select("*")
+    sb.from("session_request_contacts").select("*"),
+    sb.from("session_payments").select("*").order("paid_at")
   ]);
   if (error) { box.innerHTML = `<p class="msg bad">Session requests didn't load: ${esc(error.message)}</p>`; return; }
   const cOf = id => (contacts || []).find(c => c.request_id === id) || {};
   const tName = uid => { const t = (tutors || []).find(x => x.user_id === uid); return t ? `${t.first_name} ${t.last_initial}.` : "A tutor"; };
   const fam = r => { const c = cOf(r.id); return `${esc(c.parent_name || "No name")}${c.student_first_name ? ` (student: ${esc(c.student_first_name)})` : ""}<br>${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ""}`; };
   const when = r => esc(timesText(r));
+  const pays = payments || [];
+  const paysOf = id => pays.filter(p => p.request_id === id);
+  const tutorOf = uid => (tutors || []).find(x => x.user_id === uid);
+  const defaultPrice = r => { const tt = (r.tutor_type || "").toLowerCase(), t = tutorOf(r.claimed_by);
+    if (tt.includes("group")) return "group"; if (tt.includes("class")) return "class";
+    if (tt.startsWith("high school")) return "hs"; if (tt.startsWith("college")) return "college"; if (tt.startsWith("graduate")) return "grad";
+    return t ? ({"High school":"hs", "College":"college", "Graduate":"grad"}[t.level] || "college") : "college"; };
+  const priceSelect = sel => `<select name="price">${Object.entries(PRICE_LABELS).map(([k, l]) => `<option value="${k}" ${k === sel ? "selected" : ""}>${l}</option>`).join("")}</select>`;
+  const sessionCents = r => PRICE_CENTS[r.price_key] ? Math.round(PRICE_CENTS[r.price_key] * (r.session_minutes || 60) / 60) : null;
+  const paidCell = r => { const ps = paysOf(r.id), tot = ps.reduce((a, p) => a + p.amount_cents, 0);
+    return ps.length ? `<span class="pill go">Paid</span><br><span style="font-size:.85rem">${dollars(tot)}${ps.length > 1 ? `, ${ps.length} payments` : ""}<br>Last ${esc(new Date(ps[ps.length - 1].paid_at).toLocaleDateString())}${ps[ps.length - 1].source === "stripe" ? " by Stripe" : ""}</span>`
+      : `<span class="pill wait">Not paid</span>`; };
   const claimed = (reqs || []).filter(r => r.status === "claimed"), open = (reqs || []).filter(r => r.status === "open"),
         matched = (reqs || []).filter(r => r.status === "matched"), closed = (reqs || []).filter(r => r.status === "closed");
   box.innerHTML = `
@@ -823,24 +836,33 @@ async function renderRequestsAdmin(tutors){
           <div class="grid2"><label>Length<select name="minutes"><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>60 min</option><option value="90">90 min</option></select></label>
           <label class="check" style="align-self:end;padding-bottom:10px"><input type="checkbox" name="weekly"> Every week</label></div>
           <label>Google Meet link<input type="url" name="meet" placeholder="https://meet.google.com/abc-defg-hij" pattern="https://.*"></label>
+          <label>Price${r.tutor_type ? ` <small>Family asked for: ${esc(r.tutor_type)}</small>` : ""}${priceSelect(defaultPrice(r))}</label>
+          <label class="check"><input type="checkbox" name="email_family" checked> Email the family their page</label>
           <div class="row"><button class="btn primary small" type="submit">Confirm match</button><button class="btn small quiet" type="button" data-reopen>Back to the board</button></div>
-          <p class="muted" style="font-size:.88rem;margin:0">Confirming shows ${esc(tName(r.claimed_by))} the family's name, email, notes and the Meet link. Then email the family the tutor's first name, the time, the Meet link and the payment link.</p>
+          <p class="muted" style="font-size:.88rem;margin:0">Confirming shows ${esc(tName(r.claimed_by))} the family's name, email, notes and the Meet link. The family gets an email with the time, the price and a link to their family page. They pay there first, and then the page shows the Meet link and ${esc(tName(r.claimed_by))}'s card.</p>
         </form></div>`).join("")}</div>` : `<p class="card soft muted" style="margin:14px 0 24px">No tutor picks waiting for you.</p>`}
 
     <h3>Open on the board (${open.length})</h3>
     <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Course</th><th>When</th><th>Family</th><th>Posted</th><th></th></tr></thead><tbody>
       ${open.length ? open.map(r => `<tr data-req="${r.id}"><td><strong>${esc(r.course)}</strong><br><span class="muted" style="font-size:.85rem">${esc(r.student_grade || "")}${r.last_minute ? " · within 24 hours" : ""}</span></td>
         <td style="font-size:.9rem">${when(r)}</td><td style="font-size:.9rem">${fam(r)}</td>
-        <td style="font-size:.85rem">${esc(new Date(r.created_at).toLocaleDateString())}</td><td><button class="btn small quiet" data-close>Close</button></td></tr>`).join("")
+        <td style="font-size:.85rem">${esc(new Date(r.created_at).toLocaleDateString())}</td><td><div class="row"><button class="btn small quiet" data-copy>Copy family link</button><button class="btn small quiet" data-close>Close</button></div></td></tr>`).join("")
         : `<tr><td colspan="5" class="muted">Nothing open.</td></tr>`}</tbody></table></div>
 
     <h3>Confirmed matches (${matched.length})</h3>
-    <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Course</th><th>Tutor</th><th>First session</th><th>Family</th><th></th></tr></thead><tbody>
+    <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Course</th><th>Tutor</th><th>First session</th><th>Family</th><th>Price</th><th>Paid</th><th></th></tr></thead><tbody>
       ${matched.length ? matched.map(r => `<tr data-req="${r.id}"><td><strong>${esc(r.course)}</strong></td><td>${esc(tName(r.claimed_by))}</td>
         <td style="font-size:.9rem">${r.session_start ? esc(fmtDay(new Date(r.session_start)) + ", " + fmtTime(new Date(r.session_start))) : ""}${r.weekly ? "<br>Weekly" : ""}</td>
-        <td style="font-size:.9rem">${fam(r)}</td><td><div class="row"><button class="btn small quiet" data-reopen>Back to the board</button><button class="btn small quiet" data-close>Close</button></div></td></tr>`).join("")
-        : `<tr><td colspan="5" class="muted">None yet.</td></tr>`}</tbody></table></div>
+        <td style="font-size:.9rem">${fam(r)}<br><span class="muted" style="font-size:.85rem">${r.family_emailed_at ? "Emailed " + esc(new Date(r.family_emailed_at).toLocaleDateString()) : "Not emailed yet"}</span></td>
+        <td style="font-size:.9rem">${sessionCents(r) != null ? dollars(sessionCents(r)) + `<br><span class="muted" style="font-size:.85rem">${esc(PRICE_LABELS[r.price_key])}</span>` : `<span class="muted">Not set</span>`}</td>
+        <td>${paidCell(r)}</td>
+        <td><div class="row"><button class="btn small" data-markpaid>${paysOf(r.id).length ? "Add a payment" : "Mark paid"}</button>
+          <button class="btn small quiet" data-email>${r.family_emailed_at ? "Email again" : "Email family"}</button><button class="btn small quiet" data-copy>Copy family link</button>
+          <button class="btn small quiet" data-reopen>Back to the board</button><button class="btn small quiet" data-close>Close</button></div></td></tr>`).join("")
+        : `<tr><td colspan="7" class="muted">None yet.</td></tr>`}</tbody></table></div>
+    <p class="muted" style="font-size:.9rem;margin:-12px 0 24px">Payments from the family page show up here by themselves once Stripe is connected to the site. Use Mark paid for anything paid another way, like Zelle or cash. Each payment unlocks the Meet link on the family's page.</p>
     ${closed.length ? `<p class="muted" style="font-size:.9rem">${closed.length} closed request${closed.length === 1 ? "" : "s"} hidden.</p>` : ""}
+    ${payoutsHTML(pays, reqs || [], tName)}
 
     <details class="card soft" style="margin:6px 0 40px"><summary style="cursor:pointer;font-weight:600">Add a request yourself</summary>
       <p class="muted" style="margin:10px 0 0;font-size:.92rem">For families who reach you by Instagram or email. It goes on the board like a site booking.</p>
@@ -863,16 +885,39 @@ async function renderRequestsAdmin(tutors){
     const f = el.querySelector("[data-confirm]");
     if (f) f.onsubmit = async e => {
       e.preventDefault(); const d = new FormData(f);
+      const btnC = f.querySelector('[type="submit"]'); btnC.disabled = true;
       const { error } = await sb.rpc("portal_admin_request", {p_id:id, p_action:"confirm", p_start:new Date(d.get("start")).toISOString(),
         p_minutes:+d.get("minutes"), p_weekly:!!d.get("weekly"), p_note:null, p_meet:(d.get("meet") || "").trim() || null});
-      if (error) return fail(f, error.message); renderAdmin();
+      if (error) { btnC.disabled = false; return fail(f, error.message); }
+      const { error: pe } = await sb.from("session_requests").update({price_key: d.get("price")}).eq("id", id);
+      if (pe) ADMIN_FLASH = `The match is confirmed, but the price didn't save: ${pe.message}`;
+      else if (d.get("email_family")) ADMIN_FLASH = await emailFamily(id);
+      renderAdmin();
     };
+    const cp = el.querySelectorAll("[data-copy]");
+    cp.forEach(b => b.onclick = async () => { const r = (reqs || []).find(x => x.id === id); if (!r) return;
+      const link = "https://thinkr.social/family/#" + r.family_token;
+      try { await navigator.clipboard.writeText(link); b.textContent = "Copied"; } catch (_) { prompt("Family page link:", link); } });
+    const em = el.querySelector("[data-email]");
+    if (em) em.onclick = async () => { em.disabled = true; em.textContent = "Sending…"; ADMIN_FLASH = await emailFamily(id); renderAdmin(); };
+    const mp = el.querySelector("[data-markpaid]");
+    if (mp) mp.onclick = async () => { const r = (reqs || []).find(x => x.id === id); if (!r) return;
+      const def = sessionCents(r);
+      const ans = prompt("Amount the family paid, in dollars:", def != null ? (def / 100).toFixed(def % 100 ? 2 : 0) : "");
+      if (ans == null) return;
+      const cents = Math.round(parseFloat(String(ans).replace(/[$,\s]/g, "")) * 100);
+      if (!Number.isFinite(cents) || cents <= 0) return fail(el, "Enter an amount like 65.");
+      const note = prompt("How did they pay? (Optional, like Zelle or cash)", "") || null;
+      const { error } = await sb.from("session_payments").insert({request_id:id, tutor_id:r.claimed_by, amount_cents:cents,
+        tutor_share_cents:Math.floor(cents / 2), source:"admin", note: note ? note.slice(0, 300) : null});
+      if (error) return fail(el, error.message); renderAdmin(); };
     const ro = el.querySelector("[data-reopen]");
     if (ro) ro.onclick = async () => { const { error } = await sb.rpc("portal_admin_request", {p_id:id, p_action:"reopen"}); if (error) return fail(el, error.message); renderAdmin(); };
     const cl = el.querySelector("[data-close]");
     if (cl) cl.onclick = async () => { if (!confirm("Close this request? It comes off the board.")) return;
       const { error } = await sb.rpc("portal_admin_request", {p_id:id, p_action:"close"}); if (error) return fail(el, error.message); renderAdmin(); };
   });
+  bindPayouts(box);
   document.getElementById("reqAdd").onsubmit = async e => {
     e.preventDefault(); const f = e.target, d = new FormData(f), m = document.getElementById("reqAddMsg");
     const id = crypto.randomUUID();
@@ -885,6 +930,73 @@ async function renderRequestsAdmin(tutors){
     if (e2) { m.innerHTML = `<p class="msg bad">The request is on the board, but the family's details didn't save: ${esc(e2.message)}</p>`; return; }
     renderAdmin();
   };
+}
+
+/* ---------------- admin: family page and payouts ---------------- */
+const PRICE_CENTS = {hs:5000, college:6500, grad:7500, group:3000, class:3000};
+const PRICE_LABELS = {hs:"High school tutor, $50/hr", college:"College tutor, $65/hr", grad:"Graduate tutor, $75/hr", group:"Small group, $30/student/hr", class:"Class, $30/student/hr"};
+const dollars = c => "$" + (c / 100).toLocaleString("en-US", {minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2});
+let ADMIN_FLASH = "";
+async function emailFamily(id){
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    const res = await fetch("/.netlify/functions/match-email", {method:"POST",
+      headers:{"Content-Type":"application/json", Authorization:"Bearer " + (session ? session.access_token : "")}, body: JSON.stringify({id})});
+    const out = await res.json().catch(() => ({}));
+    return res.ok ? `Emailed the family at ${out.to}.` : `The family email didn't send: ${out.error || "error " + res.status}`;
+  } catch (e) { return "The family email didn't send. Check your connection and use Email family to try again."; }
+}
+const payWeekOf = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function payoutsHTML(pays, reqs, tName){
+  const groups = {};
+  pays.forEach(p => { const w = dayKey(payWeekOf(p.paid_at)), k = (p.tutor_id || "none") + "|" + w;
+    (groups[k] = groups[k] || {tutor:p.tutor_id, week:w, items:[]}).items.push(p); });
+  const rows = Object.values(groups).map(g => ({...g, owed: g.items.reduce((a, p) => a + p.tutor_share_cents, 0),
+    paid: g.items.reduce((a, p) => a + p.amount_cents, 0), sent: g.items.every(p => p.payout_sent_at),
+    sentAt: g.items.map(p => p.payout_sent_at).filter(Boolean).sort().pop(), method: g.items.map(p => p.payout_method).filter(Boolean)[0]}))
+    .sort((a, b) => (a.sent - b.sent) || (a.week < b.week ? 1 : -1));
+  const course = id => { const r = reqs.find(x => x.id === id); return r ? r.course : "A session"; };
+  const who = uid => uid ? tName(uid) : "Tutor removed";
+  const yr = new Date().getFullYear();
+  const years = {};
+  pays.forEach(p => { if (!p.tutor_id) return; const y = years[p.tutor_id] = years[p.tutor_id] || {sent:0, owed:0};
+    if (p.payout_sent_at) { if (new Date(p.payout_sent_at).getFullYear() === yr) y.sent += p.tutor_share_cents; } else y.owed += p.tutor_share_cents; });
+  const owedTotal = rows.filter(r => !r.sent).reduce((a, r) => a + r.owed, 0);
+  return `<h2 id="payouts" style="margin-top:34px">Payouts to tutors</h2>
+    <p class="muted">Every paid session splits in half: half to the tutor, half to Thinkr. The half is of what the family paid, before Stripe's fee. Pay tutors yourself by Zelle, Venmo or PayPal, then mark the week as sent.${owedTotal ? ` <strong>You owe ${dollars(owedTotal)} right now.</strong>` : ""}</p>
+    <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Tutor</th><th>Week of</th><th>Paid sessions</th><th>Families paid</th><th>Tutor's half</th><th></th></tr></thead><tbody>
+    ${rows.length ? rows.map(g => `<tr data-payout="${g.items.map(p => p.id).join(",")}">
+      <td><strong>${esc(who(g.tutor))}</strong></td>
+      <td style="font-size:.9rem">${esc(new Date(g.week + "T12:00:00").toLocaleDateString([], {month:"short", day:"numeric", year:"numeric"}))}</td>
+      <td style="font-size:.9rem">${g.items.map(p => `${esc(course(p.request_id))}, ${esc(new Date(p.paid_at).toLocaleDateString([], {month:"short", day:"numeric"}))}${p.note ? ` <span class="muted">(${esc(p.note)})</span>` : ""}${p.source === "admin" ? ` <button class="btn small quiet" data-undopay="${p.id}" style="padding:0 8px">Remove</button>` : ""}`).join("<br>")}</td>
+      <td>${dollars(g.paid)}</td><td><strong>${dollars(g.owed)}</strong></td>
+      <td>${g.sent ? `<span class="pill go">Sent</span> <span style="font-size:.85rem">${esc(new Date(g.sentAt).toLocaleDateString())}${g.method ? " by " + esc(g.method) : ""}</span> <button class="btn small quiet" data-unsend>Undo</button>`
+        : `<div class="row" style="flex-wrap:nowrap"><select data-method aria-label="How you paid"><option>Zelle</option><option>Venmo</option><option>PayPal</option><option>Cash</option><option>Other</option></select><button class="btn small primary" data-send>Mark sent</button></div>`}</td></tr>`).join("")
+      : `<tr><td colspan="6" class="muted">No paid sessions yet.</td></tr>`}</tbody></table></div>
+    <h3>${yr} totals</h3>
+    <div class="scroll" style="margin:10px 0 8px"><table class="list"><thead><tr><th>Tutor</th><th>Sent this year</th><th>Not sent yet</th><th></th></tr></thead><tbody>
+    ${Object.keys(years).length ? Object.entries(years).map(([uid, y]) => `<tr><td><strong>${esc(who(uid))}</strong></td><td>${dollars(y.sent)}</td><td>${dollars(y.owed)}</td>
+      <td style="font-size:.88rem">${y.sent >= 60000 ? `<span class="pill wait">$600 or more</span> You may need to send this tutor a 1099-NEC for ${yr}.` : y.sent + y.owed >= 60000 ? `<span class="pill">Close to $600</span> Once you send it, this tutor passes $600 for ${yr}.` : ""}</td></tr>`).join("")
+      : `<tr><td colspan="4" class="muted">Nothing yet.</td></tr>`}</tbody></table></div>
+    <p class="muted" style="font-size:.88rem;margin:0 0 30px">A tutor you pay $600 or more in a year may need a 1099-NEC from you, and you'd need their W-9 first. Payments sent through PayPal or Venmo as goods and services can be reported by those apps instead. Check with a tax preparer.</p>`;
+}
+function bindPayouts(box){
+  const err = (el, m) => el.insertAdjacentHTML("beforeend", `<p class="msg bad" style="margin:8px 0 0">${esc(m)}</p>`);
+  box.querySelectorAll("[data-payout]").forEach(row => {
+    const ids = row.dataset.payout.split(",");
+    const send = row.querySelector("[data-send]");
+    if (send) send.onclick = async () => { send.disabled = true;
+      const { error } = await sb.from("session_payments").update({payout_sent_at: new Date().toISOString(), payout_method: row.querySelector("[data-method]").value}).in("id", ids);
+      if (error) { send.disabled = false; return err(row.lastElementChild, error.message); } renderAdmin(); };
+    const un = row.querySelector("[data-unsend]");
+    if (un) un.onclick = async () => { const { error } = await sb.from("session_payments").update({payout_sent_at: null, payout_method: null}).in("id", ids);
+      if (error) return err(row.lastElementChild, error.message); renderAdmin(); };
+    row.querySelectorAll("[data-undopay]").forEach(b => b.onclick = async () => {
+      if (!confirm("Remove this payment? The family's Meet link hides again if it was their only payment.")) return;
+      const { error } = await sb.from("session_payments").delete().eq("id", b.dataset.undopay);
+      if (error) return err(row.lastElementChild, error.message); renderAdmin(); });
+  });
 }
 
 /* ---------------- admin ---------------- */
@@ -905,6 +1017,7 @@ async function renderAdmin(){
   const reviews = (tutors||[]).filter(t => t.draft_status === "submitted");
   const adm = document.getElementById("adm");
   renderRequestsAdmin(tutors);
+  if (ADMIN_FLASH) { document.getElementById("reqAdm").insertAdjacentHTML("beforebegin", `<p class="msg ${/didn't|not|missing|wrong|isn't/i.test(ADMIN_FLASH) ? "bad" : "ok"}">${esc(ADMIN_FLASH)}</p>`); ADMIN_FLASH = ""; }
   adm.innerHTML = `
     ${reviews.length ? `<h2 style="margin-top:8px">Profiles waiting for your review</h2><div style="display:grid;gap:18px;margin:16px 0 40px">${reviews.map(t => {
       const d = t.draft || {};

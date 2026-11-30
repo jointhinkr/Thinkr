@@ -151,24 +151,78 @@ const BOARD_FIELDS = ["request_type", "tutor_type", "student_grade", "course", "
 async function addToBoard(data) {
   const p = {};
   for (const k of BOARD_FIELDS) if (data[k] != null && String(data[k]).trim() !== "") p[k] = String(data[k]).trim();
-  if (!p.course) return;
+  if (!p.course) return null;
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/portal_submit_request`, {
       method: "POST",
       headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({ p }),
     });
-    if (!res.ok) console.log("Session board: request not added. Status:", res.status);
+    if (!res.ok) { console.log("Session board: request not added. Status:", res.status); return null; }
+    const tok = await res.json().catch(() => null);
+    return typeof tok === "string" && /^[0-9a-f]{48}$/.test(tok) ? tok : null;
   } catch (err) {
     console.log("Session board: request not added:", err && err.message);
+    return null;
   }
+}
+
+// Families who send the booking form get a short note so they know it arrived.
+function familyLink(token) {
+  return token ? "https://thinkr.social/family/#" + token : "";
+}
+
+function familyText(first, student, course, direct, token) {
+  const who = student ? `${student}'s` : "your student's";
+  return [
+    first ? `Hi ${first},` : "Hi,",
+    "",
+    `Thank you for reaching out to Thinkr about ${who} ${course || "class"}. We received your request.`,
+    "",
+    direct
+      ? "We are matching you with a tutor who is free at the times you gave us. Next, we will email you to confirm the first session."
+      : "If you already picked a time for the free 10-minute call, you are all set and we will see you on Google Meet. If you did not get to pick one, reply to this email and we will set it up.",
+    "",
+    ...(token ? ["You can check on your request any time on your family page. Once your first session is set, that is also where you pay and find your Google Meet link and your tutor's details:", familyLink(token), ""] : []),
+    "If you have a question in the meantime, just reply to this email or write to jointhinkr@gmail.com.",
+    "",
+    "Thank you,",
+    "The Thinkr team",
+    "https://thinkr.social",
+  ].join("\n");
+}
+
+function familyHtml(first, student, course, direct, token) {
+  const link = familyLink(token);
+  const paras = familyText(esc(first), esc(student), esc(course), direct, token).split("\n\n").map((p) => {
+    if (link && p.endsWith("\n" + link)) return p.slice(0, -link.length - 1) + ` <a href="${link}">Open your family page</a>`;
+    return p.replace(/\n/g, "<br>");
+  });
+  return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a">` +
+    paras.map((p) => `<p>${p}</p>`).join("\n")
+      .replace("write to jointhinkr@gmail.com", 'write to <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>')
+      .replace("<br>https://thinkr.social</p>", '<br><a href="https://thinkr.social">thinkr.social</a></p>') +
+    `</div>`;
+}
+
+async function emailFamily(data, token) {
+  const to = String(data.email || "").trim();
+  if (!EMAIL_RE.test(to)) return;
+  const key = process.env.RESEND_API_KEY;
+  if (!key) { console.log("Family email skipped: RESEND_API_KEY is not set."); return; }
+  const first = firstName(data.parent_name);
+  const student = firstName(data.student_first_name);
+  const course = clip(data.course, 80);
+  const direct = /direct/i.test(String(data.request_type || ""));
+  await send(key, to, "We got your tutoring request", familyText(first, student, course, direct, token), familyHtml(first, student, course, direct, token), "Family");
 }
 
 exports.handler = async (event) => {
   try {
     const payload = JSON.parse(event.body || "{}").payload || {};
     if (payload.form_name === "diagnostic-call") {
-      await addToBoard(payload.data || {});
+      const token = await addToBoard(payload.data || {});
+      await emailFamily(payload.data || {}, token);
       return { statusCode: 200 };
     }
     if (payload.form_name !== "tutor-application") return { statusCode: 200 };
