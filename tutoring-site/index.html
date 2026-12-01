@@ -235,6 +235,10 @@ legend{font-weight:600;margin-bottom:6px;padding:0}
 .howtabs button{font:inherit;font-size:.95rem;font-weight:600;padding:8px 16px;border-radius:999px;border:1px solid var(--rule);background:none;color:var(--ink-2);cursor:pointer}
 .howtabs button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .howpanel > .head{margin-bottom:18px}
+.founder{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:40px;align-items:center;margin-bottom:48px}
+.founder img{width:100%;max-width:300px;aspect-ratio:3/4;object-fit:cover;border-radius:18px;display:block}
+.founder .head{margin:0}
+@media (max-width:720px){.founder{grid-template-columns:1fr;gap:24px}.founder img{max-width:260px}}
 .subrow a{white-space:nowrap;text-decoration:none;font-size:.88rem;padding:5px 12px;border-radius:999px;background:var(--paper-2);color:var(--ink)}
 .subrow a:hover{background:var(--hl);color:var(--hl-ink)}
 .tcard{border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;display:grid;align-content:start;background:var(--paper);min-width:0}
@@ -785,11 +789,14 @@ footer a:hover{color:var(--ink)}
 <!-- HELP -->
 <div class="view" id="v-about" data-view="about">
   <section><div class="wrap">
+    <div class="founder">
+    <img src="/img/founder.jpg" width="600" height="800" alt="Camila, founder of Thinkr, holding her dog" loading="lazy">
     <div class="head">
       <p class="eyebrow">About us</p>
       <h1>Why I started Thinkr.</h1>
       <p class="lede">I started Thinkr because I think the best person to help a student through a class is someone who just took it and did well. They remember which units are hardest, how the tests are set up and what finally made things click. Thinkr pairs families with those students, checks their grades before they teach, and lets parents see every session. My goal is simple: help every student look forward to tutoring.</p>
       <p class="hint">Founder, Thinkr</p>
+    </div>
     </div>
     <div class="tutorwrap" id="meet" hidden style="margin-bottom:48px">
     <div class="head" style="margin-bottom:22px">
