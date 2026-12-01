@@ -637,7 +637,7 @@ async function renderBoard(){
     return;
   }
   app.innerHTML = `<p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1><p class="muted">Loading…</p>`;
-  const { data, error } = await sb.rpc("portal_board");
+  const { data, error } = await sb.rpc("portal_board_v2");
   if (error) { app.innerHTML = `<p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1><p class="msg bad">The board didn't load. Reload the page, or message the Thinkr team at jointhinkr@gmail.com.</p>`; return; }
   S.board = data || [];
   drawBoard();
