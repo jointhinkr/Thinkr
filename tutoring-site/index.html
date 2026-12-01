@@ -14,9 +14,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}html:not(.study-on) [data-feature="study"]{display:none!important}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 /* Layout: notebook paper. Ink on white, one highlighter, one pen color. Transcript-style tutor cards carry the proof. */
 :root{
@@ -569,7 +567,7 @@ footer a:hover{color:var(--ink)}
         <li><span>Small group, per student</span><span class="amtsm">$30 / hour</span><a class="btn" href="https://buy.stripe.com/aFa28r6rX0OY7UMeOx2cg04" target="_blank" rel="noopener">Pay</a></li>
         <li><span>Class, per student</span><span class="amtsm">$30 / hour</span><a class="btn" href="https://buy.stripe.com/3cI5kDeYt69ia2U5dX2cg05" target="_blank" rel="noopener">Pay</a></li>
       </ul>
-      <p class="hint">Payments go through Stripe, a secure payment company. Thinkr never sees your card number. After you pay, we email you the Google Meet link for the session.</p>
+      <p class="hint">Each payment is a one-time charge for one session. Nothing renews, and your card is never charged automatically. Payments go through Stripe, a secure payment company. Thinkr never sees your card number. After you pay, we email you the Google Meet link for the session.</p>
     </div>
     <p class="note" style="margin-top:28px">Every tutoring session is recorded with your consent. Tutors are paid for every session, and Thinkr keeps a share to run the platform.<span data-feature="study"> Interested in the monthly membership? Learn about the <a href="#study">Study Network</a>.</span></p>
   </div></section>
@@ -638,7 +636,7 @@ footer a:hover{color:var(--ink)}
       <div class="member-copy">
         <span class="eyebrow">Study Network membership</span>
         <div class="amt">$12<small> / month</small> <span class="placeholder">Example price</span></div>
-        <p>Cancel anytime. Tutoring sessions are booked and paid for separately.</p>
+        <p>Renews every month at the same price until you cancel. Cancel anytime by emailing <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>, and you will not be charged again. Tutoring sessions are booked and paid for separately.</p>
       </div>
       <ul class="member-list">
         <li><strong>Study Twin.</strong> A study partner in the same course who learns in a similar way.</li>
@@ -742,6 +740,7 @@ footer a:hover{color:var(--ink)}
           <label>Parent or guardian name<input name="parent_name" id="bk-name" autocomplete="name" required></label>
           <label>Email<input name="email" id="bk-email" type="email" autocomplete="email" required></label>
         </div>
+        <p class="hint">For any student under 18, a parent or guardian fills in this form.</p>
       </div>
       <div class="formpart">
         <h3>About the student</h3>
@@ -839,6 +838,8 @@ footer a:hover{color:var(--ink)}
       <p hidden><label>Leave this empty <input name="bot-field"></label></p>
       <div class="formpart">
         <h3>Report a problem</h3>
+        <label>Who is sending this? <span class="req" aria-hidden="true">*</span><select name="sender" id="cn-who" required aria-required="true"><option value="">Choose one</option><option>A parent or guardian</option><option>A tutor</option><option>A student 13 or older</option><option value="Student under 13">A student under 13</option></select></label>
+        <p class="note" id="cn-young" hidden>Thank you for telling us. Please ask a parent or guardian to send this for you, or to email us at <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>. If you feel unsafe right now, tell a parent, a teacher or another adult you trust.</p>
         <div class="two">
           <label>Your name<input name="name" autocomplete="name"></label>
           <label>Email <span class="req" aria-hidden="true">*</span><input name="email" type="email" autocomplete="email" required aria-required="true"></label>
@@ -932,7 +933,7 @@ footer a:hover{color:var(--ink)}
         </div>
         <label>Short bio for parents and students<textarea name="profile_bio" maxlength="600" required placeholder="What you like about the subjects you teach, how you explain things, and what a first session with you looks like. Three to five sentences."></textarea></label>
         <label>Tutoring experience (optional)<textarea name="profile_experience" maxlength="400" placeholder="Past tutoring, mentoring or teaching. For example: tutored 6th grade math through my school's peer tutoring program for a year."></textarea></label>
-        <label>Profile photo (optional)<input type="file" name="profile_photo" accept=".png,.jpg,.jpeg,.heic"></label>
+        <label>Profile photo (optional). Use a photo of yourself that you have the right to share.<input type="file" name="profile_photo" accept=".png,.jpg,.jpeg,.heic"></label>
         <p class="hint">A clear, friendly photo of your face, up to 2 MB. No school logos or uniforms with your school's name. You can also add a photo later.</p>
       </div>
 
@@ -1143,6 +1144,13 @@ footer a:hover{color:var(--ink)}
     var u=this.value==="16 or 17",y=this.value==="Under 16";$("ap-guardian").hidden=!u;$("ap-young").hidden=!y;
     $("ap-gname").required=u;$("ap-gemail").required=u;$("ap-gaware").required=u;
     $("applyform").querySelector('button[type="submit"]').disabled=y;
+  });
+
+  // under 13 on the report form: ask a parent to send it
+  $("cn-who").addEventListener("change",function(){
+    var y=this.value==="Student under 13",f=$("concernform");$("cn-young").hidden=!y;
+    f.querySelectorAll("input:not([type=hidden]),textarea").forEach(function(x){if(x.name!=="bot-field")x.disabled=y});
+    f.querySelector('button[type="submit"]').disabled=y;
   });
 
   // forms

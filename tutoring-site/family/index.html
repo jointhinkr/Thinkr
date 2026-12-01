@@ -8,9 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 :root{
   --paper:#FFFFFF; --paper-2:#F3F4F8; --ink:#15161C; --ink-2:#555866; --rule:#E2E4EC;
@@ -279,13 +277,13 @@ function render(v){
       ${pay ? `<div><dt>Price</dt><dd>${total != null ? `<strong>${money(total)}</strong> · ` : ""}${esc(pay.label)}, ${money(v.hourly_cents)} per ${pay.unit}</dd></div>` : ""}
     </dl>`;
   let payBody;
-  if (v.paid) payBody = details + `<p class="msg ok" style="margin:0">Paid. Thank you! Your Google Meet link is below.</p>${v.weekly ? `<p class="muted" style="margin:12px 0 0;font-size:.95rem">For weekly sessions, pay before each one with the same button.${pay ? ` <a href="${esc(pay.url + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay for the next session</a>` : ""}</p>` : ""}`;
+  if (v.paid) payBody = details + `<p class="msg ok" style="margin:0">Paid. Thank you! Your Google Meet link is below.</p>${v.weekly ? `<p class="muted" style="margin:12px 0 0;font-size:.95rem">For weekly sessions, pay before each one with the same button. Each payment covers one session, and nothing is charged automatically.${pay ? ` <a href="${esc(pay.url + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay for the next session</a>` : ""}</p>` : ""}`;
   else if (!pay) payBody = details + `<p class="msg info" style="margin:0">We'll email you the payment link shortly.</p>`;
   else payBody = details + `
       <p style="margin:0 0 14px">Please pay before the session. ${whole ? (hours === 1 ? "At checkout, keep the quantity at 1 hour." : `At checkout, set the quantity to ${hours} hours.`)
         : `This session is ${mins} minutes, so reply to our email and we'll send you the exact amount instead.`}</p>
       ${whole ? `<a class="btn primary" href="${esc(pay.url + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay ${total != null ? money(total) : ""} with Stripe</a>` : ""}
-      <p class="muted" style="margin:14px 0 0;font-size:.92rem">Payments go through Stripe, so Thinkr never sees your card number. After you pay, come back to this page. Your Google Meet link shows up here within a minute or two. Cancel at least 24 hours before a session for a full refund.</p>
+      <p class="muted" style="margin:14px 0 0;font-size:.92rem">Payments go through Stripe, so Thinkr never sees your card number. After you pay, come back to this page. Your Google Meet link shows up here within a minute or two. Cancel at least 24 hours before a session for a full refund.${v.weekly ? " Weekly sessions are paid one at a time, and nothing is charged automatically." : ""}</p>
       <button class="btn small quiet" id="recheck" style="margin-top:12px">I paid, check again</button>`;
   const meetBody = v.paid
     ? (v.meet_link ? `<p>Join from a computer or phone a couple of minutes early. Sessions are recorded, and we share the recording with you.</p>
