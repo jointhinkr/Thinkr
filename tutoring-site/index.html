@@ -12,7 +12,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}html:not(.study-on) [data-feature="study"]{display:none!important}
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -282,7 +283,7 @@ footer a:hover{color:var(--ink)}
     <a href="#parents">Parents and safety</a>
     <a href="#pricing">Pricing</a>
     <a href="#about">About us</a>
-    <a href="#study" class="side">Study Network</a>
+    <a href="#study" class="side" data-feature="study">Study Network</a>
     <a href="#find" class="cta">Find a tutor</a>
     <a href="#tutors" class="tutor">Become a tutor</a>
     <a href="/portal/" class="login">Tutor login</a>
@@ -395,7 +396,7 @@ footer a:hover{color:var(--ink)}
     </div>
   </div></section>
 
-  <section><div class="wrap">
+  <section data-feature="study"><div class="wrap">
     <a class="teaser" href="#study">
       <span class="eyebrow">Also from Thinkr ✦ Study Network </span>
       <span class="teaser-h">A monthly membership for study partners and live study sessions.</span>
@@ -570,7 +571,7 @@ footer a:hover{color:var(--ink)}
       </ul>
       <p class="hint">Payments go through Stripe, a secure payment company. Thinkr never sees your card number. After you pay, we email you the Google Meet link for the session.</p>
     </div>
-    <p class="note" style="margin-top:28px">Every tutoring session is recorded with your consent. Tutors are paid for every session, and Thinkr keeps a share to run the platform. Interested in the monthly membership? Learn about the <a href="#study">Study Network</a>.</p>
+    <p class="note" style="margin-top:28px">Every tutoring session is recorded with your consent. Tutors are paid for every session, and Thinkr keeps a share to run the platform.<span data-feature="study"> Interested in the monthly membership? Learn about the <a href="#study">Study Network</a>.</span></p>
   </div></section>
 </div>
 
@@ -617,8 +618,8 @@ footer a:hover{color:var(--ink)}
   </div></section>
 </div>
 
-<!-- STUDY NETWORK -->
-<div class="view" id="v-study" data-view="study">
+<!-- STUDY NETWORK (hidden for now: see STUDY_NETWORK_ON in the script near the end) -->
+<div class="view" id="v-study" data-view="study" data-feature="study">
   <section class="sn-hero"><div class="wrap">
     <div class="head" style="margin:0">
       <p class="eyebrow">Study Network </p>
@@ -979,13 +980,17 @@ footer a:hover{color:var(--ink)}
 
 <footer><div class="wrap">
   <div><strong style="color:var(--ink)">thinkr<span style="color:var(--pen)">✦</span></strong> Online tutoring from high school and college students. Based in Miami.</div>
-  <nav aria-label="Footer"><a href="#how">How it works</a><a href="#classes">Classes</a><a href="#tutors">Become a tutor</a><a href="#parents">Safety</a><a href="#pricing">Pricing</a><a href="#study">Study Network</a><a href="#find">Find a tutor</a><a href="#meet" class="tutornav" hidden>Meet your tutors</a><a href="#book">Book a free call</a><a href="#about">About us</a><a href="/portal/">Tutor login</a><a href="/terms/">Terms and privacy</a></nav>
+  <nav aria-label="Footer"><a href="#how">How it works</a><a href="#classes">Classes</a><a href="#tutors">Become a tutor</a><a href="#parents">Safety</a><a href="#pricing">Pricing</a><a href="#study" data-feature="study">Study Network</a><a href="#find">Find a tutor</a><a href="#meet" class="tutornav" hidden>Meet your tutors</a><a href="#book">Book a free call</a><a href="#about">About us</a><a href="/portal/">Tutor login</a><a href="/terms/">Terms and privacy</a></nav>
   <div><a href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener">Instagram @jointhinkr</a> · <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a></div>
 </div></footer>
 
 <script>
 (function(){
-  var views=["home","how","classes","tutors","parents","pricing","study","find","apply","about"];
+  // Study Network switch. Set to true to bring it back (menu, home teaser, pricing note, footer link, #study page).
+  var STUDY_NETWORK_ON=false;
+  document.documentElement.classList.toggle("study-on",STUDY_NETWORK_ON);
+  var views=["home","how","classes","tutors","parents","pricing","find","apply","about"];
+  if(STUDY_NETWORK_ON) views.push("study");
   function show(){
     var h=(location.hash||"").replace("#","");
     var anchor=null;
