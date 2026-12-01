@@ -235,9 +235,10 @@ legend{font-weight:600;margin-bottom:6px;padding:0}
 .howtabs button{font:inherit;font-size:.95rem;font-weight:600;padding:8px 16px;border-radius:999px;border:1px solid var(--rule);background:none;color:var(--ink-2);cursor:pointer}
 .howtabs button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .howpanel > .head{margin-bottom:18px}
-.founder{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:40px;align-items:center;margin-bottom:48px}
+.founder{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:40px;align-items:start;margin-bottom:48px}
 .founder img{width:100%;max-width:300px;aspect-ratio:3/4;object-fit:cover;border-radius:18px;display:block}
 .founder .head{margin:0}
+.founder .head p:not(.eyebrow):not(.hint){color:var(--ink-2);max-width:62ch}
 @media (max-width:720px){.founder{grid-template-columns:1fr;gap:24px}.founder img{max-width:260px}}
 .subrow a{white-space:nowrap;text-decoration:none;font-size:.88rem;padding:5px 12px;border-radius:999px;background:var(--paper-2);color:var(--ink)}
 .subrow a:hover{background:var(--hl);color:var(--hl-ink)}
@@ -794,7 +795,11 @@ footer a:hover{color:var(--ink)}
     <div class="head">
       <p class="eyebrow">About us</p>
       <h1>Why I started Thinkr.</h1>
-      <p class="lede">I started Thinkr because I think the best person to help a student through a class is someone who just took it and did well. They remember which units are hardest, how the tests are set up and what finally made things click. Thinkr pairs families with those students, checks their grades before they teach, and lets parents see every session. My goal is simple: help every student look forward to tutoring.</p>
+      <p class="lede">I started Thinkr to fix a few problems I kept noticing.</p>
+      <p>First, most tutoring companies don't keep up with AP-style questions, new Desmos tips for the SAT, or the strategies that actually helped students pass the class. Students who recently took the class give the most relatable advice. Those companies also don't teach AI, which is inevitably the future, so our tutors show students how to use it to study better on their own and make their own practice problems.</p>
+      <p>Second, students want tutoring jobs but can't always drive all over town for in-person sessions. Many also can't find work that's consistent and flexible, especially when extracurriculars and classwork take up most of our time.</p>
+      <p>Lastly, the price. Many companies charge over $200 an hour just because tutoring is all they do, which I think is absurd.</p>
+      <p>So, to spark some academic commitment and passion, I started Thinkr to be cheaper, better, and funner.</p>
       <p class="hint">Founder, Thinkr</p>
     </div>
     </div>
