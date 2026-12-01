@@ -999,6 +999,32 @@ function bindPayouts(box){
   });
 }
 
+/* ---------------- admin: ambassadors ---------------- */
+// Names typed in the optional "ambassador" box on the site's two forms.
+// Spellings are grouped loosely: case, accents, extra spaces and punctuation don't matter.
+const ambKey = n => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+async function renderAmbassadors(){
+  const box = document.getElementById("ambAdm"); if (!box) return;
+  const { data, error } = await sb.from("ambassador_referrals").select("*").order("created_at", {ascending:false});
+  if (error) { box.innerHTML = `<h2 style="margin-top:34px">Ambassadors</h2><p class="msg bad">Ambassador referrals didn't load: ${esc(error.message)}</p>`; return; }
+  const groups = {};
+  (data || []).forEach(r => { const k = ambKey(r.ambassador); if (!k) return; (groups[k] = groups[k] || {names:{}, rows:[]}).rows.push(r); groups[k].names[r.ambassador] = (groups[k].names[r.ambassador] || 0) + 1; });
+  const list = Object.values(groups).map(g => ({...g, name: Object.entries(g.names).sort((a, b) => b[1] - a[1])[0][0],
+    fam: g.rows.filter(r => r.kind === "family").length, tut: g.rows.filter(r => r.kind === "tutor").length}))
+    .sort((a, b) => b.rows.length - a.rows.length || a.name.localeCompare(b.name));
+  const who = r => `${r.kind === "family" ? "Family" : "Tutor"}: ${esc(r.person || "No name")}${r.detail ? `, ${esc(r.detail)}` : ""}${r.person_email ? `<br><a href="mailto:${esc(r.person_email)}">${esc(r.person_email)}</a>` : ""}<span class="muted" style="font-size:.85rem"> · ${esc(new Date(r.created_at).toLocaleDateString())}</span> <button class="btn small quiet" data-delref="${r.id}">Remove</button>`;
+  box.innerHTML = `<h2 id="ambassadors" style="margin-top:34px">Ambassadors</h2>
+    <p class="muted">When a family books or a tutor applies, they can write the name of the ambassador who told them about Thinkr. Different spellings of the same name are counted together.</p>
+    <div class="scroll" style="margin:10px 0 40px"><table class="list"><thead><tr><th>Ambassador</th><th>Families</th><th>Tutors</th><th>Who they referred</th></tr></thead><tbody>
+    ${list.length ? list.map(g => `<tr><td><strong>${esc(g.name)}</strong>${Object.keys(g.names).length > 1 ? `<br><span class="muted" style="font-size:.85rem">Also written as ${Object.keys(g.names).filter(n => n !== g.name).map(esc).join(", ")}</span>` : ""}</td>
+      <td>${g.fam}</td><td>${g.tut}</td><td style="font-size:.9rem">${g.rows.map(who).join("<br>")}</td></tr>`).join("")
+      : `<tr><td colspan="4" class="muted">No referrals yet.</td></tr>`}</tbody></table></div>`;
+  box.querySelectorAll("[data-delref]").forEach(b => b.onclick = async () => {
+    if (!confirm("Remove this referral from the list?")) return;
+    const { error } = await sb.from("ambassador_referrals").delete().eq("id", b.dataset.delref);
+    if (error) { b.insertAdjacentHTML("afterend", ` <span class="msg bad">${esc(error.message)}</span>`); return; } renderAmbassadors(); });
+}
+
 /* ---------------- admin ---------------- */
 async function callAdmin(body){
   const { data, error } = await sb.functions.invoke("portal-admin", {body});
@@ -1007,7 +1033,8 @@ async function callAdmin(body){
 }
 async function renderAdmin(){
   if (!S.admin) return renderHome();
-  app.innerHTML = `<p class="eyebrow">Admin</p><h1>Tutors and sessions</h1><p class="lead">Confirm the students tutors pick, add approved tutors and review their profiles. Nobody appears on the site until you approve them, and every later edit waits for you too.</p><div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div>`;
+  app.innerHTML = `<p class="eyebrow">Admin</p><h1>Tutors and sessions</h1><p class="lead">Confirm the students tutors pick, add approved tutors and review their profiles. Nobody appears on the site until you approve them, and every later edit waits for you too.</p><div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div>`;
+  renderAmbassadors();
   const [{data: tutors}, {data: prog}] = await Promise.all([
     sb.from("portal_tutors").select("*").order("created_at"),
     sb.from("portal_progress").select("user_id, slug")

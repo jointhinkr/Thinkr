@@ -148,6 +148,29 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const BOARD_FIELDS = ["request_type", "tutor_type", "student_grade", "course", "curriculum", "needs", "language",
   "availability", "preferred_time", "last_minute", "parent_name", "email", "student_first_name", "call_with"];
 
+// Optional "which ambassador told you about us" box on both forms.
+// Saved to ambassador_referrals through submit_referral, which the anon key can
+// only call to add a row. Admin reads the list in the portal's Admin tab.
+async function saveReferral(kind, data) {
+  const ambassador = clip(data.ambassador, 120);
+  if (!ambassador) return;
+  const p = kind === "family"
+    ? { kind, ambassador, person: [clip(data.parent_name, 80), data.student_first_name ? `(student: ${clip(data.student_first_name, 40)})` : ""].filter(Boolean).join(" "),
+        person_email: clip(data.email, 200), detail: clip(data.course, 120) }
+    : { kind, ambassador, person: clip(data.name, 120), person_email: clip(data.email, 200),
+        detail: [clip(data.school, 80), clip(data.grade_year, 40)].filter(Boolean).join(", ") };
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_referral`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ p }),
+    });
+    if (!res.ok) console.log("Ambassador referral not saved. Status:", res.status);
+  } catch (err) {
+    console.log("Ambassador referral not saved:", err && err.message);
+  }
+}
+
 async function addToBoard(data) {
   const p = {};
   for (const k of BOARD_FIELDS) if (data[k] != null && String(data[k]).trim() !== "") p[k] = String(data[k]).trim();
@@ -221,6 +244,7 @@ exports.handler = async (event) => {
   try {
     const payload = JSON.parse(event.body || "{}").payload || {};
     if (payload.form_name === "diagnostic-call") {
+      await saveReferral("family", payload.data || {});
       const token = await addToBoard(payload.data || {});
       await emailFamily(payload.data || {}, token);
       return { statusCode: 200 };
@@ -228,6 +252,7 @@ exports.handler = async (event) => {
     if (payload.form_name !== "tutor-application") return { statusCode: 200 };
 
     const data = payload.data || {};
+    await saveReferral("tutor", data);
     const to = String(data.email || "").trim();
     if (!EMAIL_RE.test(to)) return { statusCode: 200 };
 
