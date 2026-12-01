@@ -279,12 +279,13 @@ function render(v){
       ${pay ? `<div><dt>Price</dt><dd>${total != null ? `<strong>${money(total)}</strong> · ` : ""}${esc(pay.label)}, ${money(v.hourly_cents)} per ${pay.unit}</dd></div>` : ""}
     </dl>`;
   let payBody;
-  if (v.paid) payBody = details + `<p class="msg ok" style="margin:0">Paid. Thank you! Your Google Meet link is below.</p>${v.weekly ? `<p class="muted" style="margin:12px 0 0;font-size:.95rem">For weekly sessions, pay before each one with the same button. Each payment covers one session, and nothing is charged automatically.${pay ? ` <a href="${esc(pay.url + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener" data-checkout>Pay for the next session</a>` : ""}</p>` : ""}`;
+  if (v.paid) payBody = details + `<p class="msg ok" style="margin:0">Paid. Thank you! Your Google Meet link is below.</p>${v.weekly ? `<p class="muted" style="margin:12px 0 0;font-size:.95rem">For weekly sessions, pay before each one with the same button. Each payment covers one session, and nothing is charged automatically.${pay ? ` <a href="${esc(pay.url + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay for the next session</a>${whole && hours > 1 ? ` On the Stripe page, set Qty to ${hours}.` : ""}` : ""}</p>` : ""}`;
   else if (!pay) payBody = details + `<p class="msg info" style="margin:0">We'll email you the payment link shortly.</p>`;
   else payBody = details + `
-      <p style="margin:0 0 14px">Please pay before the session.${mins > 60 ? ` The total covers all ${lenText(mins)}.` : ""}</p>
-      <a class="btn primary" href="${esc(pay.url + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener" data-checkout>Pay ${total != null ? money(total) : ""} with Stripe</a>
-      <div data-fallback hidden></div>
+      <p style="margin:0 0 14px">Please pay before the session.</p>
+      ${!whole ? `<p class="msg info" style="margin:0">This session is ${mins} minutes. Reply to our email and we'll send you a payment link for the exact amount.</p>`
+        : `${hours > 1 ? `<p class="msg info" style="margin:0 0 14px">On the Stripe page, tap <strong>Qty</strong> and change it to <strong>${hours}</strong>, one for each hour. The total should then read <strong>${total != null ? money(total) : ""}</strong>.</p>` : ""}
+      <a class="btn primary" href="${esc(pay.url + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay ${total != null ? money(total) : ""} with Stripe</a>`}
       <p class="muted" style="margin:14px 0 0;font-size:.92rem">Payments go through Stripe, so Thinkr never sees your card number. After you pay, come back to this page. Your Google Meet link shows up here within a minute or two. Cancel at least 24 hours before a session for a full refund.${v.weekly ? " Weekly sessions are paid one at a time, and nothing is charged automatically." : ""}</p>
       <button class="btn small quiet" id="recheck" style="margin-top:12px">I paid, check again</button>`;
   const meetBody = v.paid
@@ -300,28 +301,8 @@ function render(v){
     ${step(2, "Your Google Meet link", meetBody, v.paid ? "now" : "later")}
     ${step(3, t ? `Meet ${esc(t.first_name)}, your tutor` : "Your tutor", tutorBody, "now")}
   </div>`;
-  app.querySelectorAll("[data-checkout]").forEach(a => a.addEventListener("click", e => checkout(e, a, pay, hours, whole, mins)));
   const rc = document.getElementById("recheck");
   if (rc) rc.onclick = () => { rc.textContent = "Checking…"; load(); };
-}
-// Pay buttons open a Stripe checkout with the exact total (hours x rate). If that isn't
-// available yet, they fall back to the plain Stripe payment link with a note on the quantity.
-async function checkout(e, a, pay, hours, whole, mins){
-  e.preventDefault();
-  if (a.dataset.busy) return;
-  a.dataset.busy = "1"; const label = a.textContent; a.textContent = "Opening Stripe…";
-  try {
-    const res = await fetch("/.netlify/functions/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({token})});
-    const out = await res.json().catch(() => ({}));
-    if (res.ok && out.url && /^https:\/\/checkout\.stripe\.com\//.test(out.url)) { location.href = out.url; return; }
-  } catch (_) {}
-  a.textContent = label; delete a.dataset.busy;
-  const box = a.parentElement.querySelector("[data-fallback]") || a.insertAdjacentElement("afterend", document.createElement("div"));
-  box.hidden = false;
-  box.innerHTML = whole
-    ? `<p class="msg info" style="margin:12px 0">${hours === 1 ? "On the Stripe page, keep the quantity at 1." : `On the Stripe page, set the quantity to <strong>${hours}</strong>, one for each hour.`}</p>
-       <a class="btn" href="${esc(pay.url + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Continue to Stripe</a>`
-    : `<p class="msg info" style="margin:12px 0">This session is ${mins} minutes. Reply to our email and we'll send you a payment link for the exact amount.</p>`;
 }
 let timer = null;
 async function load(){
