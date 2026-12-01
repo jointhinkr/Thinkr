@@ -35,7 +35,7 @@ function buildText(v) {
     "",
     `${v.student ? v.student + "'s" : "Your student's"} first ${v.course} session is set${v.tutor ? ` with ${v.tutor}` : ""}.`,
     "",
-    `When: ${v.when}, ${v.minutes} minutes${v.weekly ? ", then every week at the same time" : ""}`,
+    `When: ${v.when}, ${v.length}${v.weekly ? ", then every week at the same time" : ""}`,
     ...(v.total ? [`Price: ${v.total}`] : []),
     "",
     "To finish booking, open your family page and pay with Stripe. Once you have paid, the Google Meet link appears on the same page, along with a little about your tutor:",
@@ -56,7 +56,7 @@ function buildHtml(v) {
   return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a">
 <p>${e.parent ? `Hi ${e.parent},` : "Hi,"}</p>
 <p>${e.student ? e.student + "'s" : "Your student's"} first ${e.course} session is set${e.tutor ? ` with ${e.tutor}` : ""}.</p>
-<p><strong>When:</strong> ${esc(v.when)}, ${v.minutes} minutes${v.weekly ? ", then every week at the same time" : ""}${v.total ? `<br><strong>Price:</strong> ${esc(v.total)}` : ""}</p>
+<p><strong>When:</strong> ${esc(v.when)}, ${v.length}${v.weekly ? ", then every week at the same time" : ""}${v.total ? `<br><strong>Price:</strong> ${esc(v.total)}` : ""}</p>
 <p>To finish booking, open your family page and pay with Stripe. Once you have paid, the Google Meet link appears on the same page, along with a little about your tutor.</p>
 <p><a href="${v.link}" style="display:inline-block;background:#2B3FD6;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Open your family page</a></p>
 <p>Please pay before the session. If you need to cancel, let us know at least 24 hours ahead for a full refund.</p>
@@ -90,8 +90,8 @@ exports.handler = async (event) => {
     const minutes = r.session_minutes || 60;
     const cents = PRICE[r.price_key] ? Math.round((PRICE[r.price_key] * minutes) / 60) : 0;
     const v = {
-      parent: firstName(c.parent_name), student: firstName(c.student_first_name), course: String(r.course).slice(0, 120),
-      tutor: t ? firstName(t.first_name) : "", when: whenText(r.session_start), minutes, weekly: !!r.weekly,
+      parent: firstName(c.parent_name), student: firstName(c.student_first_name), course: [r.course, r.second_course].filter(Boolean).join(" and ").slice(0, 250),
+      tutor: t ? firstName(t.first_name) : "", when: whenText(r.session_start), minutes, length: minutes % 60 ? minutes + " minutes" : minutes === 60 ? "1 hour" : minutes / 60 + " hours", weekly: !!r.weekly,
       total: cents ? money(cents) + (r.price_key === "group" || r.price_key === "class" ? " per student" : "") : "",
       link: "https://thinkr.social/family/#" + r.family_token,
     };

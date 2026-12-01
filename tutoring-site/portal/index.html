@@ -592,7 +592,11 @@ function levelOf(g){ g = String(g || "");
   if (/\b(9th|10th|11th|12th)\b/i.test(g)) return "hs"; if (/college/i.test(g)) return "college"; return ""; }
 const STOPWORDS = new Set("honors class course grade with and the prep help intro introduction advanced level".split(" "));
 const toks = s => String(s || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(w => w.length > 2 && !STOPWORDS.has(w));
-function fitsMe(r){ const mine = new Set((S.tutor?.classes || []).flatMap(c => toks(c.course))); return toks(r.course).some(w => mine.has(w)); }
+function fitsMe(r){ const mine = new Set((S.tutor?.classes || []).flatMap(c => toks(c.course))); return [r.course, r.second_course].filter(Boolean).flatMap(toks).some(w => mine.has(w)); }
+const hrsText = n => (n || 1) === 1 ? "1 hour" : n + " hours";
+const lenText = m => m % 60 ? m + " min" : hrsText(m / 60);
+const classesOf = r => r.second_course ? `${r.course} and ${r.second_course}` : r.course;
+const askedLen = r => (r.hours_requested || 1) > 1 ? `${hrsText(r.hours_requested)}${r.second_course ? `, split between ${r.course} and ${r.second_course}` : ` of ${r.course}`}` : "1 hour";
 function askedFor(tt){ tt = String(tt || "").replace(/\s*\(.*?\)\s*/g, " ").trim(); return !tt || /not sure/i.test(tt) ? "" : tt; }
 function daysFor(r){
   const a = String(r.availability || ""), out = [], wd = [];
@@ -658,7 +662,7 @@ function drawBoard(){
     const opn = open.map(r => [r, daysFor(r).find(x => x[0] === i)]).filter(x => x[1]);
     const shown = opn.slice(0, 5);
     return `<div class="day${sameDay(d, today) ? " today" : ""}"><div class="dh"><span>${d.toLocaleDateString([], {weekday:"short"})}</span><b>${d.getDate()}</b></div>
-      ${sess.map(([r, at]) => `<button class="slot mine" data-jump="${r.id}">${esc(fmtTime(at))} ${esc(r.course)}<small>Your student</small></button>`).join("")}
+      ${sess.map(([r, at]) => `<button class="slot mine" data-jump="${r.id}">${esc(fmtTime(at))} ${esc(classesOf(r))}<small>Your student${r.session_minutes ? " · " + esc(lenText(r.session_minutes)) : ""}</small></button>`).join("")}
       ${wait.map(r => `<button class="slot wait" data-jump="${r.id}">${esc(r.course)}<small>Waiting for Thinkr</small></button>`).join("")}
       ${shown.map(([r, x]) => `<button class="slot" data-jump="${r.id}">${esc(r.course)}<small>${esc(x[1])}${r.student_grade ? " · " + esc(r.student_grade) : ""}</small></button>`).join("")}
       ${opn.length > shown.length ? `<span class="none">+${opn.length - shown.length} more below</span>` : ""}
@@ -717,7 +721,7 @@ function reqCard(r){
   if (r.status === "matched") {
     const st = r.session_start ? new Date(r.session_start) : null;
     action = `<dl>
-      ${st ? `<div><dt>First session</dt><dd>${esc(fmtDay(st))}, ${esc(fmtTime(st))}${r.session_minutes ? ` · ${r.session_minutes} min` : ""}${r.weekly ? "<br>Then every week at this time" : ""}</dd></div>` : ""}
+      ${st ? `<div><dt>First session</dt><dd>${esc(fmtDay(st))}, ${esc(fmtTime(st))}${r.session_minutes ? ` · ${esc(lenText(r.session_minutes))}` : ""}${r.weekly ? "<br>Then every week at this time" : ""}</dd></div>` : ""}
       ${r.meet_link ? `<div><dt>Meet link</dt><dd><a href="${esc(r.meet_link)}" target="_blank" rel="noopener">${esc(r.meet_link.replace(/^https:\/\//, ""))}</a></dd></div>` : ""}
       <div data-contact="${r.id}"><dt>Family</dt><dd class="muted">Loading…</dd></div>
       ${r.needs ? `<div><dt>Family notes</dt><dd>${esc(r.needs)}</dd></div>` : ""}
@@ -726,8 +730,9 @@ function reqCard(r){
   }
   return `<article class="req" id="req-${r.id}">
     ${badges ? `<div class="chips">${badges}</div>` : ""}
-    <h3>${esc(r.course)}</h3>
+    <h3>${esc(classesOf(r))}</h3>
     <dl>
+      <div><dt>Session length</dt><dd>${esc(askedLen(r))}</dd></div>
       ${r.student_grade ? `<div><dt>Student</dt><dd>${esc(r.student_grade)}${r.curriculum && !/not sure|standard/i.test(r.curriculum) ? " · " + esc(r.curriculum) : ""}</dd></div>` : ""}
       <div><dt>When</dt><dd>${esc(timesText(r))}</dd></div>
       ${r.language && r.language !== "English" ? `<div><dt>Language</dt><dd>${esc(r.language)}</dd></div>` : ""}
@@ -822,7 +827,8 @@ async function renderRequestsAdmin(tutors){
     <p class="muted">Families who booked on thinkr.social land here and on the tutors' session board. Tutors never see the family's name or email until you confirm a match.</p>
     ${claimed.length ? `<h3>Picked by a tutor, waiting for you</h3><div style="display:grid;gap:18px;margin:14px 0 30px">${claimed.map(r => `
       <div class="card grid2" data-req="${r.id}" style="align-items:start">
-        <div><h3 style="margin:0 0 8px">${esc(r.course)}</h3><dl class="diff">
+        <div><h3 style="margin:0 0 8px">${esc(classesOf(r))}</h3><dl class="diff">
+          <div><dt>Asked for</dt><dd>${esc(askedLen(r))}</dd></div>
           <div><dt>Tutor</dt><dd><strong>${esc(tName(r.claimed_by))}</strong>${r.claim_note ? `<br>"${esc(r.claim_note)}"` : ""}</dd></div>
           <div><dt>Student</dt><dd>${esc(r.student_grade || "")}${r.curriculum ? " · " + esc(r.curriculum) : ""}</dd></div>
           <div><dt>When</dt><dd>${when(r)}</dd></div>
@@ -831,7 +837,7 @@ async function renderRequestsAdmin(tutors){
           <div><dt>Start</dt><dd>${esc(r.request_type || "")}</dd></div></dl></div>
         <form class="stack" data-confirm>
           <label>First session <small>Your time zone</small><input type="datetime-local" name="start" required></label>
-          <div class="grid2"><label>Length<select name="minutes"><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>60 min</option><option value="90">90 min</option></select></label>
+          <div class="grid2"><label>Length<select name="minutes">${[30,45,60,90,120,180].map(m => `<option value="${m}" ${m === (r.hours_requested || 1) * 60 ? "selected" : ""}>${lenText(m)}</option>`).join("")}</select></label>
           <label class="check" style="align-self:end;padding-bottom:10px"><input type="checkbox" name="weekly"> Every week</label></div>
           <label>Google Meet link<input type="url" name="meet" placeholder="https://meet.google.com/abc-defg-hij" pattern="https://.*"></label>
           <label>Price${r.tutor_type ? ` <small>Family asked for: ${esc(r.tutor_type)}</small>` : ""}${priceSelect(defaultPrice(r))}</label>
@@ -842,14 +848,14 @@ async function renderRequestsAdmin(tutors){
 
     <h3>Open on the board (${open.length})</h3>
     <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Course</th><th>When</th><th>Family</th><th>Posted</th><th></th></tr></thead><tbody>
-      ${open.length ? open.map(r => `<tr data-req="${r.id}"><td><strong>${esc(r.course)}</strong><br><span class="muted" style="font-size:.85rem">${esc(r.student_grade || "")}${r.last_minute ? " · within 24 hours" : ""}</span></td>
+      ${open.length ? open.map(r => `<tr data-req="${r.id}"><td><strong>${esc(classesOf(r))}</strong><br><span class="muted" style="font-size:.85rem">${esc(hrsText(r.hours_requested))} · ${esc(r.student_grade || "")}${r.last_minute ? " · within 24 hours" : ""}</span></td>
         <td style="font-size:.9rem">${when(r)}</td><td style="font-size:.9rem">${fam(r)}</td>
         <td style="font-size:.85rem">${esc(new Date(r.created_at).toLocaleDateString())}</td><td><div class="row"><button class="btn small quiet" data-copy>Copy family link</button><button class="btn small quiet" data-close>Close</button></div></td></tr>`).join("")
         : `<tr><td colspan="5" class="muted">Nothing open.</td></tr>`}</tbody></table></div>
 
     <h3>Confirmed matches (${matched.length})</h3>
     <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Course</th><th>Tutor</th><th>First session</th><th>Family</th><th>Price</th><th>Paid</th><th></th></tr></thead><tbody>
-      ${matched.length ? matched.map(r => `<tr data-req="${r.id}"><td><strong>${esc(r.course)}</strong></td><td>${esc(tName(r.claimed_by))}</td>
+      ${matched.length ? matched.map(r => `<tr data-req="${r.id}"><td><strong>${esc(classesOf(r))}</strong>${r.session_minutes ? `<br><span class="muted" style="font-size:.85rem">${esc(lenText(r.session_minutes))}</span>` : ""}</td><td>${esc(tName(r.claimed_by))}</td>
         <td style="font-size:.9rem">${r.session_start ? esc(fmtDay(new Date(r.session_start)) + ", " + fmtTime(new Date(r.session_start))) : ""}${r.weekly ? "<br>Weekly" : ""}</td>
         <td style="font-size:.9rem">${fam(r)}<br><span class="muted" style="font-size:.85rem">${r.family_emailed_at ? "Emailed " + esc(new Date(r.family_emailed_at).toLocaleDateString()) : "Not emailed yet"}</span></td>
         <td style="font-size:.9rem">${sessionCents(r) != null ? dollars(sessionCents(r)) + `<br><span class="muted" style="font-size:.85rem">${esc(PRICE_LABELS[r.price_key])}</span>` : `<span class="muted">Not set</span>`}</td>
@@ -870,6 +876,7 @@ async function renderRequestsAdmin(tutors){
         <div class="grid2"><label>Course<input name="course" required maxlength="120" placeholder="AP Biology"></label><label>Language<select name="language"><option>English</option><option>Spanish</option><option>Portuguese</option><option>Haitian Creole</option><option>French</option><option>Other</option></select></label></div>
         <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:.95rem;margin-bottom:6px">Times that work</legend><div class="row">
           ${["Weekday afternoons","Weekday evenings","Saturdays","Sundays"].map(v => `<label class="check"><input type="checkbox" name="avail" value="${v}"> ${v}</label>`).join("")}</div></fieldset>
+        <div class="grid2"><label>Hours per session<select name="hours"><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option></select></label><label>Second class <small>Optional, for a second class in the same session</small><input name="second_course" maxlength="120"></label></div>
         <label>Preferred first session <small>Optional</small><input name="preferred_time" maxlength="160" placeholder="Tuesday after 4 PM"></label>
         <label>Notes <small>Only the matched tutor sees these</small><textarea name="needs" maxlength="1200" style="min-height:70px"></textarea></label>
         <label class="check"><input type="checkbox" name="last_minute"> Within the next 24 hours</label>
@@ -921,7 +928,8 @@ async function renderRequestsAdmin(tutors){
     const id = crypto.randomUUID();
     const { error } = await sb.from("session_requests").insert({id, source:"admin", request_type:"Added by Thinkr", course:d.get("course").trim(),
       student_grade:d.get("student_grade"), language:d.get("language"), availability:d.getAll("avail").join(", ") || null,
-      preferred_time:d.get("preferred_time").trim() || null, needs:d.get("needs").trim() || null, last_minute:!!d.get("last_minute")});
+      preferred_time:d.get("preferred_time").trim() || null, needs:d.get("needs").trim() || null, last_minute:!!d.get("last_minute"),
+      hours_requested:+d.get("hours") || 1, second_course:(+d.get("hours") > 1 && d.get("second_course").trim()) || null});
     if (error) { m.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
     const { error: e2 } = await sb.from("session_request_contacts").insert({request_id:id, parent_name:d.get("parent_name").trim() || null,
       email:d.get("email").trim() || null, student_first_name:d.get("student_first_name").trim() || null});

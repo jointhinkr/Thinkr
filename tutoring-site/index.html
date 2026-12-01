@@ -752,6 +752,12 @@ footer a:hover{color:var(--ink)}
           <label>Course they need help with<input name="course" id="bk-course" placeholder="AP Calculus BC, or 8th grade math" required></label>
           <label>Curriculum<select name="curriculum" id="bk-cur"><option>Not sure</option><option>Standard</option><option>Honors</option><option>AP</option><option>IB</option><option>SAT or ACT prep</option><option>College course</option></select></label>
         </div>
+        <div class="two">
+          <label>How long should each session be?<select name="hours" id="bk-hours"><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option></select></label>
+          <label id="bk-usel" hidden>What should the extra time cover?<select name="extra_use" id="bk-use"><option value="same">More time on the same class</option><option value="second">A second class with the same tutor</option></select></label>
+        </div>
+        <label id="bk-c2l" hidden>Second class<input name="second_course" id="bk-c2" maxlength="120" placeholder="AP Physics 1, or 8th grade English"></label>
+        <p class="hint" id="bk-hhint" hidden>The price is per hour, so a 2-hour session costs twice the hourly rate.</p>
         <label>What feels hard right now, and is there a test coming up?<textarea name="needs" id="bk-needs" placeholder="For example: unit 4 on derivatives, test on December 12."></textarea></label>
         <div class="two">
           <label>Session language<select name="language" id="bk-lang"><option>English</option><option>Spanish</option><option>Portuguese</option><option>Haitian Creole</option><option>French</option><option>Other</option></select></label>
@@ -1204,6 +1210,12 @@ footer a:hover{color:var(--ink)}
     var d=isDirect();$("bk-direct").hidden=!d;$("bk-ttype").required=d;$("bk-ptime").required=d;$("bk-withl").hidden=d;
     $("bk-submit").textContent=d?"Request a tutor":"Book the free call";
   })});
+  function syncHours(){
+    var many=$("bk-hours").value!=="1",two=many&&$("bk-use").value==="second";
+    $("bk-usel").hidden=!many;$("bk-hhint").hidden=!many;$("bk-c2l").hidden=!two;$("bk-c2").required=two;
+    if(!two)$("bk-c2").value="";
+  }
+  $("bk-hours").addEventListener("change",syncHours);$("bk-use").addEventListener("change",syncHours);
   document.querySelectorAll(".levels button").forEach(function(b){b.addEventListener("click",function(){
     document.querySelectorAll(".levels button").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false")});
     document.querySelectorAll(".subrow").forEach(function(r){r.hidden=r.dataset.level!==b.dataset.level});
