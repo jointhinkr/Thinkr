@@ -276,7 +276,7 @@ footer a:hover{color:var(--ink)}
     <a href="#classes">Classes</a>
     <a href="#parents">Parents and safety</a>
     <a href="#pricing">Pricing</a>
-    <a href="#about">About and contact</a>
+    <a href="#about">About us</a>
     <a href="#study" class="side">Study Network</a>
     <a href="#find" class="cta">Find a tutor</a>
     <a href="#tutors" class="tutor">Become a tutor</a>
@@ -661,13 +661,6 @@ footer a:hover{color:var(--ink)}
       <p class="lede">Book a free 10-minute call and we will choose the right tutor together. Already know what you need? Skip the call and book a tutor directly.</p>
       <div class="row"><a class="btn primary" href="#book">Book a free 10-minute call</a><a class="btn" href="#book" data-direct>Book a tutor directly</a></div>
     </div>
-    <div class="tutorwrap" id="meet" hidden>
-    <div class="head" style="margin-bottom:22px">
-      <h2>Get to know your tutors</h2>
-      <p class="hint">Every tutor here was reviewed and approved by Thinkr, and teaches only courses they have shown us a grade or score report for.</p>
-    </div>
-    <div class="tutors tutorrow"></div>
-    </div>
   </div></section>
 
   <section><div class="wrap">
@@ -801,10 +794,22 @@ footer a:hover{color:var(--ink)}
 <div class="view" id="v-about" data-view="about">
   <section><div class="wrap">
     <div class="head">
-      <p class="eyebrow">About and contact</p>
+      <p class="eyebrow">About us</p>
       <h1>Why I started Thinkr.</h1>
       <p class="lede">I started Thinkr because I think the best person to help a student through a class is someone who just took it and did well. They remember which units are hardest, how the tests are set up and what finally made things click. Thinkr pairs families with those students, checks their grades before they teach, and lets parents see every session. My goal is simple: help every student look forward to tutoring.</p>
       <p class="hint">Founder, Thinkr</p>
+    </div>
+    <div class="tutorwrap" id="meet" hidden style="margin-bottom:48px">
+    <div class="head" style="margin-bottom:22px">
+      <p class="eyebrow">Our tutors</p>
+      <h2>Meet your tutors</h2>
+      <p class="hint">Every tutor here was reviewed and approved by Thinkr, and teaches only courses they have shown us a grade or score report for.</p>
+    </div>
+    <div class="tutors tutorrow"></div>
+    </div>
+    <div class="head" style="margin-bottom:18px">
+      <p class="eyebrow">Contact</p>
+      <h2>Get in touch</h2>
     </div>
     <div class="safe" style="margin-bottom:40px">
       <div><h3>Instagram</h3><p><a href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener">@jointhinkr</a>. Our DMs are always open, so message us there any time.</p></div>
@@ -968,7 +973,7 @@ footer a:hover{color:var(--ink)}
 
 <footer><div class="wrap">
   <div><strong style="color:var(--ink)">thinkr<span style="color:var(--pen)">✦</span></strong> Online tutoring from high school and college students. Based in Miami.</div>
-  <nav aria-label="Footer"><a href="#how">How it works</a><a href="#classes">Classes</a><a href="#tutors">Become a tutor</a><a href="#parents">Safety</a><a href="#pricing">Pricing</a><a href="#study">Study Network</a><a href="#find">Find a tutor</a><a href="#meet" class="tutornav" hidden>Get to know your tutors</a><a href="#book">Book a free call</a><a href="#about">About and contact</a><a href="/portal/">Tutor login</a><a href="/terms/">Terms and privacy</a></nav>
+  <nav aria-label="Footer"><a href="#how">How it works</a><a href="#classes">Classes</a><a href="#tutors">Become a tutor</a><a href="#parents">Safety</a><a href="#pricing">Pricing</a><a href="#study">Study Network</a><a href="#find">Find a tutor</a><a href="#meet" class="tutornav" hidden>Meet your tutors</a><a href="#book">Book a free call</a><a href="#about">About us</a><a href="/portal/">Tutor login</a><a href="/terms/">Terms and privacy</a></nav>
   <div><a href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener">Instagram @jointhinkr</a> · <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a></div>
 </div></footer>
 
@@ -979,7 +984,7 @@ footer a:hover{color:var(--ink)}
     var h=(location.hash||"").replace("#","");
     var anchor=null;
     if(h==="request"||h==="book"){anchor="book";h="find"}
-    if(h==="meet"){anchor="meet";h="find"}
+    if(h==="meet"){anchor="meet";h="about"}
     if(h==="help"||h==="contact"){h="about"}
     if(h==="pay"){h="pricing"}
     if(views.indexOf(h)<0) h="home";
