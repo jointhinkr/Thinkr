@@ -221,6 +221,7 @@ legend{font-weight:600;margin-bottom:6px;padding:0}
 .paylist{margin:0;padding:0;list-style:none;display:grid}
 .paylist li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px;padding:14px 0;border-top:1px solid var(--rule)}
 .paylist li > span{min-width:0}
+.paylist .pkgpay{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
 .paylist .amtsm{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto}
 .done{border:2px solid var(--pen);border-radius:var(--r);padding:22px;display:grid;gap:8px;max-width:640px}
 
@@ -866,7 +867,7 @@ body.srch-open{overflow:hidden}
         <li><span>20 sessions<small>$69 a session, save $120</small></span><strong>$1,380</strong><a class="btn" href="#book" data-direct data-pkg="grad-20">Choose</a></li>
       </ul></div>
       </div>
-      <p class="hint" style="margin:0">Each session in a package is one hour with a tutor at that level. Choose a package to request a tutor. Once we confirm your tutor, we email you a secure Stripe link to pay for the whole package at once. It is a one-time charge, and nothing renews. Cancel a session at least 24 hours ahead and it stays in your package.</p>
+      <p class="hint" style="margin:0">Each session in a package is one hour with a tutor at that level. Choose a package to request a tutor. Once we confirm your tutor, pay for the whole package at once under <a href="#pay">Pay for a package</a>, or use the link we email you. It is a one-time charge, and nothing renews. Cancel a session at least 24 hours ahead and it stays in your package.</p>
     </div>
     <div class="compare" style="margin-top:40px;border:1px solid var(--rule);border-radius:var(--r);padding:28px;display:grid;gap:20px">
       <div><p class="eyebrow">How Thinkr compares</p><h2 style="margin:6px 0 0">Help your child look forward to tutoring.</h2></div>
@@ -892,7 +893,16 @@ body.srch-open{overflow:hidden}
         <li><span>Class, per student</span><span class="amtsm">$30 / hour</span><a class="btn" href="https://buy.stripe.com/3cI5kDeYt69ia2U5dX2cg05" target="_blank" rel="noopener">Pay</a></li>
         <li class="tiprow" hidden><span>Tip your tutor<br><small class="hint" style="font-size:.9rem">Optional. Choose any amount and add your tutor's name. 100% goes to the tutor after card fees.</small></span><span class="amtsm">Any amount</span><a class="btn" href="#pay" target="_blank" rel="noopener">Tip</a></li>
       </ul>
-      <p class="hint">Each payment is a one-time charge for one session. Nothing renews, and your card is never charged automatically. Payments go through Stripe, a secure payment company. Thinkr never sees your card number. After you pay, we email you the Google Meet link for the session.</p>
+      <div id="pay-packages" style="display:grid;gap:12px;margin-top:8px">
+      <p class="eyebrow" style="margin:0">Pay for a package</p>
+      <p class="note" style="margin:0">Please pay only once we have confirmed your tutor. Choose the tutor level and number of sessions we confirmed. Each package is one payment for all of its sessions.</p>
+      <ul class="paylist">
+        <li><span>High school tutor package</span><span class="pkgpay"><a class="btn small" href="https://buy.stripe.com/6oUbJ117Dapy2AsgWF2cg08" target="_blank" rel="noopener">3 for $147</a><a class="btn small" href="https://buy.stripe.com/bJe4gzdUp1T2b6Y49T2cg09" target="_blank" rel="noopener">5 for $240</a><a class="btn small" href="https://buy.stripe.com/8x27sL2bHapya2U49T2cg0a" target="_blank" rel="noopener">10 for $470</a><a class="btn small" href="https://buy.stripe.com/dRm3cv9E9gNW6QIcGp2cg0b" target="_blank" rel="noopener">20 for $920</a></span></li>
+        <li><span>College tutor package</span><span class="pkgpay"><a class="btn small" href="https://buy.stripe.com/bJebJ14jP9lua2U49T2cg0c" target="_blank" rel="noopener">3 for $191.10</a><a class="btn small" href="https://buy.stripe.com/fZubJ15nTapyb6Yayh2cg0d" target="_blank" rel="noopener">5 for $312</a><a class="btn small" href="https://buy.stripe.com/4gMcN5bMh69idf6dKt2cg0e" target="_blank" rel="noopener">10 for $611</a><a class="btn small" href="https://buy.stripe.com/8x29AT4jPfJS1wo21L2cg0f" target="_blank" rel="noopener">20 for $1,196</a></span></li>
+        <li><span>Graduate tutor package</span><span class="pkgpay"><a class="btn small" href="https://buy.stripe.com/eVq28reYt0OY2As49T2cg0g" target="_blank" rel="noopener">3 for $220.50</a><a class="btn small" href="https://buy.stripe.com/cNicN57w10OY4IAdKt2cg0h" target="_blank" rel="noopener">5 for $360</a><a class="btn small" href="https://buy.stripe.com/cNidR9aIdapy2AsfSB2cg0i" target="_blank" rel="noopener">10 for $705</a><a class="btn small" href="https://buy.stripe.com/6oUfZh3fLfJS0sk35P2cg0j" target="_blank" rel="noopener">20 for $1,380</a></span></li>
+      </ul>
+      </div>
+      <p class="hint">Each payment is a one-time charge for one session or one package. Nothing renews, and your card is never charged automatically. Payments go through Stripe, a secure payment company. Thinkr never sees your card number. After you pay, we email you the Google Meet link for the session.</p>
     </div>
     <p class="note" style="margin-top:28px">Every tutoring session is recorded with your consent. Tutors are paid for every session, and Thinkr keeps a share to run the platform.<span data-feature="study"> Interested in the monthly membership? Learn about the <a href="#study">Study Network</a>.</span></p>
   </div></section>
