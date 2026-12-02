@@ -359,6 +359,7 @@ footer .social svg{width:20px;height:20px}
 .whytutor ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .whytutor li{display:flex;gap:10px;align-items:flex-start}
 .whytutor svg{width:20px;height:20px;color:var(--ok);flex:none;margin-top:2px}
+#contact{scroll-margin-top:96px}
 .hero .ctas{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
 .reassure{font-size:.98rem;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:6px 16px}
 .reassure span{display:inline-flex;align-items:center;gap:6px}
@@ -1089,7 +1090,7 @@ footer .legal{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.14);paddin
 <!-- Copy the card above for each new ambassador. -->
       </div>
     </div>
-    <div class="contactwrap">
+    <div class="contactwrap" id="contact">
     <div class="head" style="margin-bottom:18px">
       <p class="eyebrow">Contact</p>
       <h2>Get in touch</h2>
@@ -1339,13 +1340,14 @@ footer .legal{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.14);paddin
   }
   window.addEventListener("hashchange",function(){
     show();
-    if(location.hash==="#request"||location.hash==="#book"||location.hash==="#meet"||location.hash==="#help"||location.hash==="#pay"){var el=document.getElementById({"#meet":"meet","#help":"concernform","#pay":"pay"}[location.hash]||"book");if(el)el.scrollIntoView();}
+    if(location.hash==="#request"||location.hash==="#book"||location.hash==="#meet"||location.hash==="#help"||location.hash==="#pay"||location.hash==="#contact"){var el=document.getElementById({"#meet":"meet","#help":"concernform","#pay":"pay","#contact":"contact"}[location.hash]||"book");if(el)el.scrollIntoView();}
     else window.scrollTo(0,0);
   });
   show();
   if(location.hash==="#book"||location.hash==="#request"){var b0=document.getElementById("book");if(b0)b0.scrollIntoView();}
   if(location.hash==="#help"){var c0=document.getElementById("concernform");if(c0)c0.scrollIntoView();}
   if(location.hash==="#pay"){var p0=document.getElementById("pay");if(p0)p0.scrollIntoView();}
+  if(location.hash==="#contact"){var k0=document.getElementById("contact");if(k0)k0.scrollIntoView();}
 
   // ---- Settings Cami fills in before publishing ----
   // CALENDLY_URL: the link to the free 10-minute call in Calendly, e.g. "https://calendly.com/your-name/free-call"
@@ -1550,5 +1552,6 @@ footer .legal{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.14);paddin
 <script>
 (function(){var tabs=document.querySelectorAll(".howtabs button");tabs.forEach(function(b){b.addEventListener("click",function(){tabs.forEach(function(x){var on=x===b;x.setAttribute("aria-selected",on?"true":"false");var p=document.getElementById(x.getAttribute("data-how"));if(p)p.hidden=!on});});});})();
 </script>
+<script src="/helper.js?v=1" defer></script>
 </body>
 </html>
