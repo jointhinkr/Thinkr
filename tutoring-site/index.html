@@ -346,6 +346,14 @@ body.menu-open{overflow:hidden}
 nav.links a.tutorpill{border:1.5px solid var(--pen);color:var(--pen);margin-left:6px;font-weight:600}
 nav.links a.tutorpill:hover,nav.links a.tutorpill[aria-current="page"]{background:var(--tint);color:var(--pen)}
 .head .ctas{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:8px}
+footer .social{display:flex;align-items:center;gap:10px;margin-top:18px}
+footer .social .lbl{font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-right:4px}
+footer .social a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid currentColor;color:inherit;opacity:.85}
+footer .social a:hover{opacity:1}
+footer .social svg{width:20px;height:20px}
+.socialbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.socialbtns .btn{gap:8px}
+.socialbtns svg{width:18px;height:18px}
 .hero .ctas{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
 .reassure{font-size:.98rem;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:6px 16px}
 .reassure span{display:inline-flex;align-items:center;gap:6px}
@@ -1086,7 +1094,7 @@ footer .legal{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.14);paddin
       <h2>Get in touch</h2>
     </div>
     <div class="safe" style="margin-bottom:40px">
-      <div><h3>Instagram</h3><p><a href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener">@jointhinkr</a>. Our DMs are always open, so message us there any time.</p></div>
+      <div><h3>Find us</h3><p>Follow Thinkr on Instagram and TikTok at @jointhinkr. Our DMs are always open, so message us there any time.</p><div class="socialbtns"><a class="btn" href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg>Instagram</a><a class="btn" href="https://www.tiktok.com/@jointhinkr" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.7 2.4 4.5 5 4.7"/></svg>TikTok</a></div></div>
       <div><h3>Email</h3><p><a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>. We reply to every email.</p></div>
       <div style="grid-column:1/-1"><h3>Questions or concerns</h3><p>For any conflict, question or concern about a tutor, a session or a payment, contact us any of these ways or <a href="#help">use the form below</a>.</p></div>
     </div>
@@ -1257,10 +1265,10 @@ footer .legal{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.14);paddin
 </div></div></section>
 
 <footer><div class="wrap">
-  <div class="brand"><a class="logo" href="#home">thinkr<span aria-hidden="true">✦</span></a><p>Online tutoring from high school, college and graduate students who recently took the same course. Based in Miami.</p></div>
+  <div class="brand"><a class="logo" href="#home">thinkr<span aria-hidden="true">✦</span></a><p>Online tutoring from high school, college and graduate students who recently took the same course. Based in Miami.</p><div class="social"><span class="lbl">Find us</span><a href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener" aria-label="Thinkr on Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg></a><a href="https://www.tiktok.com/@jointhinkr" target="_blank" rel="noopener" aria-label="Thinkr on TikTok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.7 2.4 4.5 5 4.7"/></svg></a></div></div>
   <nav class="col" aria-label="For families"><h4>Families</h4><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#classes">Classes</a><a href="#parents">Parents and safety</a><a href="#find">Find a tutor</a><a href="#book">Book now</a><a href="#pay">Pay for a session</a></nav>
   <nav class="col" aria-label="For tutors"><h4>Tutors</h4><a href="#tutors">Become a tutor</a><a href="#apply">Apply</a><a href="/portal/">Tutor login</a><a href="#study" data-feature="study">Study Network</a></nav>
-  <div class="col"><h4>Contact</h4><a href="#about">About us</a><a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a><a href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener">Instagram @jointhinkr</a><a href="#help">Report a problem</a><a href="#meet" class="tutornav" hidden>Meet your tutors</a></div>
+  <div class="col"><h4>Contact</h4><a href="#about">About us</a><a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a><a href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener">Instagram @jointhinkr</a><a href="https://www.tiktok.com/@jointhinkr" target="_blank" rel="noopener">TikTok @jointhinkr</a><a href="#help">Report a problem</a><a href="#meet" class="tutornav" hidden>Meet your tutors</a></div>
   <div class="legal"><span>© 2026 Thinkr. All rights reserved.</span><a href="/terms/">Terms, privacy and refunds</a></div>
 </div></footer>
 
