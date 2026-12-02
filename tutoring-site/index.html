@@ -343,6 +343,9 @@ body.menu-open{overflow:hidden}
 .hero .wrap{position:relative;grid-template-columns:1.1fr .9fr;gap:clamp(32px,5vw,64px)}
 .hero .copy{gap:22px}
 @media (max-width:880px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+nav.links a.tutorpill{border:1.5px solid var(--pen);color:var(--pen);margin-left:6px;font-weight:600}
+nav.links a.tutorpill:hover,nav.links a.tutorpill[aria-current="page"]{background:var(--tint);color:var(--pen)}
+.head .ctas{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:8px}
 .hero .ctas{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
 .reassure{font-size:.98rem;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:6px 16px}
 .reassure span{display:inline-flex;align-items:center;gap:6px}
@@ -458,7 +461,7 @@ footer .legal{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.14);paddin
     <a href="#classes">Classes</a>
     <a href="#parents">Safety</a>
     <a href="#about">About us</a>
-    <a href="#tutors">For tutors</a>
+    <a class="tutorpill" href="#tutors">Tutor portal</a>
     <a href="#study" data-feature="study">Study Network</a>
   </nav>
   <a class="btn primary navcta" href="#book"><span class="long">Book now</span><span class="short">Book now</span></a>
@@ -470,7 +473,7 @@ footer .legal{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.14);paddin
   <a href="#classes">Classes</a>
   <a href="#parents">Parents and safety</a>
   <a href="#about">About us</a>
-  <a href="#tutors">Become a tutor</a>
+  <a href="#tutors">Tutor portal</a>
   <a href="#study" data-feature="study">Study Network</a>
   <a class="btn primary big" href="#book">Book now</a>
   <a class="small" href="#find">Find a tutor</a>
@@ -691,6 +694,7 @@ footer .legal{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.14);paddin
       <p class="eyebrow">Become a tutor</p>
       <h1>Tutor <mark>a course you did well in</mark>, and get paid for it.</h1>
       <p class="lede">Younger students benefit from working with someone who recently took the same class. If you earned a strong grade, you can help them do the same.</p>
+      <div class="ctas"><a class="btn primary big" href="#apply">Apply now</a><a class="textlink" href="/portal/">Already a tutor? Log in <span aria-hidden="true">→</span></a></div>
     </div>
     <div class="grid3">
       <div class="point"><span class="tag">High school students</span><h3>Tutor students in lower grades</h3><p>If you earned a top grade in a course, such as a 5 on the AP exam, a 7 in IB or an A in the class, you can tutor younger students taking it now.</p></div>
