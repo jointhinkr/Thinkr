@@ -587,9 +587,9 @@ function readyGaps(){
   if (d < tr.length) gaps.push(`Finish training (${d} of ${tr.length} modules).`);
   return gaps;
 }
-const LEVELS = [["","All grades"],["middle","Middle school"],["hs","High school"],["college","College"]];
+const LEVELS = [["","All grades"],["middle","5th to 8th grade"],["hs","High school"],["college","College"]];
 function levelOf(g){ g = String(g || "");
-  if (/kindergarten|5th/i.test(g)) return "elem"; if (/\b(6th|7th|8th)\b/i.test(g)) return "middle";
+  if (/kindergarten/i.test(g)) return "elem"; if (/\b(5th|6th|7th|8th)\b/i.test(g)) return "middle";
   if (/\b(9th|10th|11th|12th)\b/i.test(g)) return "hs"; if (/college/i.test(g)) return "college"; return ""; }
 const STOPWORDS = new Set("honors class course grade with and the prep help intro introduction advanced level".split(" "));
 const toks = s => String(s || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(w => w.length > 2 && !STOPWORDS.has(w));
@@ -796,7 +796,7 @@ function renderTemplates(){
 }
 
 /* ---------------- admin: session requests ---------------- */
-const GRADES = ["6th to 8th grade","9th grade","10th grade","11th grade","12th grade","College"];
+const GRADES = ["5th to 8th grade","9th grade","10th grade","11th grade","12th grade","College"];
 async function renderRequestsAdmin(tutors){
   const box = document.getElementById("reqAdm"); if (!box) return;
   const [{data: reqs, error}, {data: contacts}, {data: payments}] = await Promise.all([
