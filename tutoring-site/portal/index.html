@@ -1044,7 +1044,7 @@ async function renderRequestsAdmin(tutors){
       if (!Number.isFinite(cents) || cents <= 0) return fail(el, "Enter an amount like 65.");
       const note = prompt("How did they pay? (Optional, like Zelle or cash)", "") || null;
       const { error } = await sb.from("session_payments").insert({request_id:id, tutor_id:r.claimed_by, amount_cents:cents,
-        tutor_share_cents:Math.floor(cents / 2), source:"admin", note: note ? note.slice(0, 300) : null});
+        tutor_share_cents:Math.round(cents * TUTOR_PCT / 100), source:"admin", note: note ? note.slice(0, 300) : null});
       if (error) return fail(el, error.message); renderAdmin(); };
     const ro = el.querySelector("[data-reopen]");
     if (ro) ro.onclick = async () => { const { error } = await sb.rpc("portal_admin_request", {p_id:id, p_action:"reopen"}); if (error) return fail(el, error.message); renderAdmin(); };
@@ -1135,7 +1135,7 @@ function payoutsHTML(pays, reqs, tName, tips, tutors, tipLink){
     if (p.payout_sent_at) { if (new Date(p.payout_sent_at).getFullYear() === yr) y.sent += p.tutor_share_cents; } else y.owed += p.tutor_share_cents; });
   const owedTotal = rows.filter(r => !r.sent).reduce((a, r) => a + r.owed, 0) + tips.filter(t => t.tutor_id && !t.payout_sent_at).reduce((a, t) => a + t.tutor_share_cents, 0);
   return `<h2 id="payouts" style="margin-top:34px">Payouts to tutors</h2>
-    <p class="muted">Every paid session splits in half: half to the tutor, half to Thinkr. The half is of what the family paid, before Stripe's fee. Tips are listed separately below. Pay tutors yourself by Zelle, Venmo or PayPal, then mark the week as sent.${owedTotal ? ` <strong>You owe ${dollars(owedTotal)} right now.</strong>` : ""}</p>
+    <p class="muted">Every paid session splits 62/38: 62% to the tutor, 38% to Thinkr, of what the family paid, before Stripe's fee. Tips are listed separately below. Pay tutors yourself by Zelle, Venmo or PayPal, then mark the week as sent.${owedTotal ? ` <strong>You owe ${dollars(owedTotal)} right now.</strong>` : ""}</p>
     <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Tutor</th><th>Week of</th><th>Paid sessions</th><th>Families paid</th><th>Tutor's half</th><th></th></tr></thead><tbody>
     ${rows.length ? rows.map(g => `<tr data-payout="${g.items.map(p => p.id).join(",")}">
       <td><strong>${esc(who(g.tutor))}</strong></td>
@@ -1199,22 +1199,41 @@ function bindPayouts(box){
 // Names typed in the optional "ambassador" box on the site's two forms.
 // Spellings are grouped loosely: case, accents, extra spaces and punctuation don't matter.
 const ambKey = n => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+// Ambassador bonuses (Dec 2, 2026): $15 for every 10 families that book; 10% of Thinkr's share
+// of each referred tutor's first paid session. Same rules as the tutor's Earnings tab.
+function ambBonus(rows, tutors, pays, reqs){
+  const fam = Math.floor(rows.filter(r => r.kind === "family").length / 10) * 1500;
+  let tut = 0;
+  rows.filter(r => r.kind === "tutor" && r.person_email).forEach(r => {
+    const t = tutors.find(x => x.email && x.email.toLowerCase() === r.person_email.toLowerCase()); if (!t) return;
+    const p = pays.find(x => x.tutor_id === t.user_id); if (!p) return;
+    const q = reqs.find(x => x.id === p.request_id) || {};
+    const price = PRICE_CENTS[q.price_key] ? PRICE_CENTS[q.price_key] * (q.session_minutes || 60) / 60 : p.amount_cents;
+    tut += Math.round(price * THINKR_PCT / 100 * 0.10);
+  });
+  return {fam, tut, total: fam + tut};
+}
 async function renderAmbassadors(){
   const box = document.getElementById("ambAdm"); if (!box) return;
-  const { data, error } = await sb.from("ambassador_referrals").select("*").order("created_at", {ascending:false});
+  const [{ data, error }, { data: tutorRows }, { data: payRows }, { data: reqRows }] = await Promise.all([
+    sb.from("ambassador_referrals").select("*").order("created_at", {ascending:false}),
+    sb.from("portal_tutors").select("user_id,email"),
+    sb.from("session_payments").select("tutor_id,request_id,amount_cents,paid_at").order("paid_at"),
+    sb.from("session_requests").select("id,price_key,session_minutes")]);
   if (error) { box.innerHTML = `<h2 style="margin-top:34px">Ambassadors</h2><p class="msg bad">Ambassador referrals didn't load: ${esc(error.message)}</p>`; return; }
   const groups = {};
   (data || []).forEach(r => { const k = ambKey(r.ambassador); if (!k) return; (groups[k] = groups[k] || {names:{}, rows:[]}).rows.push(r); groups[k].names[r.ambassador] = (groups[k].names[r.ambassador] || 0) + 1; });
   const list = Object.values(groups).map(g => ({...g, name: Object.entries(g.names).sort((a, b) => b[1] - a[1])[0][0],
     fam: g.rows.filter(r => r.kind === "family").length, tut: g.rows.filter(r => r.kind === "tutor").length}))
+    .map(g => ({...g, bonus: ambBonus(g.rows, tutorRows || [], payRows || [], reqRows || [])}))
     .sort((a, b) => b.rows.length - a.rows.length || a.name.localeCompare(b.name));
   const who = r => `${r.kind === "family" ? "Family" : "Tutor"}: ${esc(r.person || "No name")}${r.detail ? `, ${esc(r.detail)}` : ""}${r.person_email ? `<br><a href="mailto:${esc(r.person_email)}">${esc(r.person_email)}</a>` : ""}<span class="muted" style="font-size:.85rem"> · ${esc(new Date(r.created_at).toLocaleDateString())}</span> <button class="btn small quiet" data-delref="${r.id}">Remove</button>`;
   box.innerHTML = `<h2 id="ambassadors" style="margin-top:34px">Ambassadors</h2>
-    <p class="muted">When a family books or a tutor applies, they can write the name of the ambassador who told them about Thinkr. Different spellings of the same name are counted together.</p>
-    <div class="scroll" style="margin:10px 0 40px"><table class="list"><thead><tr><th>Ambassador</th><th>Families</th><th>Tutors</th><th>Who they referred</th></tr></thead><tbody>
+    <p class="muted">When a family books or a tutor applies, they can write the name of the ambassador who told them about Thinkr. Different spellings of the same name are counted together. Bonuses: $15 for every 10 families that book, and 10% of Thinkr's ${THINKR_PCT}% share of each referred tutor's first paid session. A tutor counts once their portal account uses the email they applied with.</p>
+    <div class="scroll" style="margin:10px 0 40px"><table class="list"><thead><tr><th>Ambassador</th><th>Families</th><th>Tutors</th><th>Bonus earned</th><th>Who they referred</th></tr></thead><tbody>
     ${list.length ? list.map(g => `<tr><td><strong>${esc(g.name)}</strong>${Object.keys(g.names).length > 1 ? `<br><span class="muted" style="font-size:.85rem">Also written as ${Object.keys(g.names).filter(n => n !== g.name).map(esc).join(", ")}</span>` : ""}</td>
-      <td>${g.fam}</td><td>${g.tut}</td><td style="font-size:.9rem">${g.rows.map(who).join("<br>")}</td></tr>`).join("")
-      : `<tr><td colspan="4" class="muted">No referrals yet.</td></tr>`}</tbody></table></div>`;
+      <td>${g.fam}</td><td>${g.tut}</td><td><strong>${dollars(g.bonus.total)}</strong><br><span class="muted" style="font-size:.85rem">${dollars(g.bonus.fam)} families, ${dollars(g.bonus.tut)} tutors</span></td><td style="font-size:.9rem">${g.rows.map(who).join("<br>")}</td></tr>`).join("")
+      : `<tr><td colspan="5" class="muted">No referrals yet.</td></tr>`}</tbody></table></div>`;
   box.querySelectorAll("[data-delref]").forEach(b => b.onclick = async () => {
     if (!confirm("Remove this referral from the list?")) return;
     const { error } = await sb.from("ambassador_referrals").delete().eq("id", b.dataset.delref);

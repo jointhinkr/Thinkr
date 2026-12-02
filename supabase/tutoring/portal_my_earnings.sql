@@ -110,3 +110,20 @@ $$;
 
 revoke all on function public.portal_my_earnings() from public, anon;
 grant execute on function public.portal_my_earnings() to authenticated;
+
+-- Dec 2, 2026: Stripe payments now record the tutor's share at 62% (was 50%).
+create or replace function public.portal_record_stripe_payment(p_token text, p_ref text, p_amount integer)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare r record;
+begin
+  select id, claimed_by into r from public.session_requests where family_token = p_token;
+  if r.id is null then return false; end if;
+  insert into public.session_payments (request_id, tutor_id, amount_cents, tutor_share_cents, source, stripe_ref)
+  values (r.id, r.claimed_by, greatest(p_amount, 0), round(greatest(p_amount, 0) * 0.62)::integer, 'stripe', left(p_ref, 200))
+  on conflict (stripe_ref) do nothing;
+  return true;
+end $$;
