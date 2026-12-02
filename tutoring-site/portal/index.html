@@ -137,6 +137,9 @@ table.list th{font:500 .75rem var(--font-mono);text-transform:uppercase;letter-s
 .pill{font:500 .75rem var(--font-mono);padding:2px 8px;border-radius:99px;background:var(--paper-2);color:var(--ink-2);white-space:nowrap}
 .pill.go{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
 .pill.wait{background:color-mix(in srgb,var(--hl) 60%,transparent);color:var(--hl-ink)}
+.earn-num{font:800 clamp(1.6rem,4vw,2.2rem)/1.1 var(--font-display);letter-spacing:-.02em;margin:6px 0 2px}
+.earn-split{display:flex;height:12px;border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.earn-split span:first-child{background:var(--pen)}.earn-split span:last-child{background:var(--rule)}
 .diff{display:grid;gap:8px;font-size:.95rem}
 .diff div{display:grid;grid-template-columns:130px 1fr;gap:10px}
 .diff dt{color:var(--ink-2);font-family:var(--font-mono);font-size:.8rem}
@@ -331,7 +334,7 @@ function showNewPassword(){
 /* ---------------- shell ---------------- */
 function buildTabs(){
   const tabs = [["home","Home"], ["board","Session board"]];
-  if (S.tutor) tabs.push(["profile","My profile"]);
+  if (S.tutor) tabs.push(["earnings","Earnings"],["profile","My profile"]);
   tabs.push(["guide","Guide"],["guidelines","Guidelines"],["training","Training"],["templates","Templates"]);
   if (S.admin) tabs.push(["admin","Admin"]);
   tabs.push(["signout","Sign out"]);
@@ -348,7 +351,7 @@ function go(tab){
   tabsEl.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === t ? "page" : "false"));
   window.scrollTo(0,0);
   ({home:renderHome, board:renderBoard, profile:renderProfile, guide:renderReading, guidelines:renderReading, training:renderReading,
-    templates:renderTemplates, admin:renderAdmin}[t] || renderHome)();
+    templates:renderTemplates, admin:renderAdmin, earnings:renderEarnings}[t] || renderHome)();
 }
 window.addEventListener("hashchange", () => { if (S.user && S.content.length) { const t = location.hash.slice(1); if (t && t !== S.tab + (S.page[S.tab] ? "/" + S.page[S.tab] : "")) go(t); } });
 
@@ -385,6 +388,105 @@ function renderHome(){
         <p style="margin:0">Message the Thinkr team anytime at jointhinkr@gmail.com. If a student is ever in danger, call 911 first.</p>
       </div></div>` : `<button class="btn primary" data-go="admin">Open Admin</button>`}`;
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+}
+
+/* ---------------- earnings ---------------- */
+// Pay terms (Dec 2, 2026): tutors keep 62% of the session price, Thinkr keeps 38%.
+// Tips go 100% to the tutor after the card fee. Read-only: amounts come from portal_my_earnings().
+const TUTOR_PCT = 62, THINKR_PCT = 38;
+async function renderEarnings(){
+  app.innerHTML = `<p class="eyebrow">Earnings</p><h1>Your earnings</h1><p class="muted">Loading…</p>`;
+  const { data, error } = await sb.rpc("portal_my_earnings");
+  if (S.tab !== "earnings") return;
+  if (error) { app.innerHTML = `<p class="eyebrow">Earnings</p><h1>Your earnings</h1><p class="msg bad">Your earnings didn't load: ${esc(error.message)}</p>${payExplainHTML()}`; return; }
+  const d = data || {sessions:[], tips:[], ambassador:null};
+  const sessions = d.sessions || [], tips = (d.tips || []).slice();
+  // Each tip sits with the latest finished session of that student that started before it was sent.
+  const tipsFor = {};
+  tips.forEach(t => {
+    const own = sessions.filter(x => x.request_id === t.request_id);
+    const before = own.filter(x => new Date(x.starts_at) <= new Date(t.paid_at)).sort((a, b) => new Date(b.starts_at) - new Date(a.starts_at));
+    const s = before[0] || own[0];
+    const key = s ? s.request_id + "/" + s.session_no : "other";
+    (tipsFor[key] = tipsFor[key] || []).push(t);
+  });
+  let sent = 0, coming = 0, waiting = 0;
+  sessions.forEach(x => { const c = x.tutor_cents || 0; if (!x.paid) waiting += c; else if (x.payout_sent_at) sent += c; else coming += c; });
+  tips.forEach(t => { if (t.payout_sent_at) sent += t.tutor_cents || 0; else coming += t.tutor_cents || 0; });
+  const status = x => !x.paid ? `<span class="pill wait">Waiting on family</span>`
+    : x.payout_sent_at ? `<span class="pill go">Paid out</span><br><span class="muted" style="font-size:.85rem">${esc(new Date(x.payout_sent_at).toLocaleDateString())}</span>`
+    : `<span class="pill">On the way</span>`;
+  const tipCell = list => list && list.length ? list.map(t => `<strong>${dollars(t.tutor_cents || 0)}</strong><br><span class="muted" style="font-size:.85rem">${dollars(t.amount_cents)} tip, ${dollars(t.fee_cents || 0)} card fee${t.payout_sent_at ? " · paid out" : ""}</span>`).join("<br>") : `<span class="muted">None</span>`;
+  const what = x => {
+    const course = esc(x.course || "Tutoring") + (x.second_course ? " and " + esc(x.second_course) : "");
+    const bits = [x.student_first_name ? "With " + esc(x.student_first_name) : "", x.student_grade ? esc(x.student_grade) : "", x.session_no > 1 || sessions.some(y => y.request_id === x.request_id && y.session_no > 1) ? "Week " + x.session_no : ""].filter(Boolean);
+    return `<strong>${course}</strong>${bits.length ? `<br><span class="muted" style="font-size:.85rem">${bits.join(" · ")}</span>` : ""}`;
+  };
+  const rows = sessions.map(x => { const st = new Date(x.starts_at);
+    return `<tr><td>${esc(fmtDay(st))}<br><span class="muted" style="font-size:.85rem">${esc(fmtTime(st))} · ${esc(lenText(x.minutes || 60))}</span></td>
+      <td>${what(x)}</td>
+      <td>${x.price_cents != null ? dollars(x.price_cents) : `<span class="muted">Not set yet</span>`}</td>
+      <td>${x.tutor_cents != null ? `<strong>${dollars(x.tutor_cents)}</strong>` : `<span class="muted">Not set yet</span>`}</td>
+      <td>${tipCell(tipsFor[x.request_id + "/" + x.session_no])}</td>
+      <td>${status(x)}</td></tr>`; }).join("");
+  const otherTips = (tipsFor.other || []).map(t => `<tr><td>${esc(fmtDay(new Date(t.paid_at)))}</td><td><strong>Tip</strong></td><td></td><td></td><td>${tipCell([t])}</td><td>${t.payout_sent_at ? `<span class="pill go">Paid out</span>` : `<span class="pill">On the way</span>`}</td></tr>`).join("");
+  app.innerHTML = `
+    <p class="eyebrow">Earnings</p><h1>Your earnings</h1>
+    <p class="lead">Each session shows up here once it ends, with the date, time, any tip and what you make from it.</p>
+    <div class="grid3" style="margin:22px 0 30px">
+      <div class="card soft"><p class="eyebrow" style="margin:0">Paid out to you</p><p class="earn-num">${dollars(sent)}</p><p class="muted" style="margin:0;font-size:.9rem">Sent by the Thinkr team.</p></div>
+      <div class="card soft"><p class="eyebrow" style="margin:0">On the way</p><p class="earn-num">${dollars(coming)}</p><p class="muted" style="margin:0;font-size:.9rem">The family paid. Your pay is next.</p></div>
+      <div class="card soft"><p class="eyebrow" style="margin:0">Waiting on families</p><p class="earn-num">${dollars(waiting)}</p><p class="muted" style="margin:0;font-size:.9rem">Finished sessions the family hasn't paid for yet.</p></div>
+    </div>
+    <h2>Your sessions</h2>
+    ${sessions.length || otherTips ? `<div class="scroll" style="margin:10px 0 34px"><table class="list"><thead><tr><th>When</th><th>Session</th><th>Session price</th><th>You make</th><th>Tip</th><th>Status</th></tr></thead><tbody>${rows}${otherTips}</tbody></table></div>`
+      : `<div class="card soft" style="margin:12px 0 34px"><p style="margin:0"><strong>No finished sessions yet.</strong> <span class="muted">Once you teach your first session, it shows up here with what you make.</span></p>${S.ready ? `<button class="btn small primary" style="margin-top:14px" data-go="board">Open the session board</button>` : ""}</div>`}
+    ${ambassadorHTML(d.ambassador)}
+    ${payExplainHTML()}`;
+  app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+}
+function ambassadorHTML(a){
+  if (!a || (!a.families && !(a.tutors || []).length)) return "";
+  const fam = a.families || 0, earned = Math.floor(fam / 10) * 1500, toNext = 10 - (fam % 10);
+  const tut = a.tutors || [], tutCents = tut.reduce((n, t) => n + (t.bonus_cents || 0), 0);
+  return `<h2>Your ambassador bonuses</h2>
+    <p class="muted">Counted from the names people write in the ambassador box when they book or apply.</p>
+    <div class="grid2" style="margin:12px 0 34px;align-items:start">
+      <div class="card soft" style="display:grid;gap:8px">
+        <p class="eyebrow" style="margin:0">Families</p>
+        <p style="margin:0"><strong>${fam} ${fam === 1 ? "family" : "families"}</strong> named you. You get $15 for every 10 that book.</p>
+        <div class="bar"><span style="width:${(fam % 10) * 10}%"></span></div>
+        <p class="muted" style="margin:0;font-size:.9rem">${toNext} more until your next $15.${earned ? ` Earned so far: <strong>${dollars(earned)}</strong>.` : ""}</p>
+      </div>
+      <div class="card soft" style="display:grid;gap:8px">
+        <p class="eyebrow" style="margin:0">Tutors</p>
+        ${tut.length ? `<p style="margin:0"><strong>${tut.length} ${tut.length === 1 ? "tutor" : "tutors"}</strong> named you.${tutCents ? ` Earned so far: <strong>${dollars(tutCents)}</strong>.` : ""}</p>
+          <ul style="margin:0;padding-left:18px">${tut.map(t => `<li>${esc(t.name)}: ${t.first_session_paid ? `<strong>${dollars(t.bonus_cents || 0)}</strong> from their first session` : `<span class="muted">bonus comes after their first paid session</span>`}</li>`).join("")}</ul>`
+          : `<p class="muted" style="margin:0">No tutors have named you yet.</p>`}
+      </div>
+    </div>`;
+}
+function payExplainHTML(){
+  const ex = Object.entries({hs:"High school tutor", college:"College tutor", grad:"Graduate tutor", group:"Small group or class"});
+  return `<h2 id="how-pay-works">How your pay works</h2>
+    <div class="card soft" style="margin:12px 0 18px">
+      <p style="margin:0"><strong>You keep ${TUTOR_PCT}% of every session.</strong> Thinkr keeps ${THINKR_PCT}% to run the site, payments and matching.</p>
+      <div class="earn-split" aria-hidden="true"><span style="width:${TUTOR_PCT}%"></span><span style="width:${THINKR_PCT}%"></span></div>
+      <p class="muted" style="margin:0;font-size:.9rem">${TUTOR_PCT}% to you, ${THINKR_PCT}% to Thinkr, of what the family pays.</p>
+    </div>
+    <div class="scroll" style="margin:0 0 24px"><table class="list"><thead><tr><th>One-hour session</th><th>Family pays</th><th>You make</th><th>Thinkr</th></tr></thead><tbody>
+      ${ex.map(([k, l]) => { const c = PRICE_CENTS[k], per = k === "group" ? " per student" : "";
+        return `<tr><td>${l}</td><td>${dollars(c)}${per}</td><td><strong>${dollars(Math.round(c * TUTOR_PCT / 100))}${per}</strong></td><td class="muted">${dollars(c - Math.round(c * TUTOR_PCT / 100))}${per}</td></tr>`; }).join("")}
+    </tbody></table></div>
+    <div class="grid2" style="align-items:start;margin-bottom:40px">
+      <div class="prose"><h3 style="margin-top:0">Longer sessions</h3><p>Pay scales with time. A 90-minute session with a high school tutor is $75, so you make ${dollars(Math.round(7500 * TUTOR_PCT / 100))}.</p>
+        <h3>Tips</h3><p>Families can tip from their family page after a session. Tips are 100% yours, minus the card fee (about 2.9% plus 30 cents). A $10 tip comes to about $9.41.</p>
+        <h3>Getting paid</h3><p>Once the family's payment comes in, the Thinkr team sends your pay by Zelle, Venmo or PayPal and marks it <strong>Paid out</strong> here. Weekly students pay before each week, so each week is its own session.</p></div>
+      <div class="prose"><h3 style="margin-top:0">Ambassador bonuses</h3>
+        <p><strong>Tutor bonus:</strong> when a tutor you brought in finishes their first paid session, you get 10% of Thinkr's share of it. On a $50 session that's $1.90.</p>
+        <p><strong>Family bonus:</strong> $15 for every 10 families you bring in who book.</p>
+        <p class="muted">Something look off? Email jointhinkr@gmail.com and the Thinkr team will sort it out.</p></div>
+    </div>`;
 }
 
 /* ---------------- reading: guide, guidelines, training ---------------- */
