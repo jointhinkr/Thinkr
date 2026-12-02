@@ -618,6 +618,18 @@ function sessionsOn(r, day){
   if (r.weekly && day > st && day.getDay() === st.getDay()) { const x = new Date(day); x.setHours(st.getHours(), st.getMinutes(), 0, 0); return x; }
   return null;
 }
+// Weekly sessions: session 1 is the first date, then one per week. A session counts as current until it ends.
+function sessionNo(r){
+  if (!r.session_start) return 1;
+  const end = new Date(r.session_start).getTime() + (r.session_minutes || 60) * 60000;
+  return (!r.weekly || Date.now() < end) ? 1 : Math.floor((Date.now() - end) / 604800000) + 2;
+}
+const sessionDate = (r, n) => new Date(new Date(r.session_start).getTime() + (n - 1) * 604800000);
+function meetFor(r, n, meets){
+  if (n === 1) return r.meet_link || "";
+  const m = (meets || []).find(x => x.request_id === r.id && x.session_no === n);
+  return m ? m.meet_link : "";
+}
 function timesText(r){
   const parts = [];
   if (r.availability) parts.push(r.availability);
@@ -641,6 +653,8 @@ async function renderBoard(){
   const { data, error } = await sb.rpc("portal_board_v2");
   if (error) { app.innerHTML = `<p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1><p class="msg bad">The board didn't load. Reload the page, or message the Thinkr team at jointhinkr@gmail.com.</p>`; return; }
   S.board = data || [];
+  const { data: meets } = await sb.from("session_meets").select("*");
+  S.meets = meets || [];
   drawBoard();
 }
 
@@ -721,9 +735,12 @@ function reqCard(r){
     <button class="btn small quiet" style="justify-self:start" data-release>Give it back</button>`;
   if (r.status === "matched") {
     const st = r.session_start ? new Date(r.session_start) : null;
+    const n = st ? sessionNo(r) : 1, link = meetFor(r, n, S.meets);
     action = `<dl>
+      ${st && n > 1 ? `<div><dt>Next session</dt><dd>${esc(fmtDay(sessionDate(r, n)))}, ${esc(fmtTime(sessionDate(r, n)))}</dd></div>` : ""}
       ${st ? `<div><dt>First session</dt><dd>${esc(fmtDay(st))}, ${esc(fmtTime(st))}${r.session_minutes ? ` · ${esc(lenText(r.session_minutes))}` : ""}${r.weekly ? "<br>Then every week at this time" : ""}</dd></div>` : ""}
-      ${r.meet_link ? `<div><dt>Meet link</dt><dd><a href="${esc(r.meet_link)}" target="_blank" rel="noopener">${esc(r.meet_link.replace(/^https:\/\//, ""))}</a></dd></div>` : ""}
+      ${link ? `<div><dt>${n > 1 ? "Meet link for this session" : "Meet link"}</dt><dd><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link.replace(/^https:\/\//, ""))}</a></dd></div>`
+        : r.weekly && n > 1 ? `<div><dt>Meet link</dt><dd class="muted">The Thinkr team adds each week's link before the session.</dd></div>` : ""}
       <div data-contact="${r.id}"><dt>Family</dt><dd class="muted">Loading…</dd></div>
       ${r.needs ? `<div><dt>Family notes</dt><dd>${esc(r.needs)}</dd></div>` : ""}
     </dl>
@@ -799,12 +816,13 @@ function renderTemplates(){
 const GRADES = ["5th to 8th grade","9th grade","10th grade","11th grade","12th grade","College"];
 async function renderRequestsAdmin(tutors){
   const box = document.getElementById("reqAdm"); if (!box) return;
-  const [{data: reqs, error}, {data: contacts}, {data: payments}, {data: tipRows}, {data: settings}] = await Promise.all([
+  const [{data: reqs, error}, {data: contacts}, {data: payments}, {data: tipRows}, {data: settings}, {data: meets}] = await Promise.all([
     sb.from("session_requests").select("*").order("created_at"),
     sb.from("session_request_contacts").select("*"),
     sb.from("session_payments").select("*").order("paid_at"),
     sb.from("session_tips").select("*").order("paid_at"),
-    sb.from("site_settings").select("*")
+    sb.from("site_settings").select("*"),
+    sb.from("session_meets").select("*")
   ]);
   if (error) { box.innerHTML = `<p class="msg bad">Session requests didn't load: ${esc(error.message)}</p>`; return; }
   const cOf = id => (contacts || []).find(c => c.request_id === id) || {};
@@ -823,6 +841,12 @@ async function renderRequestsAdmin(tutors){
   const paidCell = r => { const ps = paysOf(r.id), tot = ps.reduce((a, p) => a + p.amount_cents, 0);
     return ps.length ? `<span class="pill go">Paid</span><br><span style="font-size:.85rem">${dollars(tot)}${ps.length > 1 ? `, ${ps.length} payments` : ""}<br>Last ${esc(new Date(ps[ps.length - 1].paid_at).toLocaleDateString())}${ps[ps.length - 1].source === "stripe" ? " by Stripe" : ""}</span>`
       : `<span class="pill wait">Not paid</span>`; };
+  // One Google Meet link per session. Session 1 uses the link from the match; weekly sessions after it each get their own.
+  const meetRow = r => { const c = sessionNo(r), nums = r.weekly ? [c, c + 1] : [1];
+    return `<tr data-meetrow="${r.id}"><td colspan="7" style="border-top:0;padding-top:0"><div class="row" style="gap:10px;align-items:flex-end">
+      ${nums.map(n => `<form class="row" data-meet="${n}" style="gap:6px;align-items:flex-end"><label style="font-size:.85rem">Meet link, session ${n}${r.weekly ? ` (${esc(fmtDay(sessionDate(r, n)))})` : ""}${r.weekly && n === c ? " · now" : ""}
+        <input name="link" value="${esc(meetFor(r, n, meets))}" placeholder="https://meet.google.com/…" style="min-width:240px"></label><button class="btn small quiet" type="submit">Save</button></form>`).join("")}
+      </div>${r.weekly ? `<p class="muted" style="font-size:.85rem;margin:6px 0 0">Each week's link shows on the family page only after that week is paid.</p>` : ""}</td></tr>`; };
   const claimed = (reqs || []).filter(r => r.status === "claimed"), open = (reqs || []).filter(r => r.status === "open"),
         matched = (reqs || []).filter(r => r.status === "matched"), closed = (reqs || []).filter(r => r.status === "closed");
   box.innerHTML = `
@@ -865,7 +889,8 @@ async function renderRequestsAdmin(tutors){
         <td>${paidCell(r)}</td>
         <td><div class="row"><button class="btn small" data-markpaid>${paysOf(r.id).length ? "Add a payment" : "Mark paid"}</button>
           <button class="btn small quiet" data-email>${r.family_emailed_at ? "Email again" : "Email family"}</button><button class="btn small quiet" data-copy>Copy family link</button>
-          <button class="btn small quiet" data-reopen>Back to the board</button><button class="btn small quiet" data-close>Close</button></div></td></tr>`).join("")
+          <button class="btn small quiet" data-reopen>Back to the board</button><button class="btn small quiet" data-close>Close</button></div></td></tr>
+        ${r.session_start ? meetRow(r) : ""}`).join("")
         : `<tr><td colspan="7" class="muted">None yet.</td></tr>`}</tbody></table></div>
     <p class="muted" style="font-size:.9rem;margin:-12px 0 24px">Payments from the family page show up here by themselves once Stripe is connected to the site. Use Mark paid for anything paid another way, like Zelle or cash. Each payment unlocks the Meet link on the family's page.</p>
     ${closed.length ? `<p class="muted" style="font-size:.9rem">${closed.length} closed request${closed.length === 1 ? "" : "s"} hidden.</p>` : ""}
@@ -924,6 +949,21 @@ async function renderRequestsAdmin(tutors){
     const cl = el.querySelector("[data-close]");
     if (cl) cl.onclick = async () => { if (!confirm("Close this request? It comes off the board.")) return;
       const { error } = await sb.rpc("portal_admin_request", {p_id:id, p_action:"close"}); if (error) return fail(el, error.message); renderAdmin(); };
+  });
+  box.querySelectorAll("[data-meetrow]").forEach(row => {
+    const id = row.dataset.meetrow;
+    row.querySelectorAll("[data-meet]").forEach(f => f.onsubmit = async e => {
+      e.preventDefault(); const n = +f.dataset.meet, v = f.link.value.trim();
+      if (v && !/^https:\/\//.test(v)) return fail(f, "Paste the full link, starting with https://");
+      const b = f.querySelector("button"); b.disabled = true;
+      let res;
+      if (n === 1) res = await sb.from("session_requests").update({meet_link: v || null}).eq("id", id);
+      else if (v) res = await sb.from("session_meets").upsert({request_id:id, session_no:n, meet_link:v}, {onConflict:"request_id,session_no"});
+      else res = await sb.from("session_meets").delete().eq("request_id", id).eq("session_no", n);
+      b.disabled = false;
+      if (res.error) return fail(f, res.error.message);
+      b.textContent = "Saved"; setTimeout(() => { b.textContent = "Save"; }, 1800);
+    });
   });
   bindPayouts(box);
   document.getElementById("reqAdd").onsubmit = async e => {
