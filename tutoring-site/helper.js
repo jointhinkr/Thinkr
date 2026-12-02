@@ -6,7 +6,7 @@
 
   var A={book:["Book now","#book"],apply:["Apply to tutor","#apply"],contact:["Get in touch","#contact"],pricing:["See pricing","#pricing"],classes:["How classes work","#classes"],safety:["How we keep sessions safe","#parents"],amb:["Become an ambassador","#ambassadors"],amblogin:["Ambassador login","/portal/?for=ambassador"]};
   var QA=[
-    {q:"How much does tutoring cost?",a:"One-on-one sessions are $50 an hour with a high school tutor, $65 with a college tutor and $75 with a graduate tutor. Small groups and classes are $30 per student per hour. You pay per session, with no packages to buy up front, and the first 10-minute call is free.",go:["pricing","book"]},
+    {q:"How much does tutoring cost?",a:"One-on-one sessions are $50 an hour with a high school tutor, $65 with a college tutor and $75 with a graduate tutor. Small groups and classes are $30 per student per hour. You pay per session, or buy a package of 3 to 20 one-on-one sessions and save a little, and the first 10-minute call is free.",go:["pricing","book"]},
     {q:"What grades do you tutor?",a:"We tutor students in 5th through 12th grade, along with college students.",go:["book"]},
     {q:"How do you choose a tutor for my child?",a:"Most families start with a free 10-minute call. We get to know your child, find out what they need and how they learn, and choose a tutor who earned a top grade in that exact course and whose teaching style is a good fit. If you already know what you need, you can book a tutor directly.",go:["book"]},
     {q:"Is the first call really free?",a:"Yes. The 10-minute call on Google Meet is free, with no commitment. If you already know what you need, you can skip it and book a tutor directly.",go:["book"]},

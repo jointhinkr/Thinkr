@@ -251,6 +251,10 @@ async function saveAmbassadorApplication(data) {
 async function addToBoard(data) {
   const p = {};
   for (const k of BOARD_FIELDS) if (data[k] != null && String(data[k]).trim() !== "") p[k] = String(data[k]).trim();
+  // Session packages (3, 5, 10 or 20 sessions) ride along on the tutor type, so the
+  // board and Admin show them without a new column.
+  const pkg = String(data.package || "").trim();
+  if (/^(3|5|10|20) sessions$/.test(pkg) && p.tutor_type) p.tutor_type = `${p.tutor_type.replace(/ \(\$\d+ \/ hour\)$/, "")}, package of ${pkg}`;
   if (!p.course) return null;
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/portal_submit_request`, {
