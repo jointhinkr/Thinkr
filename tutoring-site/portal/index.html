@@ -193,7 +193,7 @@ footer{border-top:1px solid var(--rule);padding-block:24px;font-size:.9rem;color
 </main>
 
 <footer><div class="wrap row" style="justify-content:space-between">
-  <span>Thinkr tutor portal. For approved Thinkr tutors only.</span>
+  <span>Thinkr portal. For approved Thinkr tutors and ambassadors only.</span>
   <span><a href="/terms/">Terms and privacy</a> · <a href="/">Back to thinkr.social</a></span>
 </div></footer>
 
@@ -211,12 +211,13 @@ const TEMPLATES = [
 // A "set your password" email link lands here with type=recovery, or with an error if it expired.
 const URL_HASH = new URLSearchParams(location.hash.slice(1));
 const FROM_RESET_LINK = URL_HASH.get("type") === "recovery";
+const FOR_AMB = new URLSearchParams(location.search).get("for") === "ambassador";
 const RESET_LINK_ERROR = URL_HASH.get("error_code") || URL_HASH.get("error") ? "That link has expired or was already used. Ask for a new one with \"Email me the link\" and open only the newest email." : "";
 if (URL_HASH.has("error") || URL_HASH.has("error_code")) history.replaceState(null, "", location.pathname);
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true, autoRefreshToken:true}});
 const app = document.getElementById("app");
 const tabsEl = document.getElementById("tabs");
-const S = {user:null, tutor:null, admin:false, ready:false, content:[], progress:new Set(), tab:"home", page:{}, week:0, filter:{level:"", fit:false}};
+const S = {user:null, tutor:null, amb:null, admin:false, ready:false, content:[], progress:new Set(), tab:"home", page:{}, week:0, filter:{level:"", fit:false}};
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const h = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content; };
@@ -236,7 +237,7 @@ function showLogin(msg){
   tabsEl.hidden = true;
   app.innerHTML = `
   <div class="login">
-    <div><p class="eyebrow">For approved tutors</p><h1>Tutor sign in</h1>
+    <div><p class="eyebrow">${FOR_AMB ? "For Thinkr ambassadors" : "For approved tutors and ambassadors"}</p><h1>${FOR_AMB ? "Ambassador sign in" : "Tutor sign in"}</h1>
     <p class="muted" style="margin-top:10px">New here? Create your password first. Already have one? Sign in below.</p></div>
     <div class="card soft stack" id="createBox">
       <strong style="font-size:1.05rem">First time here? Create your password</strong>
@@ -256,13 +257,13 @@ function showLogin(msg){
       <button class="btn" type="submit">Sign in</button>
     </form>
     <p class="muted" style="font-size:.95rem">Forgot your password? Use "Email me the link" above to make a new one, or message the Thinkr team at jointhinkr@gmail.com.<br>
-    Want to tutor with Thinkr? <a href="/#apply">Apply here</a>.</p>
+    Want to tutor with Thinkr? <a href="/#apply">Apply here</a>. Want to be an ambassador? <a href="/#ambassadors">Learn more</a>.</p>
   </div>`;
   document.getElementById("resetForm").onsubmit = async e => {
     e.preventDefault();
     const f = new FormData(e.target), btn = e.target.querySelector("button"), m = document.getElementById("resetMsg");
     btn.disabled = true;
-    const { error } = await sb.auth.resetPasswordForEmail(f.get("email").trim(), {redirectTo: location.origin + "/portal/"});
+    const { error } = await sb.auth.resetPasswordForEmail(f.get("email").trim(), {redirectTo: location.origin + "/portal/" + (FOR_AMB ? "?for=ambassador" : "")});
     btn.disabled = false;
     m.innerHTML = error ? `<p class="msg bad">That didn't go through. Message the Thinkr team at jointhinkr@gmail.com and we'll set up your password for you.</p>`
       : `<p class="msg ok">If Thinkr has approved that email, a link is on its way from Supabase Auth. Check spam too. If you ask more than once, only the newest email works.</p>`;
@@ -280,19 +281,20 @@ function showLogin(msg){
 
 async function loadMe(){
   const uid = S.user.id;
-  const [t, a] = await Promise.all([
+  const [t, a, m] = await Promise.all([
     sb.from("portal_tutors").select("*").eq("user_id", uid).maybeSingle(),
-    sb.from("portal_admins").select("user_id").eq("user_id", uid).maybeSingle()
+    sb.from("portal_admins").select("user_id").eq("user_id", uid).maybeSingle(),
+    sb.rpc("portal_my_ambassador")
   ]);
-  S.tutor = t.data; S.admin = !!a.data;
-  if (!S.admin && (!S.tutor || !S.tutor.active)) {
+  S.tutor = t.data && t.data.active ? t.data : null; S.admin = !!a.data; S.amb = m.data || null;
+  if (!S.admin && !S.tutor && !S.amb) {
     tabsEl.hidden = true;
-    app.innerHTML = `<div class="login"><h1>Almost there</h1><p class="muted">This login isn't set up as an active Thinkr tutor account. If you think that's a mistake, message the Thinkr team at jointhinkr@gmail.com.</p><button class="btn" id="out">Sign out</button></div>`;
+    app.innerHTML = `<div class="login"><h1>Almost there</h1><p class="muted">This login isn't set up as an active Thinkr tutor or ambassador account. If you think that's a mistake, message the Thinkr team at jointhinkr@gmail.com.</p><button class="btn" id="out">Sign out</button></div>`;
     document.getElementById("out").onclick = () => sb.auth.signOut();
     return;
   }
   if (FROM_RESET_LINK && !S.resetDone) return showNewPassword();
-  if (S.tutor && S.tutor.must_change_password) return showNewPassword();
+  if ((S.tutor && S.tutor.must_change_password) || (!S.tutor && S.amb && S.amb.me.must_change_password)) return showNewPassword();
   const [c, p] = await Promise.all([
     sb.from("portal_content").select("*").order("sort"),
     sb.from("portal_progress").select("slug").eq("user_id", uid)
@@ -302,7 +304,7 @@ async function loadMe(){
   await checkReady();
   buildTabs();
   const startTab = location.hash.replace("#","");
-  go(startTab && !startTab.includes("=") ? startTab : (S.ready ? "board" : "home"));
+  go(startTab && !startTab.includes("=") ? startTab : AMB_ONLY() ? "amb" : (S.ready ? "board" : "home"));
 }
 
 function showNewPassword(){
@@ -326,15 +328,26 @@ function showNewPassword(){
     if (error) { m.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
     await sb.rpc("portal_mark_password_changed");
     if (S.tutor) S.tutor.must_change_password = false;
+    if (S.amb) S.amb.me.must_change_password = false;
     S.resetDone = true; history.replaceState(null, "", location.pathname);
     loadMe();
   };
 }
 
 /* ---------------- shell ---------------- */
+const AMB_ONLY = () => !!S.amb && !S.tutor && !S.admin;
 function buildTabs(){
+  if (AMB_ONLY()) {
+    document.querySelector("header .badge").textContent = "Ambassador portal";
+    tabsEl.innerHTML = [["amb","Home"],["ambhow","How it works"],["signout","Sign out"]].map(([k,l]) => `<button data-tab="${k}">${l}</button>`).join("");
+    tabsEl.hidden = false;
+    tabsEl.onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.tab === "signout") return sb.auth.signOut(); go(b.dataset.tab); };
+    return;
+  }
   const tabs = [["home","Home"], ["board","Session board"]];
-  if (S.tutor) tabs.push(["earnings","Earnings"],["profile","My profile"]);
+  if (S.tutor) tabs.push(["earnings","Earnings"]);
+  if (S.amb) tabs.push(["amb","Ambassador"]);
+  if (S.tutor) tabs.push(["profile","My profile"]);
   tabs.push(["guide","Guide"],["guidelines","Guidelines"],["training","Training"],["templates","Templates"]);
   if (S.admin) tabs.push(["admin","Admin"]);
   tabs.push(["signout","Sign out"]);
@@ -350,7 +363,10 @@ function go(tab){
   history.replaceState(null, "", "#" + tab);
   tabsEl.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === t ? "page" : "false"));
   window.scrollTo(0,0);
-  ({home:renderHome, board:renderBoard, profile:renderProfile, guide:renderReading, guidelines:renderReading, training:renderReading,
+  if (AMB_ONLY() && !["amb","ambhow"].includes(t)) return go("amb");
+  if (!AMB_ONLY() && t === "ambhow") return go("amb");
+  if (t === "amb" && !S.amb) return go("home");
+  ({amb:renderAmbassador, ambhow:renderAmbHow, home:renderHome, board:renderBoard, profile:renderProfile, guide:renderReading, guidelines:renderReading, training:renderReading,
     templates:renderTemplates, admin:renderAdmin, earnings:renderEarnings}[t] || renderHome)();
 }
 window.addEventListener("hashchange", () => { if (S.user && S.content.length) { const t = location.hash.slice(1); if (t && t !== S.tab + (S.page[S.tab] ? "/" + S.page[S.tab] : "")) go(t); } });
@@ -441,30 +457,9 @@ async function renderEarnings(){
     <h2>Your sessions</h2>
     ${sessions.length || otherTips ? `<div class="scroll" style="margin:10px 0 34px"><table class="list"><thead><tr><th>When</th><th>Session</th><th>Session price</th><th>You make</th><th>Tip</th><th>Status</th></tr></thead><tbody>${rows}${otherTips}</tbody></table></div>`
       : `<div class="card soft" style="margin:12px 0 34px"><p style="margin:0"><strong>No finished sessions yet.</strong> <span class="muted">Once you teach your first session, it shows up here with what you make.</span></p>${S.ready ? `<button class="btn small primary" style="margin-top:14px" data-go="board">Open the session board</button>` : ""}</div>`}
-    ${ambassadorHTML(d.ambassador)}
+    ${S.amb ? `<div class="card soft row" style="justify-content:space-between;margin:0 0 34px"><span><strong>Your ambassador bonuses</strong> <span class="muted">are on the Ambassador tab.</span></span><button class="btn small" data-go="amb">Open</button></div>` : ""}
     ${payExplainHTML()}`;
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
-}
-function ambassadorHTML(a){
-  if (!a || (!a.families && !(a.tutors || []).length)) return "";
-  const fam = a.families || 0, earned = Math.floor(fam / 10) * 1500, toNext = 10 - (fam % 10);
-  const tut = a.tutors || [], tutCents = tut.reduce((n, t) => n + (t.bonus_cents || 0), 0);
-  return `<h2>Your ambassador bonuses</h2>
-    <p class="muted">Counted from the names people write in the ambassador box when they book or apply.</p>
-    <div class="grid2" style="margin:12px 0 34px;align-items:start">
-      <div class="card soft" style="display:grid;gap:8px">
-        <p class="eyebrow" style="margin:0">Families</p>
-        <p style="margin:0"><strong>${fam} ${fam === 1 ? "family" : "families"}</strong> named you. You get $15 for every 10 that book.</p>
-        <div class="bar"><span style="width:${(fam % 10) * 10}%"></span></div>
-        <p class="muted" style="margin:0;font-size:.9rem">${toNext} more until your next $15.${earned ? ` Earned so far: <strong>${dollars(earned)}</strong>.` : ""}</p>
-      </div>
-      <div class="card soft" style="display:grid;gap:8px">
-        <p class="eyebrow" style="margin:0">Tutors</p>
-        ${tut.length ? `<p style="margin:0"><strong>${tut.length} ${tut.length === 1 ? "tutor" : "tutors"}</strong> named you.${tutCents ? ` Earned so far: <strong>${dollars(tutCents)}</strong>.` : ""}</p>
-          <ul style="margin:0;padding-left:18px">${tut.map(t => `<li>${esc(t.name)}: ${t.first_session_paid ? `<strong>${dollars(t.bonus_cents || 0)}</strong> from their first session` : `<span class="muted">bonus comes after their first paid session</span>`}</li>`).join("")}</ul>`
-          : `<p class="muted" style="margin:0">No tutors have named you yet.</p>`}
-      </div>
-    </div>`;
 }
 function payExplainHTML(){
   const ex = Object.entries({hs:"High school tutor", college:"College tutor", grad:"Graduate tutor", group:"Small group or class"});
@@ -482,11 +477,105 @@ function payExplainHTML(){
       <div class="prose"><h3 style="margin-top:0">Longer sessions</h3><p>Pay scales with time. A 90-minute session with a high school tutor is $75, so you make ${dollars(Math.round(7500 * TUTOR_PCT / 100))}.</p>
         <h3>Tips</h3><p>Families can tip from their family page after a session. Tips are 100% yours, minus the card fee (about 2.9% plus 30 cents). A $10 tip comes to about $9.41.</p>
         <h3>Getting paid</h3><p>Once the family's payment comes in, the Thinkr team sends your pay by Zelle, Venmo or PayPal and marks it <strong>Paid out</strong> here. Weekly students pay before each week, so each week is its own session.</p></div>
-      <div class="prose"><h3 style="margin-top:0">Ambassador bonuses</h3>
+      <div class="prose">${S.amb ? `<h3 style="margin-top:0">Ambassador bonuses</h3>
         <p><strong>Tutor bonus:</strong> when a tutor you brought in finishes their first paid session, you get 10% of Thinkr's share of it. On a $50 session that's $1.90.</p>
-        <p><strong>Family bonus:</strong> $15 for every 10 families you bring in who book.</p>
+        <p><strong>Family bonus:</strong> $15 for every 10 families you bring in who book.</p>` : `<h3 style="margin-top:0">Questions</h3>`}
         <p class="muted">Something look off? Email jointhinkr@gmail.com and the Thinkr team will sort it out.</p></div>
     </div>`;
+}
+
+/* ---------------- ambassador ---------------- */
+// Ambassador bonuses (Dec 2, 2026): $15 for every 10 families that book; 10% of Thinkr's 38% share
+// of each referred tutor's first paid session. Read-only: numbers come from portal_my_ambassador().
+const FAM_STATUS = {booked:["Booked", ""], matched:["Matched with a tutor", "wait"], first_session:["First session done", "go"]};
+const TUT_STATUS = {applied:["Applied", ""], approved:["Approved, no session yet", "wait"], first_session:["First session done", "go"]};
+async function renderAmbassador(){
+  const solo = AMB_ONLY();
+  app.innerHTML = `<p class="eyebrow">Ambassador</p><h1>${solo ? "Hi, " + esc(S.amb.me.first_name) + "." : "Your ambassador bonuses"}</h1><p class="muted">Loading…</p>`;
+  const { data, error } = await sb.rpc("portal_my_ambassador");
+  if (S.tab !== "amb") return;
+  if (error || !data) { app.innerHTML = `<p class="eyebrow">Ambassador</p><h1>Your ambassador portal</h1><p class="msg bad">This didn't load${error ? ": " + esc(error.message) : ""}. Try again in a minute, or email jointhinkr@gmail.com.</p>`; return; }
+  S.amb = data;
+  const m = data.me, d = data.summary || {}, fams = d.families || [], tuts = d.tutors || [];
+  const famN = d.family_count || 0, toNext = d.to_next || 10, done = famN % 10;
+  const dt = x => esc(new Date(x).toLocaleDateString(undefined, {month:"short", day:"numeric", year:"numeric"}));
+  const pill = ([label, cls]) => `<span class="pill ${cls}">${esc(label)}</span>`;
+  app.innerHTML = `
+    <p class="eyebrow">${solo ? "Ambassador portal" : "Ambassador"}</p>
+    <h1>${solo ? "Hi, " + esc(m.first_name) + "." : "Your ambassador bonuses"}</h1>
+    <p class="lead">${m.school ? "Thinkr ambassador for " + esc(m.school) + ". " : ""}Everyone who names you when they book or apply shows up here, with what you've earned from them.</p>
+    <div class="grid3" style="margin:22px 0 30px">
+      <div class="card soft"><p class="eyebrow" style="margin:0">Earned so far</p><p class="earn-num">${dollars(d.total_cents || 0)}</p><p class="muted" style="margin:0;font-size:.9rem">${dollars(d.family_bonus_cents || 0)} from families, ${dollars(d.tutor_bonus_cents || 0)} from tutors.</p></div>
+      <div class="card soft" style="display:grid;gap:8px;align-content:start"><p class="eyebrow" style="margin:0">Next $15</p>
+        <p style="margin:0"><strong>${done} of 10 families</strong></p>
+        <div class="bar" role="img" aria-label="${done} of 10 families"><span style="width:${done * 10}%"></span></div>
+        <p class="muted" style="margin:0;font-size:.9rem">${toNext} more ${toNext === 1 ? "family" : "families"} until your next $15.</p></div>
+      <div class="card soft"><p class="eyebrow" style="margin:0">You brought in</p><p class="earn-num">${famN + tuts.length}</p><p class="muted" style="margin:0;font-size:.9rem">${famN} ${famN === 1 ? "family" : "families"}, ${tuts.length} ${tuts.length === 1 ? "tutor" : "tutors"}.</p></div>
+    </div>
+    ${quotaHTML(d.quota)}
+    <h2>Tutors you brought in</h2>
+    ${tuts.length ? `<div class="scroll" style="margin:10px 0 30px"><table class="list"><thead><tr><th>Tutor</th><th>Named you</th><th>Where they are</th><th>Your bonus</th></tr></thead><tbody>
+      ${tuts.map(t => `<tr><td><strong>${esc(t.name)}</strong></td><td>${dt(t.named_at)}</td><td>${pill(TUT_STATUS[t.status] || TUT_STATUS.applied)}</td>
+        <td>${t.bonus_cents != null ? `<strong>${dollars(t.bonus_cents)}</strong>` : `<span class="muted">After their first session</span>`}</td></tr>`).join("")}</tbody></table></div>`
+      : `<div class="card soft" style="margin:12px 0 30px"><p style="margin:0"><strong>No tutors yet.</strong> <span class="muted">When a friend applies to tutor and writes your name in the ambassador box, they show up here.</span></p></div>`}
+    <h2>Families you brought in</h2>
+    ${fams.length ? `<div class="scroll" style="margin:10px 0 30px"><table class="list"><thead><tr><th>Family</th><th>Booked</th><th>Where they are</th></tr></thead><tbody>
+      ${fams.map(f => `<tr><td><strong>${esc(f.name)}</strong></td><td>${dt(f.named_at)}</td><td>${pill(FAM_STATUS[f.status] || FAM_STATUS.booked)}</td></tr>`).join("")}</tbody></table></div>`
+      : `<div class="card soft" style="margin:12px 0 30px"><p style="margin:0"><strong>No families yet.</strong> <span class="muted">When a family books and writes your name in the ambassador box, they show up here.</span></p></div>`}
+    <div class="card soft" style="margin:0 0 30px;display:grid;gap:6px">
+      <strong>Make sure people can find you</strong>
+      <p class="muted" style="margin:0">Ask families and tutors to write your full name in the "Did a Thinkr ambassador tell you about us?" box. We count these spellings as you: ${(d.names || []).map(n => "<strong>" + esc(n) + "</strong>").join(", ")}. Someone missing? Email jointhinkr@gmail.com.</p>
+    </div>
+    ${solo ? `<button class="btn" data-go="ambhow">How ambassador bonuses work</button><div style="height:40px"></div>` : ambHowHTML()}`;
+  app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+}
+// Monthly quota (Cami, Dec 2): at least 3 families and 3 tutors a month. Counted by when they named the ambassador.
+function quotaHTML(q){
+  if (!q || !q.months || !q.months.length) return "";
+  const cur = q.months[0], past = q.months.slice(1);
+  const meter = (n, goal, what) => `<div style="display:grid;gap:6px"><p style="margin:0"><strong>${Math.min(n, 999)} of ${goal} ${what}</strong>${n >= goal ? ` <span class="pill go">Met</span>` : ""}</p>
+    <div class="bar" role="img" aria-label="${n} of ${goal} ${what}"><span style="width:${Math.min(100, Math.round(n / goal * 100))}%"></span></div></div>`;
+  const met = m => m.families >= q.families && m.tutors >= q.tutors;
+  const since = q.since ? new Date(q.since) : null;
+  const shown = past.filter(m => !since || new Date(m.month + "-28") >= since);
+  return `<div class="card soft" style="margin:0 0 30px;display:grid;gap:14px">
+      <div><p class="eyebrow" style="margin:0">This month's goal</p><h3 style="margin:4px 0 0">${esc(cur.label)}</h3>
+      <p class="muted" style="margin:4px 0 0;font-size:.92rem">Every month, at least ${q.families} families book and ${q.tutors} tutors apply with your name.</p></div>
+      <div class="grid2">${meter(cur.families, q.families, cur.families === 1 && q.families === 1 ? "family" : "families")}${meter(cur.tutors, q.tutors, "tutors")}</div>
+      ${shown.length ? `<p class="muted" style="margin:0;font-size:.9rem">${shown.map(m => `${esc(m.label)}: ${m.families} ${m.families === 1 ? "family" : "families"}, ${m.tutors} ${m.tutors === 1 ? "tutor" : "tutors"}${met(m) ? " (goal met)" : ""}`).join(". ")}.</p>` : ""}
+    </div>`;
+}
+function ambHowHTML(){
+  return `<h2 id="how-amb-works">How ambassador bonuses work</h2>
+    <div class="grid2" style="align-items:start;margin:12px 0 40px">
+      <div class="prose">
+        <h3 style="margin-top:0">Families</h3>
+        <p>You get <strong>$15 for every 10 families</strong> who book with Thinkr and write your name when they do. The bar on your home page shows how close you are to the next $15.</p>
+        <h3>Tutors</h3>
+        <p>When a tutor you brought in teaches their first paid session, you get <strong>10% of Thinkr's share</strong> of that session. Thinkr keeps 38% of each session, so on a $50 session that's $1.90.</p>
+      </div>
+      <div class="prose">
+        <h3 style="margin-top:0">Getting paid</h3>
+        <p>Your bonuses add up here as they happen. The Thinkr team sends them to you directly and will reach out when one is ready.</p>
+        <h3>The monthly goal</h3>
+        <p>Each month, at least <strong>3 families</strong> book and <strong>3 tutors</strong> apply with your name. They can be from anywhere: your school, across the state, across the country, through social media, friends or family. If you miss the goal, you risk losing your spot as an ambassador. Things come up, so if something is getting in the way, talk to us and we'll figure it out together.</p>
+        <h3>Where people are</h3>
+        <p><strong>Booked</strong> means a family sent us a booking. <strong>Matched</strong> means we paired them with a tutor. <strong>First session done</strong> means they paid for their first session. For tutors, <strong>Applied</strong> means we have their application and <strong>Approved</strong> means they passed our review.</p>
+        <p class="muted">Something look off? Email jointhinkr@gmail.com.</p>
+      </div>
+    </div>`;
+}
+function renderAmbHow(){
+  app.innerHTML = `
+    <p class="eyebrow">How it works</p>
+    <h1>Being a Thinkr ambassador</h1>
+    <p class="lead">Ambassadors are students who tell their friends and families about Thinkr. We have one or two at each school, so you're the go-to person for yours.</p>
+    <div class="grid3" style="margin:22px 0 34px">
+      <div class="card soft"><p class="eyebrow" style="margin:0">1</p><h3>Tell people about Thinkr</h3><p class="muted" style="margin:6px 0 0">Share Thinkr with families who want a tutor and with friends who'd be great tutors.</p></div>
+      <div class="card soft"><p class="eyebrow" style="margin:0">2</p><h3>They write your name</h3><p class="muted" style="margin:6px 0 0">When they book or apply on thinkr.social, they put your full name in the ambassador box.</p></div>
+      <div class="card soft"><p class="eyebrow" style="margin:0">3</p><h3>You earn a bonus</h3><p class="muted" style="margin:6px 0 0">Everyone who names you shows up on your home page, along with what you've earned.</p></div>
+    </div>
+    ${ambHowHTML()}`;
 }
 
 /* ---------------- reading: guide, guidelines, training ---------------- */
@@ -1215,12 +1304,142 @@ function ambBonus(rows, tutors, pays, reqs){
 }
 async function renderAmbassadors(){
   const box = document.getElementById("ambAdm"); if (!box) return;
+  const [{ data: ambs, error }, { data: apps }, { data: signups }, { data: tutorRows }] = await Promise.all([
+    sb.rpc("portal_admin_ambassadors"),
+    sb.from("tutor_applications").select("id,name,email,school,grade_year,ambassador_bio,ambassador_why,ambassador_phone,ambassador_quota_ack,photo_path,created_at").eq("wants_ambassador", true).is("ambassador_decided_at", null).order("created_at"),
+    sb.from("ambassador_applications").select("*").is("decided_at", null).order("created_at"),
+    sb.from("portal_tutors").select("user_id,email,active")]);
+  if (error) { box.innerHTML = `<h2 id="ambassadors" style="margin-top:34px">Ambassadors</h2><p class="msg bad">Ambassadors didn't load: ${esc(error.message)}</p><div id="typedNames"></div>`; return renderTypedNames(document.getElementById("typedNames")); }
+  const list = ambs || [];
+  // Both kinds of application in one list: from the Ambassadors page, and the ambassador part of a tutor application.
+  const waiting = [...(signups || []).map(a => ({kind:"signup", id:a.id, name:a.name, email:a.email, school:a.school, grade:a.grade, bio:a.bio, why:a.why, phone:a.phone, photo:a.photo_path, ack:a.quota_ack, at:a.created_at})),
+    ...(apps || []).map(a => ({kind:"tutor", id:a.id, name:a.name, email:a.email, school:a.school, grade:a.grade_year, bio:a.ambassador_bio, why:a.ambassador_why, phone:a.ambassador_phone, photo:a.photo_path, ack:a.ambassador_quota_ack, at:a.created_at}))]
+    .sort((x, y) => new Date(x.at) - new Date(y.at));
+  const photoUrls = {};
+  await Promise.all(waiting.concat(list.map(a => ({photo:a.photo_path}))).filter(a => a.photo && !photoUrls[a.photo]).map(async a => {
+    const { data } = await sb.storage.from("tutor-applications").createSignedUrl(a.photo, 3600);
+    if (data && data.signedUrl) photoUrls[a.photo] = data.signedUrl; }));
+  const thumb = path => photoUrls[path] ? `<a href="${esc(photoUrls[path])}" target="_blank" rel="noopener"><img src="${esc(photoUrls[path])}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:12px"></a>` : "";
+  const tutorEmails = new Set((tutorRows || []).filter(t => t.active).map(t => String(t.email || "").toLowerCase()));
+  const portalLink = location.origin + "/portal/?for=ambassador";
+  box.innerHTML = `<h2 id="ambassadors" style="margin-top:34px">Ambassadors</h2>
+    <p class="muted">Approved ambassadors see their own Ambassador page in the portal: who named them, where each person is, and what they've earned. Tutors who are ambassadors get it as a tab next to Earnings. Bonuses: $15 for every 10 families that book, and 10% of Thinkr's ${THINKR_PCT}% share of each referred tutor's first paid session. Nothing here sends money or messages anyone.</p>
+    ${waiting.length ? `<h3 style="margin-top:22px">Ambassador applications</h3><div style="display:grid;gap:14px;margin:12px 0 30px">${waiting.map(a => `
+      <div class="card" data-ambapp="${a.id}" data-kind="${a.kind}" style="display:grid;gap:8px">
+        <div class="row" style="align-items:center;gap:12px">${thumb(a.photo)}<div><strong>${esc(a.name || a.email)}</strong><br><span class="muted" style="font-size:.9rem">${esc([a.school, a.grade].filter(Boolean).join(", "))} · ${a.kind === "tutor" ? "on their tutor application" : "from the Ambassadors page"} · ${esc(new Date(a.at).toLocaleDateString())}</span></div></div>
+        <p style="margin:0"><strong>Bio:</strong> ${a.bio ? esc(a.bio) : `<span class="muted">None written.</span>`}</p>
+        ${a.why ? `<p style="margin:0"><strong>Why them:</strong> ${esc(a.why)}</p>` : ""}
+        <p class="muted" style="margin:0;font-size:.9rem">${esc(a.email || "")}${a.phone ? " · " + esc(a.phone) : ""} · ${a.ack ? "Agreed to the monthly goal" : "Didn't tick the monthly goal"}</p>
+        <p class="muted" style="margin:0;font-size:.9rem">${tutorEmails.has(String(a.email || "").toLowerCase()) ? "Already has a tutor login, so the Ambassador tab shows up there once you approve." : a.kind === "tutor" ? "Applied to tutor too. If you approve them as a tutor later with this email, it all stays on one login. If they're only an ambassador, create their login below after approving." : "Once you approve, create their login in Your ambassadors below."}</p>
+        <div class="row"><button class="btn primary small" data-ambyes>Approve as ambassador</button><button class="btn small quiet" data-ambno>Decline</button></div>
+      </div>`).join("")}</div>` : ""}
+    <h3 style="margin-top:22px">Your ambassadors</h3>
+    <div class="scroll" style="margin:10px 0 18px"><table class="list"><thead><tr><th>Ambassador</th><th>Login</th><th>Brought in</th><th>Earned</th><th>Names we count</th><th></th></tr></thead><tbody>
+    ${list.length ? list.map(a => { const d = a.summary || {};
+      return `<tr data-amb="${a.id}" data-uid="${a.user_id || ""}">
+      <td><div class="row" style="align-items:center;gap:10px;flex-wrap:nowrap">${thumb(a.photo_path)}<div><strong>${esc(a.full_name)}</strong>${a.active ? "" : ` <span class="pill">Removed</span>`}<br><span class="muted" style="font-size:.85rem">${esc([a.school, a.grade].filter(Boolean).join(", "))}${a.email ? "<br>" + esc(a.email) : ""}${a.phone ? "<br>" + esc(a.phone) : ""}</span></div></div></td>
+      <td>${a.tutor ? `<span class="pill go">Tutor login</span>` : a.user_id ? `<span class="pill go">Ambassador login</span>` : `<span class="pill wait">No login yet</span>`}</td>
+      <td>${d.family_count || 0} ${d.family_count === 1 ? "family" : "families"}<br>${(d.tutors || []).length} ${(d.tutors || []).length === 1 ? "tutor" : "tutors"}<br><span class="muted" style="font-size:.85rem">${d.to_next || 10} to the next $15${(d.quota && d.quota.months && d.quota.months[0]) ? `<br>This month: ${d.quota.months[0].families} of 3 families, ${d.quota.months[0].tutors} of 3 tutors` : ""}</span></td>
+      <td><strong>${dollars(d.total_cents || 0)}</strong><br><span class="muted" style="font-size:.85rem">${dollars(d.family_bonus_cents || 0)} families, ${dollars(d.tutor_bonus_cents || 0)} tutors</span></td>
+      <td style="font-size:.9rem">${(d.names || []).map(esc).join("<br>")}<br><button class="btn small quiet" data-names>Edit</button></td>
+      <td><div class="row">${!a.tutor && !a.user_id ? `<button class="btn small primary" data-login>Create login</button>` : ""}${!a.tutor && a.user_id ? `<button class="btn small quiet" data-ambpw>New password</button>` : ""}<button class="btn small quiet" data-ambactive="${a.active ? 0 : 1}">${a.active ? "Remove" : "Restore"}</button></div></td>
+    </tr>
+    <tr data-ambform="${a.id}" hidden><td colspan="6"></td></tr>`; }).join("") : `<tr><td colspan="6" class="muted">No approved ambassadors yet.</td></tr>`}
+    </tbody></table></div>
+    <div id="ambMsg"></div>
+    <form class="stack card" id="addAmb" style="margin:18px 0 10px">
+      <h3 style="margin:0">Add an ambassador who isn't a tutor</h3>
+      <p class="muted" style="margin:0">For tutors, use Make ambassador in the tutor list above instead, so it stays on their tutor login.</p>
+      <div class="grid2"><label>Full name<input name="full_name" required maxlength="80"></label><label>Email <small>Their login. Leave empty to add it later.</small><input type="email" name="email"></label></div>
+      <div class="grid2"><label>School<input name="school" maxlength="120"></label><label>Grade<input name="grade" maxlength="60"></label></div>
+      <label>Two-sentence bio <small>Private for now</small><textarea name="bio" maxlength="500" style="min-height:70px"></textarea></label>
+      <label>Other spellings to count <small>Optional. One per line, like a nickname families might type.</small><textarea name="names" style="min-height:56px"></textarea></label>
+      <label>Temporary password <small>Used only if you add an email</small>
+        <div class="row" style="flex-wrap:nowrap"><input name="password" id="ambPw" minlength="10"><button type="button" class="btn small quiet" id="ambGenPw">New</button></div></label>
+      <div id="addAmbMsg"></div>
+      <button class="btn primary" type="submit">Add ambassador</button>
+    </form>
+    <div id="typedNames"></div>`;
+  renderTypedNames(document.getElementById("typedNames"));
+  const msg = html => document.getElementById("ambMsg").innerHTML = html;
+  const bad = m => msg(`<p class="msg bad">${esc(m)}</p>`);
+  const sendThis = (name, email, pw) => `<div class="msg ok">Login ready. Send ${esc(name)} this:<div class="code" style="margin-top:8px">Portal: ${esc(portalLink)}<br>Email: ${esc(email)}<br>Temporary password: ${esc(pw)}</div></div>`;
+  box.querySelectorAll("[data-ambapp]").forEach(card => {
+    const decide = async yes => {
+      if (!yes && !confirm("Decline this ambassador application? Their tutor application isn't affected.")) return;
+      const { error } = await sb.rpc(card.dataset.kind === "signup" ? "portal_decide_ambassador_signup" : "portal_decide_ambassador_application", {p_app: card.dataset.ambapp, p_approve: yes});
+      if (error) return bad(error.message); renderAdmin();
+    };
+    card.querySelector("[data-ambyes]").onclick = () => decide(true);
+    card.querySelector("[data-ambno]").onclick = () => decide(false);
+  });
+  box.querySelectorAll("tr[data-amb]").forEach(tr => {
+    const id = tr.dataset.amb, a = list.find(x => x.id === id), form = box.querySelector(`[data-ambform="${id}"]`), cell = form.firstElementChild;
+    const open = html => { cell.innerHTML = html; form.hidden = false; };
+    tr.querySelector("[data-names]").onclick = () => {
+      open(`<form class="stack" style="max-width:520px"><label>Names we count as ${esc(a.full_name)} <small>One per line. Their full name always counts.</small><textarea name="names" style="min-height:70px">${esc((a.names || []).join("\n"))}</textarea></label>
+        <div class="row"><button class="btn small primary">Save</button><button type="button" class="btn small quiet" data-cancel>Cancel</button></div></form>`);
+      cell.querySelector("[data-cancel]").onclick = () => form.hidden = true;
+      cell.querySelector("form").onsubmit = async e => { e.preventDefault();
+        const names = e.target.names.value.split(/\n|,/).map(x => x.trim()).filter(Boolean);
+        const { error } = await sb.rpc("portal_admin_save_ambassador", {p: {id, names}});
+        if (error) return bad(error.message); renderAdmin(); };
+    };
+    const lg = tr.querySelector("[data-login]");
+    if (lg) lg.onclick = () => {
+      open(`<form class="stack" style="max-width:520px"><div class="grid2"><label>Email<input type="email" name="email" required value="${esc(a.email || "")}"></label>
+        <label>Temporary password<input name="password" minlength="10" required value="${esc(genPassword())}"></label></div>
+        <div class="row"><button class="btn small primary">Create login</button><button type="button" class="btn small quiet" data-cancel>Cancel</button></div></form>`);
+      cell.querySelector("[data-cancel]").onclick = () => form.hidden = true;
+      cell.querySelector("form").onsubmit = async e => { e.preventDefault();
+        const email = e.target.email.value.trim(), password = e.target.password.value;
+        try { const r = await callAdmin({action:"create_ambassador_login", ambassador_id:id, email, password});
+          form.hidden = true;
+          msg(r && r.tutor ? `<p class="msg ok">${esc(a.full_name)} already has a tutor login with that email, so their Ambassador tab is on it now.</p>` : sendThis(a.full_name.split(" ")[0], email, password));
+          setTimeout(renderAdmin, 15000);
+        } catch (err) { bad(err.message); } };
+    };
+    const pw = tr.querySelector("[data-ambpw]");
+    if (pw) pw.onclick = async () => {
+      const np = genPassword();
+      try { await callAdmin({action:"reset_password", user_id:a.user_id, password:np});
+        msg(`<div class="msg ok">New temporary password for ${esc(a.full_name)}. Send it to them, they'll pick their own when they sign in:<div class="code" style="margin-top:8px">${esc(np)}</div></div>`); }
+      catch (err) { bad(err.message); }
+    };
+    tr.querySelector("[data-ambactive]").onclick = async e => {
+      const active = e.target.dataset.ambactive === "1";
+      if (!active && !confirm(`Remove ${a.full_name} as an ambassador? Their Ambassador page goes away${a.tutor ? " (their tutor login stays)" : " and they can't sign in"} until you restore them.`)) return;
+      try { await callAdmin({action:"set_ambassador_active", ambassador_id:id, active}); renderAdmin(); } catch (err) { bad(err.message); }
+    };
+  });
+  const f = document.getElementById("addAmb"), ambPw = document.getElementById("ambPw");
+  ambPw.value = genPassword(); document.getElementById("ambGenPw").onclick = () => ambPw.value = genPassword();
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const m = document.getElementById("addAmbMsg"), btn = f.querySelector("[type=submit]");
+    const v = Object.fromEntries(new FormData(f).entries());
+    const email = (v.email || "").trim().toLowerCase();
+    if (email && tutorEmails.has(email)) { m.innerHTML = `<p class="msg bad">That email belongs to a tutor. Use Make ambassador in the tutor list instead.</p>`; return; }
+    if (email && (v.password || "").length < 10) { m.innerHTML = `<p class="msg bad">The temporary password needs at least 10 characters.</p>`; return; }
+    btn.disabled = true; m.innerHTML = `<p class="msg info">Saving…</p>`;
+    const { data: id, error } = await sb.rpc("portal_admin_save_ambassador", {p: {full_name: v.full_name, email, school: v.school, grade: v.grade, bio: v.bio,
+      names: (v.names || "").split(/\n|,/).map(x => x.trim()).filter(Boolean)}});
+    if (error) { m.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; btn.disabled = false; return; }
+    if (!email) { btn.disabled = false; return renderAdmin(); }
+    try { await callAdmin({action:"create_ambassador_login", ambassador_id:id, email, password:v.password});
+      m.innerHTML = sendThis(v.full_name.trim().split(" ")[0], email, v.password); f.reset(); ambPw.value = genPassword();
+      setTimeout(renderAdmin, 15000);
+    } catch (err) { m.innerHTML = `<p class="msg bad">They were added, but the login didn't work: ${esc(err.message)}. Use Create login in the list to try again.</p>`; }
+    btn.disabled = false;
+  };
+}
+async function renderTypedNames(box){
   const [{ data, error }, { data: tutorRows }, { data: payRows }, { data: reqRows }] = await Promise.all([
     sb.from("ambassador_referrals").select("*").order("created_at", {ascending:false}),
     sb.from("portal_tutors").select("user_id,email"),
     sb.from("session_payments").select("tutor_id,request_id,amount_cents,paid_at").order("paid_at"),
     sb.from("session_requests").select("id,price_key,session_minutes")]);
-  if (error) { box.innerHTML = `<h2 style="margin-top:34px">Ambassadors</h2><p class="msg bad">Ambassador referrals didn't load: ${esc(error.message)}</p>`; return; }
+  if (error) { box.innerHTML = `<h3 style="margin-top:34px">Names people typed</h3><p class="msg bad">Ambassador referrals didn't load: ${esc(error.message)}</p>`; return; }
   const groups = {};
   (data || []).forEach(r => { const k = ambKey(r.ambassador); if (!k) return; (groups[k] = groups[k] || {names:{}, rows:[]}).rows.push(r); groups[k].names[r.ambassador] = (groups[k].names[r.ambassador] || 0) + 1; });
   const list = Object.values(groups).map(g => ({...g, name: Object.entries(g.names).sort((a, b) => b[1] - a[1])[0][0],
@@ -1228,8 +1447,8 @@ async function renderAmbassadors(){
     .map(g => ({...g, bonus: ambBonus(g.rows, tutorRows || [], payRows || [], reqRows || [])}))
     .sort((a, b) => b.rows.length - a.rows.length || a.name.localeCompare(b.name));
   const who = r => `${r.kind === "family" ? "Family" : "Tutor"}: ${esc(r.person || "No name")}${r.detail ? `, ${esc(r.detail)}` : ""}${r.person_email ? `<br><a href="mailto:${esc(r.person_email)}">${esc(r.person_email)}</a>` : ""}<span class="muted" style="font-size:.85rem"> · ${esc(new Date(r.created_at).toLocaleDateString())}</span> <button class="btn small quiet" data-delref="${r.id}">Remove</button>`;
-  box.innerHTML = `<h2 id="ambassadors" style="margin-top:34px">Ambassadors</h2>
-    <p class="muted">When a family books or a tutor applies, they can write the name of the ambassador who told them about Thinkr. Different spellings of the same name are counted together. Bonuses: $15 for every 10 families that book, and 10% of Thinkr's ${THINKR_PCT}% share of each referred tutor's first paid session. A tutor counts once their portal account uses the email they applied with.</p>
+  box.innerHTML = `<h3 style="margin-top:34px">Names people typed</h3>
+    <p class="muted">Every name written in the ambassador box, whether or not that person is an approved ambassador yet. Different spellings of the same name are grouped. Bonuses: $15 for every 10 families that book, and 10% of Thinkr's ${THINKR_PCT}% share of each referred tutor's first paid session. A tutor counts once their portal account uses the email they applied with.</p>
     <div class="scroll" style="margin:10px 0 40px"><table class="list"><thead><tr><th>Ambassador</th><th>Families</th><th>Tutors</th><th>Bonus earned</th><th>Who they referred</th></tr></thead><tbody>
     ${list.length ? list.map(g => `<tr><td><strong>${esc(g.name)}</strong>${Object.keys(g.names).length > 1 ? `<br><span class="muted" style="font-size:.85rem">Also written as ${Object.keys(g.names).filter(n => n !== g.name).map(esc).join(", ")}</span>` : ""}</td>
       <td>${g.fam}</td><td>${g.tut}</td><td><strong>${dollars(g.bonus.total)}</strong><br><span class="muted" style="font-size:.85rem">${dollars(g.bonus.fam)} families, ${dollars(g.bonus.tut)} tutors</span></td><td style="font-size:.9rem">${g.rows.map(who).join("<br>")}</td></tr>`).join("")
@@ -1237,7 +1456,7 @@ async function renderAmbassadors(){
   box.querySelectorAll("[data-delref]").forEach(b => b.onclick = async () => {
     if (!confirm("Remove this referral from the list?")) return;
     const { error } = await sb.from("ambassador_referrals").delete().eq("id", b.dataset.delref);
-    if (error) { b.insertAdjacentHTML("afterend", ` <span class="msg bad">${esc(error.message)}</span>`); return; } renderAmbassadors(); });
+    if (error) { b.insertAdjacentHTML("afterend", ` <span class="msg bad">${esc(error.message)}</span>`); return; } renderTypedNames(box); });
 }
 
 /* ---------------- admin: profile from the tutor application ---------------- */
@@ -1355,10 +1574,12 @@ async function renderAdmin(){
   if (!S.admin) return renderHome();
   app.innerHTML = `<p class="eyebrow">Admin</p><h1>Tutors and sessions</h1><p class="lead">Confirm the students tutors pick, add approved tutors and review their profiles. Nobody appears on the site until you approve them, and every later edit waits for you too.</p><div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div>`;
   renderAmbassadors();
-  const [{data: tutors}, {data: prog}] = await Promise.all([
+  const [{data: tutors}, {data: prog}, {data: ambRows}] = await Promise.all([
     sb.from("portal_tutors").select("*").order("created_at"),
-    sb.from("portal_progress").select("user_id, slug")
+    sb.from("portal_progress").select("user_id, slug"),
+    sb.rpc("portal_admin_ambassadors")
   ]);
+  const isAmb = t => (ambRows || []).some(a => a.active && (a.user_id === t.user_id || (a.email && String(a.email).toLowerCase() === String(t.email || "").toLowerCase())));
   const trainingSlugs = new Set(S.content.filter(c => c.section === "training").map(c => c.slug));
   const count = uid => (prog||[]).filter(p => p.user_id === uid && trainingSlugs.has(p.slug)).length;
   const reviews = (tutors||[]).filter(t => t.draft_status === "submitted");
@@ -1380,12 +1601,12 @@ async function renderAdmin(){
     <h2>All tutors</h2>
     <div class="scroll" style="margin:16px 0 40px"><table class="list"><thead><tr><th>Tutor</th><th>Profile</th><th>Training</th><th>Guidelines</th><th>On site</th><th></th></tr></thead><tbody>
     ${(tutors||[]).length ? tutors.map(t => `<tr data-id="${t.user_id}">
-      <td><strong>${esc(t.first_name)} ${esc(t.last_initial)}.</strong><br><span class="muted" style="font-size:.85rem">${esc(t.full_name || "")}${t.is_minor ? " · under 18" : ""}<br>${esc(t.email || "")}</span></td>
+      <td><strong>${esc(t.first_name)} ${esc(t.last_initial)}.</strong><br><span class="muted" style="font-size:.85rem">${esc(t.full_name || "")}${t.is_minor ? " · under 18" : ""}${isAmb(t) ? " · ambassador" : ""}<br>${esc(t.email || "")}</span></td>
       <td>${!t.active ? `<span class="pill">Removed</span>` : t.draft_status === "submitted" ? `<span class="pill wait">In review</span>` : t.published ? `<span class="pill go">Live</span>` : `<span class="pill">Not sent yet</span>`}</td>
       <td>${count(t.user_id)} of ${trainingSlugs.size}</td>
       <td>${t.agreement_signed_at ? "Confirmed" : "Not yet"}</td>
       <td><label class="check"><input type="checkbox" data-publish ${t.published ? "checked" : ""} ${!t.active || !t.one_line ? "disabled" : ""}> Show</label></td>
-      <td><div class="row"><button class="btn small quiet" data-reset>New password</button><button class="btn small quiet" data-active="${t.active ? 0 : 1}">${t.active ? "Remove" : "Restore"}</button></div></td>
+      <td><div class="row"><button class="btn small quiet" data-reset>New password</button><button class="btn small quiet" data-mkamb="${isAmb(t) ? 0 : 1}" ${!t.active ? "disabled" : ""}>${isAmb(t) ? "Stop ambassador" : "Make ambassador"}</button><button class="btn small quiet" data-active="${t.active ? 0 : 1}">${t.active ? "Remove" : "Restore"}</button></div></td>
     </tr>`).join("") : `<tr><td colspan="6" class="muted">No tutors yet. Add your first one below.</td></tr>`}
     </tbody></table></div>
     <div id="admMsg"></div>
@@ -1443,6 +1664,12 @@ async function renderAdmin(){
       try { await callAdmin({action:"reset_password", user_id:uid, password:pw});
         msg(`<div class="msg ok">New temporary password. Send it to them, they'll pick their own when they sign in:<div class="code" style="margin-top:8px">${esc(pw)}</div></div>`); }
       catch (err) { alertBox(err.message); }
+    };
+    tr.querySelector("[data-mkamb]").onclick = async e => {
+      const on = e.target.dataset.mkamb === "1";
+      if (!on && !confirm("Take away their Ambassador tab? Their tutor login stays.")) return;
+      const { error } = await sb.rpc("portal_set_ambassador", {p_user:uid, p_on:on});
+      if (error) alertBox(error.message); else renderAdmin();
     };
     tr.querySelector("[data-active]").onclick = async e => {
       const active = e.target.dataset.active === "1";

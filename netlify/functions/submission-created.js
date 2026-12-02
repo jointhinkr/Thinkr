@@ -176,7 +176,8 @@ async function saveReferral(kind, data) {
 // Netlify's link to it still works. Guardian details, references, the grades file and
 // the short answer are not sent.
 const APP_FIELDS = ["email", "name", "level", "school", "grade_year", "age_group", "courses", "languages", "classes",
-  "availability", "profile_name", "profile_headline", "profile_bio", "profile_experience"];
+  "availability", "profile_name", "profile_headline", "profile_bio", "profile_experience",
+  "wants_ambassador", "ambassador_bio", "ambassador_why", "ambassador_phone", "ambassador_quota_ack"];
 const PHOTO_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif" };
 
 async function copyPhoto(file) {
@@ -223,6 +224,27 @@ async function saveApplication(data) {
     if (!res.ok) console.log("Application not saved for the profile:", res.status);
   } catch (err) {
     console.log("Application not saved for the profile:", err && err.message);
+  }
+}
+
+// Applications from the Ambassadors page. Saved for Admin to review; the phone number is
+// only ever shown in Admin. No email goes out from here.
+const AMB_FIELDS = ["email", "name", "phone", "school", "grade", "bio", "why", "quota_ack"];
+async function saveAmbassadorApplication(data) {
+  try {
+    const p = {};
+    for (const k of AMB_FIELDS) if (data[k] != null && typeof data[k] !== "object") p[k] = String(data[k]);
+    if (!p.email || !p.name) return;
+    const photo = await copyPhoto(data.photo);
+    if (photo) p.photo_path = photo;
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_ambassador_application`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ p }),
+    });
+    if (!res.ok) console.log("Ambassador application not saved:", res.status);
+  } catch (err) {
+    console.log("Ambassador application not saved:", err && err.message);
   }
 }
 
@@ -302,6 +324,10 @@ exports.handler = async (event) => {
       await saveReferral("family", payload.data || {});
       const token = await addToBoard(payload.data || {});
       await emailFamily(payload.data || {}, token);
+      return { statusCode: 200 };
+    }
+    if (payload.form_name === "ambassador-application") {
+      await saveAmbassadorApplication(payload.data || {});
       return { statusCode: 200 };
     }
     if (payload.form_name !== "tutor-application") return { statusCode: 200 };

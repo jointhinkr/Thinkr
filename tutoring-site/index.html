@@ -438,7 +438,7 @@ footer .social svg{width:20px;height:20px}
 .endcta .box{background:var(--tint);border-radius:calc(var(--r) + 6px);padding:clamp(28px,5vw,56px);display:grid;grid-template-columns:1fr auto;gap:20px 40px;align-items:center}
 .endcta .box p{color:var(--ink-2);margin-top:10px;max-width:56ch}
 @media (max-width:760px){.endcta .box{grid-template-columns:1fr}}
-body[data-view="find"] .endcta,body[data-view="apply"] .endcta{display:none}
+body[data-view="find"] .endcta,body[data-view="apply"] .endcta,body[data-view="ambassadors"] .endcta{display:none}
 
 /* footer */
 footer{background:var(--deep);color:#C9CCE6;font-size:1rem;border-top:0}
@@ -498,6 +498,7 @@ body.srch-open{overflow:hidden}
     <a href="#classes">Classes</a>
     <a href="#parents">Safety</a>
     <a href="#about">About us</a>
+    <a href="#ambassadors">Ambassadors</a>
     <a class="tutorpill" href="#tutors">Tutor portal</a>
     <a href="#study" data-feature="study">Study Network</a>
   </nav>
@@ -519,11 +520,13 @@ body.srch-open{overflow:hidden}
   <a href="#classes">Classes</a>
   <a href="#parents">Parents and safety</a>
   <a href="#about">About us</a>
+  <a href="#ambassadors">Ambassadors</a>
   <a href="#tutors">Tutor portal</a>
   <a href="#study" data-feature="study">Study Network</a>
   <a class="btn primary big" href="#book">Book now</a>
   <a class="small" href="#find">Find a tutor</a>
   <a class="small" href="/portal/">Tutor login</a>
+  <a class="small" href="/portal/?for=ambassador">Ambassador login</a>
 </nav>
 <main>
 
@@ -1116,10 +1119,10 @@ body.srch-open{overflow:hidden}
       <p class="hint">Founder, Thinkr</p>
     </div>
     </div>
-    <div class="head" id="ambassadors" style="margin-bottom:48px">
+    <div class="head" id="our-ambassadors" style="margin-bottom:48px">
       <p class="eyebrow">Ambassadors</p>
       <h2>Become a Thinkr ambassador</h2>
-      <p>Love Thinkr? Our ambassadors are students who tell their friends and families about us and help more students find a tutor who gets it. If that sounds like you, email us at <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a> or send us a DM on Instagram at <a href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener">@jointhinkr</a> to apply.</p>
+      <p>Love Thinkr? Our ambassadors are students who tell their friends and families about us and help more students find a tutor who gets it. If that sounds like you, <a href="#ambassadors">apply on our Ambassadors page</a>.</p>
       <div class="ambs" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px;margin-top:24px">
         <div class="tcard">
           <div class="top"><span>Thinkr ambassador</span></div>
@@ -1290,6 +1293,22 @@ body.srch-open{overflow:hidden}
         <label>Did a Thinkr ambassador tell you about us? If so, write their full name (optional).<input name="ambassador" maxlength="120" autocomplete="off" placeholder="First and last name"></label>
       </div>
       <div class="formpart">
+        <h3>Be an ambassador too (optional)</h3>
+        <label class="check"><input type="checkbox" id="ap-amb"> <span>I'd also like to be a Thinkr ambassador.</span></label>
+        <div id="ap-ambinfo" hidden style="display:grid;gap:10px">
+          <p class="hint" style="margin:0">Ambassadors tell families and friends about Thinkr, and we pick one or two at each school. You earn a bonus for families and tutors who join through you, and you see it all in your portal. Each month, at least 3 families book and at least 3 tutors apply with your name. They can be from anywhere.</p>
+          <div><button type="button" class="btn" id="ap-ambyes">Yes, apply</button></div>
+        </div>
+        <div id="ap-ambform" hidden style="display:grid;gap:14px">
+          <input type="hidden" name="wants_ambassador" id="ap-wants" value="">
+          <label>Two-sentence bio<textarea name="ambassador_bio" maxlength="500" placeholder="For example: Lal Yolbulan is Thinkr's ambassador for NSU University School. She helps connect local students and families with tutors, and she's joining as a tutor too."></textarea></label>
+          <label>Why should you be one of the one or two ambassadors from your school?<textarea name="ambassador_why" maxlength="1500" placeholder="A few sentences is enough."></textarea></label>
+          <label>Phone number<input name="ambassador_phone" type="tel" maxlength="40" autocomplete="tel"></label>
+          <p class="hint" style="margin:0">Only the Thinkr team sees your phone number. We use your profile photo from above, so please add one.</p>
+          <label class="check"><input type="checkbox" name="ambassador_quota_ack" value="yes"> <span>I understand that each month at least 3 families need to book and at least 3 tutors need to apply with my name. They can be from anywhere, including other schools, other states, social media, friends and family. If I don't meet the goal, I may lose my role as an ambassador, and if something comes up, I can talk it through with the Thinkr team.</span></label>
+        </div>
+      </div>
+      <div class="formpart">
         <h3>Confirm</h3>
         <label class="check"><input type="checkbox" name="recording" value="yes" required> <span>I understand that every Thinkr session is recorded and that parents and Thinkr can watch the recordings.</span></label>
         <label class="check"><input type="checkbox" name="safety_rules" value="yes" required> <span>I will meet students only on the Google Meet links Thinkr sends, and I will not contact students by phone, text or social media.</span></label>
@@ -1312,6 +1331,74 @@ body.srch-open{overflow:hidden}
   </div></section>
 </div>
 
+<!-- AMBASSADORS -->
+<div class="view" id="v-ambassadors" data-view="ambassadors">
+  <section><div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Ambassadors</p>
+      <h1>Become a <mark>Thinkr ambassador</mark>.</h1>
+      <p class="lede">Ambassadors are students who tell families and friends about Thinkr. We pick one or two at each school, so you'd be the person your school comes to for a tutor.</p>
+      <div class="ctas"><button type="button" class="btn primary big" id="amb-go">Apply now</button><a class="textlink" href="/portal/?for=ambassador">Already an ambassador? Log in <span aria-hidden="true">→</span></a></div>
+      <div class="whytutor"><h2 class="h4">Why be an ambassador</h2><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Earn a bonus for families and tutors who join through you</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Recruit from anywhere, not just your school</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>See everyone you brought in on your own ambassador page</li></ul></div>
+    </div>
+    <div class="grid3">
+      <div class="point"><span class="tag">Step 1</span><h3>Share Thinkr</h3><p>Tell families who want a tutor and friends who'd make great tutors. Your school, your town, the rest of the state, the whole country, social media, friends and family all count.</p></div>
+      <div class="point"><span class="tag">Step 2</span><h3>They write your name</h3><p>When a family books or a tutor applies on thinkr.social, they write your full name in the ambassador box. That's how we know they came from you.</p></div>
+      <div class="point"><span class="tag">Step 3</span><h3>Watch it add up</h3><p>Your ambassador page shows who named you, where each person is, your monthly goal and what you've earned so far.</p></div>
+    </div>
+  </div></section>
+
+  <section><div class="wrap">
+    <div class="head" style="margin-bottom:28px">
+      <p class="eyebrow">The monthly goal</p>
+      <h2>3 families and 3 tutors a month</h2>
+      <p>Each month, at least 3 families book and at least 3 tutors apply with your name. They can be from anywhere. If you miss the goal, you risk losing your spot as an ambassador. We know things come up, so if something gets in the way, we'll talk it through with you.</p>
+    </div>
+  </div></section>
+
+  <section><div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Apply</p>
+      <h2>Apply to be an ambassador</h2>
+      <p class="lede">We read every application and reply by email. Already applying to tutor? You can apply to be an ambassador on the <a href="#apply">tutor application</a> instead.</p>
+    </div>
+    <form id="ambform" class="formgrid" name="ambassador-application" method="POST" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+      <input type="hidden" name="form-name" value="ambassador-application">
+      <p hidden><label>Leave this empty <input name="bot-field"></label></p>
+      <div class="formpart">
+        <h3>About you</h3>
+        <div class="two">
+          <label>Full name<input name="name" maxlength="80" autocomplete="name" required></label>
+          <label>Email<input name="email" type="email" maxlength="200" autocomplete="email" required></label>
+        </div>
+        <div class="two">
+          <label>School<input name="school" maxlength="120" required></label>
+          <label>Grade<input name="grade" maxlength="60" placeholder="11th grade" required></label>
+        </div>
+        <label>Phone number<input name="phone" type="tel" maxlength="40" autocomplete="tel" required></label>
+        <p class="hint">Only the Thinkr team sees your phone number. It never shows on the site.</p>
+        <label>A photo of you<input type="file" name="photo" accept=".png,.jpg,.jpeg,.heic" required></label>
+        <p class="hint">A clear photo of your face, up to 5 MB. If you're picked, it may go on our site next to your bio.</p>
+      </div>
+      <div class="formpart">
+        <h3>Your application</h3>
+        <label>Two-sentence bio<textarea name="bio" maxlength="500" required placeholder="For example: Lal Yolbulan is Thinkr's ambassador for NSU University School. She helps connect local students and families with tutors, and she's joining as a tutor too."></textarea></label>
+        <label>Why should you be one of the one or two ambassadors from your school?<textarea name="why" maxlength="1500" required placeholder="A few sentences is enough."></textarea></label>
+      </div>
+      <div class="formpart">
+        <h3>Confirm</h3>
+        <label class="check"><input type="checkbox" name="quota_ack" value="yes" required> <span>I understand that each month at least 3 families need to book and at least 3 tutors need to apply with my name. They can be from anywhere, including other schools, other states, social media, friends and family. If I don't meet the goal, I may lose my role as an ambassador, and if something comes up, I can talk it through with the Thinkr team.</span></label>
+      </div>
+      <div><button class="btn primary" type="submit">Send my application</button></div>
+      <p class="note" data-err hidden></p>
+    </form>
+    <div class="done" id="ambdone" hidden>
+      <h3>Thank you for applying to be a Thinkr ambassador.</h3>
+      <p class="note">We read every application and will reply by email. If you have a question in the meantime, email <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a> or DM us on Instagram at <a href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener">@jointhinkr</a>.</p>
+    </div>
+  </div></section>
+</div>
+
 </main>
 
 <section class="endcta" aria-label="Get started"><div class="wrap"><div class="box">
@@ -1322,7 +1409,7 @@ body.srch-open{overflow:hidden}
 <footer><div class="wrap">
   <div class="brand"><a class="logo" href="#home">thinkr<span aria-hidden="true">✦</span></a><p>Online tutoring from high school, college and graduate students who recently took the same course. Based in Miami.</p><div class="social"><span class="lbl">Find us</span><a href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener" aria-label="Thinkr on Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg></a><a href="https://www.tiktok.com/@jointhinkr" target="_blank" rel="noopener" aria-label="Thinkr on TikTok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.7 2.4 4.5 5 4.7"/></svg></a></div></div>
   <nav class="col" aria-label="For families"><h4>Families</h4><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#classes">Classes</a><a href="#parents">Parents and safety</a><a href="#find">Find a tutor</a><a href="#book">Book now</a><a href="#pay">Pay for a session</a></nav>
-  <nav class="col" aria-label="For tutors"><h4>Tutors</h4><a href="#tutors">Become a tutor</a><a href="#apply">Apply</a><a href="/portal/">Tutor login</a><a href="#study" data-feature="study">Study Network</a></nav>
+  <nav class="col" aria-label="For tutors"><h4>Tutors</h4><a href="#tutors">Become a tutor</a><a href="#apply">Apply</a><a href="/portal/">Tutor login</a><a href="#ambassadors">Become an ambassador</a><a href="/portal/?for=ambassador">Ambassador login</a><a href="#study" data-feature="study">Study Network</a></nav>
   <div class="col"><h4>Contact</h4><a href="#about">About us</a><a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a><a href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener">Instagram @jointhinkr</a><a href="https://www.tiktok.com/@jointhinkr" target="_blank" rel="noopener">TikTok @jointhinkr</a><a href="#help">Report a problem</a><a href="#meet" class="tutornav" hidden>Meet your tutors</a></div>
   <div class="legal"><span>© 2026 Thinkr. All rights reserved.</span><a href="/terms/">Terms, privacy and refunds</a></div>
 </div></footer>
@@ -1332,7 +1419,7 @@ body.srch-open{overflow:hidden}
   // Study Network switch. Set to true to bring it back (menu, home teaser, pricing note, footer link, #study page).
   var STUDY_NETWORK_ON=false;
   document.documentElement.classList.toggle("study-on",STUDY_NETWORK_ON);
-  var views=["home","how","classes","tutors","parents","pricing","find","apply","about"];
+  var views=["home","how","classes","tutors","parents","pricing","find","apply","about","ambassadors"];
   // Title and description for each page, for search results and browser tabs.
   var PAGES={
     home:["Online Tutoring in Miami | Thinkr","Online tutoring from high school and college students who recently took the same course and earned a top grade. Every session recorded. Free 10-minute call."],
@@ -1343,6 +1430,7 @@ body.srch-open{overflow:hidden}
     tutors:["Become a Tutor | Thinkr | Miami","High school, college and graduate students: tutor a course you did well in, set your own hours and get paid for every session. Apply online."],
     apply:["Apply to Tutor | Thinkr | Miami","Apply to tutor with Thinkr. Share the courses you aced, two references and your availability, then book a short video interview."],
     find:["Find a Tutor | Book Now | Thinkr | Miami","Book a free 10-minute call and we will choose the right tutor for your child together, or book a tutor directly. Takes about two minutes."],
+    ambassadors:["Become a Thinkr Ambassador | Thinkr","Students who share Thinkr with families and friends, one or two per school. Apply to be an ambassador, or log in to your ambassador portal."],
     about:["About Us | Thinkr | Miami","Why Thinkr started, the students behind it, our ambassadors and how to reach us by email or Instagram."],
     study:["Study Network | Thinkr","A monthly membership for study partners and live study sessions."]
   };
@@ -1591,6 +1679,17 @@ body.srch-open{overflow:hidden}
     $("bk-cur").value=/^AP /.test(sub)?"AP":/^IB /.test(sub)?"IB":/SAT|ACT/.test(sub)?"SAT or ACT prep":g==="College"?"College course":"Not sure";
     if(location.hash==="#book"){var el=$("book");if(el)el.scrollIntoView()}
   })});
+  // Tutor application: optional ambassador part. Its fields are required only after "Yes, apply".
+  (function(){
+    var box=$("ap-amb"),info=$("ap-ambinfo"),fm=$("ap-ambform"),yes=$("ap-ambyes");
+    if(!box) return;
+    var form=$("applyform"),need=["ambassador_bio","ambassador_why","ambassador_phone","ambassador_quota_ack"];
+    function setReq(on){need.forEach(function(n){form.elements[n].required=on});form.elements.profile_photo.required=on;$("ap-wants").value=on?"yes":""}
+    box.addEventListener("change",function(){info.hidden=!box.checked||!fm.hidden;if(!box.checked){fm.hidden=true;setReq(false)}});
+    yes.addEventListener("click",function(){info.hidden=true;fm.hidden=false;setReq(true);form.elements.ambassador_bio.focus()});
+  })();
+  if($("ambform")) wire("ambform","ambdone");
+  if($("amb-go")) $("amb-go").addEventListener("click",function(){$("ambform").scrollIntoView({behavior:"smooth"})});
   wire("bookform","bookdone",function(){
     if(isDirect()){$("done-h").textContent="Thank you. We received your request.";$("done-p").textContent="We will email you to confirm your tutor and the session time, with a payment link and the Google Meet link.";return}
     openScheduler();
