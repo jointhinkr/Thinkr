@@ -115,8 +115,7 @@ begin
         where p.tutor_id = t.user_id order by p.paid_at limit 1) as first_mins
     from refs r left join public.portal_tutors t on r.person_email <> '' and lower(t.email) = lower(r.person_email)
   ), b as (
-    select u.*, case when u.first_amount is not null then round(coalesce(case when public.portal_price_cents(u.first_key) > 0
-      then public.portal_price_cents(u.first_key) * u.first_mins / 60.0 end, u.first_amount) * 0.38 * 0.10)::int end as bonus
+    select u.*, case when u.first_amount is not null then public.portal_amb_tutor_bonus(u.tid) end as bonus
     from u
   )
   select coalesce(sum(coalesce(b.bonus, 0)), 0)::int, coalesce(jsonb_agg(jsonb_build_object(
