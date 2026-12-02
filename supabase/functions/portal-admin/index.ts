@@ -89,6 +89,48 @@ Deno.serve(async (req) => {
     return json({ ok: true, user_id: login.id });
   }
 
+  // Login email for an ambassador: makes their login if they don't have one yet, then returns a
+  // one-time "set your password" link. The site's ambassador-welcome function emails it to them
+  // through Resend, so nobody has to send a temporary password by hand.
+  if (action === "ambassador_login_link") {
+    const q = service.from("portal_ambassadors").select("*");
+    const { data: a } = body.ambassador_id
+      ? await q.eq("id", body.ambassador_id).maybeSingle()
+      : await q.ilike("email", String(body.email ?? "").trim().replace(/[\\%_]/g, (c) => "\\" + c)).maybeSingle();
+    if (!a) return json({ error: "Ambassador not found." }, 404);
+    if (!a.active) return json({ error: "This ambassador is removed. Restore them first." }, 400);
+    const email = String((!a.user_id && body.email) || a.email || "").trim().toLowerCase();
+    if (!goodEmail(email)) return json({ error: "Add their email first." }, 400);
+    const first = String(a.full_name || "").trim().split(/\s+/)[0] || "";
+    const { data: tutor } = await service.from("portal_tutors").select("user_id").ilike("email", email.replace(/[\\%_]/g, (c) => "\\" + c)).maybeSingle();
+    if (tutor) {
+      await service.from("portal_ambassadors").update({ user_id: tutor.user_id, email, updated_at: new Date().toISOString() }).eq("id", a.id);
+      return json({ ok: true, tutor: true, email, first_name: first });
+    }
+    let userId = a.user_id as string | null;
+    if (!userId) {
+      const pw = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, "0")).join("");
+      const created = await service.auth.admin.createUser({ email, password: pw, email_confirm: true });
+      if (!created.error) userId = created.data.user!.id;
+      else {
+        const { data: list } = await service.auth.admin.listUsers({ page: 1, perPage: 1000 });
+        const existing = list?.users.find((u) => (u.email ?? "").toLowerCase() === email);
+        if (!existing) return json({ error: created.error.message }, 400);
+        userId = existing.id;
+      }
+      const { error } = await service.from("portal_ambassadors")
+        .update({ user_id: userId, email, must_change_password: false, updated_at: new Date().toISOString() }).eq("id", a.id);
+      if (error) return json({ error: error.message }, 400);
+    }
+    await service.auth.admin.updateUserById(userId!, { ban_duration: "none" });
+    const { data: u } = await service.auth.admin.getUserById(userId!);
+    const loginEmail = (u?.user?.email ?? email).toLowerCase();
+    const gen = await service.auth.admin.generateLink({ type: "recovery", email: loginEmail,
+      options: { redirectTo: "https://thinkr.social/portal/?for=ambassador" } });
+    if (gen.error || !gen.data?.properties?.action_link) return json({ error: gen.error?.message || "Couldn't make the link." }, 400);
+    return json({ ok: true, email: loginEmail, first_name: first, link: gen.data.properties.action_link });
+  }
+
   if (action === "reset_password") {
     if (!goodPassword(body.password)) return json({ error: "Temporary password needs at least 10 characters." }, 400);
     const { data: t } = await service.from("portal_tutors").select("user_id").eq("user_id", body.user_id).maybeSingle();

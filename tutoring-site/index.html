@@ -354,6 +354,9 @@ body.menu-open{overflow:hidden}
 @media (max-width:880px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
 nav.links a.tutorpill{border:1.5px solid var(--pen);color:var(--pen);margin-left:6px;font-weight:600}
 nav.links a.tutorpill:hover,nav.links a.tutorpill[aria-current="page"]{background:var(--tint);color:var(--pen)}
+nav.links a.ambpill{border:1.5px solid var(--ok);color:var(--ok);margin-left:6px;font-weight:600}
+nav.links a.ambpill:hover,nav.links a.ambpill[aria-current="page"]{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok)}
+.mobilemenu a.ambpill{color:var(--ok)}
 .head .ctas{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:8px}
 footer .social{display:flex;align-items:center;gap:10px;margin-top:18px}
 footer .social .lbl{font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-right:4px}
@@ -507,7 +510,7 @@ body.srch-open{overflow:hidden}
     <a href="#classes">Classes</a>
     <a href="#parents">Safety</a>
     <a href="#about">About us</a>
-    <a href="#ambassadors">Ambassadors</a>
+    <a class="ambpill" href="#ambassadors">Ambassadors</a>
     <a class="tutorpill" href="#tutors">Tutor portal</a>
     <a href="#study" data-feature="study">Study Network</a>
   </nav>
@@ -529,7 +532,7 @@ body.srch-open{overflow:hidden}
   <a href="#classes">Classes</a>
   <a href="#parents">Parents and safety</a>
   <a href="#about">About us</a>
-  <a href="#ambassadors">Ambassadors</a>
+  <a class="ambpill" href="#ambassadors">Ambassadors</a>
   <a href="#tutors">Tutor portal</a>
   <a href="#study" data-feature="study">Study Network</a>
   <a class="btn primary big" href="#book">Book now</a>

@@ -263,10 +263,12 @@ function showLogin(msg){
     e.preventDefault();
     const f = new FormData(e.target), btn = e.target.querySelector("button"), m = document.getElementById("resetMsg");
     btn.disabled = true;
-    const { error } = await sb.auth.resetPasswordForEmail(f.get("email").trim(), {redirectTo: location.origin + "/portal/" + (FOR_AMB ? "?for=ambassador" : "")});
+    const email = f.get("email").trim();
+    let { error } = await sb.functions.invoke("portal-login-help", {body: {email, for: FOR_AMB ? "ambassador" : ""}});
+    if (error) ({ error } = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + "/portal/" + (FOR_AMB ? "?for=ambassador" : "")}));
     btn.disabled = false;
     m.innerHTML = error ? `<p class="msg bad">That didn't go through. Message the Thinkr team at jointhinkr@gmail.com and we'll set up your password for you.</p>`
-      : `<p class="msg ok">If Thinkr has approved that email, a link is on its way from Supabase Auth. Check spam too. If you ask more than once, only the newest email works.</p>`;
+      : `<p class="msg ok">If Thinkr has approved that email, a link to set your password is on its way. Check spam too. If you ask more than once, only the newest email works.</p>`;
   };
   document.getElementById("loginForm").onsubmit = async e => {
     e.preventDefault();
@@ -1330,8 +1332,8 @@ async function renderAmbassadors(){
         <p style="margin:0"><strong>Bio:</strong> ${a.bio ? esc(a.bio) : `<span class="muted">None written.</span>`}</p>
         ${a.why ? `<p style="margin:0"><strong>Why them:</strong> ${esc(a.why)}</p>` : ""}
         <p class="muted" style="margin:0;font-size:.9rem">${esc(a.email || "")}${a.phone ? " · " + esc(a.phone) : ""} · ${a.ack ? "Agreed to the monthly goal" : "Didn't tick the monthly goal"}</p>
-        <p class="muted" style="margin:0;font-size:.9rem">${tutorEmails.has(String(a.email || "").toLowerCase()) ? "Already has a tutor login, so the Ambassador tab shows up there once you approve." : a.kind === "tutor" ? "Applied to tutor too. If you approve them as a tutor later with this email, it all stays on one login. If they're only an ambassador, create their login below after approving." : "Once you approve, create their login in Your ambassadors below."}</p>
-        <div class="row"><button class="btn primary small" data-ambyes>Approve as ambassador</button><button class="btn small quiet" data-ambno>Decline</button></div>
+        <p class="muted" style="margin:0;font-size:.9rem">${tutorEmails.has(String(a.email || "").toLowerCase()) ? "Already has a tutor login, so the Ambassador tab shows up there once you approve." : a.kind === "tutor" ? "Applied to tutor too. Approving emails them a link to set up their ambassador login. If you approve them as a tutor later with this email, it all stays on one login." : "Approving emails them a link to set up their ambassador login."}</p>
+        <div class="row"><button class="btn primary small" data-ambyes>Approve and email login</button><button class="btn small quiet" data-ambno>Decline</button></div>
       </div>`).join("")}</div>` : ""}
     <h3 style="margin-top:22px">Your ambassadors</h3>
     <div class="scroll" style="margin:10px 0 18px"><table class="list"><thead><tr><th>Ambassador</th><th>Login</th><th>Brought in</th><th>Earned</th><th>Names we count</th><th></th></tr></thead><tbody>
@@ -1342,7 +1344,7 @@ async function renderAmbassadors(){
       <td>${d.family_count || 0} ${d.family_count === 1 ? "family" : "families"}<br>${(d.tutors || []).length} ${(d.tutors || []).length === 1 ? "tutor" : "tutors"}<br><span class="muted" style="font-size:.85rem">${d.to_next || 10} to the next $15${(d.quota && d.quota.months && d.quota.months[0]) ? `<br>This month: ${d.quota.months[0].families} of 3 families, ${d.quota.months[0].tutors} of 3 tutors` : ""}</span></td>
       <td><strong>${dollars(d.total_cents || 0)}</strong><br><span class="muted" style="font-size:.85rem">${dollars(d.family_bonus_cents || 0)} families, ${dollars(d.tutor_bonus_cents || 0)} tutors</span></td>
       <td style="font-size:.9rem">${(d.names || []).map(esc).join("<br>")}<br><button class="btn small quiet" data-names>Edit</button></td>
-      <td><div class="row">${!a.tutor && !a.user_id ? `<button class="btn small primary" data-login>Create login</button>` : ""}${!a.tutor && a.user_id ? `<button class="btn small quiet" data-ambpw>New password</button>` : ""}<button class="btn small quiet" data-ambactive="${a.active ? 0 : 1}">${a.active ? "Remove" : "Restore"}</button></div></td>
+      <td><div class="row">${!a.tutor && a.active ? `<button class="btn small ${a.user_id ? "quiet" : "primary"}" data-login>${a.user_id ? "Send login email again" : "Send login email"}</button>` : ""}${!a.tutor && a.user_id ? `<button class="btn small quiet" data-ambpw>New password</button>` : ""}<button class="btn small quiet" data-ambactive="${a.active ? 0 : 1}">${a.active ? "Remove" : "Restore"}</button></div></td>
     </tr>
     <tr data-ambform="${a.id}" hidden><td colspan="6"></td></tr>`; }).join("") : `<tr><td colspan="6" class="muted">No approved ambassadors yet.</td></tr>`}
     </tbody></table></div>
@@ -1354,8 +1356,7 @@ async function renderAmbassadors(){
       <div class="grid2"><label>School<input name="school" maxlength="120"></label><label>Grade<input name="grade" maxlength="60"></label></div>
       <label>Two-sentence bio <small>Private for now</small><textarea name="bio" maxlength="500" style="min-height:70px"></textarea></label>
       <label>Other spellings to count <small>Optional. One per line, like a nickname families might type.</small><textarea name="names" style="min-height:56px"></textarea></label>
-      <label>Temporary password <small>Used only if you add an email</small>
-        <div class="row" style="flex-wrap:nowrap"><input name="password" id="ambPw" minlength="10"><button type="button" class="btn small quiet" id="ambGenPw">New</button></div></label>
+      <p class="muted" style="margin:0;font-size:.9rem">If you add an email, we'll email them a link to set their own password.</p>
       <div id="addAmbMsg"></div>
       <button class="btn primary" type="submit">Add ambassador</button>
     </form>
@@ -1363,12 +1364,29 @@ async function renderAmbassadors(){
   renderTypedNames(document.getElementById("typedNames"));
   const msg = html => document.getElementById("ambMsg").innerHTML = html;
   const bad = m => msg(`<p class="msg bad">${esc(m)}</p>`);
-  const sendThis = (name, email, pw) => `<div class="msg ok">Login ready. Send ${esc(name)} this:<div class="code" style="margin-top:8px">Portal: ${esc(portalLink)}<br>Email: ${esc(email)}<br>Temporary password: ${esc(pw)}</div></div>`;
+  // Emails the ambassador a "set your password" link through Resend (Netlify function ambassador-welcome).
+  const sendLoginEmail = async body => {
+    const { data: { session } } = await sb.auth.getSession();
+    const res = await fetch("/.netlify/functions/ambassador-welcome", {method:"POST",
+      headers:{"Content-Type":"application/json", Authorization:"Bearer " + (session ? session.access_token : "")}, body: JSON.stringify(body)});
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.error || "The login email didn't send.");
+    return out;
+  };
+  const sentMsg = (name, r) => r.tutor ? `<p class="msg ok">${esc(name)} already has a tutor login with that email, so their Ambassador tab is on it now. No email was needed.</p>`
+    : `<p class="msg ok">Login email sent to ${esc(r.to)}. It has a button to set their password, good for one hour. If it runs out, they can use "Email me the link" at ${esc(portalLink)}.</p>`;
   box.querySelectorAll("[data-ambapp]").forEach(card => {
     const decide = async yes => {
       if (!yes && !confirm("Decline this ambassador application? Their tutor application isn't affected.")) return;
+      const btns = card.querySelectorAll("button"); btns.forEach(b => b.disabled = true);
       const { error } = await sb.rpc(card.dataset.kind === "signup" ? "portal_decide_ambassador_signup" : "portal_decide_ambassador_application", {p_app: card.dataset.ambapp, p_approve: yes});
-      if (error) return bad(error.message); renderAdmin();
+      if (error) { btns.forEach(b => b.disabled = false); return bad(error.message); }
+      if (!yes) return renderAdmin();
+      const w = waiting.find(x => x.id === card.dataset.ambapp) || {};
+      let note;
+      try { note = sentMsg(w.name || w.email, await sendLoginEmail({email: w.email})); }
+      catch (err) { note = `<p class="msg bad">Approved, but the login email didn't send: ${esc(err.message)} Use Send login email in Your ambassadors to try again.</p>`; }
+      renderAdmin(); await S.ambReady; const m = document.getElementById("ambMsg"); if (m) { m.innerHTML = note; m.scrollIntoView({block:"center"}); }
     };
     card.querySelector("[data-ambyes]").onclick = () => decide(true);
     card.querySelector("[data-ambno]").onclick = () => decide(false);
@@ -1387,17 +1405,15 @@ async function renderAmbassadors(){
     };
     const lg = tr.querySelector("[data-login]");
     if (lg) lg.onclick = () => {
-      open(`<form class="stack" style="max-width:520px"><div class="grid2"><label>Email<input type="email" name="email" required value="${esc(a.email || "")}"></label>
-        <label>Temporary password<input name="password" minlength="10" required value="${esc(genPassword())}"></label></div>
-        <div class="row"><button class="btn small primary">Create login</button><button type="button" class="btn small quiet" data-cancel>Cancel</button></div></form>`);
+      open(`<form class="stack" style="max-width:520px"><p class="muted" style="margin:0">We'll email ${esc(a.full_name.split(" ")[0])} a link to set their own password. It comes from hello@thinkr.social and works for one hour.</p>
+        <label>Email<input type="email" name="email" required value="${esc(a.email || "")}" ${a.user_id ? "readonly" : ""}></label>
+        <div class="row"><button class="btn small primary">Send login email</button><button type="button" class="btn small quiet" data-cancel>Cancel</button></div></form>`);
       cell.querySelector("[data-cancel]").onclick = () => form.hidden = true;
       cell.querySelector("form").onsubmit = async e => { e.preventDefault();
-        const email = e.target.email.value.trim(), password = e.target.password.value;
-        try { const r = await callAdmin({action:"create_ambassador_login", ambassador_id:id, email, password});
-          form.hidden = true;
-          msg(r && r.tutor ? `<p class="msg ok">${esc(a.full_name)} already has a tutor login with that email, so their Ambassador tab is on it now.</p>` : sendThis(a.full_name.split(" ")[0], email, password));
-          setTimeout(renderAdmin, 15000);
-        } catch (err) { bad(err.message); } };
+        const b = e.target.querySelector("button"); b.disabled = true;
+        try { const r = await sendLoginEmail({ambassador_id:id, email: e.target.email.value.trim()});
+          form.hidden = true; msg(sentMsg(a.full_name, r)); setTimeout(renderAdmin, 15000);
+        } catch (err) { b.disabled = false; bad(err.message); } };
     };
     const pw = tr.querySelector("[data-ambpw]");
     if (pw) pw.onclick = async () => {
@@ -1412,24 +1428,22 @@ async function renderAmbassadors(){
       try { await callAdmin({action:"set_ambassador_active", ambassador_id:id, active}); renderAdmin(); } catch (err) { bad(err.message); }
     };
   });
-  const f = document.getElementById("addAmb"), ambPw = document.getElementById("ambPw");
-  ambPw.value = genPassword(); document.getElementById("ambGenPw").onclick = () => ambPw.value = genPassword();
+  const f = document.getElementById("addAmb");
   f.onsubmit = async e => {
     e.preventDefault();
     const m = document.getElementById("addAmbMsg"), btn = f.querySelector("[type=submit]");
     const v = Object.fromEntries(new FormData(f).entries());
     const email = (v.email || "").trim().toLowerCase();
     if (email && tutorEmails.has(email)) { m.innerHTML = `<p class="msg bad">That email belongs to a tutor. Use Make ambassador in the tutor list instead.</p>`; return; }
-    if (email && (v.password || "").length < 10) { m.innerHTML = `<p class="msg bad">The temporary password needs at least 10 characters.</p>`; return; }
     btn.disabled = true; m.innerHTML = `<p class="msg info">Saving…</p>`;
     const { data: id, error } = await sb.rpc("portal_admin_save_ambassador", {p: {full_name: v.full_name, email, school: v.school, grade: v.grade, bio: v.bio,
       names: (v.names || "").split(/\n|,/).map(x => x.trim()).filter(Boolean)}});
     if (error) { m.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; btn.disabled = false; return; }
     if (!email) { btn.disabled = false; return renderAdmin(); }
-    try { await callAdmin({action:"create_ambassador_login", ambassador_id:id, email, password:v.password});
-      m.innerHTML = sendThis(v.full_name.trim().split(" ")[0], email, v.password); f.reset(); ambPw.value = genPassword();
+    try { const r = await sendLoginEmail({ambassador_id:id, email});
+      m.innerHTML = sentMsg(v.full_name.trim(), r); f.reset();
       setTimeout(renderAdmin, 15000);
-    } catch (err) { m.innerHTML = `<p class="msg bad">They were added, but the login didn't work: ${esc(err.message)}. Use Create login in the list to try again.</p>`; }
+    } catch (err) { m.innerHTML = `<p class="msg bad">They were added, but the login email didn't send: ${esc(err.message)} Use Send login email in the list to try again.</p>`; }
     btn.disabled = false;
   };
 }
@@ -1573,7 +1587,7 @@ async function callAdmin(body){
 async function renderAdmin(){
   if (!S.admin) return renderHome();
   app.innerHTML = `<p class="eyebrow">Admin</p><h1>Tutors and sessions</h1><p class="lead">Confirm the students tutors pick, add approved tutors and review their profiles. Nobody appears on the site until you approve them, and every later edit waits for you too.</p><div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div>`;
-  renderAmbassadors();
+  S.ambReady = renderAmbassadors();
   const [{data: tutors}, {data: prog}, {data: ambRows}] = await Promise.all([
     sb.from("portal_tutors").select("*").order("created_at"),
     sb.from("portal_progress").select("user_id, slug"),

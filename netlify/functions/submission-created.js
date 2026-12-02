@@ -321,6 +321,40 @@ async function emailFamily(data, token) {
   await send(key, to, "We got your tutoring request", familyText(first, student, course, direct, token), familyHtml(first, student, course, direct, token), "Family");
 }
 
+// Ambassador applicants get a short note that we have their application and what happens next.
+function ambassadorText(first) {
+  return [
+    first ? `Hi ${first},` : "Hi,",
+    "",
+    "Thank you for applying to be a Thinkr ambassador. We received your application and we read every one.",
+    "",
+    "If you are approved, you will get an email from us with a link to set up your ambassador login. Our founder will also add you to the ambassador group chat.",
+    "",
+    "If you have a question in the meantime, just reply to this email or write to jointhinkr@gmail.com. You can also find us on Instagram at @jointhinkr.",
+    "",
+    "Thank you,",
+    "The Thinkr team",
+    "https://thinkr.social",
+  ].join("\n");
+}
+
+function ambassadorHtml(first) {
+  return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a">` +
+    ambassadorText(first).split("\n\n").map((p) => `<p>${p.replace(/\n/g, "<br>")}</p>`).join("\n")
+      .replace("write to jointhinkr@gmail.com", 'write to <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>')
+      .replace("<br>https://thinkr.social</p>", '<br><a href="https://thinkr.social">thinkr.social</a></p>') +
+    `</div>`;
+}
+
+async function emailAmbassadorApplicant(data) {
+  const to = String(data.email || "").trim();
+  if (!EMAIL_RE.test(to)) return;
+  const key = process.env.RESEND_API_KEY;
+  if (!key) { console.log("Ambassador email skipped: RESEND_API_KEY is not set."); return; }
+  const first = firstName(data.name);
+  await send(key, to, "Thank you for applying to be a Thinkr ambassador", ambassadorText(first), ambassadorHtml(first), "Ambassador applicant");
+}
+
 exports.handler = async (event) => {
   try {
     const payload = JSON.parse(event.body || "{}").payload || {};
@@ -331,7 +365,9 @@ exports.handler = async (event) => {
       return { statusCode: 200 };
     }
     if (payload.form_name === "ambassador-application") {
-      await saveAmbassadorApplication(payload.data || {});
+      const data = payload.data || {};
+      await saveAmbassadorApplication(data);
+      await emailAmbassadorApplicant(data);
       return { statusCode: 200 };
     }
     if (payload.form_name !== "tutor-application") return { statusCode: 200 };
