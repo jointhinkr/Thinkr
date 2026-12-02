@@ -2,9 +2,9 @@
 (function(){
   if(window.__thinkrHelper) return; window.__thinkrHelper=true;
   var onSite=!!document.querySelector(".view");      // the main one-page site
-  function href(h){ return (onSite?"":"/")+h; }
+  function href(h){ return h.charAt(0)==="/"?h:(onSite?"":"/")+h; }
 
-  var A={book:["Book now","#book"],apply:["Apply to tutor","#apply"],contact:["Get in touch","#contact"],pricing:["See pricing","#pricing"],classes:["How classes work","#classes"],safety:["How we keep sessions safe","#parents"]};
+  var A={book:["Book now","#book"],apply:["Apply to tutor","#apply"],contact:["Get in touch","#contact"],pricing:["See pricing","#pricing"],classes:["How classes work","#classes"],safety:["How we keep sessions safe","#parents"],amb:["Become an ambassador","#ambassadors"],amblogin:["Ambassador login","/portal/?for=ambassador"]};
   var QA=[
     {q:"How much does tutoring cost?",a:"One-on-one sessions are $50 an hour with a high school tutor, $65 with a college tutor and $75 with a graduate tutor. Small groups and classes are $30 per student per hour. You pay per session, with no packages to buy up front, and the first 10-minute call is free.",go:["pricing","book"]},
     {q:"What grades do you tutor?",a:"We tutor students in 5th through 12th grade, along with college students.",go:["book"]},
@@ -16,8 +16,8 @@
     {q:"What languages do you offer?",a:"Sessions are available in English, Spanish and other languages, depending on the tutors who join. Tell us your family's language when you book.",go:["book"]},
     {q:"What are classes?",a:"Classes are live online lessons on one unit of a course, taught by a student lecturer to 5 to 30 students, at $30 per student per hour. They help when a game, a tournament or a trip means missing part of a unit at school.",go:["classes"]},
     {q:"How do I become a tutor?",a:"We welcome high school, college and graduate students. Apply with proof of your grade, complete a short video interview and choose the hours that work for you.",go:["apply"]},
-    {q:"How do Thinkr ambassadors work?",a:"Ambassadors are students who tell friends, classmates and families about Thinkr. When someone books a session or applies to tutor, they can write their ambassador's name on the form so the ambassador gets credit. To become one, email jointhinkr@gmail.com or DM @jointhinkr on Instagram. Once you are approved, our founder adds you to the ambassador group chat.",go:["contact"]},
-    {q:"How do ambassadors get paid?",a:"Ambassadors get $15 for every 10 families who name them and book a session. When a tutor they brought in finishes their first paid session, they get 10% of Thinkr's share of that session, which is $1.90 on a $50 session. Ambassadors who also tutor can track both bonuses in the Earnings tab of the tutor portal.",go:["contact"]},
+    {q:"How do Thinkr ambassadors work?",a:"Ambassadors are students who tell friends, classmates and families about Thinkr. When someone books a session or applies to tutor, they can write their ambassador's name on the form so the ambassador gets credit. To become one, apply on our Ambassadors page. We pick 1 or 2 students per school. Once you are approved, our founder adds you to the ambassador group chat.",go:["amb"]},
+    {q:"How do ambassadors get paid?",a:"Ambassadors get $15 for every 10 families who name them and book a session. When a tutor they brought in finishes their first paid session, they get 10% of Thinkr's share of that session, which is $1.90 on a $50 session. Every ambassador can log in to the ambassador portal to see who they brought in, their monthly goal and what they have earned.",go:["amblogin","contact"]},
     {q:"How do tutors get paid?",a:"Tutors keep 62% of each session and Thinkr keeps 38%, so a $50 high school session pays the tutor $31. Thinkr's share pays for the website, software, keeping everything running and the time it takes to find families and match tutors. Tips are separate: 100% goes to the tutor after card fees. Pay goes out by Zelle, Venmo or PayPal once the family pays.",go:["apply"]}
   ];
 
