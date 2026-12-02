@@ -492,6 +492,7 @@ function renderProfile(){
   const status = t.draft_status === "submitted" ? `<p class="msg info">Your changes are with the Thinkr team for review. You can keep editing, and they'll stay in review.</p>`
     : t.draft_status === "changes_requested" ? `<p class="msg bad"><strong>The Thinkr team asked for changes:</strong> ${esc(t.review_note || "See our message.")}</p>`
     : t.published ? `<p class="msg ok">Your card is live in Get to know your tutors. Any change you make goes to the Thinkr team before it shows.</p>`
+    : t.draft && t.draft.from_application ? `<p class="msg info">We filled this in from your tutor application and fixed small typos. Check it, change anything you like, then send it to the Thinkr team. Once it's approved, the card on the right goes up in Get to know your tutors on thinkr.social.</p>`
     : `<p class="msg info">Fill this in and send it to the Thinkr team. Once it's approved, the card on the right goes up in Get to know your tutors on thinkr.social.</p>`;
   app.innerHTML = `
     <p class="eyebrow">My profile</p><h1>Your tutor card</h1>
@@ -1031,6 +1032,111 @@ async function renderAmbassadors(){
     if (error) { b.insertAdjacentHTML("afterend", ` <span class="msg bad">${esc(error.message)}</span>`); return; } renderAmbassadors(); });
 }
 
+/* ---------------- admin: profile from the tutor application ---------------- */
+// Light clean-up only: spacing, punctuation, capitals and common typos. The tutor's own words stay.
+const TYPO = {teh:"the",adn:"and",alot:"a lot",recieve:"receive",recieved:"received",beleive:"believe",definately:"definitely",definatly:"definitely",
+  seperate:"separate",untill:"until",wich:"which",becuase:"because",becasue:"because",beacuse:"because",freind:"friend",freinds:"friends",
+  tommorow:"tomorrow",occured:"occurred",begining:"beginning",enviroment:"environment",goverment:"government",excercise:"exercise",
+  succesful:"successful",sucessful:"successful",experiance:"experience",helpfull:"helpful",wierd:"weird",thier:"their",truely:"truly",
+  knowlege:"knowledge",acheive:"achieve",acheived:"achieved",realy:"really",finaly:"finally",basicly:"basically",passionite:"passionate",
+  im:"I'm",ive:"I've",dont:"don't",doesnt:"doesn't",didnt:"didn't",cant:"can't",isnt:"isn't",wasnt:"wasn't",arent:"aren't",
+  couldnt:"couldn't",shouldnt:"shouldn't",wouldnt:"wouldn't",havent:"haven't",hasnt:"hasn't",thats:"that's",theyre:"they're",
+  youre:"you're",whats:"what's",theres:"there's",ill:null, id:null};
+const UPPER = {i:"I",ap:"AP",ib:"IB",sat:"SAT",act:"ACT",psat:"PSAT",hl:"HL",sl:"SL",gpa:"GPA",stem:"STEM",esl:"ESL",ela:"ELA",usa:"USA",us:null};
+function tidyText(s, sentence = true){
+  let t = String(s || "").replace(/\r/g, "").replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  if (!t) return "";
+  t = t.replace(/\s+([,.;:!?])/g, "$1")                 // no space before punctuation
+       .replace(/([,;:!?])(?=[A-Za-z])/g, "$1 ")        // one space after it
+       .replace(/([a-z]{2})\.([A-Z][a-z])/g, "$1. $2")  // "class.It" -> "class. It"
+       .replace(/([!?.]){2,}/g, (m, c) => c === "." && m.length === 3 ? m : c) // "!!" -> "!", keep "..."
+       .replace(/,{2,}/g, ",");
+  t = t.replace(/\b[A-Za-z]+(?:'[A-Za-z]+)?\b/g, w => {
+    const lw = w.toLowerCase();
+    if (lw in UPPER && UPPER[lw] && w === lw) return UPPER[lw];
+    if (lw === "i'm" || lw === "i've" || lw === "i'll" || lw === "i'd") return "I" + w.slice(1);
+    if (TYPO[lw]) { const r = TYPO[lw]; return w[0] === w[0].toUpperCase() && w[0] !== w[0].toLowerCase() ? r[0].toUpperCase() + r.slice(1) : r; }
+    return w;
+  });
+  t = t.replace(/^(\W*)([a-z])/, (m, a, b) => a + b.toUpperCase());
+  if (sentence) {
+    t = t.replace(/((?:\b[A-Za-z]{2,}|\d)[.!?]["')]?\s+|[!?]["')]?\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase())
+         .replace(/(\n\s*)([a-z])/g, (m, a, b) => a + b.toUpperCase());
+    if (/[A-Za-z0-9)]$/.test(t)) t += ".";
+  }
+  return t;
+}
+function appClasses(text){
+  return String(text || "").split(/\n|;/).map(l => l.replace(/^[\s\-•*\d.)]+(?=[A-Za-z])/, "").trim()).filter(Boolean).slice(0, 10).map(l => {
+    const i = l.lastIndexOf(",");
+    let course = i > 0 ? l.slice(0, i) : l, grade = i > 0 ? l.slice(i + 1).trim() : "";
+    if (i < 0) { const m = l.match(/^(.*?)\s*[-:(]\s*([^-:()]{1,20})\)?$/); if (m) { course = m[1]; grade = m[2]; } }
+    if (grade.length > 10) { const g = grade.match(/\b(\d{3,4}|\d{2,3}%|[1-7](?:\/[57])?|[A-F][+-]?)(?=\W|$)/); grade = g ? g[1] : ""; }
+    return {course: tidyText(course, false).slice(0, 60), grade: grade.trim().slice(0, 10)};
+  }).filter(c => c.course);
+}
+const appLevel = l => /grad/i.test(l || "") ? "Graduate" : /college|universit/i.test(l || "") ? "College" : /high/i.test(l || "") ? "High school" : "";
+function appNameParts(a){
+  const pn = String(a.profile_name || "").trim().replace(/\s+/g, " "), full = String(a.name || "").trim().replace(/\s+/g, " ");
+  const src = pn || full, parts = src.split(" ");
+  let first = parts[0] || "", initial = parts.length > 1 ? parts[parts.length - 1].replace(/[^A-Za-z]/g, "").slice(0, 1) : "";
+  if (!initial) { const fp = full.split(" "); initial = fp.length > 1 ? fp[fp.length - 1].slice(0, 1) : ""; }
+  const cap = w => w ? w[0].toUpperCase() + w.slice(1) : "";
+  return {first: cap(first).slice(0, 30), initial: initial.toUpperCase()};
+}
+async function findApplication(email){
+  const e = String(email || "").trim().toLowerCase(); if (!e) return null;
+  const { data } = await sb.from("tutor_applications").select("*").ilike("email", e.replace(/[%_\\]/g, "\\$&")).order("created_at", {ascending:false}).limit(1);
+  return (data && data[0]) || null;
+}
+// Shrinks big phone photos to 1600px on the long side and saves a sharp JPEG (most end up well under 1 MB).
+async function copyApplicationPhoto(a, uid){
+  if (!a.photo_path) return {path:"", note:""};
+  try {
+    const { data: blob, error } = await sb.storage.from("tutor-applications").download(a.photo_path);
+    if (error || !blob) return {path:"", note:"Their photo didn't copy over, so they can add one in their profile."};
+    let bmp;
+    try { bmp = await createImageBitmap(blob); }
+    catch (_) { return {path:"", note:"Their photo is in a format this browser can't open (often an iPhone HEIC photo), so they can add one in their profile."}; }
+    const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+    const ctx = c.getContext("2d"); ctx.imageSmoothingQuality = "high"; ctx.drawImage(bmp, 0, 0, c.width, c.height);
+    let out = null;
+    for (const q of [0.92, 0.85, 0.75]) { out = await new Promise(r => c.toBlob(r, "image/jpeg", q)); if (out && out.size <= 1.9 * 1024 * 1024) break; }
+    if (!out) return {path:"", note:"Their photo didn't copy over, so they can add one in their profile."};
+    const path = `${uid}/photo-${Date.now()}.jpg`;
+    const up = await sb.storage.from("tutor-photos").upload(path, out, {contentType:"image/jpeg"});
+    if (up.error) return {path:"", note:"Their photo didn't copy over, so they can add one in their profile."};
+    return {path, note:""};
+  } catch (_) { return {path:"", note:"Their photo didn't copy over, so they can add one in their profile."}; }
+}
+function draftFromApplication(a, form){
+  const level = form.level || appLevel(a.level), college = level === "College" || level === "Graduate";
+  const formats = ["One-on-one"]; if (/^yes|maybe/i.test(a.teach_classes || "")) formats.push("Small groups"); if (/^yes/i.test(a.teach_classes || "")) formats.push("Classes");
+  return {first_name: form.first_name, last_initial: form.last_initial, level,
+    year: tidyText(a.grade_year, false).slice(0, 40),
+    one_line: tidyText(a.profile_headline, false).replace(/\.$/, "").slice(0, 90),
+    bio: tidyText(a.profile_bio).slice(0, 600),
+    experience: tidyText(a.profile_experience).slice(0, 400),
+    classes: appClasses(a.courses),
+    languages: String(a.languages || "").split(/,|\/|\band\b/i).map(s => tidyText(s.trim(), false)).filter(Boolean).slice(0, 8),
+    formats, availability: String(a.availability || "").trim().slice(0, 400), phone: "", from_application: true,
+    college: college ? tidyText(a.school, false).slice(0, 80) : "", major: "", last_minute: false};
+}
+// Runs right after "Create tutor login". Only fills a profile that is still empty, so it never overwrites a tutor's own work.
+async function prefillProfile(uid, email, form){
+  const a = await findApplication(email);
+  if (!a) return "No application with this email was found, so they'll fill in their profile themselves.";
+  const { data: t } = await sb.from("portal_tutors").select("draft, one_line, published").eq("user_id", uid).single();
+  if (t && (t.published || t.one_line || (t.draft && Object.keys(t.draft).length))) return "They already have a profile, so it was left as it is.";
+  const draft = draftFromApplication(a, form);
+  const photo = await copyApplicationPhoto(a, uid); draft.photo_path = photo.path;
+  const { error } = await sb.from("portal_tutors").update({draft, updated_at: new Date().toISOString()}).eq("user_id", uid);
+  if (error) return "Their profile couldn't be filled in from the application, so they'll fill it in themselves.";
+  await sb.from("tutor_applications").update({used_at: new Date().toISOString()}).eq("id", a.id);
+  return "Their profile is filled in from their application, with small spelling and punctuation fixes. They can change anything, then send it to you for review." + (photo.note ? " " + photo.note : "");
+}
+
 /* ---------------- admin ---------------- */
 async function callAdmin(body){
   const { data, error } = await sb.functions.invoke("portal-admin", {body});
@@ -1081,6 +1187,7 @@ async function renderAdmin(){
       <h2>Add an approved tutor</h2>
       <p class="muted" style="margin:0">Only add someone after they've passed every vetting step: grades, references, the 5 to 10 minute Google Meet interview with ID, the registry check and the signed agreement.</p>
       <label>Email <small>Their login</small><input type="email" name="email" required></label>
+      <div id="appNote"></div>
       <div class="grid2"><label>First name<input name="first_name" required maxlength="30"></label><label>Last initial<input name="last_initial" required maxlength="1"></label></div>
       <label>Full name <small>Private</small><input name="full_name" maxlength="80"></label>
       <div class="grid2"><label>Level<select name="level"><option>High school</option><option>College</option><option>Graduate</option></select></label><label>School <small>Private</small><input name="school" maxlength="80"></label></div>
@@ -1096,7 +1203,7 @@ async function renderAdmin(){
       <ol style="margin:0;padding-left:1.2em">
         <li>Create their login here.</li>
         <li>Send them the portal link, their email and the temporary password. For a tutor under 18, copy a parent.</li>
-        <li>They sign in, choose their own password, fill in their profile and send it to you.</li>
+        <li>They sign in and choose their own password. If they applied on the site with the same email, their profile is already filled in from the application (photo included). They check it, change anything they like and send it to you.</li>
         <li>You approve it here, and their card goes up in "Get to know your tutors" on the site. Untick Show anytime to hide it.</li>
       </ol>
       <p class="muted" style="margin:0;font-size:.92rem">Forgot password? Use New password and send them the new temporary one.</p>
@@ -1138,16 +1245,33 @@ async function renderAdmin(){
   const pw = document.getElementById("tmpPw"); pw.value = genPassword();
   document.getElementById("genPw").onclick = () => pw.value = genPassword();
   document.getElementById("minor").onchange = e => document.getElementById("parentFields").hidden = !e.target.checked;
+  const addForm = document.getElementById("addForm");
+  addForm.email.onchange = async () => {
+    const note = document.getElementById("appNote"), a = await findApplication(addForm.email.value);
+    if (!a) { note.innerHTML = addForm.email.value.trim() ? `<p class="muted" style="margin:0;font-size:.9rem">No application found for this email. Their profile will start empty.</p>` : ""; return; }
+    const n = appNameParts(a), lv = appLevel(a.level);
+    if (!addForm.first_name.value) addForm.first_name.value = n.first;
+    if (!addForm.last_initial.value) addForm.last_initial.value = n.initial;
+    if (!addForm.full_name.value) addForm.full_name.value = a.name || "";
+    if (!addForm.school.value) addForm.school.value = a.school || "";
+    if (lv) addForm.level.value = lv;
+    if (a.under_18 === true && !addForm.is_minor.checked) { addForm.is_minor.checked = true; document.getElementById("parentFields").hidden = false; }
+    note.innerHTML = `<p class="msg ok" style="margin:0">Found their application from ${esc(new Date(a.created_at).toLocaleDateString())}. Their profile will be filled in from it when you create the login.</p>`;
+  };
   document.getElementById("addForm").onsubmit = async e => {
     e.preventDefault();
     const f = new FormData(e.target), m = document.getElementById("addMsg"), btn = e.target.querySelector("[type=submit]");
     const body = Object.fromEntries(f.entries()); body.action = "create_tutor"; body.is_minor = !!f.get("is_minor");
     btn.disabled = true; m.innerHTML = `<p class="msg info">Creating…</p>`;
     try {
-      await callAdmin(body);
+      const res = await callAdmin(body);
+      m.innerHTML = `<p class="msg info">Login created. Filling in their profile…</p>`;
+      let filled = "";
+      try { filled = res && res.user_id ? await prefillProfile(res.user_id, body.email, {first_name: body.first_name.trim(), last_initial: body.last_initial.trim().slice(0, 1).toUpperCase(), level: body.level}) : ""; }
+      catch (_) { filled = "Their profile couldn't be filled in from the application, so they'll fill it in themselves."; }
       const link = location.origin + location.pathname;
-      m.innerHTML = `<div class="msg ok">Done. Send ${esc(body.first_name)} this:<div class="code" style="margin-top:8px">Portal: ${esc(link)}<br>Email: ${esc(body.email)}<br>Temporary password: ${esc(body.password)}</div></div>`;
-      e.target.reset(); pw.value = genPassword();
+      m.innerHTML = `<div class="msg ok">Done. Send ${esc(body.first_name)} this:<div class="code" style="margin-top:8px">Portal: ${esc(link)}<br>Email: ${esc(body.email)}<br>Temporary password: ${esc(body.password)}</div>${filled ? `<p style="margin:10px 0 0">${esc(filled)}</p>` : ""}</div>`;
+      e.target.reset(); pw.value = genPassword(); document.getElementById("appNote").innerHTML = "";
       setTimeout(renderAdmin, 15000);
     } catch (err) { m.innerHTML = `<p class="msg bad">${esc(err.message)}</p>`; }
     btn.disabled = false;

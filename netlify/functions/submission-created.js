@@ -171,6 +171,61 @@ async function saveReferral(kind, data) {
   }
 }
 
+// Keeps the profile parts of a tutor application in Supabase, so Admin can fill the
+// tutor's profile draft when it creates their login. The photo is copied now, while
+// Netlify's link to it still works. Guardian details, references, the grades file and
+// the short answer are not sent.
+const APP_FIELDS = ["email", "name", "level", "school", "grade_year", "age_group", "courses", "languages", "classes",
+  "availability", "profile_name", "profile_headline", "profile_bio", "profile_experience"];
+const PHOTO_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif" };
+
+async function copyPhoto(file) {
+  try {
+    const url = typeof file === "string" ? file : file && file.url;
+    if (!url || !/^https:\/\//.test(url)) return null;
+    const res = await fetch(url);
+    if (!res.ok) { console.log("Application photo not fetched:", res.status); return null; }
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (!buf.length || buf.length > 10 * 1024 * 1024) return null;
+    let type = String((file && file.type) || res.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    if (!PHOTO_TYPES[type]) {
+      const name = String((file && (file.filename || file.name)) || url).toLowerCase();
+      const ext = (name.match(/\.(jpe?g|png|webp|heic|heif)(?:$|\?)/) || [])[1];
+      type = ext ? ({ jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", heic: "image/heic", heif: "image/heif" })[ext] : "";
+    }
+    if (!PHOTO_TYPES[type]) return null;
+    const path = `applications/${require("crypto").randomUUID()}.${PHOTO_TYPES[type]}`;
+    const up = await fetch(`${SUPABASE_URL}/storage/v1/object/tutor-applications/${path}`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": type },
+      body: buf,
+    });
+    if (!up.ok) { console.log("Application photo not saved:", up.status, (await up.text()).slice(0, 200)); return null; }
+    return path;
+  } catch (err) {
+    console.log("Application photo not saved:", err && err.message);
+    return null;
+  }
+}
+
+async function saveApplication(data) {
+  try {
+    const p = {};
+    for (const k of APP_FIELDS) if (data[k] != null && typeof data[k] !== "object") p[k] = String(data[k]);
+    if (!p.email) return;
+    const photo = await copyPhoto(data.profile_photo);
+    if (photo) p.photo_path = photo;
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_tutor_application`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ p }),
+    });
+    if (!res.ok) console.log("Application not saved for the profile:", res.status);
+  } catch (err) {
+    console.log("Application not saved for the profile:", err && err.message);
+  }
+}
+
 async function addToBoard(data) {
   const p = {};
   for (const k of BOARD_FIELDS) if (data[k] != null && String(data[k]).trim() !== "") p[k] = String(data[k]).trim();
@@ -253,6 +308,7 @@ exports.handler = async (event) => {
 
     const data = payload.data || {};
     await saveReferral("tutor", data);
+    await saveApplication(data);
     const to = String(data.email || "").trim();
     if (!EMAIL_RE.test(to)) return { statusCode: 200 };
 
