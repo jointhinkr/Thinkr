@@ -1,6 +1,7 @@
 // Stripe tells the site when a family pays. The family page's pay buttons carry the
 // request's private token as Stripe's client_reference_id, so the payment lands on the
 // right session and the family's Google Meet link appears on their page.
+// Tips from the "Tip your tutor" link are recorded separately, under the right tutor.
 //
 // Setup (once): in Stripe, add a webhook endpoint for
 //   https://thinkr.social/.netlify/functions/stripe-webhook
@@ -39,13 +40,23 @@ exports.handler = async (event) => {
   const types = ["checkout.session.completed", "checkout.session.async_payment_succeeded"];
   if (!types.includes(evt.type)) return { statusCode: 200, body: "Ignored" };
   const s = (evt.data && evt.data.object) || {};
-  const token = String(s.client_reference_id || "");
-  if (s.payment_status !== "paid" || !/^[0-9a-f]{48}$/.test(token)) return { statusCode: 200, body: "Not a session payment" };
+  const ref = String(s.client_reference_id || "");
+  if (s.payment_status !== "paid") return { statusCode: 200, body: "Not paid" };
 
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/portal_record_stripe_payment`, {
+  // Tips come from the "Tip your tutor" payment link. The family page adds tip_<token>,
+  // and every tip asks for the tutor's name in a custom field.
+  const nameField = (s.custom_fields || []).find((f) => /tutor/i.test(`${f.key || ""} ${(f.label && f.label.custom) || ""}`));
+  const isTip = ref.startsWith("tip_") || !!nameField;
+  const token = isTip ? ref.replace(/^tip_/, "") : ref;
+  if (!isTip && !/^[0-9a-f]{48}$/.test(token)) return { statusCode: 200, body: "Not a session payment" };
+
+  const rpc = isTip ? "portal_record_stripe_tip" : "portal_record_stripe_payment";
+  const args = { p_token: /^[0-9a-f]{48}$/.test(token) ? token : null, p_ref: String(s.id || evt.id), p_amount: Number(s.amount_total) || 0 };
+  if (isTip) args.p_name = nameField && nameField.text ? String(nameField.text.value || "").slice(0, 120) : null;
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${rpc}`, {
     method: "POST",
     headers: { apikey: service, Authorization: `Bearer ${service}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ p_token: token, p_ref: String(s.id || evt.id), p_amount: Number(s.amount_total) || 0 }),
+    body: JSON.stringify(args),
   });
   if (!res.ok) {
     console.log("Stripe webhook: payment not recorded. Status:", res.status);

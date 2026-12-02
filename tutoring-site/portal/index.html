@@ -799,10 +799,12 @@ function renderTemplates(){
 const GRADES = ["5th to 8th grade","9th grade","10th grade","11th grade","12th grade","College"];
 async function renderRequestsAdmin(tutors){
   const box = document.getElementById("reqAdm"); if (!box) return;
-  const [{data: reqs, error}, {data: contacts}, {data: payments}] = await Promise.all([
+  const [{data: reqs, error}, {data: contacts}, {data: payments}, {data: tipRows}, {data: settings}] = await Promise.all([
     sb.from("session_requests").select("*").order("created_at"),
     sb.from("session_request_contacts").select("*"),
-    sb.from("session_payments").select("*").order("paid_at")
+    sb.from("session_payments").select("*").order("paid_at"),
+    sb.from("session_tips").select("*").order("paid_at"),
+    sb.from("site_settings").select("*")
   ]);
   if (error) { box.innerHTML = `<p class="msg bad">Session requests didn't load: ${esc(error.message)}</p>`; return; }
   const cOf = id => (contacts || []).find(c => c.request_id === id) || {};
@@ -867,7 +869,7 @@ async function renderRequestsAdmin(tutors){
         : `<tr><td colspan="7" class="muted">None yet.</td></tr>`}</tbody></table></div>
     <p class="muted" style="font-size:.9rem;margin:-12px 0 24px">Payments from the family page show up here by themselves once Stripe is connected to the site. Use Mark paid for anything paid another way, like Zelle or cash. Each payment unlocks the Meet link on the family's page.</p>
     ${closed.length ? `<p class="muted" style="font-size:.9rem">${closed.length} closed request${closed.length === 1 ? "" : "s"} hidden.</p>` : ""}
-    ${payoutsHTML(pays, reqs || [], tName)}
+    ${payoutsHTML(pays, reqs || [], tName, tipRows || [], tutors || [], ((settings || []).find(x => x.key === "tip_link") || {}).value || "")}
 
     <details class="card soft" style="margin:6px 0 40px"><summary style="cursor:pointer;font-weight:600">Add a request yourself</summary>
       <p class="muted" style="margin:10px 0 0;font-size:.92rem">For families who reach you by Instagram or email. It goes on the board like a site booking.</p>
@@ -955,7 +957,25 @@ async function emailFamily(id){
 }
 const payWeekOf = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
 const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-function payoutsHTML(pays, reqs, tName){
+const TIP_LINK_RE = /^https:\/\/(buy|donate)\.stripe\.com\/[A-Za-z0-9_\/-]+$/;
+function tipsHTML(tips, tName, tutors, tipLink){
+  const pick = `<select data-assign aria-label="Which tutor"><option value="">Pick the tutor</option>${tutors.filter(t => t.active).map(t => `<option value="${t.user_id}">${esc(t.first_name)} ${esc(t.last_initial || "")}.</option>`).join("")}</select>`;
+  const rows = tips.slice().sort((a, b) => (!!a.payout_sent_at - !!b.payout_sent_at) || (a.paid_at < b.paid_at ? 1 : -1));
+  return `<h3>Tips</h3>
+    <p class="muted" style="font-size:.92rem">Tips go 100% to the tutor after Stripe's card fee. The fee here is an estimate at Stripe's usual US card rate, 2.9% plus 30 cents. Stripe's dashboard shows the exact fee for each payment.</p>
+    <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Tutor</th><th>Date</th><th>Tip</th><th>Card fee</th><th>Tutor gets</th><th></th></tr></thead><tbody>
+    ${rows.length ? rows.map(t => `<tr data-tip="${t.id}">
+      <td>${t.tutor_id ? `<strong>${esc(tName(t.tutor_id))}</strong>` : `<span class="pill wait">No tutor yet</span>`}${t.tutor_name ? `<br><span class="muted" style="font-size:.85rem">Name typed: ${esc(t.tutor_name)}</span>` : ""}${t.tutor_id ? "" : `<div class="row" style="flex-wrap:nowrap;margin-top:6px">${pick}<button class="btn small" data-assignbtn>Assign</button></div>`}</td>
+      <td style="font-size:.9rem">${esc(new Date(t.paid_at).toLocaleDateString([], {month:"short", day:"numeric", year:"numeric"}))}</td>
+      <td>${dollars(t.amount_cents)}</td><td class="muted">${dollars(t.fee_cents)}</td><td><strong>${dollars(t.tutor_share_cents)}</strong></td>
+      <td>${t.payout_sent_at ? `<span class="pill go">Sent</span> <span style="font-size:.85rem">${esc(new Date(t.payout_sent_at).toLocaleDateString())}${t.payout_method ? " by " + esc(t.payout_method) : ""}</span> <button class="btn small quiet" data-tipunsend>Undo</button>`
+        : t.tutor_id ? `<div class="row" style="flex-wrap:nowrap"><select data-method aria-label="How you paid"><option>Zelle</option><option>Venmo</option><option>PayPal</option><option>Cash</option><option>Other</option></select><button class="btn small primary" data-tipsend>Mark sent</button></div>` : ""}</td></tr>`).join("")
+      : `<tr><td colspan="6" class="muted">No tips yet.</td></tr>`}</tbody></table></div>
+    <div class="card soft" style="margin:0 0 30px" id="tipLinkBox"><h3 style="margin-top:0">Tip link</h3>
+      <p class="muted" style="font-size:.92rem">Paste your Stripe "Tip your tutor" payment link here. As soon as you save it, a Tip button shows under the prices on the Pay for a session page, and on each family page once their first session has ended. Clear it and save to hide the buttons.</p>
+      <div class="row"><input type="url" data-tiplink value="${esc(tipLink)}" placeholder="https://buy.stripe.com/..." style="flex:1;min-width:0" aria-label="Stripe tip link"><button class="btn small primary" data-savetip>Save</button></div></div>`;
+}
+function payoutsHTML(pays, reqs, tName, tips, tutors, tipLink){
   const groups = {};
   pays.forEach(p => { const w = dayKey(payWeekOf(p.paid_at)), k = (p.tutor_id || "none") + "|" + w;
     (groups[k] = groups[k] || {tutor:p.tutor_id, week:w, items:[]}).items.push(p); });
@@ -969,9 +989,11 @@ function payoutsHTML(pays, reqs, tName){
   const years = {};
   pays.forEach(p => { if (!p.tutor_id) return; const y = years[p.tutor_id] = years[p.tutor_id] || {sent:0, owed:0};
     if (p.payout_sent_at) { if (new Date(p.payout_sent_at).getFullYear() === yr) y.sent += p.tutor_share_cents; } else y.owed += p.tutor_share_cents; });
-  const owedTotal = rows.filter(r => !r.sent).reduce((a, r) => a + r.owed, 0);
+  tips.forEach(p => { if (!p.tutor_id) return; const y = years[p.tutor_id] = years[p.tutor_id] || {sent:0, owed:0};
+    if (p.payout_sent_at) { if (new Date(p.payout_sent_at).getFullYear() === yr) y.sent += p.tutor_share_cents; } else y.owed += p.tutor_share_cents; });
+  const owedTotal = rows.filter(r => !r.sent).reduce((a, r) => a + r.owed, 0) + tips.filter(t => t.tutor_id && !t.payout_sent_at).reduce((a, t) => a + t.tutor_share_cents, 0);
   return `<h2 id="payouts" style="margin-top:34px">Payouts to tutors</h2>
-    <p class="muted">Every paid session splits in half: half to the tutor, half to Thinkr. The half is of what the family paid, before Stripe's fee. Pay tutors yourself by Zelle, Venmo or PayPal, then mark the week as sent.${owedTotal ? ` <strong>You owe ${dollars(owedTotal)} right now.</strong>` : ""}</p>
+    <p class="muted">Every paid session splits in half: half to the tutor, half to Thinkr. The half is of what the family paid, before Stripe's fee. Tips are listed separately below. Pay tutors yourself by Zelle, Venmo or PayPal, then mark the week as sent.${owedTotal ? ` <strong>You owe ${dollars(owedTotal)} right now.</strong>` : ""}</p>
     <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Tutor</th><th>Week of</th><th>Paid sessions</th><th>Families paid</th><th>Tutor's half</th><th></th></tr></thead><tbody>
     ${rows.length ? rows.map(g => `<tr data-payout="${g.items.map(p => p.id).join(",")}">
       <td><strong>${esc(who(g.tutor))}</strong></td>
@@ -981,6 +1003,7 @@ function payoutsHTML(pays, reqs, tName){
       <td>${g.sent ? `<span class="pill go">Sent</span> <span style="font-size:.85rem">${esc(new Date(g.sentAt).toLocaleDateString())}${g.method ? " by " + esc(g.method) : ""}</span> <button class="btn small quiet" data-unsend>Undo</button>`
         : `<div class="row" style="flex-wrap:nowrap"><select data-method aria-label="How you paid"><option>Zelle</option><option>Venmo</option><option>PayPal</option><option>Cash</option><option>Other</option></select><button class="btn small primary" data-send>Mark sent</button></div>`}</td></tr>`).join("")
       : `<tr><td colspan="6" class="muted">No paid sessions yet.</td></tr>`}</tbody></table></div>
+    ${tipsHTML(tips, tName, tutors, tipLink)}
     <h3>${yr} totals</h3>
     <div class="scroll" style="margin:10px 0 8px"><table class="list"><thead><tr><th>Tutor</th><th>Sent this year</th><th>Not sent yet</th><th></th></tr></thead><tbody>
     ${Object.keys(years).length ? Object.entries(years).map(([uid, y]) => `<tr><td><strong>${esc(who(uid))}</strong></td><td>${dollars(y.sent)}</td><td>${dollars(y.owed)}</td>
@@ -990,6 +1013,30 @@ function payoutsHTML(pays, reqs, tName){
 }
 function bindPayouts(box){
   const err = (el, m) => el.insertAdjacentHTML("beforeend", `<p class="msg bad" style="margin:8px 0 0">${esc(m)}</p>`);
+  box.querySelectorAll("[data-tip]").forEach(row => {
+    const id = row.dataset.tip, cell = row.lastElementChild;
+    const upd = async (patch, btn) => { if (btn) btn.disabled = true;
+      const { error } = await sb.from("session_tips").update(patch).eq("id", id);
+      if (error) { if (btn) btn.disabled = false; return err(cell, error.message); } renderAdmin(); };
+    const send = row.querySelector("[data-tipsend]");
+    if (send) send.onclick = () => upd({payout_sent_at: new Date().toISOString(), payout_method: row.querySelector("[data-method]").value}, send);
+    const un = row.querySelector("[data-tipunsend]");
+    if (un) un.onclick = () => upd({payout_sent_at: null, payout_method: null}, un);
+    const as = row.querySelector("[data-assignbtn]");
+    if (as) as.onclick = () => { const v = row.querySelector("[data-assign]").value; if (!v) return err(row.firstElementChild, "Pick the tutor first."); upd({tutor_id: v}, as); };
+  });
+  const tl = box.querySelector("[data-savetip]");
+  if (tl) tl.onclick = async () => {
+    const wrap = box.querySelector("#tipLinkBox"), v = box.querySelector("[data-tiplink]").value.trim();
+    wrap.querySelectorAll(".msg").forEach(m => m.remove());
+    if (v && !TIP_LINK_RE.test(v)) return err(wrap, "That doesn't look like a Stripe payment link. It should start with https://buy.stripe.com/");
+    tl.disabled = true;
+    const { error } = v ? await sb.from("site_settings").upsert({key: "tip_link", value: v, updated_at: new Date().toISOString()})
+      : await sb.from("site_settings").delete().eq("key", "tip_link");
+    tl.disabled = false;
+    if (error) return err(wrap, error.message);
+    wrap.insertAdjacentHTML("beforeend", `<p class="msg ok" style="margin:8px 0 0">${v ? "Saved. Tip buttons now show on the site." : "Cleared. Tip buttons are hidden."}</p>`);
+  };
   box.querySelectorAll("[data-payout]").forEach(row => {
     const ids = row.dataset.payout.split(",");
     const send = row.querySelector("[data-send]");

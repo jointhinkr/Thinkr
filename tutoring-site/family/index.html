@@ -294,19 +294,28 @@ function render(v){
         <p class="code" style="margin:12px 0 0;font-size:.9rem">${esc(v.meet_link)}</p>`
       : `<p class="muted" style="margin:0">We're setting up the Meet link and will add it here before the session.</p>`)
     : `<p class="muted" style="margin:0">Your Google Meet link shows up here once you've paid.</p>`;
+  // After the first session ends, families can tip. The tip_ prefix tells Stripe's webhook
+  // which session (and so which tutor) the tip is for.
+  const ended = v.paid && start && Date.now() > start.getTime() + mins * 60000;
+  const tutorName = t ? `${t.first_name || ""} ${t.last_initial ? t.last_initial.replace(/\.$/, "") + "." : ""}`.trim() : "";
+  const tipBody = `<p>If ${who} had a great session, you can thank ${t ? esc(t.first_name) : "your tutor"} with a tip. It's optional, and 100% goes to the tutor after card fees.</p>
+      ${tutorName ? `<p class="muted" style="margin:0 0 14px;font-size:.95rem">On the Stripe page, choose an amount and type <strong>${esc(tutorName)}</strong> as your tutor's name.</p>` : ""}
+      <a class="btn" href="${esc(TIP + "?client_reference_id=tip_" + token)}" target="_blank" rel="noopener">Tip your tutor</a>`;
   const tutorBody = t ? `${cardHTML(t)}`
     : `<p class="muted" style="margin:0">Your tutor's details will show here soon.</p>`;
   app.innerHTML = head + `<div class="fsteps">
     ${step(1, v.paid ? "Paid" : "Pay for the first session", payBody, v.paid ? "done" : "now")}
     ${step(2, "Your Google Meet link", meetBody, v.paid ? "now" : "later")}
     ${step(3, t ? `Meet ${esc(t.first_name)}, your tutor` : "Your tutor", tutorBody, "now")}
+    ${ended && TIP ? step(4, "Tip your tutor", tipBody, "now") : ""}
   </div>`;
   const rc = document.getElementById("recheck");
   if (rc) rc.onclick = () => { rc.textContent = "Checking…"; load(); };
 }
-let timer = null;
+let timer = null, TIP = "";
 async function load(){
   if (!/^[0-9a-f]{48}$/.test(token)) return render(null);
+  if (!TIP) { const r = await sb.rpc("public_tip_link"); if (typeof r.data === "string" && /^https:\/\/(buy|donate)\.stripe\.com\/[A-Za-z0-9_\/-]+$/.test(r.data)) TIP = r.data; }
   const { data, error } = await sb.rpc("portal_family_view", {p_token: token});
   if (error) { app.innerHTML = `<p class="msg bad">This page didn't load. Reload it, or email us at jointhinkr@gmail.com.</p>`; return; }
   render(data);
