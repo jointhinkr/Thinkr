@@ -1365,6 +1365,17 @@ async function renderAmbassadors(){
   const thumb = path => photoUrls[path] ? `<a href="${esc(photoUrls[path])}" target="_blank" rel="noopener"><img src="${esc(photoUrls[path])}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:12px"></a>` : "";
   const tutorEmails = new Set((tutorRows || []).filter(t => t.active).map(t => String(t.email || "").toLowerCase()));
   const portalLink = location.origin + "/portal/?for=ambassador";
+  const current = list.filter(a => a.active), removed = list.filter(a => !a.active);
+  const ambRow = a => { const d = a.summary || {};
+      return `<tr data-amb="${a.id}" data-uid="${a.user_id || ""}">
+      <td><div class="row" style="align-items:center;gap:10px;flex-wrap:nowrap">${thumb(a.photo_path)}<div><strong>${esc(a.full_name)}</strong>${a.active ? "" : ` <span class="pill">Removed</span>`}<br><span class="muted" style="font-size:.85rem">${esc([a.school, a.grade].filter(Boolean).join(", "))}${a.email ? "<br>" + esc(a.email) : ""}${a.phone ? "<br>" + esc(a.phone) : ""}</span></div></div></td>
+      <td>${a.tutor ? `<span class="pill go">Tutor login</span>` : a.user_id ? `<span class="pill go">Ambassador login</span>` : `<span class="pill wait">No login yet</span>`}</td>
+      <td>${d.family_count || 0} ${d.family_count === 1 ? "family" : "families"}<br>${(d.tutors || []).length} ${(d.tutors || []).length === 1 ? "tutor" : "tutors"}<br><span class="muted" style="font-size:.85rem">${d.to_next || 10} to the next $15${(d.quota && d.quota.months && d.quota.months[0]) ? `<br>This month: ${d.quota.months[0].families} of 3 families, ${d.quota.months[0].tutors} of 3 tutors` : ""}</span></td>
+      <td><strong>${dollars(d.total_cents || 0)}</strong><br><span class="muted" style="font-size:.85rem">${dollars(d.family_bonus_cents || 0)} families, ${dollars(d.tutor_bonus_cents || 0)} tutors</span></td>
+      <td style="font-size:.9rem">${(d.names || []).map(esc).join("<br>")}<br><button class="btn small quiet" data-names>Edit</button></td>
+      <td><div class="row">${!a.tutor && a.active ? `<button class="btn small ${a.user_id ? "quiet" : "primary"}" data-login>${a.user_id ? "Send login email again" : "Send login email"}</button>` : ""}${!a.tutor && a.user_id ? `<button class="btn small quiet" data-ambpw>New password</button>` : ""}<button class="btn small quiet" data-ambedit>Edit profile</button><button class="btn small quiet" data-ambactive="${a.active ? 0 : 1}">${a.active ? "Remove" : "Restore"}</button></div></td>
+    </tr>
+    <tr data-ambform="${a.id}" hidden><td colspan="6"></td></tr>`; };
   box.innerHTML = `<h2 id="ambassadors" style="margin-top:34px">Ambassadors</h2>
     <p class="muted">Approved ambassadors see their own Ambassador page in the portal: who named them, where each person is, and what they've earned. Tutors who are ambassadors get it as a tab next to Earnings. Bonuses: $15 for every 10 families that book, and ${AMB_PCT}% of Thinkr's ${THINKR_PCT}% share of each referred tutor's first paid session. Nothing here sends money or messages anyone.</p>
     ${waiting.length ? `<h3 style="margin-top:22px">Ambassador applications</h3><div style="display:grid;gap:14px;margin:12px 0 30px">${waiting.map(a => `
@@ -1378,17 +1389,10 @@ async function renderAmbassadors(){
       </div>`).join("")}</div>` : ""}
     <h3 style="margin-top:22px">Your ambassadors</h3>
     <div class="scroll" style="margin:10px 0 18px"><table class="list"><thead><tr><th>Ambassador</th><th>Login</th><th>Brought in</th><th>Earned</th><th>Names we count</th><th></th></tr></thead><tbody>
-    ${list.length ? list.map(a => { const d = a.summary || {};
-      return `<tr data-amb="${a.id}" data-uid="${a.user_id || ""}">
-      <td><div class="row" style="align-items:center;gap:10px;flex-wrap:nowrap">${thumb(a.photo_path)}<div><strong>${esc(a.full_name)}</strong>${a.active ? "" : ` <span class="pill">Removed</span>`}<br><span class="muted" style="font-size:.85rem">${esc([a.school, a.grade].filter(Boolean).join(", "))}${a.email ? "<br>" + esc(a.email) : ""}${a.phone ? "<br>" + esc(a.phone) : ""}</span></div></div></td>
-      <td>${a.tutor ? `<span class="pill go">Tutor login</span>` : a.user_id ? `<span class="pill go">Ambassador login</span>` : `<span class="pill wait">No login yet</span>`}</td>
-      <td>${d.family_count || 0} ${d.family_count === 1 ? "family" : "families"}<br>${(d.tutors || []).length} ${(d.tutors || []).length === 1 ? "tutor" : "tutors"}<br><span class="muted" style="font-size:.85rem">${d.to_next || 10} to the next $15${(d.quota && d.quota.months && d.quota.months[0]) ? `<br>This month: ${d.quota.months[0].families} of 3 families, ${d.quota.months[0].tutors} of 3 tutors` : ""}</span></td>
-      <td><strong>${dollars(d.total_cents || 0)}</strong><br><span class="muted" style="font-size:.85rem">${dollars(d.family_bonus_cents || 0)} families, ${dollars(d.tutor_bonus_cents || 0)} tutors</span></td>
-      <td style="font-size:.9rem">${(d.names || []).map(esc).join("<br>")}<br><button class="btn small quiet" data-names>Edit</button></td>
-      <td><div class="row">${!a.tutor && a.active ? `<button class="btn small ${a.user_id ? "quiet" : "primary"}" data-login>${a.user_id ? "Send login email again" : "Send login email"}</button>` : ""}${!a.tutor && a.user_id ? `<button class="btn small quiet" data-ambpw>New password</button>` : ""}<button class="btn small quiet" data-ambactive="${a.active ? 0 : 1}">${a.active ? "Remove" : "Restore"}</button></div></td>
-    </tr>
-    <tr data-ambform="${a.id}" hidden><td colspan="6"></td></tr>`; }).join("") : `<tr><td colspan="6" class="muted">No approved ambassadors yet.</td></tr>`}
+    ${current.length ? current.map(ambRow).join("") : `<tr><td colspan="6" class="muted">No approved ambassadors yet.</td></tr>`}
     </tbody></table></div>
+    ${removed.length ? `<details style="margin:0 0 18px"><summary class="muted" style="cursor:pointer">Removed (${removed.length})</summary><p class="muted" style="font-size:.9rem;margin:8px 0 0">They can't sign in and don't count toward anything new. Restore brings them back with everything they had.</p>
+      <div class="scroll" style="margin:10px 0 0"><table class="list"><thead><tr><th>Ambassador</th><th>Login</th><th>Brought in</th><th>Earned</th><th>Names we count</th><th></th></tr></thead><tbody>${removed.map(ambRow).join("")}</tbody></table></div></details>` : ""}
     <div id="ambMsg"></div>
     <form class="stack card" id="addAmb" style="margin:18px 0 10px">
       <h3 style="margin:0">Add an ambassador who isn't a tutor</h3>
@@ -1435,6 +1439,35 @@ async function renderAmbassadors(){
   box.querySelectorAll("tr[data-amb]").forEach(tr => {
     const id = tr.dataset.amb, a = list.find(x => x.id === id), form = box.querySelector(`[data-ambform="${id}"]`), cell = form.firstElementChild;
     const open = html => { cell.innerHTML = html; form.hidden = false; };
+    tr.querySelector("[data-ambedit]").onclick = () => {
+      open(`<form class="stack" style="max-width:620px"><strong>Edit ${esc(a.full_name)}</strong>
+        <div class="grid2"><label>Full name<input name="full_name" required maxlength="80" value="${esc(a.full_name || "")}"></label>
+          <label>Email${a.user_id ? ` <small>Their login. Message us to change it.</small>` : ""}<input type="email" name="email" value="${esc(a.email || "")}" ${a.user_id ? "readonly" : ""}></label></div>
+        <div class="grid2"><label>School<input name="school" maxlength="120" value="${esc(a.school || "")}"></label><label>Grade<input name="grade" maxlength="60" value="${esc(a.grade || "")}"></label></div>
+        <label>Phone <small>Only you see it</small><input name="phone" maxlength="40" value="${esc(a.phone || "")}"></label>
+        <label>Two-sentence bio<textarea name="bio" maxlength="500" style="min-height:70px">${esc(a.bio || "")}</textarea></label>
+        <label>New photo <small>Optional. Leave empty to keep the current one.</small><input type="file" name="photo" accept=".png,.jpg,.jpeg,.webp,.heic"></label>
+        <div data-editmsg></div>
+        <div class="row"><button class="btn small primary">Save</button><button type="button" class="btn small quiet" data-cancel>Cancel</button></div></form>`);
+      cell.querySelector("[data-cancel]").onclick = () => form.hidden = true;
+      cell.querySelector("form").onsubmit = async e => { e.preventDefault();
+        const f = e.target, b = f.querySelector("button"), em = f.querySelector("[data-editmsg]");
+        const p = {id, full_name: f.full_name.value, school: f.school.value, grade: f.grade.value, phone: f.phone.value, bio: f.bio.value};
+        if (!a.user_id) p.email = f.email.value;
+        b.disabled = true; em.innerHTML = `<p class="msg info">Saving…</p>`;
+        const file = f.photo.files[0];
+        if (file) {
+          if (file.size > 5 * 1024 * 1024) { b.disabled = false; em.innerHTML = `<p class="msg bad">That photo is over 5 MB. Try a smaller one.</p>`; return; }
+          const ext = ((file.name.split(".").pop() || "jpg").toLowerCase().match(/^(png|jpe?g|webp|heic)$/) || ["jpg"])[0];
+          const path = "applications/" + crypto.randomUUID() + "." + ext;
+          const up = await sb.storage.from("tutor-applications").upload(path, file, {contentType: file.type || "image/" + ext});
+          if (up.error) { b.disabled = false; em.innerHTML = `<p class="msg bad">The photo didn't upload: ${esc(up.error.message)}</p>`; return; }
+          p.photo_path = path;
+        }
+        const { error } = await sb.rpc("portal_admin_save_ambassador", {p});
+        if (error) { b.disabled = false; em.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
+        renderAdmin(); await S.ambReady; msg(`<p class="msg ok">Saved ${esc(p.full_name.trim())}'s profile.</p>`); };
+    };
     tr.querySelector("[data-names]").onclick = () => {
       open(`<form class="stack" style="max-width:520px"><label>Names we count as ${esc(a.full_name)} <small>One per line. Their full name always counts.</small><textarea name="names" style="min-height:70px">${esc((a.names || []).join("\n"))}</textarea></label>
         <div class="row"><button class="btn small primary">Save</button><button type="button" class="btn small quiet" data-cancel>Cancel</button></div></form>`);
