@@ -134,6 +134,8 @@ table.list{width:100%;border-collapse:collapse;font-size:.95rem}
 table.list th,table.list td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
 table.list th{font:500 .75rem var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
 .scroll{overflow-x:auto}
+.pend{all:unset;cursor:pointer;display:block;padding:8px 12px;border-radius:12px;background:var(--paper-2);line-height:1.5}
+.pend:hover,.pend:focus-visible{outline:2px solid var(--ink-2)}
 .pill{font:500 .75rem var(--font-mono);padding:2px 8px;border-radius:99px;background:var(--paper-2);color:var(--ink-2);white-space:nowrap}
 .pill.go{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
 .pill.wait{background:color-mix(in srgb,var(--hl) 60%,transparent);color:var(--hl-ink)}
@@ -268,7 +270,7 @@ function showLogin(msg){
     if (error) ({ error } = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + "/portal/" + (FOR_AMB ? "?for=ambassador" : "")}));
     btn.disabled = false;
     m.innerHTML = error ? `<p class="msg bad">That didn't go through. Message the Thinkr team at jointhinkr@gmail.com and we'll set up your password for you.</p>`
-      : `<p class="msg ok">If Thinkr has approved that email, a link to set your password is on its way. Check spam too. If you ask more than once, only the newest email works.</p>`;
+      : `<p class="msg ok">If Thinkr has approved that email, a link to set your password is on its way. Check spam too. The link works for one hour, so open it soon. If you ask more than once, only the newest email works.</p>`;
   };
   document.getElementById("loginForm").onsubmit = async e => {
     e.preventDefault();
@@ -1112,7 +1114,7 @@ async function renderRequestsAdmin(tutors){
   const claimed = (reqs || []).filter(r => r.status === "claimed"), open = (reqs || []).filter(r => r.status === "open"),
         matched = (reqs || []).filter(r => r.status === "matched"), closed = (reqs || []).filter(r => r.status === "closed");
   box.innerHTML = `
-    <h2 style="margin-top:8px">Session requests</h2>
+    <h2 id="requests" style="margin-top:8px">Session requests</h2>
     <p class="muted">Families who booked on thinkr.social land here and on the tutors' session board. Tutors never see the family's name or email until you confirm a match.</p>
     ${claimed.length ? `<h3>Picked by a tutor, waiting for you</h3><div style="display:grid;gap:18px;margin:14px 0 30px">${claimed.map(r => `
       <div class="card grid2" data-req="${r.id}" style="align-items:start">
@@ -1410,6 +1412,26 @@ function ambBonus(rows, tutors, pays, reqs){
   });
   return {fam, tut, total: fam + tut};
 }
+// School dropdown: schools active ambassadors go to, plus "Other, type it in". The text box keeps the
+// field's name, so forms read it the same way; it shows only for Other.
+const ambSchools = list => { const seen = new Map();
+  (list || []).filter(a => a.active && String(a.school || "").trim()).forEach(a => { const s = a.school.trim(); if (!seen.has(s.toLowerCase())) seen.set(s.toLowerCase(), s); });
+  return [...seen.values()].sort((a, b) => a.localeCompare(b)); };
+function schoolPicker(input, schools, first){
+  if (!input || input.dataset.picker || !schools.length) return;
+  input.dataset.picker = "1";
+  const req = input.required, cur = input.value.trim(), match = schools.find(x => x.toLowerCase() === cur.toLowerCase());
+  const sel = document.createElement("select");
+  sel.setAttribute("aria-label", "School"); sel.required = req;
+  sel.innerHTML = `<option value="">${esc(first || "Pick your school")}</option>${schools.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("")}<option value="__other">Other, type it in</option>`;
+  input.placeholder = "Type the school";
+  const sync = () => { const other = sel.value === "__other";
+    input.style.display = other ? "" : "none"; input.required = req && other; input.style.marginTop = other ? "8px" : "";
+    if (!other) input.value = sel.value; else if (schools.includes(input.value)) input.value = ""; };
+  sel.value = match || (cur ? "__other" : "");
+  input.before(sel); sync();
+  sel.onchange = () => { sync(); if (sel.value === "__other") input.focus(); };
+}
 async function renderAmbassadors(){
   const box = document.getElementById("ambAdm"); if (!box) return;
   const [{ data: ambs, error }, { data: apps }, { data: signups }, { data: tutorRows }] = await Promise.all([
@@ -1443,7 +1465,7 @@ async function renderAmbassadors(){
     <tr data-ambform="${a.id}" hidden><td colspan="6"></td></tr>`; };
   box.innerHTML = `<h2 id="ambassadors" style="margin-top:34px">Ambassadors</h2>
     <p class="muted">Approved ambassadors see their own Ambassador page in the portal: who named them, where each person is, and what they've earned. Tutors who are ambassadors get it as a tab next to Earnings. Bonuses: $15 for every 10 families that book, and ${AMB_PCT}% of Thinkr's ${THINKR_PCT}% share of each referred tutor's first paid session. Nothing here sends money or messages anyone.</p>
-    ${waiting.length ? `<h3 style="margin-top:22px">Ambassador applications</h3><div style="display:grid;gap:14px;margin:12px 0 30px">${waiting.map(a => `
+    ${waiting.length ? `<h3 id="ambapps" style="margin-top:22px">Ambassador applications</h3><div style="display:grid;gap:14px;margin:12px 0 30px">${waiting.map(a => `
       <div class="card" data-ambapp="${a.id}" data-kind="${a.kind}" style="display:grid;gap:8px">
         <div class="row" style="align-items:center;gap:12px">${thumb(a.photo)}<div><strong>${esc(a.name || a.email)}</strong><br><span class="muted" style="font-size:.9rem">${esc([a.school, a.grade].filter(Boolean).join(", "))} · ${a.kind === "tutor" ? "on their tutor application" : "from the Ambassadors page"} · ${esc(new Date(a.at).toLocaleDateString())}</span></div></div>
         <p style="margin:0"><strong>Bio:</strong> ${a.bio ? esc(a.bio) : `<span class="muted">None written.</span>`}</p>
@@ -1527,6 +1549,7 @@ async function renderAmbassadors(){
         <label>New photo <small>Optional. Leave empty to keep the current one.</small><input type="file" name="photo" accept=".png,.jpg,.jpeg,.webp,.heic"></label>
         <div data-editmsg></div>
         <div class="row"><button class="btn small primary">Save</button><button type="button" class="btn small quiet" data-cancel>Cancel</button></div></form>`);
+      schoolPicker(cell.querySelector('input[name="school"]'), ambSchools(list), "Pick the school");
       cell.querySelector("[data-cancel]").onclick = () => form.hidden = true;
       cell.querySelector("form").onsubmit = async e => { e.preventDefault();
         const f = e.target, b = f.querySelector("button"), em = f.querySelector("[data-editmsg]");
@@ -1581,6 +1604,7 @@ async function renderAmbassadors(){
     };
   });
   const f = document.getElementById("addAmb");
+  if (f) schoolPicker(f.elements.school, ambSchools(list), "Pick the school");
   f.onsubmit = async e => {
     e.preventDefault();
     const m = document.getElementById("addAmbMsg"), btn = f.querySelector("[type=submit]");
@@ -1761,14 +1785,46 @@ async function updateWebsite(btn){
   } catch (err) { out.innerHTML = `<p class="msg bad">The website didn't update: ${esc(err.message || String(err))}</p>`; }
   btn.disabled = false;
 }
+// "Pending" at the top of Admin: what needs Cami, each with a count. A tap scrolls to that part of the page.
+// Interviews and free 10-minute calls are booked in Calendly, which this page can't read, so that row links there.
+const CALENDLY_EVENTS = "https://calendly.com/app/scheduled_events/user/me";
+async function renderPending(){
+  const box = document.getElementById("pendAdm"); if (!box) return;
+  const { data: p, error } = await sb.rpc("portal_admin_pending");
+  if (error || !p) { box.innerHTML = `<p class="msg bad">The pending list didn't load${error ? ": " + esc(error.message) : ""}.</p>`; return; }
+  const names = (list, n) => list && list.length ? `<br><span class="muted" style="font-size:.85rem">${esc(list.join(", "))}${n > list.length ? ", and " + (n - list.length) + " more" : ""}</span>` : "";
+  const items = [
+    [p.tutor_apps, "New tutor applications", "addForm", names(p.tutor_app_names, p.tutor_apps)],
+    [p.amb_apps, "New ambassador applications", "ambapps", names(p.amb_app_names, p.amb_apps)],
+    [p.reviews, "Tutor profiles to review", "reviews", names(p.review_names, p.reviews)],
+    [p.claimed, "Students a tutor picked, waiting for you", "requests", ""],
+    [p.open, "Session requests with no tutor yet", "requests", ""],
+    [p.family_emails, "Families to email with their match", "requests", ""],
+    [p.amb_no_login, "Ambassador login emails to send", "ambassadors", names(p.amb_no_login_names, p.amb_no_login)],
+    [p.not_logged_in, "Haven't logged in yet", "alltutors", names(p.not_logged_in_names, p.not_logged_in)],
+    [p.unmatched, "Payments to match", "payouts", ""],
+    [p.owed_cents > 0 ? 1 : 0, `Tutor pay to send: ${dollars(p.owed_cents)}`, "payouts", "", true],
+    [p.tips_no_tutor, "Tips with no tutor picked", "payouts", ""],
+    [p.off_site, "Approved but not on the site yet", "siteUpd", names(p.off_site_names, p.off_site) + `<br><span class="muted" style="font-size:.85rem">Update website puts them up, unless you hid them on purpose.</span>`]
+  ].filter(i => i[0] > 0);
+  box.innerHTML = `<div class="card" style="display:grid;gap:10px;margin:0 0 28px"><strong>Pending</strong>
+    ${items.length ? `<div style="display:grid;gap:8px">${items.map(([n, label, to, extra, noCount]) => `<button type="button" class="pend" data-goto="${to}">${noCount ? "" : `<span class="pill wait">${n}</span> `}<strong>${esc(label)}</strong>${extra}</button>`).join("")}</div>`
+      : `<p class="muted" style="margin:0">Nothing is waiting on you right now.</p>`}
+    <p class="muted" style="margin:0;font-size:.88rem">Tutor interviews and free 10-minute calls are booked in Calendly, which this page can't read. <a href="${CALENDLY_EVENTS}" target="_blank" rel="noopener">See them in Calendly</a>.</p></div>`;
+  box.querySelectorAll("[data-goto]").forEach(b => b.onclick = async () => {
+    for (let i = 0; i < 50; i++) { const el = document.getElementById(b.dataset.goto); if (el) { el.scrollIntoView({behavior:"smooth", block:"start"}); return; } await new Promise(r => setTimeout(r, 100)); }
+  });
+}
 async function renderAdmin(){
   if (!S.admin) return renderHome();
   app.innerHTML = `<p class="eyebrow">Admin</p><h1>Tutors and sessions</h1><p class="lead">Confirm the students tutors pick, add approved tutors and review their profiles. Nobody appears on the site until you approve them, and every later edit waits for you too.</p>
+    <div id="pendAdm"></div>
     <div class="card soft" id="siteUpd" style="display:grid;gap:10px;margin:0 0 28px"><strong>Update website</strong>
       <p class="muted" style="margin:0">Puts every tutor whose profile you've approved and every active ambassador on thinkr.social right away, with their photos. It changes what the pages show without a new site deploy. To hide one person after, untick Show next to them.</p>
       <div class="row"><button class="btn primary small" id="siteUpdBtn">Update website</button></div><div id="siteUpdMsg"></div></div>
     <div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div>`;
   S.ambReady = renderAmbassadors();
+  renderPending();
   document.getElementById("siteUpdBtn").onclick = e => updateWebsite(e.target);
   const [{data: tutors}, {data: prog}, {data: ambRows}] = await Promise.all([
     sb.from("portal_tutors").select("*").order("created_at"),
@@ -1783,7 +1839,7 @@ async function renderAdmin(){
   renderRequestsAdmin(tutors);
   if (ADMIN_FLASH) { document.getElementById("reqAdm").insertAdjacentHTML("beforebegin", `<p class="msg ${/didn't|not|missing|wrong|isn't/i.test(ADMIN_FLASH) ? "bad" : "ok"}">${esc(ADMIN_FLASH)}</p>`); ADMIN_FLASH = ""; }
   adm.innerHTML = `
-    ${reviews.length ? `<h2 style="margin-top:8px">Profiles waiting for your review</h2><div style="display:grid;gap:18px;margin:16px 0 40px">${reviews.map(t => {
+    ${reviews.length ? `<h2 id="reviews" style="margin-top:8px">Profiles waiting for your review</h2><div style="display:grid;gap:18px;margin:16px 0 40px">${reviews.map(t => {
       const d = t.draft || {};
       return `<div class="card grid2" data-review="${t.user_id}" style="align-items:start">
         <div>${cardHTML({...t, ...d})}</div>
@@ -1794,7 +1850,7 @@ async function renderAdmin(){
           <p class="muted" style="font-size:.88rem;margin:0">Approving puts this card in "Get to know your tutors" on the site. Check classes and grades against their transcript first.</p>
         </div></div>`; }).join("")}</div>` : ""}
 
-    <h2>All tutors</h2>
+    <h2 id="alltutors">All tutors</h2>
     <div class="scroll" style="margin:16px 0 40px"><table class="list"><thead><tr><th>Tutor</th><th>Profile</th><th>Training</th><th>Guidelines</th><th>On site</th><th></th></tr></thead><tbody>
     ${(tutors||[]).length ? tutors.map(t => `<tr data-id="${t.user_id}">
       <td><strong>${esc(t.first_name)} ${esc(t.last_initial)}.</strong><br><span class="muted" style="font-size:.85rem">${esc(t.full_name || "")}${t.is_minor ? " · under 18" : ""}${isAmb(t) ? " · ambassador" : ""}<br>${esc(t.email || "")}</span></td>

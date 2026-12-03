@@ -3,6 +3,9 @@
 // the login first. Then it asks Supabase to send its "set your password" email, which goes
 // out through Resend. It always answers the same way, so it never tells anyone whether an
 // email is on file.
+// The link lasts LINK_MINUTES (Supabase: Sign In / Providers, Email OTP expiration, 3600 seconds).
+// Just before sending, the exact expiry time in Eastern time goes into the user's metadata as
+// link_expires, so the "Reset password" email template can print it, and it's cleared right after.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const cors = {
@@ -10,6 +13,14 @@ const cors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
+const LINK_MINUTES = 60;
+// "10:43 PM ET on Wednesday, Dec 2". Rounded down to the minute so it's never later than the real expiry.
+function expiryText(ms: number) {
+  const d = new Date(Math.floor(ms / 60000) * 60000), tz = { timeZone: "America/New_York" };
+  const time = d.toLocaleTimeString("en-US", { ...tz, hour: "numeric", minute: "2-digit" });
+  const day = d.toLocaleDateString("en-US", { ...tz, weekday: "long", month: "short", day: "numeric" });
+  return `${time} ET on ${day}`;
+}
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
@@ -46,8 +57,15 @@ Deno.serve(async (req) => {
       if (userId) await service.from("portal_ambassadors")
         .update({ user_id: userId, must_change_password: false, updated_at: new Date().toISOString() }).eq("id", a.id);
     }
-    const { error } = await service.auth.resetPasswordForEmail(email, { redirectTo });
-    if (error) console.log("Reset email not sent:", error.message);
+    const { data: list } = await service.auth.admin.listUsers({ page: 1, perPage: 1000 });
+    const uid = list?.users.find((u) => (u.email ?? "").toLowerCase() === email)?.id;
+    if (uid) await service.auth.admin.updateUserById(uid, { user_metadata: { link_expires: expiryText(Date.now() + LINK_MINUTES * 60000) } });
+    try {
+      const { error } = await service.auth.resetPasswordForEmail(email, { redirectTo });
+      if (error) console.log("Reset email not sent:", error.message);
+    } finally {
+      if (uid) await service.auth.admin.updateUserById(uid, { user_metadata: { link_expires: null } });
+    }
   } catch (err) {
     console.log("Login help failed:", (err as Error).message);
   }

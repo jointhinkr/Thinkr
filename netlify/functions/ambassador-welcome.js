@@ -13,9 +13,18 @@ const PORTAL = "https://thinkr.social/portal/?for=ambassador";
 
 const json = (statusCode, body) => ({ statusCode, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 const esc = (v) => String(v || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+// The link lasts one hour (Supabase: Sign In / Providers, Email OTP expiration, 3600 seconds).
+const LINK_MINUTES = 60;
+// "10:43 PM ET on Wednesday, Dec 2". Rounded down to the minute so it's never later than the real expiry.
+function expiryText(ms) {
+  const d = new Date(Math.floor(ms / 60000) * 60000), tz = { timeZone: "America/New_York" };
+  const time = d.toLocaleTimeString("en-US", { ...tz, hour: "numeric", minute: "2-digit" });
+  const day = d.toLocaleDateString("en-US", { ...tz, weekday: "long", month: "short", day: "numeric" });
+  return `${time} ET on ${day}`;
+}
 const clean = (n) => String(n || "").replace(/[<>&"]/g, "").slice(0, 40);
 
-function buildText(first, link, email) {
+function buildText(first, link, email, expires) {
   return [
     first ? `Hi ${first},` : "Hi,",
     "",
@@ -24,7 +33,9 @@ function buildText(first, link, email) {
     "Open this link to pick your password:",
     link,
     "",
-    `The link works for one hour. If it has expired, go to ${PORTAL}, choose "Email me the link" and enter ${email} to get a new one.`,
+    `This link expires at ${expires}, one hour after this email was sent. Please open it and set your password before then.`,
+    "",
+    `If it has expired, no problem: go to ${PORTAL}, choose "Email me the link" and enter ${email} to get a new one.`,
     "",
     "In the portal you can see who has named you, how close you are to this month's goal and what you have earned. Our founder will also add you to the ambassador group chat.",
     "",
@@ -36,12 +47,13 @@ function buildText(first, link, email) {
   ].join("\n");
 }
 
-function buildHtml(first, link, email) {
+function buildHtml(first, link, email, expires) {
   return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a">
 <p>${first ? `Hi ${esc(first)},` : "Hi,"}</p>
 <p>Welcome to the Thinkr ambassador team. Your ambassador portal is ready.</p>
 <p><a href="${esc(link)}" style="display:inline-block;background:#2B3FD6;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Set your password</a></p>
-<p>The button works for one hour. If it has expired, go to the <a href="${PORTAL}">ambassador login</a>, choose "Email me the link" and enter ${esc(email)} to get a new one.</p>
+<p><strong>This link expires at ${esc(expires)}</strong>, one hour after this email was sent. Please open it and set your password before then.</p>
+<p>If it has expired, no problem: go to the <a href="${PORTAL}">ambassador login</a>, choose "Email me the link" and enter ${esc(email)} to get a new one.</p>
 <p>In the portal you can see who has named you, how close you are to this month's goal and what you have earned. Our founder will also add you to the ambassador group chat.</p>
 <p>If you have a question, just reply to this email or write to <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>.</p>
 <p>Thank you,<br>The Thinkr team<br><a href="https://thinkr.social">thinkr.social</a></p>
@@ -60,6 +72,7 @@ exports.handler = async (event) => {
   if (!key) return json(500, { error: "Email isn't set up on the site yet (RESEND_API_KEY is missing)." });
 
   let out;
+  const started = Date.now(); // the link is made after this, so this time plus an hour is never late
   try {
     const res = await fetch(`${SUPABASE_URL}/functions/v1/portal-admin`, {
       method: "POST",
@@ -75,12 +88,13 @@ exports.handler = async (event) => {
   if (!out.link || !/^https:\/\/annjjvxxpfkxqzznwlcv\.supabase\.co\//.test(out.link)) return json(502, { error: "Couldn't make the login link." });
 
   const first = clean(out.first_name);
+  const expires = expiryText(started + LINK_MINUTES * 60000);
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from: FROM, to: [out.email], reply_to: REPLY_TO, subject: "Your Thinkr ambassador login",
-        text: buildText(first, out.link, out.email), html: buildHtml(first, out.link, out.email) }),
+        text: buildText(first, out.link, out.email, expires), html: buildHtml(first, out.link, out.email, expires) }),
     });
     if (!res.ok) return json(502, { error: "The email didn't send. Resend status " + res.status + "." });
   } catch (err) {

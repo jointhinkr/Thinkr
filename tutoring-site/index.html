@@ -1814,6 +1814,31 @@ body.srch-open{overflow:hidden}
   });
   wire("applyform","applydone");
   wire("concernform","concerndone");
+  // School dropdown on the tutor and ambassador applications: schools Thinkr ambassadors already go to,
+  // plus "Other, type it in". If the list doesn't load, the plain text box stays as it was.
+  (function(){
+    var inputs=[];["applyform","ambform"].forEach(function(id){var f=$(id);if(f&&f.elements.school)inputs.push(f.elements.school)});
+    if(!inputs.length||!window.fetch)return;
+    fetch(SB_URL+"/rest/v1/rpc/school_options",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:"{}"})
+      .then(function(r){return r.ok?r.json():[]}).then(function(rows){
+        var list=(rows||[]).map(function(r){return String(r.school||"").trim()}).filter(Boolean);
+        if(list.length)inputs.forEach(function(inp){schoolPicker(inp,list)});
+      }).catch(function(){});
+    function schoolPicker(input,schools){
+      var req=input.required,cur=input.value.trim(),sel=document.createElement("select"),match=null;
+      schools.forEach(function(x){if(x.toLowerCase()===cur.toLowerCase())match=x});
+      var o=document.createElement("option");o.value="";o.textContent="Pick your school";sel.appendChild(o);
+      schools.forEach(function(x){var e=document.createElement("option");e.value=x;e.textContent=x;sel.appendChild(e)});
+      o=document.createElement("option");o.value="__other";o.textContent="Other, type it in";sel.appendChild(o);
+      sel.setAttribute("aria-label","School");sel.required=req;
+      input.placeholder="Type your school";
+      function sync(){var other=sel.value==="__other";input.style.display=other?"":"none";input.required=req&&other;input.style.marginTop=other?"8px":"";
+        if(!other)input.value=sel.value;else if(schools.indexOf(input.value)>=0)input.value=""}
+      sel.value=match||(cur?"__other":"");
+      input.parentNode.insertBefore(sel,input);sync();
+      sel.addEventListener("change",function(){sync();if(sel.value==="__other")input.focus()});
+    }
+  })();
   // ---- Site search: finds pages, sections and FAQ answers on this site ----
   (function(){
     var btn=document.querySelector(".searchbtn"), wrap=document.getElementById("srch"), q=document.getElementById("srchq"), out=document.getElementById("srchres");
