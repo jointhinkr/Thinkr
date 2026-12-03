@@ -251,6 +251,10 @@ legend{font-weight:600;margin-bottom:6px;padding:0}
 @media (max-width:720px){.founder{grid-template-columns:1fr;gap:24px}.founder img{max-width:260px}}
 .subrow a{white-space:nowrap;text-decoration:none;font-size:.88rem;padding:5px 12px;border-radius:999px;background:var(--paper-2);color:var(--ink)}
 .subrow a:hover{background:var(--hl);color:var(--hl-ink)}
+.ambs{display:grid;grid-template-columns:1fr;gap:16px;margin-top:24px}
+@media (min-width:540px){.ambs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:800px){.ambs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1060px){.ambs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .tcard{border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;display:grid;align-content:start;background:var(--paper);min-width:0}
 .tcard .top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;background:var(--paper-2);border-bottom:1px solid var(--rule);font-family:var(--font-mono);font-size:.72rem;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
 .tcard .body{padding:16px;display:grid;gap:12px}
@@ -1175,7 +1179,7 @@ body.srch-open{overflow:hidden}
       <p class="eyebrow">Ambassadors</p>
       <h2>Become a Thinkr ambassador</h2>
       <p>Love Thinkr? Our ambassadors are students who tell their friends and families about us and help more students find a tutor who gets it. If that sounds like you, <a href="#ambassadors">apply on our Ambassadors page</a>.</p>
-      <div class="ambs" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px;margin-top:24px">
+      <div class="ambs">
         <div class="tcard">
           <div class="top"><span>Thinkr ambassador</span></div>
           <div class="body">
