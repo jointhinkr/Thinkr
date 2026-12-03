@@ -505,7 +505,7 @@ function payExplainHTML(){
       ${ex.map(([k, l]) => { const c = PRICE_CENTS[k], t = tutorCents(k, 60);
         return `<tr><td>${l}</td><td>${dollars(c)}</td><td><strong>${dollars(t)}</strong></td><td class="muted">${dollars(c - t)}</td></tr>`; }).join("")}
     </tbody></table></div>
-    <h3>Groups and classes</h3>
+    <h3>Classes</h3>
     <p class="muted" style="margin:4px 0 8px">Each student pays $30 an hour. You get ${dollars(CLASS_BASE)} for the first 3 students plus ${dollars(CLASS_EXTRA)} for each extra student, up to 30.</p>
     <div class="scroll" style="margin:0 0 24px"><table class="list"><thead><tr><th>Students</th><th>Families pay in total</th><th>You make</th><th>Thinkr</th></tr></thead><tbody>
       ${sizes.map(n => `<tr><td>${n}</td><td>${dollars(n * PRICE_CENTS.class)}</td><td><strong>${dollars(classPay(n))}</strong></td><td class="muted">${dollars(n * PRICE_CENTS.class - classPay(n))}</td></tr>`).join("")}
@@ -747,7 +747,7 @@ function renderProfile(){
           <div id="classes"></div><button type="button" class="btn small quiet" id="addClass" style="justify-self:start">Add a class</button></div>
         <label>Languages you can tutor in <small>Separate with commas</small><input name="languages" value="${esc((p.languages||[]).join(", "))}" placeholder="English, Spanish"></label>
         <fieldset style="border:0;padding:0;margin:0;display:grid;gap:8px"><legend style="font-weight:600;font-size:.95rem;margin-bottom:6px">I can teach</legend>
-          ${["One-on-one","Small groups","Classes"].map(f => `<label class="check"><input type="checkbox" name="formats" value="${f}" ${(p.formats||[]).includes(f)?"checked":""}> ${f}</label>`).join("")}</fieldset>
+          ${["One-on-one","Classes"].map(f => `<label class="check"><input type="checkbox" name="formats" value="${f}" ${(p.formats||[]).includes(f)?"checked":""}> ${f}</label>`).join("")}</fieldset>
         <label class="check"><input type="checkbox" name="last_minute" ${p.last_minute ? "checked" : ""}> <span>I'm open to last-minute sessions (same day or short notice). Families ask, and you confirm before anything is booked. Your card shows a Last-minute OK badge.</span></label>
         <label>When you're available <small>Days and times, Eastern time. Only Thinkr sees this.</small><textarea name="availability" maxlength="400" style="min-height:80px">${esc(p.availability)}</textarea></label>
         <label>Phone <small>Only Thinkr sees this.</small><input name="phone" value="${esc(p.phone)}" maxlength="30" autocomplete="tel"></label>
@@ -1216,7 +1216,7 @@ async function renderRequestsAdmin(tutors){
 
 /* ---------------- admin: family page and payouts ---------------- */
 const PRICE_CENTS = {hs:5000, college:6500, grad:7500, group:3000, class:3000};
-const PRICE_LABELS = {hs:"High school tutor, $50/hr", college:"College tutor, $65/hr", grad:"Graduate tutor, $75/hr", group:"Small group, $30/student/hr", class:"Class, $30/student/hr"};
+const PRICE_LABELS = {hs:"High school tutor, $50/hr", college:"College tutor, $65/hr", grad:"Graduate tutor, $75/hr", group:"Class, $30/student/hr", class:"Class, $30/student/hr"};
 const dollars = c => "$" + (c / 100).toLocaleString("en-US", {minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2});
 let ADMIN_FLASH = "";
 async function emailFamily(id){
@@ -1266,7 +1266,7 @@ function payoutsHTML(pays, reqs, tName, tips, tutors, tipLink){
     if (p.payout_sent_at) { if (new Date(p.payout_sent_at).getFullYear() === yr) y.sent += p.tutor_share_cents; } else y.owed += p.tutor_share_cents; });
   const owedTotal = rows.filter(r => !r.sent).reduce((a, r) => a + r.owed, 0) + tips.filter(t => t.tutor_id && !t.payout_sent_at).reduce((a, t) => a + t.tutor_share_cents, 0);
   return `<h2 id="payouts" style="margin-top:34px">Payouts to tutors</h2>
-    <p class="muted">One-on-one sessions split 70/30: 70% of the regular session price to the tutor, 30% to Thinkr, before Stripe's fee. Package discounts come out of Thinkr's share. Groups and classes pay the tutor $50 for 3 students plus $8 per extra student. Tips are 100% the tutor's. Tips are listed separately below. Pay tutors yourself by Zelle, Venmo or PayPal, then mark the week as sent.${owedTotal ? ` <strong>You owe ${dollars(owedTotal)} right now.</strong>` : ""}</p>
+    <p class="muted">One-on-one sessions split 70/30: 70% of the regular session price to the tutor, 30% to Thinkr, before Stripe's fee. Package discounts come out of Thinkr's share. Classes pay the tutor $50 for 3 students plus $8 per extra student. Tips are 100% the tutor's. Tips are listed separately below. Pay tutors yourself by Zelle, Venmo or PayPal, then mark the week as sent.${owedTotal ? ` <strong>You owe ${dollars(owedTotal)} right now.</strong>` : ""}</p>
     <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Tutor</th><th>Week of</th><th>Paid sessions</th><th>Families paid</th><th>Tutor's pay</th><th></th></tr></thead><tbody>
     ${rows.length ? rows.map(g => `<tr data-payout="${g.items.map(p => p.id).join(",")}">
       <td><strong>${esc(who(g.tutor))}</strong></td>
@@ -1627,7 +1627,7 @@ async function copyApplicationPhoto(a, uid){
 }
 function draftFromApplication(a, form){
   const level = form.level || appLevel(a.level), college = level === "College" || level === "Graduate";
-  const formats = ["One-on-one"]; if (/^yes|maybe/i.test(a.teach_classes || "")) formats.push("Small groups"); if (/^yes/i.test(a.teach_classes || "")) formats.push("Classes");
+  const formats = ["One-on-one"]; if (/^yes|maybe/i.test(a.teach_classes || "")) formats.push("Classes");
   return {first_name: form.first_name, last_initial: form.last_initial, level,
     year: tidyText(a.grade_year, false).slice(0, 40),
     one_line: tidyText(a.profile_headline, false).replace(/\.$/, "").slice(0, 90),

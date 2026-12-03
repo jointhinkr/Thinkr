@@ -213,7 +213,7 @@ const PAY = {
   hs:      {url:"https://buy.stripe.com/28EdR93fLcxGb6Y49T2cg01", label:"High school tutor, one-on-one", unit:"hour"},
   college: {url:"https://buy.stripe.com/cNi4gzg2x0OYa2Uayh2cg02", label:"College tutor, one-on-one", unit:"hour"},
   grad:    {url:"https://buy.stripe.com/bJe28rg2xdBK5MEdKt2cg03", label:"Graduate tutor, one-on-one", unit:"hour"},
-  group:   {url:"https://buy.stripe.com/aFa28r6rX0OY7UMeOx2cg04", label:"Small group, per student", unit:"hour per student"},
+  group:   {url:"https://buy.stripe.com/aFa28r6rX0OY7UMeOx2cg04", label:"Class, per student", unit:"hour per student"},
   class:   {url:"https://buy.stripe.com/3cI5kDeYt69ia2U5dX2cg05", label:"Class, per student", unit:"hour per student"}
 };
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:false, autoRefreshToken:false}});
