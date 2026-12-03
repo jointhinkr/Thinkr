@@ -1587,6 +1587,14 @@ body.srch-open{overflow:hidden}
         if(typeof url!=="string"||!/^https:\/\/(buy|donate)\.stripe\.com\/[A-Za-z0-9_\/-]+$/.test(url))return;
         document.querySelectorAll(".tiprow").forEach(function(row){row.querySelector("a").href=url;row.hidden=false});
       }).catch(function(){});
+    // Ambassador name suggestions: active ambassadors load live, so new approvals appear and removed ones drop off. Typing any full name still works.
+    fetch(SB_URL+"/rest/v1/rpc/ambassador_name_suggestions",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:"{}"})
+      .then(function(r){return r.ok?r.json():null})
+      .then(function(rows){
+        var dl=document.getElementById("amb-names");if(!dl||!Array.isArray(rows)||!rows.length)return;
+        dl.textContent="";
+        rows.forEach(function(r){var n=typeof r==="string"?r:r&&r.ambassador_name_suggestions;if(typeof n!=="string"||!n.trim())return;var o=document.createElement("option");o.value=n.trim().slice(0,120);dl.appendChild(o)});
+      }).catch(function(){});
     fetch(SB_URL+"/rest/v1/rpc/public_tutor_cards",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:"{}"})
       .then(function(r){return r.ok?r.json():[]})
       .then(function(rows){
