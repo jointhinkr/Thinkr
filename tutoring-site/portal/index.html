@@ -1793,24 +1793,34 @@ async function renderPending(){
   const { data: p, error } = await sb.rpc("portal_admin_pending");
   if (error || !p) { box.innerHTML = `<p class="msg bad">The pending list didn't load${error ? ": " + esc(error.message) : ""}.</p>`; return; }
   const names = (list, n) => list && list.length ? `<br><span class="muted" style="font-size:.85rem">${esc(list.join(", "))}${n > list.length ? ", and " + (n - list.length) + " more" : ""}</span>` : "";
-  const items = [
-    [p.tutor_apps, "New tutor applications", "addForm", names(p.tutor_app_names, p.tutor_apps)],
-    [p.amb_apps, "New ambassador applications", "ambapps", names(p.amb_app_names, p.amb_apps)],
-    [p.reviews, "Tutor profiles to review", "reviews", names(p.review_names, p.reviews)],
-    [p.claimed, "Students a tutor picked, waiting for you", "requests", ""],
-    [p.open, "Session requests with no tutor yet", "requests", ""],
-    [p.family_emails, "Families to email with their match", "requests", ""],
-    [p.amb_no_login, "Ambassador login emails to send", "ambassadors", names(p.amb_no_login_names, p.amb_no_login)],
-    [p.not_logged_in, "Haven't logged in yet", "alltutors", names(p.not_logged_in_names, p.not_logged_in)],
-    [p.unmatched, "Payments to match", "payouts", ""],
-    [p.owed_cents > 0 ? 1 : 0, `Tutor pay to send: ${dollars(p.owed_cents)}`, "payouts", "", true],
-    [p.tips_no_tutor, "Tips with no tutor picked", "payouts", ""],
-    [p.off_site, "Approved but not on the site yet", "siteUpd", names(p.off_site_names, p.off_site) + `<br><span class="muted" style="font-size:.85rem">Update website puts them up, unless you hid them on purpose.</span>`]
-  ].filter(i => i[0] > 0);
-  box.innerHTML = `<div class="card" style="display:grid;gap:10px;margin:0 0 28px"><strong>Pending</strong>
-    ${items.length ? `<div style="display:grid;gap:8px">${items.map(([n, label, to, extra, noCount]) => `<button type="button" class="pend" data-goto="${to}">${noCount ? "" : `<span class="pill wait">${n}</span> `}<strong>${esc(label)}</strong>${extra}</button>`).join("")}</div>`
-      : `<p class="muted" style="margin:0">Nothing is waiting on you right now.</p>`}
-    <p class="muted" style="margin:0;font-size:.88rem">Tutor interviews and free 10-minute calls are booked in Calendly, which this page can't read. <a href="${CALENDLY_EVENTS}" target="_blank" rel="noopener">See them in Calendly</a>.</p></div>`;
+  const row = ([n, label, to, extra, noCount]) => `<button type="button" class="pend" data-goto="${to}">${noCount ? "" : `<span class="pill wait">${n}</span> `}<strong>${esc(label)}</strong>${extra || ""}</button>`;
+  const sections = [
+    ["Tutors", [
+      [p.tutor_apps, "New tutor applications", "addForm", names(p.tutor_app_names, p.tutor_apps)],
+      [p.reviews, "Profiles to review", "reviews", names(p.review_names, p.reviews)],
+      [p.tutor_no_signin, "Haven't logged in yet", "alltutors", names(p.tutor_no_signin_names, p.tutor_no_signin)]]],
+    ["Ambassadors", [
+      [p.amb_apps, "New ambassador applications", "ambapps", names(p.amb_app_names, p.amb_apps)],
+      [p.amb_no_login, "Login emails to send", "ambassadors", names(p.amb_no_login_names, p.amb_no_login)],
+      [p.amb_no_signin, "Haven't logged in yet", "ambassadors", names(p.amb_no_signin_names, p.amb_no_signin)]]],
+    ["Families and sessions", [
+      [p.claimed, "Students a tutor picked, waiting for you", "requests"],
+      [p.open, "Session requests with no tutor yet", "requests"],
+      [p.family_emails, "Families to email with their match", "requests"]]],
+    ["Payments", [
+      [p.owed_cents > 0 ? 1 : 0, `Tutor pay to send: ${dollars(p.owed_cents)}`, "payouts", "", true],
+      [p.unmatched, "Payments to match", "payouts"],
+      [p.tips_no_tutor, "Tips with no tutor picked", "payouts"]]],
+    ["Website", [
+      [p.off_site, "Approved but not on the site yet", "siteUpd", names(p.off_site_names, p.off_site) + `<br><span class="muted" style="font-size:.85rem">Update website puts them up, unless you hid them on purpose.</span>`]]]
+  ].map(([title, list]) => [title, list.filter(i => i[0] > 0)]);
+  const total = sections.reduce((a, [, list]) => a + list.length, 0);
+  box.innerHTML = `<div class="card" style="display:grid;gap:14px;margin:0 0 28px"><strong>Pending${total ? "" : `<span class="muted" style="font-weight:400"> · nothing is waiting on you right now</span>`}</strong>
+    ${sections.map(([title, list]) => list.length
+      ? `<div style="display:grid;gap:8px"><p class="eyebrow" style="margin:0">${esc(title)}</p>${list.map(row).join("")}</div>`
+      : `<p class="muted" style="margin:0;font-size:.9rem">${esc(title)} · nothing waiting</p>`).join("")}
+    <div style="display:grid;gap:6px"><p class="eyebrow" style="margin:0">Schedule</p>
+      <p class="muted" style="margin:0;font-size:.9rem">Tutor interviews and free 10-minute calls are booked in Calendly, which this page can't read. <a href="${CALENDLY_EVENTS}" target="_blank" rel="noopener">See them in Calendly</a>.</p></div></div>`;
   box.querySelectorAll("[data-goto]").forEach(b => b.onclick = async () => {
     for (let i = 0; i < 50; i++) { const el = document.getElementById(b.dataset.goto); if (el) { el.scrollIntoView({behavior:"smooth", block:"start"}); return; } await new Promise(r => setTimeout(r, 100)); }
   });

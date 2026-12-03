@@ -22,12 +22,14 @@ begin
     where a.active and a.user_id is null
       and not exists (select 1 from public.portal_tutors t where t.active and lower(t.email) = lower(a.email))
   ),
-  not_logged_in as (
+  tutor_no_signin as (
     select t.first_name || ' ' || coalesce(t.last_initial, '') || '.' n from public.portal_tutors t
       join auth.users u on u.id = t.user_id where t.active and u.last_sign_in_at is null
-    union all
-    select a.full_name from public.portal_ambassadors a
+  ),
+  amb_no_signin as (
+    select a.full_name n from public.portal_ambassadors a
       join auth.users u on u.id = a.user_id where a.active and u.last_sign_in_at is null
+      and not exists (select 1 from public.portal_tutors t where t.user_id = a.user_id)
   ),
   reviews as (select first_name n from public.portal_tutors where active and draft_status = 'submitted'),
   claimed as (select id from public.session_requests where status = 'claimed'),
@@ -62,8 +64,10 @@ begin
     'amb_app_names', (select coalesce(jsonb_agg(name order by created_at), '[]') from (select * from amb_apps order by created_at limit 6) x),
     'amb_no_login', (select count(*) from amb_no_login),
     'amb_no_login_names', (select coalesce(jsonb_agg(n), '[]') from (select n from amb_no_login limit 6) x),
-    'not_logged_in', (select count(*) from not_logged_in),
-    'not_logged_in_names', (select coalesce(jsonb_agg(n), '[]') from (select n from not_logged_in limit 6) x),
+    'tutor_no_signin', (select count(*) from tutor_no_signin),
+    'tutor_no_signin_names', (select coalesce(jsonb_agg(n), '[]') from (select n from tutor_no_signin limit 6) x),
+    'amb_no_signin', (select count(*) from amb_no_signin),
+    'amb_no_signin_names', (select coalesce(jsonb_agg(n), '[]') from (select n from amb_no_signin limit 6) x),
     'reviews', (select count(*) from reviews),
     'review_names', (select coalesce(jsonb_agg(n), '[]') from (select n from reviews limit 6) x),
     'claimed', (select count(*) from claimed),
