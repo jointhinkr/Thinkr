@@ -212,25 +212,27 @@ footer{border-top:1px solid var(--rule);padding-block:24px;font-size:.9rem;color
 const SUPABASE_URL = "https://annjjvxxpfkxqzznwlcv.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFubmpqdnh4cGZreHF6em53bGN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwNDU1NzMsImV4cCI6MjA5NjYyMTU3M30.UZ_K_WFRf5ceplC1k6CqDJiY2zFpxVwKMbi9G2cTDAM";
 const PAY = {
-  hs:      {url:"https://buy.stripe.com/28EdR93fLcxGb6Y49T2cg01", label:"High school tutor, one-on-one", unit:"hour"},
-  college: {url:"https://buy.stripe.com/cNi4gzg2x0OYa2Uayh2cg02", label:"College tutor, one-on-one", unit:"hour"},
-  grad:    {url:"https://buy.stripe.com/bJe28rg2xdBK5MEdKt2cg03", label:"Graduate tutor, one-on-one", unit:"hour"},
+  hs:      {url:"https://buy.stripe.com/eVq28r2bHapyfnebCl2cg0k", label:"High school tutor, one-on-one", unit:"hour"},
+  college: {url:"https://buy.stripe.com/8x23cv8A5fJSejaeOx2cg0l", label:"College tutor, one-on-one", unit:"hour"},
+  grad:    {url:"https://buy.stripe.com/fZu8wP03zeFO3Ew0XH2cg0m", label:"Graduate tutor, one-on-one", unit:"hour"},
   group:   {url:"https://buy.stripe.com/aFa28r6rX0OY7UMeOx2cg04", label:"Class, per student", unit:"hour per student"},
   class:   {url:"https://buy.stripe.com/3cI5kDeYt69ia2U5dX2cg05", label:"Class, per student", unit:"hour per student"}
 };
 // Prepaid packages of one-hour weekly sessions. The discount is 2%, 4%, 6% or 8%.
 const PKG = {
-  hs:      {3:"6oUbJ117Dapy2AsgWF2cg08", 5:"bJe4gzdUp1T2b6Y49T2cg09", 10:"8x27sL2bHapya2U49T2cg0a", 20:"dRm3cv9E9gNW6QIcGp2cg0b"},
-  college: {3:"bJebJ14jP9lua2U49T2cg0c", 5:"fZubJ15nTapyb6Yayh2cg0d", 10:"4gMcN5bMh69idf6dKt2cg0e", 20:"8x29AT4jPfJS1wo21L2cg0f"},
-  grad:    {3:"eVq28reYt0OY2As49T2cg0g", 5:"cNicN57w10OY4IAdKt2cg0h", 10:"cNidR9aIdapy2AsfSB2cg0i", 20:"6oUfZh3fLfJS0sk35P2cg0j"}
+  hs:      {3:"eVq6oH4jPgNWfneayh2cg0n", 5:"dRmfZh2bH2X67UMgWF2cg0o", 10:"8x200jcQl69i5MEcGp2cg0p", 20:"00waEXbMh2X6df635P2cg0q"},
+  college: {3:"fZubJ1aId1T2b6Y6i12cg0r", 5:"bJefZh6rXeFO6QIayh2cg0s", 10:"fZu4gzdUpfJSb6Y49T2cg0t", 20:"3cIdR9aId9lugri5dX2cg0u"},
+  grad:    {3:"28E5kD17DeFO5MEeOx2cg0v", 5:"dRm28r17D55eejaayh2cg0w", 10:"4gM7sLg2x0OYfne0XH2cg0x", 20:"eVqdR92bH8hqcb249T2cg0y"}
 };
 const PKG_OFF = {3:2, 5:4, 10:6, 20:8};
+// $5 Thinkr fee per one-on-one session (Dec 3, 2026). Classes have no fee. It goes to Thinkr, not the tutor.
+const FEE = k => (k === "group" || k === "class") ? 0 : 500;
 function pkgHTML(v, intro){
   const links = PKG[v.price_key];
   if (!links || !v.weekly || (v.session_minutes || 60) !== 60 || !v.hourly_cents) return "";
   return `<div class="pkgs"><p style="margin:0 0 10px">${intro}</p><div class="pkgrow">${[3, 5, 10, 20].map(n =>
-    `<a class="btn small" href="${esc("https://buy.stripe.com/" + links[n] + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">${n} sessions, ${money(Math.round(v.hourly_cents * n * (1 - PKG_OFF[n] / 100)))}</a>`).join("")}</div>
-    <p class="muted" style="margin:10px 0 0;font-size:.9rem">${PKG_OFF[3]}% off for 3 sessions, up to ${PKG_OFF[20]}% off for 20. Each session you've prepaid unlocks its Meet link on its own, and this page shows how many are left.</p></div>`;
+    `<a class="btn small" href="${esc("https://buy.stripe.com/" + links[n] + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">${n} sessions, ${money(Math.round(v.hourly_cents * n * (1 - PKG_OFF[n] / 100)) + FEE(v.price_key) * n)}</a>`).join("")}</div>
+    <p class="muted" style="margin:10px 0 0;font-size:.9rem">${PKG_OFF[3]}% off for 3 sessions, up to ${PKG_OFF[20]}% off for 20. Prices include the $5 Thinkr fee per session. Each session you've prepaid unlocks its Meet link on its own, and this page shows how many are left.</p></div>`;
 }
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:false, autoRefreshToken:false}});
 const app = document.getElementById("app");
@@ -287,7 +289,7 @@ function render(v){
   const pay = PAY[v.price_key];
   const start = v.session_start ? new Date(v.session_start) : null;
   const mins = v.session_minutes || 60, hours = mins / 60, whole = Number.isInteger(hours);
-  const total = v.hourly_cents ? Math.round(v.hourly_cents * hours) : null;
+  const total = v.hourly_cents ? Math.round(v.hourly_cents * hours) + FEE(v.price_key) : null;
   const t = v.tutor;
   // Weekly families pay before each session, and each session has its own Meet link.
   const later = v.weekly && v.session_no > 1;
@@ -296,7 +298,7 @@ function render(v){
       ${later ? `<div><dt>This week's session</dt><dd>${esc(whenText(thisStart))}</dd></div>`
         : start ? `<div><dt>First session</dt><dd>${esc(whenText(start))}${v.weekly ? "<br>Then every week at the same time" : ""}</dd></div>` : ""}
       <div><dt>Length</dt><dd>${lenText(mins)}${v.second_course ? `, covering ${classesText(v)}` : ""}</dd></div>
-      ${pay ? `<div><dt>Price</dt><dd>${total != null ? `<strong>${money(total)}</strong> · ` : ""}${esc(pay.label)}, ${money(v.hourly_cents)} per ${pay.unit}</dd></div>` : ""}
+      ${pay ? `<div><dt>Price</dt><dd>${total != null ? `<strong>${money(total)}</strong> · ` : ""}${esc(pay.label)}, ${money(v.hourly_cents)} per ${pay.unit}${FEE(v.price_key) ? ` + $5 Thinkr fee <span class="muted" style="font-size:.88rem">(helps run Thinkr, matching, scheduling, payments, support and our student ambassadors)</span>` : ""}</dd></div>` : ""}
     </dl>`;
   let payBody;
   const left = Math.max(0, (v.sessions_paid || 0) - (v.session_no || 1));
@@ -307,7 +309,7 @@ function render(v){
   else payBody = details + `
       <p style="margin:0 0 14px">${later ? "Please pay for this week's session before it starts. Its Google Meet link shows up here once it's paid." : "Please pay before the session."}</p>
       ${!whole ? `<p class="msg info" style="margin:0">This session is ${mins} minutes. Reply to our email and we'll send you a payment link for the exact amount.</p>`
-        : `${hours > 1 ? `<p class="msg info" style="margin:0 0 14px">On the Stripe page, tap <strong>Qty</strong> and change it to <strong>${hours}</strong>, one for each hour. The total should then read <strong>${total != null ? money(total) : ""}</strong>.</p>` : ""}
+        : `${hours > 1 ? `<p class="msg info" style="margin:0 0 14px">On the Stripe page, tap <strong>Qty</strong> on the session line and change it to <strong>${hours}</strong>, one for each hour. The total should then read <strong>${total != null ? money(total) : ""}</strong>.</p>` : ""}
       <a class="btn primary" href="${esc(pay.url + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay ${total != null ? money(total) : ""} with Stripe</a>
       ${pkgHTML(v, "Or prepay several weeks at once and save. A package covers this session and the weeks after it:")}`}
       <p class="muted" style="margin:14px 0 0;font-size:.92rem">Payments go through Stripe, so Thinkr never sees your card number. After you pay, come back to this page. Your Google Meet link shows up here within a minute or two. Cancel at least 24 hours before a session for a full refund.${v.weekly ? " Weekly sessions are paid one at a time or as a package, and nothing is charged automatically." : ""}</p>
