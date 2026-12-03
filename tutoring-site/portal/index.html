@@ -1393,7 +1393,7 @@ async function renderAmbassadors(){
   const current = list.filter(a => a.active), removed = list.filter(a => !a.active);
   const ambRow = a => { const d = a.summary || {};
       return `<tr data-amb="${a.id}" data-uid="${a.user_id || ""}">
-      <td><div class="row" style="align-items:center;gap:10px;flex-wrap:nowrap">${thumb(a.photo_path)}<div><strong>${esc(a.full_name)}</strong>${a.active ? "" : ` <span class="pill">Removed</span>`}<br><span class="muted" style="font-size:.85rem">${esc([a.school, a.grade].filter(Boolean).join(", "))}${a.email ? "<br>" + esc(a.email) : ""}${a.phone ? "<br>" + esc(a.phone) : ""}</span></div></div></td>
+      <td><div class="row" style="align-items:center;gap:10px;flex-wrap:nowrap">${thumb(a.photo_path)}<div><strong>${esc(a.full_name)}</strong>${a.active ? "" : ` <span class="pill">Removed</span>`}<br><span class="muted" style="font-size:.85rem">${esc([a.school, a.grade].filter(Boolean).join(", "))}${a.email ? "<br>" + esc(a.email) : ""}${a.phone ? "<br>" + esc(a.phone) : ""}</span>${a.active ? `<br><label class="check" style="font-size:.85rem"><input type="checkbox" data-onsite ${a.on_site ? "checked" : ""}> Show on site</label>` : ""}</div></div></td>
       <td>${a.tutor ? `<span class="pill go">Tutor login</span>` : a.user_id ? `<span class="pill go">Ambassador login</span>` : `<span class="pill wait">No login yet</span>`}</td>
       <td>${d.family_count || 0} ${d.family_count === 1 ? "family" : "families"}<br>${(d.tutors || []).length} ${(d.tutors || []).length === 1 ? "tutor" : "tutors"}<br><span class="muted" style="font-size:.85rem">${d.to_next || 10} to the next $15${(d.quota && d.quota.months && d.quota.months[0]) ? `<br>This month: ${d.quota.months[0].families} of 3 families, ${d.quota.months[0].tutors} of 3 tutors` : ""}</span></td>
       <td><strong>${dollars(d.total_cents || 0)}</strong><br><span class="muted" style="font-size:.85rem">${dollars(d.family_bonus_cents || 0)} families, ${dollars(d.tutor_bonus_cents || 0)} tutors</span></td>
@@ -1445,6 +1445,19 @@ async function renderAmbassadors(){
   };
   const sentMsg = (name, r) => r.tutor ? `<p class="msg ok">${esc(name)} already has a tutor login with that email, so their Ambassador tab is on it now. No email was needed.</p>`
     : `<p class="msg ok">Login email sent to ${esc(r.to)}. It has a button to set their password, good for one hour. If it runs out, they can use "Email me the link" at ${esc(portalLink)}.</p>`;
+  // Show on site: one ambassador on or off thinkr.social (copies their photo the first time).
+  box.querySelectorAll("tr[data-amb] [data-onsite]").forEach(cb => cb.onchange = async () => {
+    const id = cb.closest("tr").dataset.amb, a = list.find(x => x.id === id), on = cb.checked;
+    cb.disabled = true;
+    try {
+      const photo = on && a ? await ambassadorSitePhoto(a) : "";
+      const { error } = await sb.rpc("portal_set_ambassador_on_site", {p_id:id, p_on:on, p_photo: photo || null});
+      if (error) throw error;
+      if (a) { a.on_site = on; if (photo) a.site_photo = photo; }
+      msg(`<p class="msg ok">${esc(a ? a.full_name : "Their card")} ${on ? "now shows" : "is hidden"} on the site.</p>`);
+    } catch (err) { cb.checked = !on; bad(err.message || String(err)); }
+    cb.disabled = false;
+  });
   box.querySelectorAll("[data-ambapp]").forEach(card => {
     const decide = async yes => {
       if (!yes && !confirm("Decline this ambassador application? Their tutor application isn't affected.")) return;
@@ -1683,10 +1696,40 @@ async function callAdmin(body){
   if (error) { let msg = error.message; try { msg = (await error.context.json()).error || msg; } catch(_){} throw new Error(msg); }
   return data;
 }
+// Copies an ambassador's application photo into the public tutor-photos bucket, so the site can show it.
+async function ambassadorSitePhoto(a){
+  if (a.site_photo || !a.photo_path) return "";
+  const r = await copyApplicationPhoto(a, "ambassadors/" + a.id);
+  return r.path || "";
+}
+async function updateWebsite(btn){
+  if (!confirm("Put every approved tutor and every active ambassador on thinkr.social now?")) return;
+  const out = document.getElementById("siteUpdMsg");
+  btn.disabled = true; out.innerHTML = `<p class="msg info">Updating…</p>`;
+  try {
+    const { data: ambs, error: e1 } = await sb.rpc("portal_admin_ambassadors");
+    if (e1) throw e1;
+    const photos = {}, missed = [];
+    for (const a of (ambs || []).filter(a => a.active && !a.site_photo && a.photo_path)) {
+      const path = await ambassadorSitePhoto(a);
+      if (path) photos[a.id] = path; else missed.push(a.full_name);
+    }
+    const { data, error } = await sb.rpc("portal_update_website", {p_photos: photos});
+    if (error) throw error;
+    out.innerHTML = `<p class="msg ok">Done. The site now shows ${data.tutors} ${data.tutors === 1 ? "tutor" : "tutors"} and ${data.ambassadors} ${data.ambassadors === 1 ? "ambassador" : "ambassadors"}. Refresh thinkr.social to see them.${missed.length ? " These photos didn't copy, so their cards show an initial for now: " + esc(missed.join(", ")) + "." : ""}</p>`;
+    setTimeout(renderAdmin, 6000);
+  } catch (err) { out.innerHTML = `<p class="msg bad">The website didn't update: ${esc(err.message || String(err))}</p>`; }
+  btn.disabled = false;
+}
 async function renderAdmin(){
   if (!S.admin) return renderHome();
-  app.innerHTML = `<p class="eyebrow">Admin</p><h1>Tutors and sessions</h1><p class="lead">Confirm the students tutors pick, add approved tutors and review their profiles. Nobody appears on the site until you approve them, and every later edit waits for you too.</p><div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div>`;
+  app.innerHTML = `<p class="eyebrow">Admin</p><h1>Tutors and sessions</h1><p class="lead">Confirm the students tutors pick, add approved tutors and review their profiles. Nobody appears on the site until you approve them, and every later edit waits for you too.</p>
+    <div class="card soft" id="siteUpd" style="display:grid;gap:10px;margin:0 0 28px"><strong>Update website</strong>
+      <p class="muted" style="margin:0">Puts every tutor whose profile you've approved and every active ambassador on thinkr.social right away, with their photos. It changes what the pages show without a new site deploy. To hide one person after, untick Show next to them.</p>
+      <div class="row"><button class="btn primary small" id="siteUpdBtn">Update website</button></div><div id="siteUpdMsg"></div></div>
+    <div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div>`;
   S.ambReady = renderAmbassadors();
+  document.getElementById("siteUpdBtn").onclick = e => updateWebsite(e.target);
   const [{data: tutors}, {data: prog}, {data: ambRows}] = await Promise.all([
     sb.from("portal_tutors").select("*").order("created_at"),
     sb.from("portal_progress").select("user_id, slug"),

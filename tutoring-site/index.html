@@ -1186,7 +1186,7 @@ body.srch-open{overflow:hidden}
         <div class="tcard"><div class="top"><span>Thinkr ambassador</span></div><div class="body">
 <div class="who"><div class="avatar" style="width:64px;height:64px"><img src="/img/cristian-veloso.jpg" width="600" height="600" alt="Cristian Veloso" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div><div><strong style="font-size:1.1rem">Cristian Veloso</strong><br><span style="font-size:.92rem;color:var(--ink-2)">Gulliver Preparatory School</span></div></div>
 <p style="margin:0">Cristian Veloso is Thinkr's ambassador for Gulliver Preparatory School. He's an IB Diploma candidate in the Class of 2027, taking HL Economics, English Literature, and Social and Cultural Anthropology.</p></div></div>
-<!-- Copy the card above for each new ambassador. -->
+<!-- These cards only show if the live list can't load. Ambassadors load from the portal: approve them in Admin, then press Update website. -->
       </div>
     </div>
     <div class="tutorwrap" id="meet" hidden style="margin-bottom:56px">
@@ -1407,7 +1407,7 @@ body.srch-open{overflow:hidden}
       <p>These are the students who represent Thinkr at their schools right now.</p>
     </div>
     <div id="amb-meet"></div>
-    <script>/* Copies the ambassador cards from About us, so a new ambassador only gets added there. */(function(){var src=document.querySelector('#our-ambassadors .ambs');if(src)document.getElementById('amb-meet').appendChild(src.cloneNode(true));})();</script>
+    <script>/* Copies the About us ambassador cards here first. Both lists are then refreshed live from the portal (public_ambassador_cards) further down. */(function(){var src=document.querySelector('#our-ambassadors .ambs');if(src)document.getElementById('amb-meet').appendChild(src.cloneNode(true));})();</script>
   </div></section>
 
   <section><div class="wrap">
@@ -1594,6 +1594,22 @@ body.srch-open{overflow:hidden}
         var dl=document.getElementById("amb-names");if(!dl||!Array.isArray(rows)||!rows.length)return;
         dl.textContent="";
         rows.forEach(function(r){var n=typeof r==="string"?r:r&&r.ambassador_name_suggestions;if(typeof n!=="string"||!n.trim())return;var o=document.createElement("option");o.value=n.trim().slice(0,120);dl.appendChild(o)});
+      }).catch(function(){});
+    // Ambassadors: active ambassadors that Admin put on the site (Update website) load live into About us and the Ambassadors page.
+    fetch(SB_URL+"/rest/v1/rpc/public_ambassador_cards",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:"{}"})
+      .then(function(r){return r.ok?r.json():null})
+      .then(function(rows){
+        if(!Array.isArray(rows)||!rows.length)return;
+        function e(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+        var html=rows.map(function(a){
+          var name=String(a.name||"").trim();if(!name)return "";
+          var ph=a.photo?(/^\/img\/[A-Za-z0-9._-]+$/.test(a.photo)?a.photo:photoUrl(a.photo)):"";
+          return '<div class="tcard"><div class="top"><span>Thinkr ambassador</span></div><div class="body">'+
+            '<div class="who"><div class="avatar" style="width:64px;height:64px">'+(ph?'<img src="'+e(ph)+'" alt="'+e(name)+'" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">':e(name.charAt(0)))+'</div>'+
+            '<div><strong style="font-size:1.1rem">'+e(name)+'</strong>'+(a.school?'<br><span style="font-size:.92rem;color:var(--ink-2)">'+e(a.school)+'</span>':'')+'</div></div>'+
+            (a.bio?'<p style="margin:0">'+e(a.bio)+'</p>':'')+'</div></div>';
+        }).join("");
+        document.querySelectorAll("#our-ambassadors .ambs,#amb-meet .ambs").forEach(function(box){box.innerHTML=html});
       }).catch(function(){});
     fetch(SB_URL+"/rest/v1/rpc/public_tutor_cards",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:"{}"})
       .then(function(r){return r.ok?r.json():[]})
