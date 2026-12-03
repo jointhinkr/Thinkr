@@ -277,37 +277,57 @@ function familyLink(token) {
   return token ? "https://thinkr.social/family/#" + token : "";
 }
 
-function familyText(first, student, course, direct, token) {
-  const who = student ? `${student}'s` : "your student's";
+const PORTAL = "https://thinkr.social/portal/?for=family";
+
+// The booking thank-you. Never holds a password: the account part points to the
+// separate "set your password" email and the log-in page.
+function familySections(first, student, course, direct, token, email, isNew) {
+  const who = student ? `${student}'s` : "your";
+  return {
+    hi: first ? `Hi ${first},` : "Hi,",
+    open: `Thank you so much for choosing Thinkr! We got your request for ${who} ${course || "class"}, and we're really glad you're here.`,
+    next: direct
+      ? "We're matching you with a tutor who is free at the times you gave us. We'll email you to confirm your tutor and the first session."
+      : "If you already picked a time for your free 10-minute call, you're all set. Calendly sends you a separate email with the Google Meet link. If you didn't get to pick a time, just reply to this email and we'll set it up.",
+    account: `Log in at ${PORTAL} with this email address${email ? ` (${email})` : ""}. That's where you see your sessions, pay and message your tutor.` + (isNew === false ? "" : ` We sent you a separate email with a link to set your password. If that link has expired, tap "Forgot your password?" on the log-in page and we'll send you a new one.`),
+    family: token ? familyLink(token) : "",
+    good: [
+      "Payment is due before each session, by secure link. Your Google Meet link shows once you've paid.",
+      "Cancel at least 24 hours before a session for a full refund. Later cancellations can't be refunded.",
+      "Tutoring sessions are recorded on Google Meet and the recording is shared with you. The free call isn't recorded.",
+      "Please keep all messages with your tutor in Thinkr chat.",
+      "Questions? Reply to this email or write to jointhinkr@gmail.com. You can also find us on Instagram at @jointhinkr.",
+    ],
+  };
+}
+
+function familyText(first, student, course, direct, token, email, isNew) {
+  const t = familySections(first, student, course, direct, token, email, isNew);
   return [
-    first ? `Hi ${first},` : "Hi,",
-    "",
-    `Thank you for reaching out to Thinkr about ${who} ${course || "class"}. We received your request.`,
-    "",
-    direct
-      ? "We are matching you with a tutor who is free at the times you gave us. Next, we will email you to confirm the first session."
-      : "If you already picked a time for the free 10-minute call, you are all set and we will see you on Google Meet. If you did not get to pick one, reply to this email and we will set it up.",
-    "",
-    ...(token ? ["You can check on your request any time on your family page. Once your first session is set, that is also where you pay and find your Google Meet link and your tutor's details:", familyLink(token), ""] : []),
-    "If you have a question in the meantime, just reply to this email or write to jointhinkr@gmail.com.",
-    "",
-    "Thank you,",
-    "The Thinkr team",
-    "https://thinkr.social",
+    t.hi, "", t.open, "",
+    "WHAT HAPPENS NEXT", t.next, "",
+    "YOUR THINKR ACCOUNT", t.account, "",
+    ...(t.family ? ["Your family page shows this request and, once it's set, your session details: " + t.family, ""] : []),
+    "GOOD TO KNOW", ...t.good.map((g) => "- " + g), "",
+    "Thank you again,", "The Thinkr team", "https://thinkr.social",
   ].join("\n");
 }
 
-function familyHtml(first, student, course, direct, token) {
-  const link = familyLink(token);
-  const paras = familyText(esc(first), esc(student), esc(course), direct, token).split("\n\n").map((p) => {
-    if (link && p.endsWith("\n" + link)) return p.slice(0, -link.length - 1) + ` <a href="${link}">Open your family page</a>`;
-    return p.replace(/\n/g, "<br>");
-  });
-  return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a">` +
-    paras.map((p) => `<p>${p}</p>`).join("\n")
-      .replace("write to jointhinkr@gmail.com", 'write to <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>')
-      .replace("<br>https://thinkr.social</p>", '<br><a href="https://thinkr.social">thinkr.social</a></p>') +
-    `</div>`;
+function familyHtml(first, student, course, direct, token, email, isNew) {
+  const t = familySections(esc(first), esc(student), esc(course), direct, token, esc(email), isNew);
+  const h = (x) => `<p style="margin:22px 0 6px;font-weight:bold;color:#1d2b53">${x}</p>`;
+  const acct = t.account.replace(PORTAL, `<a href="${PORTAL}">thinkr.social/portal</a>`);
+  const good = t.good.map((g) => `<li style="margin:0 0 6px">${g
+    .replace("jointhinkr@gmail.com", '<a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>')
+    .replace("@jointhinkr.", '<a href="https://www.instagram.com/jointhinkr/">@jointhinkr</a>.')}</li>`).join("");
+  return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1a1a1a;max-width:560px">` +
+    `<p>${t.hi}</p><p>${t.open}</p>` +
+    h("What happens next") + `<p style="margin:0">${t.next}</p>` +
+    h("Your Thinkr account") + `<p style="margin:0">${acct}</p>` +
+    (t.family ? `<p style="margin:12px 0 0"><a href="${t.family}">Open your family page</a> to see this request and, once it's set, your session details.</p>` : "") +
+    `<div style="margin-top:28px;padding:16px 18px;background:#f4f1ea;border-radius:10px">` +
+    `<p style="margin:0 0 8px;font-weight:bold;color:#1d2b53">Good to know</p><ul style="margin:0;padding-left:18px">${good}</ul></div>` +
+    `<p style="margin-top:24px">Thank you again,<br>The Thinkr team<br><a href="https://thinkr.social">thinkr.social</a></p></div>`;
 }
 
 async function emailFamily(data, token) {
@@ -319,7 +339,8 @@ async function emailFamily(data, token) {
   const student = firstName(data.student_first_name);
   const course = clip(data.course, 80);
   const direct = /direct/i.test(String(data.request_type || ""));
-  await send(key, to, "We got your tutoring request", familyText(first, student, course, direct, token), familyHtml(first, student, course, direct, token), "Family");
+  const isNew = String(data.account_status || "") !== "existing";
+  await send(key, to, "Thank you for choosing Thinkr!", familyText(first, student, course, direct, token, to, isNew), familyHtml(first, student, course, direct, token, to, isNew), "Family");
 }
 
 // Ambassador applicants get a short note that we have their application and what happens next.
