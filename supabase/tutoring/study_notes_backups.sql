@@ -371,10 +371,18 @@ drop policy if exists "study bank tutor upload" on storage.objects;
 create policy "study bank tutor upload" on storage.objects for insert to authenticated
   with check (bucket_id = 'study-bank' and (storage.foldername(name))[1] = auth.uid()::text
     and (public.is_active_tutor() or public.is_portal_admin()));
+-- study_items has no policies, so the read check looks it up through a security definer helper.
+create or replace function public.portal_study_file_open(p_name text)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select public.portal_study_access()
+    and exists (select 1 from public.study_items i where i.file_path = p_name and i.status = 'approved');
+$$;
+revoke all on function public.portal_study_file_open(text) from public, anon;
+grant execute on function public.portal_study_file_open(text) to authenticated;
 drop policy if exists "study bank read" on storage.objects;
 create policy "study bank read" on storage.objects for select to authenticated
   using (bucket_id = 'study-bank' and (public.is_portal_admin() or (storage.foldername(name))[1] = auth.uid()::text
-    or (public.portal_study_access() and exists (select 1 from public.study_items i where i.file_path = storage.objects.name and i.status = 'approved'))));
+    or public.portal_study_file_open(name)));
 drop policy if exists "study bank delete" on storage.objects;
 create policy "study bank delete" on storage.objects for delete to authenticated
   using (bucket_id = 'study-bank' and (public.is_portal_admin() or (storage.foldername(name))[1] = auth.uid()::text));
