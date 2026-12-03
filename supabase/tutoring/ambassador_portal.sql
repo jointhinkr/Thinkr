@@ -2,7 +2,7 @@
 -- Ambassadors are either tutors Cami approves as ambassadors (they get an Ambassador tab in the
 -- tutor portal) or ambassadors only (their own small portal). A row links to a login by user_id,
 -- or by email until the login exists.
--- Bonus terms (Cami, Dec 2): $15 for every 10 families that book; 15% of Thinkr's 30% share of
+-- Bonus terms (Cami, Dec 2): $15 for every 10 families that book; 15% of Thinkr's 25% share of
 -- each referred tutor's first paid session.
 
 create table if not exists public.portal_ambassadors (

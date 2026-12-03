@@ -410,12 +410,12 @@ function renderHome(){
 
 /* ---------------- earnings ---------------- */
 // Pay plan (Dec 2, 2026, "Thinkr Pricing and Pay Plan"; replaces 62/38). Same rules as pay_plan_70_30.sql.
-// One-on-one: the tutor keeps 70% of the regular session price, Thinkr keeps 30%.
+// One-on-one: the tutor keeps 75% of the regular session price, Thinkr keeps 25% (Dec 3, 2026).
 // Packages (3/5/10/20 sessions at 2/4/6/8% off): the discount comes out of Thinkr's share.
 // Groups and classes (3 to 30 students, $30 each): the tutor gets $50 for 3 students plus $8 per extra student.
 // Ambassador tutor bonus: 15% of Thinkr's share of a recruited tutor's first paid session.
 // Tips go 100% to the tutor after the card fee. Read-only: amounts come from portal_my_earnings().
-const TUTOR_PCT = 70, THINKR_PCT = 30, AMB_PCT = 15, CLASS_BASE = 5000, CLASS_EXTRA = 800;
+const TUTOR_PCT = 75, THINKR_PCT = 25, AMB_PCT = 15, CLASS_BASE = 5000, CLASS_EXTRA = 800;
 const PKGS = [[3, 2], [5, 4], [10, 6], [20, 8]];
 const isClassKey = k => k === "group" || k === "class";
 const classPay = n => CLASS_BASE + CLASS_EXTRA * (Math.max(3, n || 3) - 3);
@@ -524,7 +524,7 @@ function payExplainHTML(){
 }
 
 /* ---------------- ambassador ---------------- */
-// Ambassador bonuses (Dec 2, 2026): $15 for every 10 families that book; 15% of Thinkr's 30% share
+// Ambassador bonuses (Dec 2, 2026): $15 for every 10 families that book; 15% of Thinkr's 25% share
 // of each referred tutor's first paid session. Read-only: numbers come from portal_my_ambassador().
 const FAM_STATUS = {booked:["Booked", ""], matched:["Matched with a tutor", "wait"], first_session:["First session done", "go"]};
 const TUT_STATUS = {applied:["Applied", ""], approved:["Approved, no session yet", "wait"], first_session:["First session done", "go"]};
@@ -1291,7 +1291,7 @@ function payoutsHTML(pays, reqs, tName, tips, tutors, tipLink){
     if (p.payout_sent_at) { if (new Date(p.payout_sent_at).getFullYear() === yr) y.sent += p.tutor_share_cents; } else y.owed += p.tutor_share_cents; });
   const owedTotal = rows.filter(r => !r.sent).reduce((a, r) => a + r.owed, 0) + tips.filter(t => t.tutor_id && !t.payout_sent_at).reduce((a, t) => a + t.tutor_share_cents, 0);
   return `<h2 id="payouts" style="margin-top:34px">Payouts to tutors</h2>
-    <p class="muted">One-on-one sessions split 70/30: 70% of the regular session price to the tutor, 30% to Thinkr, before Stripe's fee. Package discounts come out of Thinkr's share. Classes pay the tutor $50 for 3 students plus $8 per extra student. Tips are 100% the tutor's. Tips are listed separately below. Pay tutors yourself by Zelle, Venmo or PayPal, then mark the week as sent.${owedTotal ? ` <strong>You owe ${dollars(owedTotal)} right now.</strong>` : ""}</p>
+    <p class="muted">One-on-one sessions split 75/25: 75% of the regular session price to the tutor, 25% to Thinkr, before Stripe's fee. Package discounts come out of Thinkr's share. Classes pay the tutor $50 for 3 students plus $8 per extra student. Tips are 100% the tutor's. Tips are listed separately below. Pay tutors yourself by Zelle, Venmo or PayPal, then mark the week as sent.${owedTotal ? ` <strong>You owe ${dollars(owedTotal)} right now.</strong>` : ""}</p>
     <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Tutor</th><th>Week of</th><th>Paid sessions</th><th>Families paid</th><th>Tutor's pay</th><th></th></tr></thead><tbody>
     ${rows.length ? rows.map(g => `<tr data-payout="${g.items.map(p => p.id).join(",")}">
       <td><strong>${esc(who(g.tutor))}</strong></td>

@@ -1,6 +1,6 @@
 -- Tutor portal Earnings tab. Read-only: returns the signed-in tutor's own finished
 -- sessions, tips and ambassador referrals. Changes no payment data.
--- Pay terms (Dec 2, 2026 plan, see pay_plan_70_30.sql): one-on-one 70% of the regular session
+-- Pay terms (Dec 2, 2026 plan, see pay_plan_70_30.sql): one-on-one 75% of the regular session
 -- price to the tutor; classes $50 for 3 students plus $8 per extra student. Needs pay_plan_70_30.sql.
 -- Tips: the tutor share already stored on session_tips (100% after the card fee).
 -- Ambassador bonuses: 15% of Thinkr's share of each referred tutor's first paid session;
@@ -62,7 +62,7 @@ begin
       'course', x.course, 'second_course', x.second_course, 'student_grade', x.student_grade,
       'student_first_name', x.student_first_name, 'request_type', x.request_type, 'price_key', x.price_key,
       'price_cents', coalesce(x.price_cents, x.pay_cents),
-      'tutor_cents', coalesce(x.tutor_cents, round(x.pay_cents * 0.70)::int), 'class_size', x.class_n,
+      'tutor_cents', coalesce(x.tutor_cents, round(x.pay_cents * 0.75)::int), 'class_size', x.class_n,
       'paid', x.paid, 'payout_sent_at', case when x.paid then x.payout_sent_at end)
     order by x.starts_at desc), '[]'::jsonb)
   into sessions from rws x;
@@ -108,4 +108,4 @@ $$;
 revoke all on function public.portal_my_earnings() from public, anon;
 grant execute on function public.portal_my_earnings() to authenticated;
 
--- portal_record_stripe_payment lives in pay_plan_70_30.sql (70/30 plan, Dec 2, 2026).
+-- portal_record_stripe_payment lives in pay_plan_70_30.sql (75/25 plan since Dec 3, 2026).

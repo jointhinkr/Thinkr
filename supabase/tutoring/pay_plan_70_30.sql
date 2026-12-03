@@ -1,6 +1,6 @@
 -- Thinkr pay plan, Dec 2, 2026 (replaces 62/38). Source: "Thinkr Pricing and Pay Plan" doc and "Thinkr Finances" sheet.
--- One-on-one: tutor 70% of the regular session price, Thinkr 30%. The $5 family service fee (not charged on the site yet) is Thinkr's.
--- Packages (3/5/10/20 at 2/4/6/8% off): the discount comes out of Thinkr's share; the tutor still gets 70% of the regular price.
+-- One-on-one: tutor 75% of the regular session price, Thinkr 25% (changed from 70/30 on Dec 3, 2026). The $5 family service fee (not charged on the site yet) is Thinkr's.
+-- Packages (3/5/10/20 at 2/4/6/8% off): the discount comes out of Thinkr's share; the tutor still gets 75% of the regular price.
 -- Classes and small groups (3 to 30 students, $30 each per hour): the tutor gets $50 for 3 students plus $8 per extra student,
 --   so each student's payment carries (5000 + 800*(n-3)) / n cents of tutor pay per hour.
 -- Ambassador tutor bonus: 15% of Thinkr's share (fee not counted) of a recruited tutor's first paid session.
@@ -21,7 +21,7 @@ returns integer language sql immutable set search_path = '' as $$
   select case
     when p_key in ('group', 'class') then
       round((5000 + 800 * (greatest(coalesce(p_class_n, 3), 3) - 3))::numeric / greatest(coalesce(p_class_n, 3), 3) * coalesce(p_mins, 60) / 60.0)::int
-    when public.portal_price_cents(p_key) > 0 then round(public.portal_price_cents(p_key) * coalesce(p_mins, 60) / 60.0 * 0.70)::int
+    when public.portal_price_cents(p_key) > 0 then round(public.portal_price_cents(p_key) * coalesce(p_mins, 60) / 60.0 * 0.75)::int
   end;
 $$;
 
@@ -46,7 +46,7 @@ end $$;
 -- Ambassador bonus for a recruited tutor: 15% of Thinkr's share of that tutor's first paid session.
 create or replace function public.portal_amb_tutor_bonus(p_tutor uuid)
 returns integer language sql stable security definer set search_path = '' as $$
-  select round((x.price - coalesce(public.portal_tutor_cents(x.price_key, x.mins, x.n), round(x.price * 0.70))) * 0.15)::int
+  select round((x.price - coalesce(public.portal_tutor_cents(x.price_key, x.mins, x.n), round(x.price * 0.75))) * 0.15)::int
   from (select q.price_key, coalesce(q.session_minutes, 60) as mins, public.portal_class_size(q.id) as n,
           coalesce(case when public.portal_price_cents(q.price_key) > 0
             then round(public.portal_price_cents(q.price_key) * coalesce(q.session_minutes, 60) / 60.0) end, p.amount_cents) as price
@@ -68,7 +68,7 @@ begin
   share := public.portal_tutor_cents(r.price_key, r.mins, public.portal_class_size(r.id))
            * public.portal_sessions_in_payment(r.price_key, r.mins, greatest(p_amount, 0));
   insert into public.session_payments (request_id, tutor_id, amount_cents, tutor_share_cents, source, stripe_ref)
-  values (r.id, r.claimed_by, greatest(p_amount, 0), coalesce(share, round(greatest(p_amount, 0) * 0.70)::integer), 'stripe', left(p_ref, 200))
+  values (r.id, r.claimed_by, greatest(p_amount, 0), coalesce(share, round(greatest(p_amount, 0) * 0.75)::integer), 'stripe', left(p_ref, 200))
   on conflict (stripe_ref) do nothing;
   return true;
 end $$;
