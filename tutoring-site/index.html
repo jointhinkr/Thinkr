@@ -28,6 +28,7 @@
   --hl:#FBE46A;
   --hl-ink:#15161C;
   --ok:#1C7C4A;
+  --amb:#E0B400;
   --font-display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
   --font-body:"Figtree", "Helvetica Neue", system-ui, sans-serif;
   --font-mono:"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
@@ -35,10 +36,10 @@
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --paper:#111218; --paper-2:#1A1C25; --ink:#F1F1F5; --ink-2:#A3A6B5; --rule:#2B2E3B;
-  --pen:#8A98FF; --pen-ink:#0E0F15; --hl:#F2D84E; --hl-ink:#15161C; --ok:#5CCB8E; color-scheme:dark}}
+  --pen:#8A98FF; --pen-ink:#0E0F15; --hl:#F2D84E; --hl-ink:#15161C; --ok:#5CCB8E; --amb:#F2D84E; color-scheme:dark}}
 :root[data-theme="dark"]{
   --paper:#111218; --paper-2:#1A1C25; --ink:#F1F1F5; --ink-2:#A3A6B5; --rule:#2B2E3B;
-  --pen:#8A98FF; --pen-ink:#0E0F15; --hl:#F2D84E; --hl-ink:#15161C; --ok:#5CCB8E; color-scheme:dark}
+  --pen:#8A98FF; --pen-ink:#0E0F15; --hl:#F2D84E; --hl-ink:#15161C; --ok:#5CCB8E; --amb:#F2D84E; color-scheme:dark}
 
 *{box-sizing:border-box}
 body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
@@ -354,9 +355,7 @@ body.menu-open{overflow:hidden}
 @media (max-width:880px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
 nav.links a.tutorpill{border:1.5px solid var(--pen);color:var(--pen);margin-left:6px;font-weight:600}
 nav.links a.tutorpill:hover,nav.links a.tutorpill[aria-current="page"]{background:var(--tint);color:var(--pen)}
-nav.links a.ambpill{border:1.5px solid var(--ok);color:var(--ok);margin-left:6px;font-weight:600}
-nav.links a.ambpill:hover,nav.links a.ambpill[aria-current="page"]{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok)}
-.mobilemenu a.ambpill{color:var(--ok)}
+nav.links a.ambpill{border:2px solid var(--amb);margin-left:6px}
 .head .ctas{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:8px}
 footer .social{display:flex;align-items:center;gap:10px;margin-top:18px}
 footer .social .lbl{font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-right:4px}
@@ -1132,7 +1131,7 @@ body.srch-open{overflow:hidden}
       </div>
       <div class="formpart">
         <h3>How you found us</h3>
-        <label>Did a Thinkr ambassador tell you about us? If so, write their full name (optional).<input name="ambassador" maxlength="120" autocomplete="off" placeholder="First and last name"></label>
+        <label>Did a Thinkr ambassador tell you about us? If so, write their full name (optional).<input name="ambassador" maxlength="120" autocomplete="off" placeholder="First and last name" list="amb-names"></label><datalist id="amb-names"><option value="Cristian Veloso"><option value="Lal Yolbulan"></datalist>
       </div>
       <div class="formpart">
         <h3>Confirm</h3>
@@ -1343,7 +1342,7 @@ body.srch-open{overflow:hidden}
 
       <div class="formpart">
         <h3>How you found us</h3>
-        <label>Did a Thinkr ambassador tell you about us? If so, write their full name (optional).<input name="ambassador" maxlength="120" autocomplete="off" placeholder="First and last name"></label>
+        <label>Did a Thinkr ambassador tell you about us? If so, write their full name (optional).<input name="ambassador" maxlength="120" autocomplete="off" placeholder="First and last name" list="amb-names"></label>
       </div>
       <div class="formpart">
         <h3>Be an ambassador too (optional)</h3>
@@ -1704,6 +1703,8 @@ body.srch-open{overflow:hidden}
         else if(f.type==="email"&&!/^\S+@\S+\.\S+$/.test(f.value)) bad=f;
       });
       if(bad){err.textContent="Please fill in the required fields, including the boxes at the end.";err.hidden=false;bad.focus();return}
+      var amb=form.elements.ambassador;
+      if(amb&&amb.value.trim()&&amb.value.trim().split(/\s+/).length<2){err.textContent="Please write the ambassador's first and last name.";err.hidden=false;amb.focus();return}
       if(formId==="applyform"&&$("ref1-fam").value==="Yes"&&$("ref2-fam").value==="Yes"){err.textContent="At least one of your references must be someone outside your family, like a teacher or coach.";err.hidden=false;$("ref2-fam").focus();return}
       var big=null;form.querySelectorAll('input[type="file"]').forEach(function(f){var mb=f.name==="profile_photo"?2:5;if(!big&&f.files[0]&&f.files[0].size>mb*1024*1024)big=[f,mb]});
       if(big){err.textContent="That file is larger than "+big[1]+" MB. Please upload a smaller one.";err.hidden=false;big[0].focus();return}
