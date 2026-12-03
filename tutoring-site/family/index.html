@@ -193,6 +193,26 @@ html.embed{padding-top:0}
 html.embed header.top,html.embed footer{display:none}
 html.embed main{padding-block:18px 12px}
 html.embed h1{font-size:clamp(1.5rem,4vw,2rem)}
+/* Family agreement and Thinkr chat (Dec 3, 2026) */
+.agreeform{display:grid;gap:14px}
+.agreeform fieldset{border:0;margin:0;padding:0;display:grid;gap:8px;min-width:0}
+.agreeform legend{font-weight:600;font-size:.95rem;margin-bottom:6px;padding:0}
+.agreenames{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.agreeform .check{align-items:flex-start;font-weight:400;font-size:.97rem}
+.agreeform .check input{margin-top:5px;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.chatlog{display:grid;gap:10px;max-height:440px;overflow-y:auto;padding:4px 2px 10px;align-content:start}
+.cmsg{max-width:85%;justify-self:start;background:var(--paper-2);border:1px solid var(--rule);border-radius:14px;padding:9px 12px;min-width:0}
+.cmsg.mine{justify-self:end;border-color:var(--pen)}
+.cmsg.team{border-color:var(--ok)}
+.cmsg.blocked{opacity:.85;border-style:dashed;border-color:var(--bad)}
+.cmeta{font-size:.78rem;color:var(--ink-2);margin-bottom:2px}
+.cbody{white-space:pre-wrap;overflow-wrap:anywhere}
+.cnote{font-size:.85rem;color:var(--bad);margin-top:4px}
+.chatform{display:flex;gap:10px;align-items:flex-end;margin-top:10px}
+.chatform textarea{min-height:52px;flex:1;min-width:0}
+.privnote{font-size:.88rem;color:var(--ink-2);margin:0}
+.tpriv .avatar{font-weight:700}
 </style>
 <script>if (new URLSearchParams(location.search).get("embed") === "1" && window.parent !== window) document.documentElement.classList.add("embed");</script>
 </head>
@@ -204,8 +224,13 @@ html.embed h1{font-size:clamp(1.5rem,4vw,2rem)}
   </div>
 </header>
 
-<main class="wrap" id="app" style="max-width:760px">
-  <p class="muted">Loading…</p>
+<main class="wrap" style="max-width:760px">
+  <div id="app"><p class="muted">Loading…</p></div>
+  <section class="card" id="chat" hidden style="margin-top:22px">
+    <p class="eyebrow" style="margin:0">Messages</p>
+    <h2 id="chatTitle" style="margin:4px 0 12px">Messages with your tutor</h2>
+    <div id="chatBody"></div>
+  </section>
 </main>
 
 <footer><div class="wrap row" style="justify-content:space-between;max-width:760px">
@@ -263,13 +288,108 @@ function cardHTML(p){
   return `<div class="tcard"><div class="top"><span>Thinkr tutor</span>${p.last_minute ? `<span class="pill go">Last-minute OK</span>` : `<span>${esc(p.level || "")}</span>`}</div>
     <div class="body">
       <div class="who"><div class="avatar">${img ? `<img src="${esc(img)}" alt="">` : esc((p.first_name||"?")[0])}</div>
-        <div><strong style="font-size:1.1rem">${esc(p.first_name || "First name")} ${esc(p.last_initial || "L")}.</strong><br><span class="muted" style="font-size:.92rem">${esc(line1)}</span>${line2 ? `<br><span class="muted" style="font-size:.92rem">${esc(line2)}</span>` : ""}</div></div>
+        <div><strong style="font-size:1.1rem">${esc(p.first_name || "First name")}</strong><br><span class="muted" style="font-size:.92rem">${esc(line1)}</span>${line2 ? `<br><span class="muted" style="font-size:.92rem">${esc(line2)}</span>` : ""}</div></div>
       ${p.one_line ? `<p style="margin:0;font-weight:600">${esc(p.one_line)}</p>` : ""}
       ${p.bio ? `<p class="muted" style="margin:0">${esc(p.bio)}</p>` : ""}
       ${(p.classes||[]).length ? `<div><p class="eyebrow" style="margin:0 0 6px">Classes</p><div class="chips">${p.classes.map(c => `<span class="chip">${esc(c.course)}${c.grade ? " · " + esc(c.grade) : ""}</span>`).join("")}</div></div>` : ""}
       ${(p.languages||[]).length ? `<div class="chips">${p.languages.map(l => `<span class="chip">${esc(l)}</span>`).join("")}</div>` : ""}
       ${(p.formats||[]).length ? `<p class="muted" style="margin:0;font-size:.9rem">${esc(p.formats.join(" · "))}</p>` : ""}
     </div></div>`;
+}
+
+// Before a family pays, they see only first name, level, classes, why the tutor fits, languages and availability.
+function privateCardHTML(p){
+  return `<div class="tcard"><div class="top"><span>Thinkr tutor</span><span>${esc(p.level || "")}</span></div>
+    <div class="body">
+      <div class="who"><div class="avatar">${esc((p.first_name||"?")[0])}</div>
+        <div><strong style="font-size:1.1rem">${esc(p.first_name || "Your tutor")}</strong><br><span class="muted" style="font-size:.92rem">${esc(p.level ? p.level + " tutor" : "Thinkr tutor")}</span></div></div>
+      ${p.one_line ? `<div><p class="eyebrow" style="margin:0 0 4px">Why they're a good fit</p><p style="margin:0;font-weight:600">${esc(p.one_line)}</p></div>` : ""}
+      ${(p.classes||[]).length ? `<div><p class="eyebrow" style="margin:0 0 6px">Classes</p><div class="chips">${p.classes.map(c => `<span class="chip">${esc(c.course)}${c.grade ? " · " + esc(c.grade) : ""}</span>`).join("")}</div></div>` : ""}
+      ${(p.languages||[]).length ? `<div class="chips">${p.languages.map(l => `<span class="chip">${esc(l)}</span>`).join("")}</div>` : ""}
+      ${p.availability ? `<div><p class="eyebrow" style="margin:0 0 4px">Usually free</p><p class="muted" style="margin:0;white-space:pre-line">${esc(p.availability)}</p></div>` : ""}
+      <p class="privnote">Their photo and full profile show here once you've paid for your first session.</p>
+    </div></div>`;
+}
+// ---- Family agreement (Dec 3, 2026). Parents sign for a student under 18; students 18+ or in college sign for themselves.
+function agreementHTML(prefillStudent){
+  return `<div class="card agree" id="agreeCard">
+    <p class="eyebrow" style="margin:0">Family agreement</p>
+    <h2 style="margin:4px 0 8px">One quick agreement before your first session</h2>
+    <p class="muted" style="margin:0 0 16px">Every Thinkr family signs this once. It covers safety, recordings and how you and your tutor stay in touch.</p>
+    <form id="agreeForm" class="agreeform" novalidate>
+      <fieldset class="agreewho"><legend>Who is signing?</legend>
+        <label class="check"><input type="radio" name="kind" value="parent" checked> <span>I'm a parent or guardian signing for a student under 18</span></label>
+        <label class="check"><input type="radio" name="kind" value="adult_student"> <span>I'm the student, and I'm 18 or older or in college</span></label>
+      </fieldset>
+      <div class="agreenames">
+        <label>Your full name<input name="signer_name" maxlength="120" autocomplete="name" required></label>
+        <label data-parent>Student's full name<input name="student_name" maxlength="120" value="${esc(prefillStudent || "")}"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="eligible"> <span data-t="eligible"></span></label>
+      <label class="check"><input type="checkbox" name="liability"> <span data-t="liability"></span></label>
+      <label class="check"><input type="checkbox" name="recording"> <span data-t="recording"></span></label>
+      <label class="check"><input type="checkbox" name="no_poaching"> <span data-t="no_poaching"></span></label>
+      <p class="muted" style="margin:0;font-size:.9rem">Typing your full name and checking these boxes counts as signing. We save the date you signed.</p>
+      <p class="msg bad" id="agreeErr" hidden style="margin:0"></p>
+      <button class="btn primary" type="submit" style="justify-self:start">Sign the agreement</button>
+    </form>
+  </div>`;
+}
+const AGREE_TEXT = {
+  parent: {
+    eligible: "I am the student's parent or legal guardian.",
+    liability: "Thinkr tutors are students, and tutoring happens online. I understand Thinkr can't promise grades or test scores, and I release Thinkr and its tutors from claims about my student's tutoring sessions, except where the law doesn't allow it.",
+    recording: "Every session is recorded on Google Meet. Thinkr and I can watch the recordings, and Thinkr uses them for safety and to check quality.",
+    no_poaching: "We'll talk to our tutor only through Thinkr. We won't share our phone numbers, emails or social media with the tutor or ask for theirs, and we won't hire a Thinkr tutor outside Thinkr for 12 months after our last session."
+  },
+  adult_student: {
+    eligible: "I am 18 or older, or I am in college.",
+    liability: "Thinkr tutors are students, and tutoring happens online. I understand Thinkr can't promise grades or test scores, and I release Thinkr and its tutors from claims about my tutoring sessions, except where the law doesn't allow it.",
+    recording: "Every session is recorded on Google Meet. Thinkr and I can watch the recordings, and Thinkr uses them for safety and to check quality.",
+    no_poaching: "I'll talk to my tutor only through Thinkr. I won't share my phone number, email or social media with the tutor or ask for theirs, and I won't hire a Thinkr tutor outside Thinkr for 12 months after my last session."
+  }
+};
+function wireAgreement(root, tokenOrNull, onDone){
+  const f = root.querySelector("#agreeForm"); if (!f) return;
+  const err = root.querySelector("#agreeErr");
+  const sync = () => {
+    const k = f.kind.value || "parent";
+    f.querySelectorAll("[data-t]").forEach(s => s.textContent = AGREE_TEXT[k][s.dataset.t]);
+    const pl = f.querySelector("[data-parent]"); pl.hidden = k !== "parent"; f.student_name.required = k === "parent";
+  };
+  f.querySelectorAll('input[name="kind"]').forEach(r => r.onchange = sync); sync();
+  f.onsubmit = async ev => {
+    ev.preventDefault(); err.hidden = true;
+    const k = f.kind.value, name = f.signer_name.value.trim(), student = f.student_name.value.trim();
+    const boxes = ["eligible", "liability", "recording", "no_poaching"];
+    if (name.length < 2 || !/\s/.test(name)) { err.textContent = "Type your first and last name."; err.hidden = false; return; }
+    if (k === "parent" && student.length < 2) { err.textContent = "Type the student's name."; err.hidden = false; return; }
+    if (!boxes.every(b => f[b].checked)) { err.textContent = "Check all four boxes to sign."; err.hidden = false; return; }
+    const btn = f.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = "Signing…";
+    const p = {kind:k, signer_name:name, student_name:k === "parent" ? student : "", liability:true, recording:true, no_poaching:true, eligible:true};
+    const { data, error } = await sb.rpc("portal_family_agree", {p_token: tokenOrNull || null, p});
+    if (error || data !== true) { btn.disabled = false; btn.textContent = "Sign the agreement"; err.textContent = "That didn't save. Check the boxes and try again, or email jointhinkr@gmail.com."; err.hidden = false; return; }
+    onDone();
+  };
+}
+// ---- Thinkr chat (Dec 3, 2026). Messages between tutor and family. Phone numbers, emails, links and handles are blocked.
+function chatTime(iso){ const d = new Date(iso); return d.toLocaleDateString("en-US", {month:"short", day:"numeric"}) + ", " + d.toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit"}); }
+function chatThreadHTML(c){
+  const other = c.role === "family" ? (c.tutor_name || "Your tutor") : (c.student_name ? c.student_name + "'s family" : "The family");
+  const name = m => m.mine ? "You" : m.sender === "admin" ? "Thinkr team" : m.sender === "tutor" ? (c.tutor_name || "Tutor") : (c.student_name ? c.student_name + "'s family" : "Family");
+  const msgs = (c.messages || []).map(m => `<div class="cmsg ${m.mine ? "mine" : ""} ${m.blocked ? "blocked" : ""} ${m.sender === "admin" ? "team" : ""}">
+      <div class="cmeta">${esc(name(m))} · ${esc(chatTime(m.at))}</div>
+      <div class="cbody">${esc(m.body)}</div>
+      ${m.blocked ? `<div class="cnote">Not sent: it looked like ${esc(m.reason || "contact info")}. Thinkr chat doesn't allow contact info, links or outside payment apps.</div>` : ""}
+    </div>`).join("");
+  return `<div class="chatlog" aria-live="polite">${msgs || `<p class="muted" style="margin:0">No messages yet. Say hi to ${esc(other)}!</p>`}</div>
+    <form class="chatform" autocomplete="off">
+      <label class="sr" for="chatIn">Message</label>
+      <textarea id="chatIn" name="body" rows="2" maxlength="2000" placeholder="Write a message"></textarea>
+      <button class="btn primary small" type="submit">Send</button>
+    </form>
+    <p class="msg bad chaterr" hidden style="margin:8px 0 0"></p>
+    <p class="muted" style="margin:8px 0 0;font-size:.85rem">Messages stay in Thinkr. Phone numbers, emails, links and social media handles are blocked, and the Thinkr team can read every chat.</p>`;
 }
 
 function step(n, title, body, state){
@@ -288,7 +408,14 @@ function render(v){
     app.innerHTML = head + `<div class="fsteps">
       ${step(1, "We have your request", `<p>We're finding a tutor who took this class recently and is free at the times you gave us${v.availability ? ` (${esc(v.availability)})` : ""}.</p>
         <p class="muted" style="margin:0">We'll email you as soon as your first session is set. This page will then show the price, a button to pay, your Google Meet link and your tutor.</p>`, "now")}
-      </div>`;
+      </div>${v.agreed ? "" : `<div style="margin-top:22px">${agreementHTML(v.student_first_name)}</div>`}`;
+    if (!v.agreed) wireAgreement(app, token, load);
+    return;
+  }
+  if (!v.agreed) {
+    app.innerHTML = head + agreementHTML(v.student_first_name) +
+      `<p class="muted" style="margin:16px 0 0">Once you sign, this page shows your session time, the button to pay, your Google Meet link and your tutor.</p>`;
+    wireAgreement(app, token, load);
     return;
   }
   const pay = PAY[v.price_key];
@@ -328,11 +455,11 @@ function render(v){
   // After the first session ends, families can tip. The tip_ prefix tells Stripe's webhook
   // which session (and so which tutor) the tip is for.
   const ended = v.ever_paid && start && Date.now() > start.getTime() + mins * 60000;
-  const tutorName = t ? `${t.first_name || ""} ${t.last_initial ? t.last_initial.replace(/\.$/, "") + "." : ""}`.trim() : "";
+  const tutorName = t ? String(t.first_name || "").trim() : "";
   const tipBody = `<p>If ${who} had a great session, you can thank ${t ? esc(t.first_name) : "your tutor"} with a tip. It's optional, and 100% goes to the tutor after card fees.</p>
       ${tutorName ? `<p class="muted" style="margin:0 0 14px;font-size:.95rem">On the Stripe page, choose an amount and type <strong>${esc(tutorName)}</strong> as your tutor's name.</p>` : ""}
       <a class="btn" href="${esc(TIP + "?client_reference_id=tip_" + token)}" target="_blank" rel="noopener">Tip your tutor</a>`;
-  const tutorBody = t ? `${cardHTML(t)}`
+  const tutorBody = t ? (t.unlocked ? cardHTML(t) : privateCardHTML(t))
     : `<p class="muted" style="margin:0">Your tutor's details will show here soon.</p>`;
   app.innerHTML = head + `<div class="fsteps">
     ${step(1, v.paid ? (later ? "This week's session is paid" : "Paid") : (later ? "Pay for this week's session" : "Pay for the first session"), payBody, v.paid ? "done" : "now")}
@@ -350,8 +477,45 @@ async function load(){
   const { data, error } = await sb.rpc("portal_family_view", {p_token: token});
   if (error) { app.innerHTML = `<p class="msg bad">This page didn't load. Reload it, or email us at jointhinkr@gmail.com.</p>`; return; }
   render(data);
+  showChat(data);
   clearTimeout(timer);
   if (data && data.status === "matched" && (!data.paid || !data.meet_link)) timer = setTimeout(() => { if (!document.hidden) load(); else timer = setTimeout(load, 20000); }, 20000);
+}
+// Thinkr chat with the tutor, once the family is matched and has signed. Lives outside #app so a page refresh doesn't wipe a draft.
+const chatBox = document.getElementById("chat"), chatBody = document.getElementById("chatBody");
+let chatTimer = null, chatSig = "";
+function showChat(v){
+  const on = !!(v && v.status === "matched" && v.agreed && v.tutor);
+  chatBox.hidden = !on;
+  if (!on) return;
+  document.getElementById("chatTitle").textContent = "Messages with " + (v.tutor.first_name || "your tutor");
+  if (!chatBody.dataset.ready) loadChat();
+}
+async function loadChat(){
+  clearTimeout(chatTimer);
+  const { data, error } = await sb.rpc("portal_chat_messages", {p_request: null, p_token: token});
+  if (error || !data) { chatBody.innerHTML = `<p class="muted" style="margin:0">Messages didn't load. Reload the page in a minute.</p>`; return; }
+  const sig = JSON.stringify((data.messages || []).map(m => m.id + (m.blocked ? "b" : "")));
+  if (!chatBody.dataset.ready || sig !== chatSig) {
+    const old = chatBody.querySelector("textarea"), draft = old ? old.value : "";
+    const focused = document.activeElement && document.activeElement.id === "chatIn";
+    chatBody.innerHTML = chatThreadHTML(data); chatBody.dataset.ready = "1"; chatSig = sig;
+    const ta = chatBody.querySelector("textarea"); ta.value = draft; if (focused) ta.focus();
+    const log = chatBody.querySelector(".chatlog"); log.scrollTop = log.scrollHeight;
+    const f = chatBody.querySelector(".chatform"), err = chatBody.querySelector(".chaterr");
+    f.onsubmit = async ev => {
+      ev.preventDefault(); err.hidden = true;
+      const body = ta.value.trim(); if (!body) return;
+      const btn = f.querySelector("button"); btn.disabled = true;
+      const r = await sb.rpc("portal_chat_send", {p_request: null, p_token: token, p_body: body});
+      btn.disabled = false;
+      if (r.error || !r.data) { err.textContent = "That didn't send. Try again in a minute."; err.hidden = false; return; }
+      if (r.data.error) { err.textContent = r.data.error; err.hidden = false; return; }
+      ta.value = ""; loadChat();
+    };
+    ta.addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) f.requestSubmit(); });
+  }
+  chatTimer = setTimeout(() => { if (!document.hidden) loadChat(); else chatTimer = setTimeout(loadChat, 15000); }, 15000);
 }
 window.addEventListener("hashchange", () => location.reload());
 // Inside the portal, tell the portal how tall this page is so it fits without a second scrollbar.

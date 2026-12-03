@@ -254,8 +254,12 @@ legend{font-weight:600;margin-bottom:6px;padding:0}
 .subrow a{white-space:nowrap;text-decoration:none;font-size:.88rem;padding:5px 12px;border-radius:999px;background:var(--paper-2);color:var(--ink)}
 .subrow a:hover{background:var(--hl);color:var(--hl-ink)}
 .ambs{display:grid;grid-template-columns:1fr;gap:16px;margin-top:24px}
-#our-ambassadors{max-width:none}
-#our-ambassadors > :not(.ambs){max-width:760px}
+.mission{border-left:4px solid var(--pen);padding:4px 0 4px 22px;margin:0 0 48px;max-width:860px;display:grid;gap:8px}
+.mission p.missiontext{font-size:clamp(1.3rem,2.6vw,1.75rem);line-height:1.35;font-weight:600;margin:0;text-wrap:balance}
+.aboutblock{margin:0 0 48px;max-width:none}
+.aboutblock > .head{margin-bottom:22px}
+.loginline{margin:0 0 22px;padding:14px 18px;border:1px solid var(--rule);border-radius:var(--r);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.loginline strong{font-weight:600}
 @media (min-width:540px){.ambs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:800px){.ambs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:1060px){.ambs{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -697,8 +701,8 @@ body.srch-open{overflow:hidden}
       <details><summary>Where do sessions happen, and can I watch them?</summary><p>Sessions are on Google Meet, using links Thinkr sends. Every tutoring session is recorded with your consent, so you can watch it afterward.</p></details>
       <details><summary>When do I pay, and what if we need to cancel?</summary><p>Once we confirm your tutor and session time, you pay by card through Stripe before the session, and we send the Google Meet link. Let us know at least 24 hours before the session and we will refund it or move it to another time.</p></details>
       <details><summary>How do Thinkr ambassadors work?</summary><p>Ambassadors are students who tell friends, classmates and families about Thinkr, mostly by text and word of mouth. When someone books a session or applies to tutor, they can write their ambassador's name on the form so the ambassador gets credit. To become one, apply on our <a href="#ambassadors">Ambassadors page</a>. We pick 1 or 2 students per school, and each ambassador aims for at least 3 tutors and 3 families a month. Once you are approved, our founder adds you to the ambassador group chat.</p></details>
-      <details><summary>How do ambassadors get paid?</summary><p>Ambassadors earn two bonuses. They get $15 for every 10 families who name them and book a session. When a tutor they brought in finishes their first paid session, they get 15% of Thinkr's share of that session, which comes to about $1.88 on a $50 session. Every ambassador can log in to the <a href="/portal/?for=ambassador">ambassador portal</a> to see who they brought in, their monthly goal and what they have earned. Ambassadors who also tutor see the same thing in an Ambassador tab of the tutor portal.</p></details>
-      <details><summary>How do tutors get paid?</summary><p>On one-on-one sessions, tutors keep 75% of the session price and Thinkr keeps 25%. On a $50 session with a high school tutor, the tutor makes $37.50. In classes, the tutor gets $50 for 3 students plus $8 for each extra student. Sessions in a package are full price with one $5 Thinkr fee for the whole package, so tutors are paid 75% of the regular price for every package session. Thinkr's share, and the $5 Thinkr fee families pay on each one-on-one session, pay for the website and tutor portal, keeping everything running, finding families and matching each student with the right tutor, scheduling, secure payments, support and our student ambassadors. The fee never comes out of the tutor's pay. Tips are the best part: tutors keep 100% of every tip! Only the card fee comes out. Once the family's payment comes in, we send tutors their pay by Zelle, Venmo or PayPal.</p></details>
+      <details><summary>How do ambassadors get paid?</summary><p>Ambassadors earn two bonuses. They get $15 for every 10 families who name them and book a session. When a tutor they brought in finishes their first paid session, they get 15% of Thinkr's share of that session, which comes to $2.25 on a $50 session. Every ambassador can log in to the <a href="/portal/?for=ambassador">ambassador portal</a> to see who they brought in, their monthly goal and what they have earned. Ambassadors who also tutor see the same thing in an Ambassador tab of the tutor portal.</p></details>
+      <details><summary>How do tutors get paid?</summary><p>One-on-one sessions follow the Loyalty Ladder. Tutors keep 70% of the session price for their first 3 paid sessions with Thinkr, 80% for sessions 4 to 9 and 90% from session 10 on. On a $50 session with a high school tutor, that's $35, then $40, then $45. In classes, the tutor gets $50 for 3 students plus $8 for each extra student. Sessions in a package are full price with one $5 Thinkr fee for the whole package, and each one counts as a session on the ladder. Thinkr's share, and the $5 Thinkr fee families pay on each one-on-one session, pay for the website and tutor portal, keeping everything running, finding families and matching each student with the right tutor, scheduling, secure payments, support and our student ambassadors. The fee never comes out of the tutor's pay. Tips are the best part: tutors keep 100% of every tip! Only the card fee comes out. Once the family's payment comes in, we send tutors their pay by Zelle, Venmo or PayPal.</p></details>
     </div>
   </div></section>
 
@@ -742,7 +746,7 @@ body.srch-open{overflow:hidden}
     </div>
     <div class="safe">
       <div><h3>A goal for the week</h3><p>Each session ends with one to three specific goals the student agrees to before the next session, such as finishing a problem set or redoing the questions they missed.</p></div>
-      <div><h3>A check-in between sessions</h3><p>Midway between sessions, the tutor sends a short check-in by email, with a parent copied, to see how the goals are going and help if the student is stuck.</p></div>
+      <div><h3>A check-in between sessions</h3><p>Midway between sessions, the tutor sends a short check-in in Thinkr chat to see how the goals are going and help if the student is stuck.</p></div>
       <div><h3>A progress note for parents</h3><p>After every session, you get a short note from the tutor: what they worked on, how last week's goals went and the goals for this week.</p></div>
       <div><h3>The next session starts with the goals</h3><p>Every session opens by going over the goals from the week before, so unfinished work gets noticed and finished.</p></div>
     </div>
@@ -794,7 +798,7 @@ body.srch-open{overflow:hidden}
       <li><div><h3>Grade check and references</h3><p>You need an A or B in the class, a passing AP score, or a 6 or 7 in the IB subject for every course you teach. To tutor the SAT, you need a 1450 or higher, and to tutor the ACT, a 32 or higher. We compare the grades you list with your uploaded report card or score report, and we contact both of your references.</p></div></li>
       <li><div><h3>Video interview, ID and grade check, demo lesson</h3><p>You meet with us on Google Meet for 5 to 10 minutes. You show a government photo ID or school ID on camera so we can confirm who you are, and you open your school portal or College Board account on screen so we can match your grades to the original. We do not copy or keep either. Then you explain one concept as if you were teaching a student.</p></div></li>
       <li><div><h3>Safety screening</h3><p>We search the public sex offender registry for every tutor. Tutors 18 or older also agree to a criminal background check before meeting any student.</p></div></li>
-      <li><div><h3>Sign the tutor agreement</h3><p>You review and sign the tutor agreement, the session rules and consent to recording. If you are under 18, a parent or guardian signs with you. Then your profile goes up on the tutors page.</p></div></li>
+      <li><div><h3>Sign the tutor agreement</h3><p>You review and sign the tutor agreement, the session rules and consent to recording. If you are under 18, a parent or guardian signs with you. Then your profile goes up for Thinkr families.</p></div></li>
       <li><div><h3>Set up payment</h3><p>Approved tutors enter their payment and tax information through a secure payment provider, not on this website. If you are under 18, a parent or guardian helps with this step.</p></div></li>
     </ol>
   </div></section>
@@ -805,7 +809,7 @@ body.srch-open{overflow:hidden}
       <h2>Good for your schedule, your wallet and your college applications.</h2>
     </div>
     <div class="grid3">
-      <div class="point"><span class="tag">Pay</span><h3>Paid for every session</h3><p>You are paid for every session you teach. The rate depends on your level of study, and Thinkr keeps 25% to run the platform and pay our student ambassadors.</p></div>
+      <div class="point"><span class="tag">Pay</span><h3>The more you teach, the more you keep</h3><p>You are paid for every session you teach, and your rate depends on your level of study. With our Loyalty Ladder, you keep 70% of your first 3 sessions, 80% of sessions 4 to 9 and 90% from session 10 on.</p></div>
       <div class="point"><span class="tag">Tips</span><h3>Keep every tip</h3><p>Families can tip after a great session, and you keep 100% of every tip! Only the card fee comes out.</p></div>
       <div class="point"><span class="tag">Schedule</span><h3>Flexible hours</h3><p>You choose when you are available, so sessions fit around school, practice and everything else.</p></div>
       <div class="point"><span class="tag">Online</span><h3>Tutor from anywhere</h3><p>Every session is on Google Meet, so there is no commute. You can tutor from home or wherever you are.</p></div>
@@ -818,7 +822,8 @@ body.srch-open{overflow:hidden}
   <section><div class="wrap">
     <div class="head"><p class="eyebrow">Questions</p><h2>What tutors usually ask.</h2></div>
     <div class="faq">
-      <details><summary>How much will I make tutoring?</summary><p>You keep 75% of every one-on-one session you teach, and your rate goes up with your level of study. On a $50 high school session you make $37.50, on a $65 college session you make $48.75 and on a $75 graduate session you make $56.25. Thinkr keeps 25% to cover the website, payments, scheduling, finding families for you and paying our student ambassadors. Families also pay a $5 Thinkr fee per one-on-one session, and it never comes out of your pay. For classes you get $50 for 3 students plus $8 for each extra student, so a class of 10 pays you $106. And tips? 100% yours, every time! Only the card fee comes out.</p></details>
+      <details><summary>How much will I make tutoring?</summary><p>It depends on your level of study and how many sessions you have taught with Thinkr. One-on-one sessions are $50 an hour with a high school tutor, $65 with a college tutor and $75 with a graduate tutor. You keep 70% of the session price for your first 3 paid sessions, 80% for sessions 4 to 9 and 90% from session 10 on. Families also pay a $5 Thinkr fee per one-on-one session, and it never comes out of your pay. For classes you get $50 for 3 students plus $8 for each extra student, so a class of 10 pays you $106. And tips? 100% yours, every time! Only the card fee comes out.</p></details>
+      <details><summary>What is the Loyalty Ladder?</summary><p>It is how Thinkr pays tutors for one-on-one sessions. Thinkr keeps 30% of your first 3 paid sessions, 20% of sessions 4 to 9 and 10% from session 10 on, so the more you teach, the more you keep. Every paid one-on-one session counts, including each session in a package, and your share never goes back down. For example, a high school tutor makes $35 on each of their first 3 sessions, $40 on sessions 4 to 9 and $45 from session 10 on. A college tutor makes $45.50, then $52, then $58.50. A graduate tutor makes $52.50, then $60, then $67.50. Your Earnings page in the tutor portal shows which step you are on.</p></details>
       <details><summary>Do I keep my tips?</summary><p>Yes! You keep 100% of every tip. Only the card fee comes out (about 2.9% plus 30 cents), so a $10 tip is about $9.41 for you.</p></details>
       <details><summary>How do families tip?</summary><p>After a session, families can tap "Tip your tutor," choose an amount and add your name. Tips are paid out with your session earnings.</p></details>
     </div>
@@ -838,8 +843,9 @@ body.srch-open{overflow:hidden}
       <div><h3>Every tutoring session is recorded</h3><p>Sessions are recorded on Google Meet, and Meet shows everyone that the session is being recorded. Parents and tutors agree to recording in writing before the first session, as Florida law requires, and we send you the recording afterward.</p></div>
       <div><h3>Automated monitoring</h3><p>Software reviews sessions and flags concerns, such as sharing personal contact information or attempts to move the conversation to another app.</p></div>
       <div><h3>Moderators review sessions</h3><p>Trained moderators join a random selection of sessions and review anything that has been flagged.</p></div>
-      <div><h3>Sessions only on Thinkr's Google Meet links</h3><p>Tutors meet students only on the Google Meet links Thinkr sends, and payments go through Thinkr. Tutors may not ask for phone numbers or social media accounts.</p></div>
-      <div><h3>Weekly goals and progress notes</h3><p>Each session ends with goals for the week. The tutor checks in by email between sessions, with you copied, and sends you a short progress note after every session.</p></div>
+      <div><h3>Every message goes through Thinkr chat</h3><p>Tutors and families talk only in Thinkr chat and meet only on the Google Meet links Thinkr sends. Thinkr chat blocks phone numbers, emails, links and social media handles, and payments go through Thinkr. A tutor who tries to contact a family outside Thinkr is removed.</p></div>
+      <div><h3>Tutor profiles stay private</h3><p>Before you pay, you see a tutor's first name, classes and availability. Their photo and full profile show once you have paid for your first session. We never share a tutor's last name or email.</p></div>
+      <div><h3>Weekly goals and progress notes</h3><p>Each session ends with goals for the week. The tutor checks in between sessions and sends a short progress note after every session, all in Thinkr chat, where you can read every message.</p></div>
       <div><h3>Questions or concerns</h3><p>For any conflict, question or concern, email <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>, call us at <a href="tel:+17864809024">(786) 480-9024</a>, or <a href="#help">send us a report</a>. We read every one.</p></div>
       <div><h3>Verified grades</h3><p>Tutors can only teach courses they have shown proof for. We review transcripts and score reports before a tutor's profile is published.</p></div>
     </div>
@@ -886,11 +892,11 @@ body.srch-open{overflow:hidden}
     <div id="where-money-goes" style="margin-top:40px;border:1px solid var(--rule);border-radius:var(--r);padding:28px;display:grid;gap:20px">
       <div><p class="eyebrow">Where your money goes</p><h2 style="margin:6px 0 0">Most of what you pay goes to your tutor.</h2><p class="lede" style="margin:10px 0 0">Families and tutors see the same numbers. Here is how every payment is split.</p></div>
       <div class="grid3">
-        <div class="point"><span class="tag">One-on-one</span><h3>75% to your tutor</h3><p>Your tutor gets 75% of the session price and Thinkr keeps 25%. That's $37.50 of a $50 session, $48.75 of a $65 session and $56.25 of a $75 session.</p></div>
-        <div class="point"><span class="tag">Packages</span><h3>One fee per package</h3><p>A package pays the $5 Thinkr fee once instead of on every session, so you save the fee on every session after the first. Your tutor is still paid 75% of the regular price for every session in the package.</p></div>
+        <div class="point"><span class="tag">One-on-one</span><h3>Up to 90% to your tutor</h3><p>Tutors are paid on our Loyalty Ladder. They keep 70% of the session price for their first 3 paid sessions with Thinkr, 80% for sessions 4 to 9 and 90% from session 10 on. On a $50 session, that's $35, then $40, then $45.</p></div>
+        <div class="point"><span class="tag">Packages</span><h3>One fee per package</h3><p>A package pays the $5 Thinkr fee once instead of on every session, so you save the fee on every session after the first. Your tutor is still paid their full share of the regular price for every session in the package.</p></div>
         <div class="point"><span class="tag">Classes</span><h3>Tutors earn more as classes grow</h3><p>With 3 students, the tutor gets $50 of the $90 families pay. Each extra student adds $8 for the tutor, so a class of 10 pays the tutor $106.</p></div>
       </div>
-      <p class="hint" style="margin:0">Each one-on-one session also has a <strong>$5 Thinkr fee</strong>. All of it goes to Thinkr, and it never comes out of your tutor's 75%. It helps keep Thinkr running: the website and tutor portal, matching each student with the right tutor, scheduling, secure payments, support and paying our student ambassadors. Thinkr's 25% share covers the same things, including checking every tutor's grades, references and ID. Classes have no fee.</p>
+      <p class="hint" style="margin:0">Each one-on-one session also has a <strong>$5 Thinkr fee</strong>. All of it goes to Thinkr, and it never comes out of your tutor's pay. It helps keep Thinkr running: the website and tutor portal, matching each student with the right tutor, scheduling, secure payments, support and paying our student ambassadors. Thinkr's share covers the same things, including checking every tutor's grades, references and ID. Classes have no fee.</p>
       <p class="hint" style="margin:0"><strong>And tips? Tutors keep 100% of every single tip!</strong> After a great session, the whole tip goes to the tutor. Only the card fee comes out.</p>
     </div>
     <div class="compare" style="margin-top:40px;border:1px solid var(--rule);border-radius:var(--r);padding:28px;display:grid;gap:20px">
@@ -933,7 +939,7 @@ body.srch-open{overflow:hidden}
     <div class="head"><p class="eyebrow">Questions</p><h2>Common questions about pricing and sessions.</h2></div>
     <div class="faq">
       <details><summary>How much does tutoring cost?</summary><p>One-on-one sessions are $50 an hour with a high school tutor, $65 with a college tutor and $75 with a graduate tutor, plus a $5 Thinkr fee per session. It helps keep Thinkr running: the website and tutor portal, matching each student with the right tutor, scheduling, secure payments, support and paying our student ambassadors. Classes, for 3 to 30 students, are $30 per student per hour with no fee. Pay per session, or buy a package of 5 to 20 sessions and pay just one $5 Thinkr fee.</p></details>
-      <details><summary>How much of what I pay goes to the tutor?</summary><p>On one-on-one sessions, 75% of the session price goes to your tutor and Thinkr keeps 25%. Sessions in a package are full price with one $5 Thinkr fee for the whole package, so your tutor is still paid in full. In classes, the tutor gets $50 for 3 students plus $8 for each extra student. The $5 Thinkr fee goes to Thinkr and never comes out of the tutor's pay. It helps run the platform, match tutors, handle scheduling, payments and support, and pay our student ambassadors. And tutors keep 100% of every tip! Only the card fee comes out. <a href="#where-money-goes">See the full breakdown</a>.</p></details>
+      <details><summary>How much of what I pay goes to the tutor?</summary><p>On one-on-one sessions, your tutor keeps 70% to 90% of the session price. Tutors start at 70%, move to 80% after 3 paid sessions with Thinkr and 90% after 9, and Thinkr keeps the rest. Sessions in a package are full price with one $5 Thinkr fee for the whole package, so your tutor is still paid in full. In classes, the tutor gets $50 for 3 students plus $8 for each extra student. The $5 Thinkr fee goes to Thinkr and never comes out of the tutor's pay. It helps run the platform, match tutors, handle scheduling, payments and support, and pay our student ambassadors. And tutors keep 100% of every tip! Only the card fee comes out. <a href="#where-money-goes">See the full breakdown</a>.</p></details>
       <details><summary>What grades do you tutor?</summary><p>We tutor students in 5th through 12th grade, along with college students.</p></details>
       <details><summary>Is the first call really free?</summary><p>Yes. The 10-minute call on Google Meet is free, with no commitment. We get to know the student, find out what they need and suggest a tutor. If you already know what you need, you can skip it and book a tutor directly.</p></details>
       <details><summary>How do you check your tutors?</summary><p>Before anyone tutors, we check their grades with a transcript or score report, contact their references, meet them on a short video interview where they show ID, and search the public sex offender registry. Tutors can only teach courses they have shown proof for.</p></details>
@@ -1085,6 +1091,7 @@ body.srch-open{overflow:hidden}
       <div><span class="tag">Step 2</span><h3>Set a time</h3><p>Pick a time for the free call on our calendar right after you send the form. If you book directly, we email you to confirm the first session.</p></div>
       <div><span class="tag">Step 3</span><h3>Talk on Google Meet</h3><p>On the call we choose a tutor together. If you book directly, we match a tutor and send the payment link and Google Meet link.</p></div>
     </div>
+    <p class="loginline"><strong>Already booked with us?</strong> <a class="btn small" href="/portal/?for=family">Log in</a> <span class="hint" style="margin:0">See your sessions, pay and message your tutor.</span></p>
     <form id="bookform" class="formgrid" name="diagnostic-call" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
       <input type="hidden" name="form-name" value="diagnostic-call">
       <input type="hidden" name="suggested_match" id="rq-match" value="">
@@ -1151,7 +1158,7 @@ body.srch-open{overflow:hidden}
         <h3>Confirm</h3>
         <label class="check"><input type="checkbox" name="confirm" value="yes" required> <span>I am the student's parent or guardian, or I am a student who is 18 or older.</span></label>
         <label class="check"><input type="checkbox" name="recording_consent" value="yes" required> <span>I understand that tutoring sessions are recorded on Google Meet and the recording is shared with me. The free call is not recorded.</span></label>
-        <p class="hint">The call is free. Payment is due before each tutoring session, by secure link. Cancel at least 24 hours before a session for a full refund. Later cancellations cannot be refunded.</p>
+        <p class="hint">Sending this also makes your free Thinkr account with this email, and we email you a link to set your password. The call is free. Payment is due before each tutoring session, by secure link. Cancel at least 24 hours before a session for a full refund. Later cancellations cannot be refunded.</p>
       </div>
       <div><button class="btn primary" type="submit" id="bk-submit">Book the free call</button></div>
       <p class="note" data-err hidden></p>
@@ -1170,6 +1177,10 @@ body.srch-open{overflow:hidden}
 <!-- HELP -->
 <div class="view" id="v-about" data-view="about">
   <section><div class="wrap">
+    <div class="mission">
+      <p class="eyebrow" style="margin:0">Our mission</p>
+      <p class="missiontext">Thinkr connects students with tutors who were in their seat not long ago, and we're building new ways to make learning something you actually want to show up for.</p>
+    </div>
     <div class="founder">
     <img src="/img/founder.jpg" width="600" height="800" alt="Camila, founder of Thinkr, holding her dog" loading="lazy">
     <div class="head">
@@ -1185,23 +1196,28 @@ body.srch-open{overflow:hidden}
       <p class="hint">Founder, Thinkr</p>
     </div>
     </div>
-    <div class="head" id="our-ambassadors" style="margin-bottom:48px">
-      <p class="eyebrow">Ambassadors</p>
-      <h2>Our ambassadors</h2>
-      <p>Students who tell their friends and families about Thinkr and help more students find a tutor who gets it.</p>
-      <div class="ambs">
-        <div class="tcard">
-          <div class="top"><span>Thinkr ambassador</span></div>
-          <div class="body">
-            <div class="who"><div class="avatar" style="width:64px;height:64px"><img src="/img/lal-yolbulan.jpg" width="400" height="400" alt="Lal Yolbulan" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div><div><strong style="font-size:1.1rem">Lal Yolbulan</strong><br><span style="font-size:.92rem;color:var(--ink-2)">NSU University School</span></div></div>
-            <p style="margin:0">Lal Yolbulan is Thinkr's ambassador for NSU University School. She helps connect local students and families with tutors, and she's joining as a tutor too.</p>
-          </div>
-        </div>
-        <div class="tcard"><div class="top"><span>Thinkr ambassador</span></div><div class="body">
-<div class="who"><div class="avatar" style="width:64px;height:64px"><img src="/img/cristian-veloso.jpg" width="600" height="600" alt="Cristian Veloso" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div><div><strong style="font-size:1.1rem">Cristian Veloso</strong><br><span style="font-size:.92rem;color:var(--ink-2)">Gulliver Preparatory School</span></div></div>
-<p style="margin:0">Cristian Veloso is Thinkr's ambassador for Gulliver Preparatory School. He's an IB Diploma candidate in the Class of 2027, taking HL Economics, English Literature, and Social and Cultural Anthropology.</p></div></div>
-<!-- These cards only show if the live list can't load. Ambassadors load from the portal: approve them in Admin, then press Update website. -->
+    <div class="aboutblock" id="how-chosen">
+      <div class="head">
+        <p class="eyebrow">Our tutors</p>
+        <h2>How tutors are chosen</h2>
+        <p>Every Thinkr tutor goes through the same steps before they meet a student.</p>
       </div>
+      <div class="safe">
+        <div><h3>1. Application</h3><p>They tell us which courses they want to teach, the grades they earned in them and two references.</p></div>
+        <div><h3>2. A short interview</h3><p>A 5 to 10 minute video call where they show a photo ID and open their grades on screen so we can check them.</p></div>
+        <div><h3>3. Approval</h3><p>After a safety screening, we approve them to teach only the courses they have proven.</p></div>
+        <div><h3>4. The no-contact agreement</h3><p>Every tutor agrees to talk with families only through Thinkr chat and Thinkr's Google Meet links. Breaking it means removal.</p></div>
+      </div>
+    </div>
+    <div class="aboutblock head">
+      <p class="eyebrow">Ambassadors</p>
+      <h2>Our team of student ambassadors</h2>
+      <p>Thinkr has a team of student ambassadors at schools across South Florida. They tell classmates and families about Thinkr, bring in new tutors and tell us what students at their school actually need help with. Word of mouth from students is how Thinkr grows, so our ambassadors are a big part of everything we do. <a href="#ambassadors">Meet our ambassadors</a>.</p>
+    </div>
+    <div class="aboutblock head">
+      <p class="eyebrow">What's next</p>
+      <h2>Where we're headed</h2>
+      <p>Tutoring is where Thinkr starts. Next, we want to open up learning and study help to more students through other formats, so every student can learn in the way that works for them.</p>
     </div>
     <div class="contactwrap" id="contact">
     <div class="head" style="margin-bottom:18px">
@@ -1370,7 +1386,8 @@ body.srch-open{overflow:hidden}
         <h3>Confirm</h3>
         <label class="check"><input type="checkbox" name="recording" value="yes" required> <span>I understand that every Thinkr session is recorded and that parents and Thinkr can watch the recordings.</span></label>
         <label class="check"><input type="checkbox" name="safety_rules" value="yes" required> <span>I will meet students only on the Google Meet links Thinkr sends, and I will not contact students by phone, text or social media.</span></label>
-        <label class="check"><input type="checkbox" name="accountability" value="yes" required> <span>After each one-on-one session, I will set weekly goals with the student, send a midweek check-in by email with a parent copied, and send parents a short progress note.</span></label>
+        <label class="check"><input type="checkbox" name="accountability" value="yes" required> <span>After each one-on-one session, I will set weekly goals with the student, send a midweek check-in in Thinkr chat, and send the family a short progress note in Thinkr chat.</span></label>
+        <label class="check"><input type="checkbox" name="no_contact" value="yes" required> <span>I will talk with Thinkr students and families only in Thinkr chat and on Thinkr's Google Meet links. I will never share my phone number, email or social media with them, ask for theirs, or tutor them outside Thinkr. I understand that breaking this rule means I am removed from Thinkr.</span></label>
         <label class="check"><input type="checkbox" name="grades_true" value="yes" required> <span>The information in this application is accurate, including every grade and score I listed, and I will show the originals on the video call.</span></label>
         <label class="check"><input type="checkbox" name="screening" value="yes" required> <span>I agree to show a photo ID on a video call, to a search of the public sex offender registry, and, if I am 18 or older, to a criminal background check.</span></label>
         <label class="check"><input type="checkbox" name="guardian_aware" value="yes" id="ap-gaware"> <span>If I am under 18, my parent or guardian knows I am applying.</span></label>
@@ -1412,8 +1429,21 @@ body.srch-open{overflow:hidden}
       <h2>Meet our ambassadors</h2>
       <p>These are the students who represent Thinkr at their schools right now.</p>
     </div>
-    <div id="amb-meet"></div>
-    <script>/* Copies the About us ambassador cards here first. Both lists are then refreshed live from the portal (public_ambassador_cards) further down. */(function(){var src=document.querySelector('#our-ambassadors .ambs');if(src)document.getElementById('amb-meet').appendChild(src.cloneNode(true));})();</script>
+    <div id="amb-meet">
+      <div class="ambs">
+        <div class="tcard">
+          <div class="top"><span>Thinkr ambassador</span></div>
+          <div class="body">
+            <div class="who"><div class="avatar" style="width:64px;height:64px"><img src="/img/lal-yolbulan.jpg" width="400" height="400" alt="Lal Yolbulan" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div><div><strong style="font-size:1.1rem">Lal Yolbulan</strong><br><span style="font-size:.92rem;color:var(--ink-2)">NSU University School</span></div></div>
+            <p style="margin:0">Lal Yolbulan is Thinkr's ambassador for NSU University School. She helps connect local students and families with tutors, and she's joining as a tutor too.</p>
+          </div>
+        </div>
+        <div class="tcard"><div class="top"><span>Thinkr ambassador</span></div><div class="body">
+<div class="who"><div class="avatar" style="width:64px;height:64px"><img src="/img/cristian-veloso.jpg" width="600" height="600" alt="Cristian Veloso" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div><div><strong style="font-size:1.1rem">Cristian Veloso</strong><br><span style="font-size:.92rem;color:var(--ink-2)">Gulliver Preparatory School</span></div></div>
+<p style="margin:0">Cristian Veloso is Thinkr's ambassador for Gulliver Preparatory School. He's an IB Diploma candidate in the Class of 2027, taking HL Economics, English Literature, and Social and Cultural Anthropology.</p></div></div>
+<!-- These cards only show if the live list can't load. Ambassadors load from the portal: approve them in Admin, then press Update website. -->
+      </div>
+    </div>
   </div></section>
 
   <section><div class="wrap">
@@ -1500,7 +1530,7 @@ body.srch-open{overflow:hidden}
     apply:["Apply to Tutor | Thinkr | Miami","Apply to tutor with Thinkr. Share the courses you aced, two references and your availability, then book a short video interview."],
     find:["Find a Tutor | Book Now | Thinkr | Miami","Book a free 10-minute call and we will choose the right tutor together, or book a tutor directly. Takes about two minutes."],
     ambassadors:["Become a Thinkr Ambassador | Thinkr","Students who share Thinkr with families and friends, one or two per school. Apply to be an ambassador, or log in to your ambassador portal."],
-    about:["About Us | Thinkr | Miami","Why Thinkr started, the students behind it, our ambassadors and how to reach us by email or Instagram."],
+    about:["About Us | Thinkr | Miami","Thinkr's mission, why it started, how tutors are chosen, our student ambassadors and how to reach us by email or Instagram."],
     study:["Study Network | Thinkr","A monthly membership for study partners and live study sessions."]
   };
   // Mobile menu
@@ -1602,7 +1632,7 @@ body.srch-open{overflow:hidden}
         dl.textContent="";
         rows.forEach(function(r){var n=typeof r==="string"?r:r&&r.ambassador_name_suggestions;if(typeof n!=="string"||!n.trim())return;var o=document.createElement("option");o.value=n.trim().slice(0,120);dl.appendChild(o)});
       }).catch(function(){});
-    // Ambassadors: active ambassadors that Admin put on the site (Update website) load live into About us and the Ambassadors page.
+    // Ambassadors: active ambassadors that Admin put on the site (Update website) load live into the Ambassadors page.
     fetch(SB_URL+"/rest/v1/rpc/public_ambassador_cards",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:"{}"})
       .then(function(r){return r.ok?r.json():null})
       .then(function(rows){
@@ -1616,7 +1646,7 @@ body.srch-open{overflow:hidden}
             '<div><strong style="font-size:1.1rem">'+e(name)+'</strong>'+(a.school?'<br><span style="font-size:.92rem;color:var(--ink-2)">'+e(a.school)+'</span>':'')+'</div></div>'+
             (a.bio?'<p style="margin:0">'+e(a.bio)+'</p>':'')+'</div></div>';
         }).join("");
-        document.querySelectorAll("#our-ambassadors .ambs,#amb-meet .ambs").forEach(function(box){box.innerHTML=html});
+        document.querySelectorAll("#amb-meet .ambs").forEach(function(box){box.innerHTML=html});
       }).catch(function(){});
     // The tutor list now lives in the portal (Our tutors), so it no longer loads here.
   }
@@ -1791,7 +1821,15 @@ body.srch-open{overflow:hidden}
   })();
   if($("ambform")) wire("ambform","ambdone");
   if($("amb-go")) $("amb-go").addEventListener("click",function(){$("ambform").scrollIntoView({behavior:"smooth"})});
+  // Booking also makes the family's Thinkr account: portal-login-help makes the login if it's new and emails a "set your password" link.
+  function makeFamilyAccount(){
+    var em=$("bk-email")&&$("bk-email").value.trim();if(!em||!LIVE||!window.fetch)return;
+    fetch(SB_URL+"/functions/v1/portal-login-help",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({email:em,for:"family"})}).catch(function(){});
+    var n=document.createElement("p");n.className="note";n.innerHTML='Your Thinkr account is set up with this email. Check your inbox for a link to set your password. The link works for one hour, and you can get a new one any time from <a href="/portal/?for=family">Log in</a>.';
+    $("bookdone").appendChild(n);
+  }
   wire("bookform","bookdone",function(){
+    makeFamilyAccount();
     if(isDirect()){$("done-h").textContent="Thank you. We received your request.";$("done-p").textContent="We will email you to confirm your tutor and the session time, with a payment link and the Google Meet link.";return}
     openScheduler();
   });

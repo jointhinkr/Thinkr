@@ -80,6 +80,37 @@ form.stack{display:grid;gap:16px}
 .roletabs button[aria-selected="true"]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(20,24,60,.15)}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:18px;margin:8px 0 28px}
 .famsec{display:grid;gap:6px;margin:0 0 36px}
+/* Family agreement and Thinkr chat (Dec 3, 2026) */
+.agreeform{display:grid;gap:14px}
+.agreeform fieldset{border:0;margin:0;padding:0;display:grid;gap:8px;min-width:0}
+.agreeform legend{font-weight:600;font-size:.95rem;margin-bottom:6px;padding:0}
+.agreenames{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.agreeform .check{align-items:flex-start;font-weight:400;font-size:.97rem}
+.agreeform .check input{margin-top:5px;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.chatlog{display:grid;gap:10px;max-height:440px;overflow-y:auto;padding:4px 2px 10px;align-content:start}
+.cmsg{max-width:85%;justify-self:start;background:var(--paper-2);border:1px solid var(--rule);border-radius:14px;padding:9px 12px;min-width:0}
+.cmsg.mine{justify-self:end;border-color:var(--pen)}
+.cmsg.team{border-color:var(--ok)}
+.cmsg.blocked{opacity:.85;border-style:dashed;border-color:var(--bad)}
+.cmeta{font-size:.78rem;color:var(--ink-2);margin-bottom:2px}
+.cbody{white-space:pre-wrap;overflow-wrap:anywhere}
+.cnote{font-size:.85rem;color:var(--bad);margin-top:4px}
+.chatform{display:flex;gap:10px;align-items:flex-end;margin-top:10px}
+.chatform textarea{min-height:52px;flex:1;min-width:0}
+.privnote{font-size:.88rem;color:var(--ink-2);margin:0}
+.tpriv .avatar{font-weight:700}
+.ladder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 10px}
+.ladder div{border:1px solid var(--rule);border-radius:var(--r);padding:12px 14px;background:var(--paper)}
+.ladder div.on{border-color:var(--pen);box-shadow:0 0 0 1px var(--pen)}
+.ladder strong{display:block;font-size:1.25rem}
+@media (max-width:560px){.ladder{grid-template-columns:1fr}}
+.chatlist{display:grid;gap:8px}
+.chatlist button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--rule);border-radius:var(--r);background:var(--paper)}
+.chatlist button[aria-current="true"]{border-color:var(--pen)}
+.chatlist button:focus-visible{outline:3px solid var(--pen)}
+.msgs{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.msgs{grid-template-columns:1fr}}
 iframe.famframe{width:100%;border:1px solid var(--rule);border-radius:var(--r);height:640px;display:block;margin-top:10px;background:var(--paper)}
 
 /* home checklist */
@@ -330,6 +361,8 @@ async function loadMe(){
   // Anyone else signed in is a student or family: their sessions, our tutors and booking.
   if (FAM_ONLY()) {
     if (FROM_RESET_LINK && !S.resetDone) return showNewPassword();
+    const ag = await sb.rpc("portal_family_agreement_status");
+    S.famAgreed = ag.data === true;
     buildTabs();
     const st = location.hash.replace("#","");
     return go(["mysessions","ourtutors"].includes(st) ? st : "mysessions");
@@ -395,6 +428,7 @@ function buildTabs(){
   if (FAM_ONLY()) return setTabs([["mysessions","My sessions"],["ourtutors","Our tutors"],["book","Book a tutor"],["signout","Sign out"]], "Students and families");
   if (AMB_ONLY()) return setTabs([["amb","Home"],["ambhow","How it works"], ...mine, ["signout","Sign out"]], "Ambassador portal");
   const tabs = [["home","Home"], ["board","Session board"]];
+  if (S.tutor || S.admin) tabs.push(["messages","Messages"]);
   if (S.tutor) tabs.push(["earnings","Earnings"]);
   if (S.amb) tabs.push(["amb","Ambassador"]);
   if (S.tutor) tabs.push(["profile","My profile"]);
@@ -413,8 +447,9 @@ function go(tab){
   if (AMB_ONLY() && !["amb","ambhow","mysessions","ourtutors"].includes(t)) return go("amb");
   if (!AMB_ONLY() && t === "ambhow") return go("amb");
   if (t === "amb" && !S.amb) return go("home");
+  if (t === "messages" && !S.tutor && !S.admin) return go("home");
   ({amb:renderAmbassador, ambhow:renderAmbHow, home:renderHome, board:renderBoard, profile:renderProfile, guide:renderReading, guidelines:renderReading, training:renderReading,
-    templates:renderTemplates, admin:renderAdmin, earnings:renderEarnings, mysessions:renderMySessions, ourtutors:renderOurTutors}[t] || renderHome)();
+    templates:renderTemplates, admin:renderAdmin, earnings:renderEarnings, messages:renderMessages, mysessions:renderMySessions, ourtutors:renderOurTutors}[t] || renderHome)();
 }
 window.addEventListener("hashchange", () => { if (S.user && (S.content.length || FAM_ONLY())) { const t = location.hash.slice(1); if (t && t !== S.tab + (S.page[S.tab] ? "/" + S.page[S.tab] : "")) go(t); } });
 
@@ -425,6 +460,12 @@ window.addEventListener("message", e => {
   document.querySelectorAll("iframe.famframe").forEach(fr => { if (fr.contentWindow === e.source) fr.style.height = Math.min(Math.max(e.data.thinkrFamilyHeight, 200), 8000) + "px"; });
 });
 function renderMySessions(){
+  if (FAM_ONLY() && !S.famAgreed && !S.family.length) {
+    app.innerHTML = `<p class="eyebrow">Welcome to Thinkr</p><h1>Before you book</h1>
+      <p class="lead">Sign this once and you're set. Then you can meet our tutors and book.</p>` + agreementHTML("");
+    wireAgreement(app, null, () => { S.famAgreed = true; renderMySessions(); });
+    return;
+  }
   const rows = S.family;
   const who = esc((S.user && S.user.email) || "this email");
   app.innerHTML = `
@@ -439,17 +480,29 @@ function renderMySessions(){
        <p class="muted" style="margin-top:22px;font-size:.95rem">Booked with a different email? Sign out and sign in with that one.</p>`}`;
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
 }
+// Our tutors (Dec 3, 2026): profiles stay private until a family pays. First name, level, classes, why they fit,
+// languages and availability only. Photos and full profiles show on the family page after the first payment.
+function privateCardHTML(p){
+  return `<div class="tcard"><div class="top"><span>Thinkr tutor</span>${p.last_minute ? `<span class="pill go">Last-minute OK</span>` : `<span>${esc(p.level || "")}</span>`}</div>
+    <div class="body">
+      <div class="who"><div class="avatar">${esc((p.first_name||"?")[0])}</div>
+        <div><strong style="font-size:1.1rem">${esc(p.first_name || "Tutor")}</strong><br><span class="muted" style="font-size:.92rem">${esc(p.level ? p.level + " tutor" : "Thinkr tutor")}</span></div></div>
+      ${p.one_line ? `<div><p class="eyebrow" style="margin:0 0 4px">Why they're a good fit</p><p style="margin:0;font-weight:600">${esc(p.one_line)}</p></div>` : ""}
+      ${(p.classes||[]).length ? `<div><p class="eyebrow" style="margin:0 0 6px">Classes</p><div class="chips">${p.classes.map(c => `<span class="chip">${esc(c.course)}${c.grade ? " · " + esc(c.grade) : ""}</span>`).join("")}</div></div>` : ""}
+      ${(p.languages||[]).length ? `<div class="chips">${p.languages.map(l => `<span class="chip">${esc(l)}</span>`).join("")}</div>` : ""}
+      ${p.availability ? `<div><p class="eyebrow" style="margin:0 0 4px">Usually free</p><p class="muted" style="margin:0;white-space:pre-line">${esc(p.availability)}</p></div>` : ""}
+    </div></div>`;
+}
 function tutorCardFromPublic(r){
   let c = r.classes; if (typeof c === "string") { try { c = JSON.parse(c); } catch { c = []; } }
   const classes = (Array.isArray(c) ? c : []).map(x => Array.isArray(x) ? {course:x[0], grade:x[1]}
     : x && typeof x === "object" ? {course:x.course || x.name || x.class || x.subject || "", grade:x.grade || x.score || ""} : {course:String(x || ""), grade:""}).filter(x => x.course);
-  return {first_name:r.first_name, last_initial:String(r.last_initial || "").replace(/\.$/, ""), level:r.level, year:r.year, college:r.college, major:r.major,
-    one_line:r.one_line, bio:r.bio, classes, languages:r.languages || [], formats:r.formats || [], photo_path:r.photo_path, last_minute:r.last_minute === true};
+  return {first_name:r.first_name, level:r.level, one_line:r.one_line, classes, languages:r.languages || [], availability:r.availability || "", last_minute:r.last_minute === true};
 }
 async function renderOurTutors(){
   app.innerHTML = `
     <p class="eyebrow">Our tutors</p><h1>Meet our tutors</h1>
-    <p class="lead">Every tutor here was reviewed and approved by Thinkr, and teaches only courses they have shown us a grade or score report for.</p>
+    <p class="lead">Every tutor here was reviewed and approved by Thinkr, and teaches only courses they have shown us a grade or score report for. To keep tutors safe, you see their first name here. Their photo and full profile show on your family page once you've paid for your first session with them.</p>
     <div class="tgrid" id="tg"><p class="muted">Loading…</p></div>
     <div class="card soft row" style="justify-content:space-between"><span><strong>Want one of them?</strong> <span class="muted">When you book, write their name in the box about what feels hard right now, and we'll check whether they're free.</span></span><a class="btn primary small" href="/#book">Book a tutor</a></div>`;
   const { data, error } = await sb.rpc("public_tutor_cards");
@@ -457,8 +510,171 @@ async function renderOurTutors(){
   const tg = document.getElementById("tg");
   const rows = Array.isArray(data) ? data : [];
   tg.innerHTML = error ? `<p class="msg bad">The tutor list didn't load. Reload the page to try again.</p>`
-    : rows.length ? rows.map(r => cardHTML(tutorCardFromPublic(r))).join("")
+    : rows.length ? rows.map(r => privateCardHTML(tutorCardFromPublic(r))).join("")
     : `<p class="muted">New tutors are being approved now. Check back soon, or book and we'll match you.</p>`;
+}
+
+// ---- Family agreement (Dec 3, 2026). Parents sign for a student under 18; students 18+ or in college sign for themselves.
+function agreementHTML(prefillStudent){
+  return `<div class="card agree" id="agreeCard">
+    <p class="eyebrow" style="margin:0">Family agreement</p>
+    <h2 style="margin:4px 0 8px">One quick agreement before your first session</h2>
+    <p class="muted" style="margin:0 0 16px">Every Thinkr family signs this once. It covers safety, recordings and how you and your tutor stay in touch.</p>
+    <form id="agreeForm" class="agreeform" novalidate>
+      <fieldset class="agreewho"><legend>Who is signing?</legend>
+        <label class="check"><input type="radio" name="kind" value="parent" checked> <span>I'm a parent or guardian signing for a student under 18</span></label>
+        <label class="check"><input type="radio" name="kind" value="adult_student"> <span>I'm the student, and I'm 18 or older or in college</span></label>
+      </fieldset>
+      <div class="agreenames">
+        <label>Your full name<input name="signer_name" maxlength="120" autocomplete="name" required></label>
+        <label data-parent>Student's full name<input name="student_name" maxlength="120" value="${esc(prefillStudent || "")}"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="eligible"> <span data-t="eligible"></span></label>
+      <label class="check"><input type="checkbox" name="liability"> <span data-t="liability"></span></label>
+      <label class="check"><input type="checkbox" name="recording"> <span data-t="recording"></span></label>
+      <label class="check"><input type="checkbox" name="no_poaching"> <span data-t="no_poaching"></span></label>
+      <p class="muted" style="margin:0;font-size:.9rem">Typing your full name and checking these boxes counts as signing. We save the date you signed.</p>
+      <p class="msg bad" id="agreeErr" hidden style="margin:0"></p>
+      <button class="btn primary" type="submit" style="justify-self:start">Sign the agreement</button>
+    </form>
+  </div>`;
+}
+const AGREE_TEXT = {
+  parent: {
+    eligible: "I am the student's parent or legal guardian.",
+    liability: "Thinkr tutors are students, and tutoring happens online. I understand Thinkr can't promise grades or test scores, and I release Thinkr and its tutors from claims about my student's tutoring sessions, except where the law doesn't allow it.",
+    recording: "Every session is recorded on Google Meet. Thinkr and I can watch the recordings, and Thinkr uses them for safety and to check quality.",
+    no_poaching: "We'll talk to our tutor only through Thinkr. We won't share our phone numbers, emails or social media with the tutor or ask for theirs, and we won't hire a Thinkr tutor outside Thinkr for 12 months after our last session."
+  },
+  adult_student: {
+    eligible: "I am 18 or older, or I am in college.",
+    liability: "Thinkr tutors are students, and tutoring happens online. I understand Thinkr can't promise grades or test scores, and I release Thinkr and its tutors from claims about my tutoring sessions, except where the law doesn't allow it.",
+    recording: "Every session is recorded on Google Meet. Thinkr and I can watch the recordings, and Thinkr uses them for safety and to check quality.",
+    no_poaching: "I'll talk to my tutor only through Thinkr. I won't share my phone number, email or social media with the tutor or ask for theirs, and I won't hire a Thinkr tutor outside Thinkr for 12 months after my last session."
+  }
+};
+function wireAgreement(root, tokenOrNull, onDone){
+  const f = root.querySelector("#agreeForm"); if (!f) return;
+  const err = root.querySelector("#agreeErr");
+  const sync = () => {
+    const k = f.kind.value || "parent";
+    f.querySelectorAll("[data-t]").forEach(s => s.textContent = AGREE_TEXT[k][s.dataset.t]);
+    const pl = f.querySelector("[data-parent]"); pl.hidden = k !== "parent"; f.student_name.required = k === "parent";
+  };
+  f.querySelectorAll('input[name="kind"]').forEach(r => r.onchange = sync); sync();
+  f.onsubmit = async ev => {
+    ev.preventDefault(); err.hidden = true;
+    const k = f.kind.value, name = f.signer_name.value.trim(), student = f.student_name.value.trim();
+    const boxes = ["eligible", "liability", "recording", "no_poaching"];
+    if (name.length < 2 || !/\s/.test(name)) { err.textContent = "Type your first and last name."; err.hidden = false; return; }
+    if (k === "parent" && student.length < 2) { err.textContent = "Type the student's name."; err.hidden = false; return; }
+    if (!boxes.every(b => f[b].checked)) { err.textContent = "Check all four boxes to sign."; err.hidden = false; return; }
+    const btn = f.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = "Signing…";
+    const p = {kind:k, signer_name:name, student_name:k === "parent" ? student : "", liability:true, recording:true, no_poaching:true, eligible:true};
+    const { data, error } = await sb.rpc("portal_family_agree", {p_token: tokenOrNull || null, p});
+    if (error || data !== true) { btn.disabled = false; btn.textContent = "Sign the agreement"; err.textContent = "That didn't save. Check the boxes and try again, or email jointhinkr@gmail.com."; err.hidden = false; return; }
+    onDone();
+  };
+}
+// ---- Thinkr chat (Dec 3, 2026). Messages between tutor and family. Phone numbers, emails, links and handles are blocked.
+function chatTime(iso){ const d = new Date(iso); return d.toLocaleDateString("en-US", {month:"short", day:"numeric"}) + ", " + d.toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit"}); }
+function chatThreadHTML(c){
+  const other = c.role === "family" ? (c.tutor_name || "Your tutor") : (c.student_name ? c.student_name + "'s family" : "The family");
+  const name = m => m.mine ? "You" : m.sender === "admin" ? "Thinkr team" : m.sender === "tutor" ? (c.tutor_name || "Tutor") : (c.student_name ? c.student_name + "'s family" : "Family");
+  const msgs = (c.messages || []).map(m => `<div class="cmsg ${m.mine ? "mine" : ""} ${m.blocked ? "blocked" : ""} ${m.sender === "admin" ? "team" : ""}">
+      <div class="cmeta">${esc(name(m))} · ${esc(chatTime(m.at))}</div>
+      <div class="cbody">${esc(m.body)}</div>
+      ${m.blocked ? `<div class="cnote">Not sent: it looked like ${esc(m.reason || "contact info")}. Thinkr chat doesn't allow contact info, links or outside payment apps.</div>` : ""}
+    </div>`).join("");
+  return `<div class="chatlog" aria-live="polite">${msgs || `<p class="muted" style="margin:0">No messages yet. Say hi to ${esc(other)}!</p>`}</div>
+    <form class="chatform" autocomplete="off">
+      <label class="sr" for="chatIn">Message</label>
+      <textarea id="chatIn" name="body" rows="2" maxlength="2000" placeholder="Write a message"></textarea>
+      <button class="btn primary small" type="submit">Send</button>
+    </form>
+    <p class="msg bad chaterr" hidden style="margin:8px 0 0"></p>
+    <p class="muted" style="margin:8px 0 0;font-size:.85rem">Messages stay in Thinkr. Phone numbers, emails, links and social media handles are blocked, and the Thinkr team can read every chat.</p>`;
+}
+
+/* ---------------- messages (Thinkr chat) ---------------- */
+// Tutors talk with their families here. Admin sees every chat, including blocked messages.
+let msgTimer = null, msgSig = "";
+async function renderMessages(){
+  clearTimeout(msgTimer); msgSig = "";
+  app.innerHTML = `<p class="eyebrow">Messages</p><h1>Thinkr chat</h1><p class="muted">Loading…</p>`;
+  if (S.tutor && !S.tutor.chat_rules_at && !S.admin) {
+    app.innerHTML = `<p class="eyebrow">Messages</p><h1>Thinkr chat</h1>
+      <p class="lead">All messages with your students and their families happen here.</p>
+      <div class="card" style="display:grid;gap:12px;max-width:640px">
+        <h2 style="margin:0">Before you start</h2>
+        <ul style="margin:0;padding-left:20px;display:grid;gap:6px">
+          <li>Talk with families only in Thinkr chat and on the Google Meet links Thinkr sends.</li>
+          <li>Never share your phone number, email, social media, payment apps or outside meeting links, and never ask for theirs.</li>
+          <li>Never tutor a Thinkr family outside Thinkr.</li>
+          <li>Thinkr chat blocks phone numbers, emails, links and handles, and the Thinkr team can read every chat.</li>
+        </ul>
+        <p style="margin:0"><strong>Breaking these rules means you are removed from Thinkr.</strong></p>
+        <label class="check"><input type="checkbox" id="rulesOk"> <span>I agree to these rules.</span></label>
+        <p class="msg bad" id="rulesErr" hidden style="margin:0"></p>
+        <button class="btn primary" id="rulesBtn" style="justify-self:start" disabled>Open Thinkr chat</button>
+      </div>`;
+    const ok = document.getElementById("rulesOk"), btn = document.getElementById("rulesBtn");
+    ok.onchange = () => btn.disabled = !ok.checked;
+    btn.onclick = async () => {
+      btn.disabled = true;
+      const { data, error } = await sb.rpc("portal_accept_chat_rules");
+      if (error || data !== true) { btn.disabled = false; const e = document.getElementById("rulesErr"); e.textContent = "That didn't save. Try again in a minute."; e.hidden = false; return; }
+      S.tutor.chat_rules_at = new Date().toISOString(); renderMessages();
+    };
+    return;
+  }
+  const { data, error } = await sb.rpc("portal_my_chats");
+  if (S.tab !== "messages") return;
+  const list = Array.isArray(data) ? data : [];
+  if (error) { app.innerHTML = `<p class="eyebrow">Messages</p><h1>Thinkr chat</h1><p class="msg bad">Messages didn't load. Reload the page to try again.</p>`; return; }
+  let cur = S.page.messages && list.some(c => c.request_id === S.page.messages) ? S.page.messages : (list[0] && list[0].request_id);
+  const label = c => `${esc(c.student_name || "Student")}${S.admin ? ` and ${esc(c.tutor_name || "tutor")}` : ""}`;
+  app.innerHTML = `<p class="eyebrow">Messages</p><h1>Thinkr chat</h1>
+    <p class="lead">${S.admin ? "Every chat between tutors and families. Blocked messages are shown with a red dashed border and were never delivered." : "Message your students' families here. Phone numbers, emails, links and handles are blocked."}</p>
+    ${list.length ? `<div class="msgs">
+      <div class="chatlist">${list.map(c => `<button data-req="${esc(c.request_id)}" aria-current="${c.request_id === cur}">
+        <span><strong>${label(c)}</strong><br><span class="muted" style="font-size:.85rem">${esc(c.course || "Tutoring")}${c.status === "closed" ? " · closed" : ""}</span></span>
+        <span class="muted" style="font-size:.8rem;text-align:right">${c.count ? c.count + (c.count === 1 ? " message" : " messages") : "No messages"}${S.admin && c.blocked ? `<br><span style="color:var(--bad)">${c.blocked} blocked</span>` : ""}</span></button>`).join("")}</div>
+      <div class="card" id="thread"><p class="muted" style="margin:0">Loading…</p></div>
+    </div>` : `<div class="card soft"><p style="margin:0"><strong>No chats yet.</strong> <span class="muted">${S.admin ? "Chats show up here once a tutor is matched with a family." : "Once you're matched with a student, you can message their family here."}</span></p></div>`}`;
+  app.querySelectorAll(".chatlist [data-req]").forEach(b => b.onclick = () => go("messages/" + b.dataset.req));
+  if (cur) loadThread(cur);
+}
+async function loadThread(id){
+  clearTimeout(msgTimer);
+  const box = document.getElementById("thread"); if (!box || S.tab !== "messages") return;
+  const { data, error } = await sb.rpc("portal_chat_messages", {p_request: id, p_token: null});
+  if (S.tab !== "messages" || !document.getElementById("thread")) return;
+  if (error || !data) { box.innerHTML = `<p class="msg bad" style="margin:0">This chat didn't load.</p>`; return; }
+  const sig = id + JSON.stringify((data.messages || []).map(m => m.id + (m.blocked ? "b" : "")));
+  if (sig !== msgSig) {
+    const old = box.querySelector("textarea"), draft = old ? old.value : "";
+    const focused = document.activeElement && document.activeElement.id === "chatIn";
+    box.innerHTML = `<h2 style="margin:0 0 4px">${esc(data.student_name || "Student")}'s family</h2>
+      <p class="muted" style="margin:0 0 12px;font-size:.92rem">${esc(data.course || "")}${S.admin && data.tutor_name ? " · tutor " + esc(data.tutor_name) : ""}</p>${chatThreadHTML(data)}`;
+    msgSig = sig;
+    const ta = box.querySelector("textarea"); ta.value = draft; if (focused) ta.focus();
+    if (S.admin && data.role === "admin") ta.placeholder = "Write as the Thinkr team";
+    const log = box.querySelector(".chatlog"); log.scrollTop = log.scrollHeight;
+    const f = box.querySelector(".chatform"), err = box.querySelector(".chaterr");
+    f.onsubmit = async ev => {
+      ev.preventDefault(); err.hidden = true;
+      const body = ta.value.trim(); if (!body) return;
+      const btn = f.querySelector("button"); btn.disabled = true;
+      const r = await sb.rpc("portal_chat_send", {p_request: id, p_token: null, p_body: body});
+      btn.disabled = false;
+      if (r.error || !r.data) { err.textContent = "That didn't send. Try again in a minute."; err.hidden = false; return; }
+      if (r.data.error) { err.textContent = r.data.error; err.hidden = false; return; }
+      ta.value = ""; loadThread(id);
+    };
+    ta.addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) f.requestSubmit(); });
+  }
+  msgTimer = setTimeout(() => { if (S.tab === "messages" && !document.hidden) loadThread(id); else if (S.tab === "messages") msgTimer = setTimeout(() => loadThread(id), 15000); }, 15000);
 }
 
 /* ---------------- home ---------------- */
@@ -498,21 +714,26 @@ function renderHome(){
 
 /* ---------------- earnings ---------------- */
 // Pay plan (Dec 2, 2026, "Thinkr Pricing and Pay Plan"; replaces 62/38). Same rules as supabase/tutoring/pay_plan.sql.
-// One-on-one: the tutor keeps 75% of the regular session price, Thinkr keeps 25% (Dec 3, 2026).
-// Packages (Dec 3, 2026): 5, 10 or 20 sessions at the regular price plus one $5 Thinkr fee per package. The tutor gets 75% of every session.
+// One-on-one, Loyalty Ladder (Dec 3, 2026, replaces 75/25): Thinkr keeps 30% of a tutor's first 3 paid sessions,
+// 20% of sessions 4 to 9 and 10% from session 10 on. Counted per tutor in the order sessions are paid (package sessions count one by one).
+// Packages (Dec 3, 2026): 5, 10 or 20 sessions at the regular price plus one $5 Thinkr fee per package. Each session follows the ladder.
 // Older packages (3/5/10/20 at 2/4/6/8% off, fee per session or none) are still recognized for past payments.
 // Groups and classes (3 to 30 students, $30 each): the tutor gets $50 for 3 students plus $8 per extra student.
 // Ambassador tutor bonus: 15% of Thinkr's share of a recruited tutor's first paid session.
 // Tips go 100% to the tutor after the card fee. Read-only: amounts come from portal_my_earnings().
-const TUTOR_PCT = 75, THINKR_PCT = 25, AMB_PCT = 15, CLASS_BASE = 5000, CLASS_EXTRA = 800;
+const AMB_PCT = 15, CLASS_BASE = 5000, CLASS_EXTRA = 800;
+const LADDER = [{from:1, to:3, pct:70}, {from:4, to:9, pct:80}, {from:10, to:null, pct:90}];
+const ladderPct = n => (n || 1) <= 3 ? 70 : n <= 9 ? 80 : 90;
+const TUTOR_PCT = 70, THINKR_PCT = 30; // first step of the ladder
 const PKGS = [5, 10, 20], OLD_PKGS = [[3, 2], [5, 4], [10, 6], [20, 8]];
 const isClassKey = k => k === "group" || k === "class";
 const classPay = n => CLASS_BASE + CLASS_EXTRA * (Math.max(3, n || 3) - 3);
 // Tutor pay for one session of one request (one student's share in a class), in cents.
-function tutorCents(key, mins, classN){
+// ord = the tutor's nth paid one-on-one session (Loyalty Ladder). Defaults to the first step.
+function tutorCents(key, mins, classN, ord){
   const h = (mins || 60) / 60;
   if (isClassKey(key)) { const n = Math.max(3, classN || 3); return Math.round(classPay(n) / n * h); }
-  return PRICE_CENTS[key] ? Math.round(PRICE_CENTS[key] * h * TUTOR_PCT / 100) : null;
+  return PRICE_CENTS[key] ? Math.round(PRICE_CENTS[key] * h * ladderPct(ord) / 100) : null;
 }
 // How many sessions one payment covers: a package, or a whole number of sessions (with or without the $5 fee).
 function sessionsInPayment(key, mins, cents){
@@ -536,6 +757,7 @@ async function renderEarnings(){
   if (S.tab !== "earnings") return;
   if (error) { app.innerHTML = `<p class="eyebrow">Earnings</p><h1>Your earnings</h1><p class="msg bad">Your earnings didn't load: ${esc(error.message)}</p>${payExplainHTML()}`; return; }
   const d = data || {sessions:[], tips:[], ambassador:null};
+  S.ladder = d.ladder || null;
   const sessions = d.sessions || [], tips = (d.tips || []).slice();
   // Each tip sits with the latest finished session of that student that started before it was sent.
   const tipsFor = {};
@@ -586,14 +808,14 @@ function payExplainHTML(){
   const sizes = [3, 4, 5, 10, 20, 30];
   return `<h2 id="how-pay-works">How your pay works</h2>
     <div class="card soft" style="margin:12px 0 18px">
-      <p style="margin:0"><strong>You keep ${TUTOR_PCT}% of every one-on-one session.</strong> Thinkr keeps ${THINKR_PCT}% to run the site, payments, matching and pay our student ambassadors. Families also pay a $5 Thinkr fee on each one-on-one session, and it never comes out of your pay.</p>
-      <div class="earn-split" aria-hidden="true"><span style="width:${TUTOR_PCT}%"></span><span style="width:${THINKR_PCT}%"></span></div>
-      <p class="muted" style="margin:0;font-size:.9rem">${TUTOR_PCT}% to you, ${THINKR_PCT}% to Thinkr, of the regular session price.</p>
+      <p style="margin:0"><strong>The Loyalty Ladder: the more you teach with Thinkr, the more you keep.</strong> Thinkr's share of each one-on-one session goes down as you teach more paid sessions, and it never goes back up.</p>
+      <div class="ladder">${LADDER.map(l => { const done = S.ladder ? S.ladder.done : null, on = done != null && done + 1 >= l.from && (l.to == null || done + 1 <= l.to);
+        return `<div class="${on ? "on" : ""}"><span class="muted" style="font-size:.85rem">${l.to ? `Sessions ${l.from} to ${l.to}` : `Session ${l.from} and on`}</span><strong>You keep ${l.pct}%</strong><span class="muted" style="font-size:.85rem">Thinkr keeps ${100 - l.pct}%${on ? " · you're here" : ""}</span></div>`; }).join("")}</div>
+      <p class="muted" style="margin:0;font-size:.9rem">${S.ladder ? `You've taught ${S.ladder.done} paid one-on-one ${S.ladder.done === 1 ? "session" : "sessions"}, so your next one pays ${S.ladder.pct}%. ` : ""}On a $50 high school session, that's $35 for your first 3 sessions, $40 for sessions 4 to 9, and $45 from session 10 on. Every paid one-on-one session counts, including each session in a package. Families also pay a $5 Thinkr fee on each one-on-one session, and it never comes out of your pay.</p>
     </div>
     <h3>One-on-one sessions</h3>
-    <div class="scroll" style="margin:8px 0 24px"><table class="list"><thead><tr><th>One-hour session</th><th>Session price</th><th>You make</th><th>Thinkr</th></tr></thead><tbody>
-      ${ex.map(([k, l]) => { const c = PRICE_CENTS[k], t = tutorCents(k, 60);
-        return `<tr><td>${l}</td><td>${dollars(c)}</td><td><strong>${dollars(t)}</strong></td><td class="muted">${dollars(c - t)}</td></tr>`; }).join("")}
+    <div class="scroll" style="margin:8px 0 24px"><table class="list"><thead><tr><th>One-hour session</th><th>Session price</th><th>Sessions 1 to 3</th><th>Sessions 4 to 9</th><th>Session 10 and on</th></tr></thead><tbody>
+      ${ex.map(([k, l]) => `<tr><td>${l}</td><td>${dollars(PRICE_CENTS[k])}</td>${[1, 4, 10].map(o => `<td><strong>${dollars(tutorCents(k, 60, null, o))}</strong></td>`).join("")}</tr>`).join("")}
     </tbody></table></div>
     <h3>Classes</h3>
     <p class="muted" style="margin:4px 0 8px">Each student pays $30 an hour. You get ${dollars(CLASS_BASE)} for the first 3 students plus ${dollars(CLASS_EXTRA)} for each extra student, up to 30.</p>
@@ -601,12 +823,12 @@ function payExplainHTML(){
       ${sizes.map(n => `<tr><td>${n}</td><td>${dollars(n * PRICE_CENTS.class)}</td><td><strong>${dollars(classPay(n))}</strong></td><td class="muted">${dollars(n * PRICE_CENTS.class - classPay(n))}</td></tr>`).join("")}
     </tbody></table></div>
     <div class="grid2" style="align-items:start;margin-bottom:40px">
-      <div class="prose"><h3 style="margin-top:0">Packages</h3><p>Families can buy 5, 10 or 20 sessions at once. Sessions in a package are full price, and the family pays one $5 Thinkr fee for the whole package instead of one per session, so you still make ${TUTOR_PCT}% of the regular price for every session in a package.</p>
-        <h3>Longer sessions</h3><p>Pay scales with time. A 90-minute session with a high school tutor is $75, so you make ${dollars(tutorCents("hs", 90))}.</p>
+      <div class="prose"><h3 style="margin-top:0">Packages</h3><p>Families can buy 5, 10 or 20 sessions at once. Sessions in a package are full price, and the family pays one $5 Thinkr fee for the whole package instead of one per session, and each session in the package counts as one step on your Loyalty Ladder.</p>
+        <h3>Longer sessions</h3><p>Pay scales with time. A 90-minute session with a high school tutor is $75, so on your first step you make ${dollars(tutorCents("hs", 90, null, 1))}, and ${dollars(tutorCents("hs", 90, null, 10))} from session 10 on.</p>
         <h3>Tips</h3><p>Families can tip from their family page after a session. Tips are 100% yours, every single one! Only the card fee comes out (about 2.9% plus 30 cents). A $10 tip comes to about $9.41.</p>
         <h3>Getting paid</h3><p>Once the family's payment comes in, the Thinkr team sends your pay by Zelle, Venmo or PayPal and marks it <strong>Paid out</strong> here. Weekly students pay before each week, so each week is its own session.</p></div>
       <div class="prose">${S.amb ? `<h3 style="margin-top:0">Ambassador bonuses</h3>
-        <p><strong>Tutor bonus:</strong> when a tutor you brought in finishes their first paid session, you get ${AMB_PCT}% of Thinkr's share of it. On a $50 session that's ${dollars(Math.round((5000 - tutorCents("hs", 60)) * AMB_PCT / 100))}.</p>
+        <p><strong>Tutor bonus:</strong> when a tutor you brought in finishes their first paid session, you get ${AMB_PCT}% of Thinkr's share of it. A tutor's first session is on the first step of the Loyalty Ladder, where Thinkr keeps 30%, so on a $50 session that's ${dollars(Math.round((5000 - tutorCents("hs", 60, null, 1)) * AMB_PCT / 100))}.</p>
         <p><strong>Family bonus:</strong> $15 for every 10 families you bring in who book.</p>` : `<h3 style="margin-top:0">Where Thinkr's share goes</h3>
         <p>Thinkr's share, and the $5 Thinkr fee families pay on each one-on-one session, pay for checking tutors, finding families and matching them, scheduling, support, card processing, the website and tutor portal, and our student ambassadors. The fee never comes out of your pay. Families can see the same breakdown on the <a href="/#where-money-goes">Pricing page</a>.</p>`}
         <p class="muted">Something look off? Email jointhinkr@gmail.com and the Thinkr team will sort it out.</p></div>
@@ -614,7 +836,7 @@ function payExplainHTML(){
 }
 
 /* ---------------- ambassador ---------------- */
-// Ambassador bonuses (Dec 2, 2026): $15 for every 10 families that book; 15% of Thinkr's 25% share
+// Ambassador bonuses (Dec 2, 2026): $15 for every 10 families that book; 15% of Thinkr's share
 // of each referred tutor's first paid session. Read-only: numbers come from portal_my_ambassador().
 const FAM_STATUS = {booked:["Booked", ""], matched:["Matched with a tutor", "wait"], first_session:["First session done", "go"]};
 const TUT_STATUS = {applied:["Applied", ""], approved:["Approved, no session yet", "wait"], first_session:["First session done", "go"]};
@@ -681,7 +903,7 @@ function ambHowHTML(){
         <h3 style="margin-top:0">Families</h3>
         <p>You get <strong>$15 for every 10 families</strong> who book with Thinkr and write your name when they do. The bar on your home page shows how close you are to the next $15.</p>
         <h3>Tutors</h3>
-        <p>When a tutor you brought in teaches their first paid session, you get <strong>${AMB_PCT}% of Thinkr's share</strong> of that session. Thinkr keeps ${THINKR_PCT}% of each one-on-one session, so on a $50 session that's ${dollars(Math.round((5000 - tutorCents("hs", 60)) * AMB_PCT / 100))}.</p>
+        <p>When a tutor you brought in teaches their first paid session, you get <strong>${AMB_PCT}% of Thinkr's share</strong> of that session. A new tutor's first sessions are on the first step of the Loyalty Ladder, where Thinkr keeps 30%, so on a $50 session that's ${dollars(Math.round((5000 - tutorCents("hs", 60, null, 1)) * AMB_PCT / 100))}.</p>
       </div>
       <div class="prose">
         <h3 style="margin-top:0">Getting paid</h3>
@@ -1133,8 +1355,9 @@ async function loadContact(r){
   const { data } = await sb.rpc("portal_match_contact", {p_id:r.id});
   const c = (data || [])[0];
   el.classList.remove("muted");
-  el.innerHTML = c ? `${esc(c.parent_name || "Parent")}${c.student_first_name ? ` (student: ${esc(c.student_first_name)})` : ""}<br><a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`
-    : `<span class="muted">Ask the Thinkr team for the family's details.</span>`;
+  el.innerHTML = (c ? `${esc(c.parent_name || "Parent")}${c.student_first_name ? ` (student: ${esc(c.student_first_name)})` : ""}${S.admin && c.email ? `<br><a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ""}<br>` : "")
+    + `<button class="btn small" data-chat="${esc(r.id)}" style="margin-top:6px">Message in Thinkr chat</button>`;
+  const cb = el.querySelector("[data-chat]"); if (cb) cb.onclick = () => go("messages/" + r.id);
 }
 
 /* ---------------- templates ---------------- */
@@ -1186,7 +1409,7 @@ async function renderRequestsAdmin(tutors){
   const sessionCents = r => PRICE_CENTS[r.price_key] ? Math.round(PRICE_CENTS[r.price_key] * (r.session_minutes || 60) / 60) : null;
   // Tutor's pay for a payment marked by hand: per-session pay times the sessions it covers (packages included).
   const adminShare = (r, cents, all) => { const t = tutorCents(r.price_key, r.session_minutes, classSize(r, all));
-    return t != null ? t * sessionsInPayment(r.price_key, r.session_minutes, cents) : Math.round(cents * TUTOR_PCT / 100); };
+    return t != null ? t * sessionsInPayment(r.price_key, r.session_minutes, cents) : Math.round(cents * TUTOR_PCT / 100); }; // estimate at the first ladder step
   const paidCell = r => { const ps = paysOf(r.id), tot = ps.reduce((a, p) => a + p.amount_cents, 0);
     const pk = ps.filter(p => p.package_size > 1), pkN = [...new Set(pk.map(p => p.package_size))];
     return ps.length ? `<span class="pill go">Paid</span><br><span style="font-size:.85rem">${dollars(tot)}${pk.length ? `, ${ps.length} sessions paid (${pkN.map(n => n + "-session package").join(", ")})` : ps.length > 1 ? `, ${ps.length} payments` : ""}<br>Last ${esc(new Date(ps[ps.length - 1].paid_at).toLocaleDateString())}${ps[ps.length - 1].source === "stripe" ? " by Stripe" : ""}</span>`
@@ -1405,7 +1628,7 @@ function payoutsHTML(pays, reqs, tName, tips, tutors, tipLink){
     if (p.payout_sent_at) { if (new Date(p.payout_sent_at).getFullYear() === yr) y.sent += p.tutor_share_cents; } else y.owed += p.tutor_share_cents; });
   const owedTotal = rows.filter(r => !r.sent).reduce((a, r) => a + r.owed, 0) + tips.filter(t => t.tutor_id && !t.payout_sent_at).reduce((a, t) => a + t.tutor_share_cents, 0);
   return `<h2 id="payouts" style="margin-top:34px">Payouts to tutors</h2>
-    <p class="muted">One-on-one sessions split 75/25: 75% of the regular session price to the tutor, 25% to Thinkr, before Stripe's fee. Packages are 5, 10 or 20 sessions at the regular price with one $5 Thinkr fee per package. Classes pay the tutor $50 for 3 students plus $8 per extra student. Tips are 100% the tutor's and are listed separately below. The $5 Thinkr fee on one-on-one payments goes to Thinkr and is not part of tutor pay. Pay tutors yourself by Zelle, Venmo or PayPal, then mark the week as sent.${owedTotal ? ` <strong>You owe ${dollars(owedTotal)} right now.</strong>` : ""}</p>
+    <p class="muted">One-on-one sessions follow the Loyalty Ladder: the tutor keeps 70% of the regular session price for their first 3 paid sessions, 80% for sessions 4 to 9 and 90% from session 10 on, before Stripe's fee. Each payment row below already has the right amount for that tutor's step. Packages are 5, 10 or 20 sessions at the regular price with one $5 Thinkr fee per package. Classes pay the tutor $50 for 3 students plus $8 per extra student. Tips are 100% the tutor's and are listed separately below. The $5 Thinkr fee on one-on-one payments goes to Thinkr and is not part of tutor pay. Pay tutors yourself by Zelle, Venmo or PayPal, then mark the week as sent.${owedTotal ? ` <strong>You owe ${dollars(owedTotal)} right now.</strong>` : ""}</p>
     <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Tutor</th><th>Week of</th><th>Paid sessions</th><th>Families paid</th><th>Tutor's pay</th><th></th></tr></thead><tbody>
     ${rows.length ? rows.map(g => `<tr data-payout="${g.items.map(p => p.id).join(",")}">
       <td><strong>${esc(who(g.tutor))}</strong></td>
