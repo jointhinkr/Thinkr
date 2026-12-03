@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Thinkr | Online tutoring from high school and college students</title>
-<meta name="description" content="Thinkr connects students from 5th grade through college with tutors who recently took the same course and earned a top grade in it. Online, bilingual and recorded for parents. Starting in Miami.">
-<meta property="og:title" content="Thinkr | Help your child look forward to tutoring">
-<meta property="og:description" content="Online tutoring from high school and college students who recently took the same course. Every session recorded for parents.">
+<meta name="description" content="Thinkr connects students from 5th grade through college with tutors who recently took the same course and earned a top grade in it. Online, bilingual and recorded so you can watch it again. Starting in Miami.">
+<meta property="og:title" content="Thinkr | Tutoring you'll look forward to">
+<meta property="og:description" content="Online tutoring from high school and college students who recently took the same course. Every session recorded so you can watch it again.">
 <meta property="og:image" content="https://thinkr.social/og.png">
 <meta property="og:url" content="https://thinkr.social/">
 <meta name="twitter:card" content="summary_large_image">
@@ -373,6 +373,9 @@ footer .social svg{width:20px;height:20px}
 .socialbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .socialbtns .btn{gap:8px}
 .socialbtns svg{width:18px;height:18px}
+.findus .socialbtns{display:flex;flex-wrap:wrap;gap:14px;margin-top:6px}
+.findus .socialbtns .btn{font-size:1.15rem;padding:16px 30px;gap:12px}
+.findus .socialbtns svg{width:28px;height:28px}
 .whytutor{margin-top:22px;padding:20px 22px;background:var(--card);border:1px solid var(--rule);border-radius:var(--r);max-width:560px}
 .whytutor h2{font-size:1.1rem;margin:0 0 10px}
 .whytutor ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -502,7 +505,7 @@ footer .legal{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.14);paddin
 .srch input::-webkit-search-cancel-button{display:none}
 body.srch-open{overflow:hidden}
 </style>
-<script>document.documentElement.classList.add("js")</script>
+<script>document.documentElement.classList.add("js");if(location.hash==="#meet")location.replace("/portal/#ourtutors")</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization","name":"Thinkr","url":"https://thinkr.social/","logo":"https://thinkr.social/apple-touch-icon.png","description":"Online tutoring from high school, college and graduate students who recently took the same course and earned a top grade in it.","email":"jointhinkr@gmail.com","areaServed":{"@type":"City","name":"Miami, Florida"},"knowsLanguage":["English","Spanish"],"sameAs":["https://www.instagram.com/jointhinkr/"],"priceRange":"$30 to $75 per hour"}</script>
 </head>
 <body>
@@ -518,7 +521,8 @@ body.srch-open{overflow:hidden}
     <a href="#parents">Safety</a>
     <a href="#about">About us</a>
     <a class="ambpill" href="#ambassadors">Ambassadors</a>
-    <a class="tutorpill" href="#tutors">Tutor portal</a>
+    <a class="tutorpill" href="#tutors">Become a tutor</a>
+    <a href="/portal/">Log in</a>
     <a href="#study" data-feature="study">Study Network</a>
   </nav>
   <a class="btn primary navcta" href="#book"><span class="long">Book now</span><span class="short">Book now</span></a>
@@ -540,11 +544,12 @@ body.srch-open{overflow:hidden}
   <a href="#parents">Parents and safety</a>
   <a href="#about">About us</a>
   <a class="ambpill" href="#ambassadors">Ambassadors</a>
-  <a href="#tutors">Tutor portal</a>
+  <a href="#tutors">Become a tutor</a>
   <a href="#study" data-feature="study">Study Network</a>
   <a class="btn primary big" href="#book">Book now</a>
   <a class="small" href="#find">Find a tutor</a>
-  <a class="small" href="/portal/">Tutor login</a>
+  <a class="small" href="/portal/">Log in</a>
+  <a class="small" href="/portal/?for=tutor">Tutor login</a>
   <a class="small" href="/portal/?for=ambassador">Ambassador login</a>
 </nav>
 <main>
@@ -553,9 +558,9 @@ body.srch-open{overflow:hidden}
 <div class="view" id="v-home" data-view="home">
   <section class="hero"><div class="wrap">
     <div class="copy">
-      <p class="eyebrow">Online tutoring for Miami families and beyond</p>
-      <h1>Help your child <mark>look forward to</mark> tutoring.</h1>
-      <p class="lede">Thinkr connects students from 5th grade through college with tutors who recently took the same course and earned a top grade in it. Sessions are online, available in English, Spanish and other languages, and every session is recorded so you can see how it went.</p>
+      <p class="eyebrow">Online tutoring for Miami students and families</p>
+      <h1>Tutoring you'll <mark>look forward to</mark>.</h1>
+      <p class="lede">Thinkr connects students from 5th grade through college with tutors who recently took the same course and earned a top grade in it. Sessions are online, available in English, Spanish and other languages, and every session is recorded so you can watch it again.</p>
       <div class="ctas">
         <a class="btn primary big" href="#book">Book now</a>
         <a class="textlink" href="#how">See how it works <span aria-hidden="true">→</span></a>
@@ -593,7 +598,7 @@ body.srch-open{overflow:hidden}
   <section class="proof" aria-label="Why families choose Thinkr"><div class="wrap">
     <div class="item"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/><path d="M8.5 15l2 2 4-4.5"/></svg></span><div><strong>Grades checked</strong><span>We review a transcript or score report for every course.</span></div></div>
     <div class="item"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/></svg></span><div><strong>Every session recorded</strong><span>Watch any session afterward, with your consent.</span></div></div>
-    <div class="item"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11a2 2 0 012 2v6a2 2 0 01-2 2H9l-4 3v-3H4a2 2 0 01-2-2V7a2 2 0 012-2z"/><path d="M19 9h1a2 2 0 012 2v5a2 2 0 01-2 2h-1v3l-4-3h-3"/></svg></span><div><strong>English, Spanish and more</strong><span>Learn in the language your child is most comfortable with.</span></div></div>
+    <div class="item"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11a2 2 0 012 2v6a2 2 0 01-2 2H9l-4 3v-3H4a2 2 0 01-2-2V7a2 2 0 012-2z"/><path d="M19 9h1a2 2 0 012 2v5a2 2 0 01-2 2h-1v3l-4-3h-3"/></svg></span><div><strong>English, Spanish and more</strong><span>Learn in the language you're most comfortable with.</span></div></div>
     <div class="item"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span><div><strong>From $50 an hour</strong><span>Pay per session, or save with a package.</span></div></div>
   </div></section>
 
@@ -616,7 +621,7 @@ body.srch-open{overflow:hidden}
       <h2>Tutors who took the same course, recently.</h2>
     </div>
     <div class="why">
-      <div class="whycard"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2.5z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H19v-3"/><path d="M8 7h7M8 11h5"/></svg></span><div><h3>Matched to your child's course</h3><p>Tutors are matched to the exact class your child is taking, including AP, IB, SAT prep, honors and standard courses, so they know the material and how it is taught.</p></div></div>
+      <div class="whycard"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2.5z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H19v-3"/><path d="M8 7h7M8 11h5"/></svg></span><div><h3>Matched to your exact course</h3><p>Tutors are matched to the exact class, including AP, IB, SAT prep, honors and standard courses, so they know the material and how it is taught.</p></div></div>
       <div class="whycard"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/><path d="M8.5 15l2 2 4-4.5"/></svg></span><div><h3>Proof of how they did</h3><p>Each tutor's profile shows the grade or exam score they earned in the course. SAT tutors scored 1450 or higher, and ACT tutors 32 or higher. We review a transcript or score report before a tutor can teach that subject.</p></div></div>
       <div class="whycard"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0012 3z"/></svg></span><div><h3>They remember what was difficult</h3><p>Because they took the course recently, they know which topics students usually struggle with and how to explain them clearly.</p></div></div>
       <div class="whycard"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><h3>Help when you need it, even last minute</h3><p>Tutors set their own weekly hours, so it is easy to find a time that fits around school and activities. Some tutors also take same-day sessions. Look for the <strong>Last-minute OK</strong> badge on a tutor's profile.</p></div></div>
@@ -626,8 +631,8 @@ body.srch-open{overflow:hidden}
   <section><div class="wrap grid2" style="align-items:center">
     <div class="head" style="margin:0">
       <p class="eyebrow">Matched by learning style</p>
-      <h2>A tutor who explains things the way your child learns.</h2>
-      <p class="lede">Most families start with a free 10-minute video call. We get to know your child, find out what they need and how they learn, and choose a tutor whose teaching style is a good fit.</p>
+      <h2>A tutor who explains things the way you learn.</h2>
+      <p class="lede">Most students and families start with a free 10-minute video call. We get to know the student, find out what they need and how they learn, and choose a tutor whose teaching style is a good fit.</p>
     </div>
     <div class="compare">
       <div><h3>Peer tutoring at school</h3><ul><li>Usually limited to whoever is free that period</li><li>No proof the tutor did well in the class</li><li>One-on-one only, with no unit classes</li><li>Easy to cancel when practice runs late</li><li>Limited choice of subjects and languages</li></ul></div>
@@ -638,7 +643,7 @@ body.srch-open{overflow:hidden}
   <section class="band"><div class="wrap">
     <p class="eyebrow" style="color:inherit;opacity:.8">Bilingual tutoring</p>
     <div class="hello" aria-label="Hello in several languages"><span class="now">Hi</span><span class="now">Hola</span><span>Olá</span><span>Bonjou</span><span>Bonjour</span><span>你好</span><span>Ciao</span></div>
-    <p class="lede">Sessions are available in English, Spanish and other languages, so your child can learn in the language they are most comfortable with. We are starting in Miami. <span class="placeholder" style="color:inherit;border-color:currentColor">Languages depend on tutors who join</span></p>
+    <p class="lede">Sessions are available in English, Spanish and other languages, so you can learn in the language you're most comfortable with. We are starting in Miami. <span class="placeholder" style="color:inherit;border-color:currentColor">Languages depend on tutors who join</span></p>
   </div></section>
 
   <section class="ctaband"><div class="wrap">
@@ -683,9 +688,9 @@ body.srch-open{overflow:hidden}
   <section><div class="wrap">
     <div class="head"><p class="eyebrow">Questions</p><h2>What parents usually ask.</h2></div>
     <div class="faq">
-      <details><summary>How much does tutoring cost?</summary><p>One-on-one sessions are $50 an hour with a high school tutor, $65 with a college tutor and $75 with a graduate tutor, plus a $5 Thinkr fee per session. It helps keep Thinkr running: the website and tutor portal, matching your child with the right tutor, scheduling, secure payments, support and paying our student ambassadors. Classes, for 3 to 30 students, are $30 per student per hour with no fee. Pay per session, or buy a package of 5 to 20 sessions and pay just one $5 Thinkr fee.</p></details>
+      <details><summary>How much does tutoring cost?</summary><p>One-on-one sessions are $50 an hour with a high school tutor, $65 with a college tutor and $75 with a graduate tutor, plus a $5 Thinkr fee per session. It helps keep Thinkr running: the website and tutor portal, matching each student with the right tutor, scheduling, secure payments, support and paying our student ambassadors. Classes, for 3 to 30 students, are $30 per student per hour with no fee. Pay per session, or buy a package of 5 to 20 sessions and pay just one $5 Thinkr fee.</p></details>
       <details><summary>What grades do you tutor?</summary><p>We tutor students in 5th through 12th grade, along with college students.</p></details>
-      <details><summary>Is the first call really free?</summary><p>Yes. The 10-minute call on Google Meet is free, with no commitment. We get to know your child, find out what they need and suggest a tutor. If you already know what you need, you can skip it and book a tutor directly.</p></details>
+      <details><summary>Is the first call really free?</summary><p>Yes. The 10-minute call on Google Meet is free, with no commitment. We get to know the student, find out what they need and suggest a tutor. If you already know what you need, you can skip it and book a tutor directly.</p></details>
       <details><summary>How do you check your tutors?</summary><p>Before anyone tutors, we check their grades with a transcript or score report, contact their references, meet them on a short video interview where they show ID, and search the public sex offender registry. Tutors can only teach courses they have shown proof for.</p></details>
       <details><summary>Where do sessions happen, and can I watch them?</summary><p>Sessions are on Google Meet, using links Thinkr sends. Every tutoring session is recorded with your consent, so you can watch it afterward.</p></details>
       <details><summary>When do I pay, and what if we need to cancel?</summary><p>Once we confirm your tutor and session time, you pay by card through Stripe before the session, and we send the Google Meet link. Let us know at least 24 hours before the session and we will refund it or move it to another time.</p></details>
@@ -719,10 +724,10 @@ body.srch-open{overflow:hidden}
     </div>
     <div class="howpanel" role="tabpanel" id="how-steps">
     <ol class="steps">
-      <li><div><h3>Book a free 10-minute call</h3><p>A parent or guardian fills out a short form about the student and the course. Then you pick a time for the call on our calendar, and the Google Meet link is emailed to you. The call is optional, and you can also book a tutor directly.</p></div></li>
-      <li><div><h3>Get to know each other</h3><p>On the call we talk with your child, with you there or on their own, whichever you prefer. We ask about the course, what feels hard right now, any upcoming tests and how they like to learn. The free call is not recorded.</p></div></li>
-      <li><div><h3>Choose a tutor and set the schedule</h3><p>Before the call ends, we suggest a tutor and set up the first sessions at times that work for your family.</p></div></li>
-      <li><div><h3>Your tutor gets the notes</h3><p>We share the notes from the call with your child's tutor, so the first session starts with what your child actually needs.</p></div></li>
+      <li><div><h3>Book a free 10-minute call</h3><p>Fill out a short form about the student and the course. A parent or guardian fills it out for students under 18. Then you pick a time for the call on our calendar, and the Google Meet link is emailed to you. The call is optional, and you can also book a tutor directly.</p></div></li>
+      <li><div><h3>Get to know each other</h3><p>On the call we talk with the student, with a parent there or on their own, whichever you prefer. We ask about the course, what feels hard right now, any upcoming tests and how they like to learn. The free call is not recorded.</p></div></li>
+      <li><div><h3>Choose a tutor and set the schedule</h3><p>Before the call ends, we suggest a tutor and set up the first sessions at times that work for you.</p></div></li>
+      <li><div><h3>Your tutor gets the notes</h3><p>We share the notes from the call with the tutor, so the first session starts with what the student actually needs.</p></div></li>
       <li><div><h3>Pay before each session</h3><p>Once we confirm your tutor and time, you pay for the session on our <a href="#pay">payment page</a> or with the link we email you. Once it is paid, you receive the Google Meet link for the session.</p></div></li>
       <li><div><h3>Sessions on Google Meet</h3><p>Sessions take place on Google Meet and are recorded with your consent. Use them for homework help, reviewing for a test or quiz, or going over a graded test. We send you the recording afterward. Book again with the same tutor or ask us for someone new. To review a whole unit with other students, you can also sign up for a <a href="#classes">class</a>.</p></div></li>
     </ol>
@@ -747,11 +752,11 @@ body.srch-open{overflow:hidden}
       <p class="lede">SAT tutors scored 1450 or higher and ACT tutors scored 32 or higher, checked against their College Board or ACT account. Most score gains come from a few habits done consistently, and these are the ones our tutors use.</p>
     </div>
     <ol class="steps">
-      <li><div><h3>Take full-length tests under real conditions</h3><p>For the SAT, take the free practice tests in Bluebook, the College Board app used for the digital SAT, timed and in one sitting, on the device your child will test on. For the ACT, use ACT's own official practice tests. Save a few tests for the last weeks before the exam.</p></div></li>
+      <li><div><h3>Take full-length tests under real conditions</h3><p>For the SAT, take the free practice tests in Bluebook, the College Board app used for the digital SAT, timed and in one sitting, on the device you will test on. For the ACT, use ACT's own official practice tests. Save a few tests for the last weeks before the exam.</p></div></li>
       <li><div><h3>Keep a mistake log</h3><p>For every question missed, write down why: didn't know the content, misread the question or ran out of time. A few days later, redo it without looking at the answer.</p></div></li>
       <li><div><h3>Drill the weakest skills</h3><p>The College Board's Student Question Bank lets students filter official questions by skill and difficulty, so practice goes where the points are.</p></div></li>
-      <li><div><h3>Learn the skill first, then practice it</h3><p>Khan Academy's free Official SAT Prep has lessons and videos for skills your child hasn't covered in class yet.</p></div></li>
-      <li><div><h3>Add more questions when official ones run out</h3><p>UWorld, a paid question bank for both tests, explains each answer in detail and is useful for extra practice once your child has worked through the official material.</p></div></li>
+      <li><div><h3>Learn the skill first, then practice it</h3><p>Khan Academy's free Official SAT Prep has lessons and videos for skills you haven't covered in class yet.</p></div></li>
+      <li><div><h3>Add more questions when official ones run out</h3><p>UWorld, a paid question bank for both tests, explains each answer in detail and is useful for extra practice once you have worked through the official material.</p></div></li>
     </ol>
     <p class="hint" style="margin-top:20px">Thinkr is independent and is not affiliated with or endorsed by College Board, ACT, Khan Academy or UWorld.</p>
     </div>
@@ -766,7 +771,7 @@ body.srch-open{overflow:hidden}
       <p class="eyebrow">Become a tutor</p>
       <h1>Tutor <mark>a course you did well in</mark>, and get paid for it.</h1>
       <p class="lede">Younger students benefit from working with someone who recently took the same class. If you earned a strong grade, you can help them do the same.</p>
-      <div class="ctas"><a class="btn primary big" href="#apply">Apply now</a><a class="textlink" href="/portal/">Already a tutor? Log in <span aria-hidden="true">→</span></a></div>
+      <div class="ctas"><a class="btn primary big" href="#apply">Apply now</a><a class="textlink" href="/portal/?for=tutor">Already a tutor? Log in <span aria-hidden="true">→</span></a></div>
       <div class="whytutor"><h2 class="h4">Why tutor with Thinkr</h2><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Get paid to tutor from home</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Work with families anywhere, not just your school</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Set your own hours</li></ul></div>
     </div>
     <div class="grid3">
@@ -854,7 +859,7 @@ body.srch-open{overflow:hidden}
       <div class="price"><span class="eyebrow">One-on-one, graduate tutor</span><div class="amt">$75<small> / hour</small></div><span class="fee">+ $5 Thinkr fee per session</span><p>Master's or PhD student in the subject. A good fit for Higher Level courses, extended essays, test review and advanced material.</p></div>
       <div class="price"><span class="eyebrow">Classes, 3 to 30 students</span><div class="amt">$30<small> / student / hour</small></div><p>A live lesson on one unit of a course, taught by a student lecturer. A good fit for friends or classmates learning the same unit. <a href="#classes">How classes work</a></p></div>
     </div>
-    <p class="hint" style="margin:12px 0 0;font-size:.9rem">One-on-one sessions have a $5 Thinkr fee per session, and a package pays just one $5 fee for the whole package. It helps keep Thinkr running: the website and tutor portal, matching your child with the right tutor, scheduling, secure payments, support and paying our student ambassadors. Classes have no fee.</p>
+    <p class="hint" style="margin:12px 0 0;font-size:.9rem">One-on-one sessions have a $5 Thinkr fee per session, and a package pays just one $5 fee for the whole package. It helps keep Thinkr running: the website and tutor portal, matching each student with the right tutor, scheduling, secure payments, support and paying our student ambassadors. Classes have no fee.</p>
     <div id="packages" style="margin-top:40px;display:grid;gap:20px">
       <div><p class="eyebrow">Packages</p><h2 style="margin:6px 0 0">Save with a package.</h2><p class="lede" style="margin:10px 0 0">Buy 5, 10 or 20 one-hour one-on-one sessions at once. Packages pay just one $5 Thinkr fee, so you save the fee on every session after the first: $20 on 5 sessions, $45 on 10 and $95 on 20.</p></div>
       <div class="pkgs">
@@ -883,21 +888,21 @@ body.srch-open{overflow:hidden}
         <div class="point"><span class="tag">Packages</span><h3>One fee per package</h3><p>A package pays the $5 Thinkr fee once instead of on every session, so you save the fee on every session after the first. Your tutor is still paid 75% of the regular price for every session in the package.</p></div>
         <div class="point"><span class="tag">Classes</span><h3>Tutors earn more as classes grow</h3><p>With 3 students, the tutor gets $50 of the $90 families pay. Each extra student adds $8 for the tutor, so a class of 10 pays the tutor $106.</p></div>
       </div>
-      <p class="hint" style="margin:0">Each one-on-one session also has a <strong>$5 Thinkr fee</strong>. All of it goes to Thinkr, and it never comes out of your tutor's 75%. It helps keep Thinkr running: the website and tutor portal, matching your child with the right tutor, scheduling, secure payments, support and paying our student ambassadors. Thinkr's 25% share covers the same things, including checking every tutor's grades, references and ID. Classes have no fee.</p>
-      <p class="hint" style="margin:0"><strong>And tips? Tutors keep 100% of every single tip!</strong> If your child had a great session, the whole tip goes to the tutor. Only the card fee comes out.</p>
+      <p class="hint" style="margin:0">Each one-on-one session also has a <strong>$5 Thinkr fee</strong>. All of it goes to Thinkr, and it never comes out of your tutor's 75%. It helps keep Thinkr running: the website and tutor portal, matching each student with the right tutor, scheduling, secure payments, support and paying our student ambassadors. Thinkr's 25% share covers the same things, including checking every tutor's grades, references and ID. Classes have no fee.</p>
+      <p class="hint" style="margin:0"><strong>And tips? Tutors keep 100% of every single tip!</strong> After a great session, the whole tip goes to the tutor. Only the card fee comes out.</p>
     </div>
     <div class="compare" style="margin-top:40px;border:1px solid var(--rule);border-radius:var(--r);padding:28px;display:grid;gap:20px">
-      <div><p class="eyebrow">How Thinkr compares</p><h2 style="margin:6px 0 0">Help your child look forward to tutoring.</h2></div>
+      <div><p class="eyebrow">How Thinkr compares</p><h2 style="margin:6px 0 0">Tutoring you'll look forward to.</h2></div>
       <div class="grid3">
         <div class="point"><span class="tag">Price</span><h3>Clear, fair pricing</h3><p>Private SAT and test prep tutoring in Miami can run $200 or more an hour. Thinkr tutoring starts at $50 an hour. Pay per session, or buy a package of 5 to 20 sessions and pay just one $5 Thinkr fee.</p></div>
-        <div class="point"><span class="tag">Proof</span><h3>Every grade is checked</h3><p>We check each tutor's report card or score report for every course they teach, and match it to the original on a video call. Your child only works with tutors who earned a top grade in that class.</p></div>
-        <div class="point"><span class="tag">Recent</span><h3>Someone who just took it</h3><p>Your tutor is a student who took this exact course recently, so they know it as it is taught today. They can tell your child which units are hardest and how to prepare. Tutors never share old tests or graded work.</p></div>
+        <div class="point"><span class="tag">Proof</span><h3>Every grade is checked</h3><p>We check each tutor's report card or score report for every course they teach, and match it to the original on a video call. You only work with tutors who earned a top grade in that class.</p></div>
+        <div class="point"><span class="tag">Recent</span><h3>Someone who just took it</h3><p>Your tutor is a student who took this exact course recently, so they know it as it is taught today. They can tell you which units are hardest and how to prepare. Tutors never share old tests or graded work.</p></div>
       </div>
       <p class="hint" style="margin:0">Miami test prep rates from Private Prep's 2026 SAT prep cost survey.</p>
     </div>
     <div class="grid2" style="margin-top:40px">
       <div class="point"><span class="tag">Free</span><h3>The first call is free</h3><p>We recommend a free 10-minute call to get to know the student and choose a tutor. There is no charge and no commitment. If you already know what you need, you can skip it and book a tutor directly.</p></div>
-      <div class="point"><span class="tag">Paying for sessions</span><h3>Pay per session, by secure link</h3><ol class="paysteps"><li>Payment is due before each session. Once we confirm your tutor and session time, pay with the matching button under <a href="#pay">Pay for a session</a>, or use the link we email you.</li><li>You pay by card on a secure payment page. Thinkr never sees or stores your card number.</li><li>Once it is paid, we send the Google Meet link for the session.</li><li>Need to cancel? Just let us know at least 24 hours before the session and we will refund it or move it to another time. Sessions cancelled with less than 24 hours' notice cannot be refunded.</li><li>Questions or a problem with a session? Email <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a> or <a href="#help">tell us here</a>.</li><li>Tipping is optional. If your child had a great session, you can tip the tutor afterward with the <strong>Tip your tutor</strong> button, and your tutor keeps 100% of it! Only the card fee comes out.</li></ol></div>
+      <div class="point"><span class="tag">Paying for sessions</span><h3>Pay per session, by secure link</h3><ol class="paysteps"><li>Payment is due before each session. Once we confirm your tutor and session time, pay with the matching button under <a href="#pay">Pay for a session</a>, or use the link we email you.</li><li>You pay by card on a secure payment page. Thinkr never sees or stores your card number.</li><li>Once it is paid, we send the Google Meet link for the session.</li><li>Need to cancel? Just let us know at least 24 hours before the session and we will refund it or move it to another time. Sessions cancelled with less than 24 hours' notice cannot be refunded.</li><li>Questions or a problem with a session? Email <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a> or <a href="#help">tell us here</a>.</li><li>Tipping is optional. After a great session, you can tip the tutor with the <strong>Tip your tutor</strong> button, and your tutor keeps 100% of it! Only the card fee comes out.</li></ol></div>
     </div>
     <div id="pay" style="margin-top:40px;border:1px solid var(--rule);border-radius:var(--r);padding:28px;display:grid;gap:16px">
       <div><p class="eyebrow">Pay for a session</p><h2 style="margin:6px 0 0">Pay after we confirm your session</h2></div>
@@ -925,10 +930,10 @@ body.srch-open{overflow:hidden}
   <section><div class="wrap">
     <div class="head"><p class="eyebrow">Questions</p><h2>Common questions about pricing and sessions.</h2></div>
     <div class="faq">
-      <details><summary>How much does tutoring cost?</summary><p>One-on-one sessions are $50 an hour with a high school tutor, $65 with a college tutor and $75 with a graduate tutor, plus a $5 Thinkr fee per session. It helps keep Thinkr running: the website and tutor portal, matching your child with the right tutor, scheduling, secure payments, support and paying our student ambassadors. Classes, for 3 to 30 students, are $30 per student per hour with no fee. Pay per session, or buy a package of 5 to 20 sessions and pay just one $5 Thinkr fee.</p></details>
+      <details><summary>How much does tutoring cost?</summary><p>One-on-one sessions are $50 an hour with a high school tutor, $65 with a college tutor and $75 with a graduate tutor, plus a $5 Thinkr fee per session. It helps keep Thinkr running: the website and tutor portal, matching each student with the right tutor, scheduling, secure payments, support and paying our student ambassadors. Classes, for 3 to 30 students, are $30 per student per hour with no fee. Pay per session, or buy a package of 5 to 20 sessions and pay just one $5 Thinkr fee.</p></details>
       <details><summary>How much of what I pay goes to the tutor?</summary><p>On one-on-one sessions, 75% of the session price goes to your tutor and Thinkr keeps 25%. Sessions in a package are full price with one $5 Thinkr fee for the whole package, so your tutor is still paid in full. In classes, the tutor gets $50 for 3 students plus $8 for each extra student. The $5 Thinkr fee goes to Thinkr and never comes out of the tutor's pay. It helps run the platform, match tutors, handle scheduling, payments and support, and pay our student ambassadors. And tutors keep 100% of every tip! Only the card fee comes out. <a href="#where-money-goes">See the full breakdown</a>.</p></details>
       <details><summary>What grades do you tutor?</summary><p>We tutor students in 5th through 12th grade, along with college students.</p></details>
-      <details><summary>Is the first call really free?</summary><p>Yes. The 10-minute call on Google Meet is free, with no commitment. We get to know your child, find out what they need and suggest a tutor. If you already know what you need, you can skip it and book a tutor directly.</p></details>
+      <details><summary>Is the first call really free?</summary><p>Yes. The 10-minute call on Google Meet is free, with no commitment. We get to know the student, find out what they need and suggest a tutor. If you already know what you need, you can skip it and book a tutor directly.</p></details>
       <details><summary>How do you check your tutors?</summary><p>Before anyone tutors, we check their grades with a transcript or score report, contact their references, meet them on a short video interview where they show ID, and search the public sex offender registry. Tutors can only teach courses they have shown proof for.</p></details>
       <details><summary>Where do sessions happen, and can I watch them?</summary><p>Sessions are on Google Meet, using links Thinkr sends. Every tutoring session is recorded with your consent, so you can watch it afterward.</p></details>
       <details><summary>When do I pay, and what if we need to cancel?</summary><p>Once we confirm your tutor and session time, you pay by card through Stripe before the session, and we send the Google Meet link. Let us know at least 24 hours before the session and we will refund it or move it to another time.</p></details>
@@ -946,7 +951,7 @@ body.srch-open{overflow:hidden}
     </div>
     <div class="grid3">
       <div class="point"><span class="tag">3 to 30 students</span><h3>A real class, kept small enough for questions</h3><p>A class opens once at least three students sign up for the same unit. Each class is capped at 30 students so the lecturer can still answer questions.</p></div>
-      <div class="point"><span class="tag">One unit at a time</span><h3>Follows your child's curriculum</h3><p>Each class covers a single unit of a specific course, such as AP, IB, honors or standard, and follows the order and content of that course.</p></div>
+      <div class="point"><span class="tag">One unit at a time</span><h3>Follows your curriculum</h3><p>Each class covers a single unit of a specific course, such as AP, IB, honors or standard, and follows the order and content of that course.</p></div>
       <div class="point"><span class="tag">Student lecturers</span><h3>Taught by someone who did well in the course</h3><p>Lecturers are high school, college and graduate students. They meet the same standard as our tutors, with a verified grade in the course and a demo lesson.</p></div>
     </div>
   </div></section>
@@ -957,7 +962,7 @@ body.srch-open{overflow:hidden}
       <h2>From sign-up to the last lesson</h2>
     </div>
     <ol class="steps">
-      <li><div><h3>Find the unit</h3><p>Search by course and unit, or ask us to open a class for a unit your child needs.</p></div></li>
+      <li><div><h3>Find the unit</h3><p>Search by course and unit, or ask us to open a class for a unit you need.</p></div></li>
       <li><div><h3>Sign up</h3><p>A parent signs the student up and gives consent for recording. If fewer than three students sign up, the class does not run and we let you know.</p></div></li>
       <li><div><h3>Attend live</h3><p>The lecturer teaches the unit and works through practice problems. Students can ask questions in the chat or out loud.</p></div></li>
       <li><div><h3>Review afterward</h3><p>Students can watch the recording afterward to go over the material again before the test.</p></div></li>
@@ -1016,7 +1021,7 @@ body.srch-open{overflow:hidden}
   <section><div class="wrap">
     <div class="head">
       <p class="eyebrow">Find a tutor</p>
-      <h1>Find the right tutor for your child.</h1>
+      <h1>Find the right tutor for your course.</h1>
       <p class="lede">Book a free 10-minute call and we will choose the right tutor together. Already know what you need? Skip the call and book a tutor directly.</p>
       <div class="row"><a class="btn primary" href="#book">Book a free 10-minute call</a><a class="btn" href="#book" data-direct>Book a tutor directly</a></div>
     </div>
@@ -1030,7 +1035,7 @@ body.srch-open{overflow:hidden}
     </div>
     <div class="grid2" style="align-items:start">
       <div class="quiz" id="quiz">
-        <div class="quiz-q" data-q="grade"><p>1. What grade is your child in?</p><div class="chips">
+        <div class="quiz-q" data-q="grade"><p>1. What grade is the student in?</p><div class="chips">
           <button type="button" class="chip" data-v="middle">5th to 8th grade</button><button type="button" class="chip" data-v="high">High school</button><button type="button" class="chip" data-v="college">College</button></div></div>
         <div class="quiz-q" data-q="course"><p>2. What kind of course is it?</p><div class="chips">
           <button type="button" class="chip" data-v="standard">Standard or honors</button><button type="button" class="chip" data-v="apib">AP or IB</button><button type="button" class="chip" data-v="test">SAT or ACT</button><button type="button" class="chip" data-v="advanced">IB Higher Level or college level</button></div></div>
@@ -1074,7 +1079,7 @@ body.srch-open{overflow:hidden}
       <p class="lede">We recommend the free 10-minute call, but it is optional. A parent or guardian fills this out for students under 18. It takes about two minutes.</p>
     </div>
     <div class="booksteps">
-      <div><span class="tag">Step 1</span><h3>Tell us about your child</h3><p>The course, what feels hard and how they like to learn.</p></div>
+      <div><span class="tag">Step 1</span><h3>Tell us about the student</h3><p>The course, what feels hard and how they like to learn.</p></div>
       <div><span class="tag">Step 2</span><h3>Set a time</h3><p>Pick a time for the free call on our calendar right after you send the form. If you book directly, we email you to confirm the first session.</p></div>
       <div><span class="tag">Step 3</span><h3>Talk on Google Meet</h3><p>On the call we choose a tutor together. If you book directly, we match a tutor and send the payment link and Google Meet link.</p></div>
     </div>
@@ -1085,7 +1090,7 @@ body.srch-open{overflow:hidden}
       <p hidden><label>Leave this empty <input name="bot-field"></label></p>
       <div class="formpart">
         <h3>How would you like to start?</h3>
-        <label class="check"><input type="radio" name="request_type" value="Free 10-minute call" checked> <span><strong>A free 10-minute call first</strong> (recommended). We get to know your child and choose the right tutor together.</span></label>
+        <label class="check"><input type="radio" name="request_type" value="Free 10-minute call" checked> <span><strong>A free 10-minute call first</strong> (recommended). We get to know the student and choose the right tutor together.</span></label>
         <label class="check"><input type="radio" name="request_type" value="Book a tutor directly"> <span><strong>Skip the call and book a tutor directly.</strong> Tell us what you need and when, and we match a tutor and confirm by email.</span></label>
       </div>
       <div class="formpart" id="bk-direct" hidden>
@@ -1100,7 +1105,7 @@ body.srch-open{overflow:hidden}
       <div class="formpart">
         <h3>About you</h3>
         <div class="two">
-          <label>Parent or guardian name<input name="parent_name" id="bk-name" autocomplete="name" required></label>
+          <label>Your name<input name="parent_name" id="bk-name" autocomplete="name" required></label>
           <label>Email<input name="email" id="bk-email" type="email" autocomplete="email" required></label>
         </div>
         <p class="hint">For any student under 18, a parent or guardian fills in this form.</p>
@@ -1180,8 +1185,8 @@ body.srch-open{overflow:hidden}
     </div>
     <div class="head" id="our-ambassadors" style="margin-bottom:48px">
       <p class="eyebrow">Ambassadors</p>
-      <h2>Become a Thinkr ambassador</h2>
-      <p>Love Thinkr? Our ambassadors are students who tell their friends and families about us and help more students find a tutor who gets it. If that sounds like you, <a href="#ambassadors">apply on our Ambassadors page</a>.</p>
+      <h2>Our ambassadors</h2>
+      <p>Students who tell their friends and families about Thinkr and help more students find a tutor who gets it.</p>
       <div class="ambs">
         <div class="tcard">
           <div class="top"><span>Thinkr ambassador</span></div>
@@ -1196,21 +1201,13 @@ body.srch-open{overflow:hidden}
 <!-- These cards only show if the live list can't load. Ambassadors load from the portal: approve them in Admin, then press Update website. -->
       </div>
     </div>
-    <div class="tutorwrap" id="meet" hidden style="margin-bottom:56px">
-    <div class="head" style="margin-bottom:22px">
-      <p class="eyebrow">Our tutors</p>
-      <h2>Meet your tutors</h2>
-      <p class="hint">Every tutor here was reviewed and approved by Thinkr, and teaches only courses they have shown us a grade or score report for.</p>
-    </div>
-    <div class="tutors tutorrow"></div>
-    </div>
     <div class="contactwrap" id="contact">
     <div class="head" style="margin-bottom:18px">
       <p class="eyebrow">Contact</p>
       <h2>Get in touch</h2>
     </div>
     <div class="safe" style="margin-bottom:40px">
-      <div><h3>Find us</h3><p>Follow Thinkr on Instagram and TikTok at @jointhinkr. Our DMs are always open, so message us there any time.</p><div class="socialbtns"><a class="btn" href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg>Instagram</a><a class="btn" href="https://www.tiktok.com/@jointhinkr" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.7 2.4 4.5 5 4.7"/></svg>TikTok</a></div></div>
+      <div class="findus"><h3>Find us</h3><p>Follow Thinkr on Instagram and TikTok at @jointhinkr. Our DMs are always open, so message us there any time.</p><div class="socialbtns"><a class="btn" href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg>Instagram</a><a class="btn" href="https://www.tiktok.com/@jointhinkr" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.7 2.4 4.5 5 4.7"/></svg>TikTok</a></div></div>
       <div><h3>Email</h3><p><a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>. We reply to every email.</p></div>
       <div style="grid-column:1/-1"><h3>Questions or concerns</h3><p>For any conflict, question or concern about a tutor, a session or a payment, contact us any of these ways or <a href="#help">use the form below</a>.</p></div>
     </div>
@@ -1472,15 +1469,15 @@ body.srch-open{overflow:hidden}
 </main>
 
 <section class="endcta" aria-label="Get started"><div class="wrap"><div class="box">
-  <div><h2>Find the right tutor for your child.</h2><p>Book a tutor directly, or start with an optional free 10-minute call and we will choose a tutor together.</p></div>
+  <div><h2>Find the right tutor for your course.</h2><p>Book a tutor directly, or start with an optional free 10-minute call and we will choose a tutor together.</p></div>
   <a class="btn primary big" href="#book">Book now</a>
 </div></div></section>
 
 <footer><div class="wrap">
   <div class="brand"><a class="logo" href="#home">thinkr<span aria-hidden="true">✦</span></a><p>Online tutoring from high school, college and graduate students who recently took the same course. Based in Miami.</p><div class="social"><span class="lbl">Find us</span><a href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener" aria-label="Thinkr on Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg></a><a href="https://www.tiktok.com/@jointhinkr" target="_blank" rel="noopener" aria-label="Thinkr on TikTok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.7 2.4 4.5 5 4.7"/></svg></a></div></div>
   <nav class="col" aria-label="For families"><h4>Families</h4><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#classes">Classes</a><a href="#parents">Parents and safety</a><a href="#find">Find a tutor</a><a href="#book">Book now</a><a href="#pay">Pay for a session</a></nav>
-  <nav class="col" aria-label="For tutors"><h4>Tutors</h4><a href="#tutors">Become a tutor</a><a href="#apply">Apply</a><a href="/portal/">Tutor login</a><a href="#ambassadors">Become an ambassador</a><a href="/portal/?for=ambassador">Ambassador login</a><a href="#study" data-feature="study">Study Network</a></nav>
-  <div class="col"><h4>Contact</h4><a href="#about">About us</a><a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a><a href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener">Instagram @jointhinkr</a><a href="https://www.tiktok.com/@jointhinkr" target="_blank" rel="noopener">TikTok @jointhinkr</a><a href="#help">Report a problem</a><a href="#meet" class="tutornav" hidden>Meet your tutors</a></div>
+  <nav class="col" aria-label="For tutors"><h4>Tutors</h4><a href="#tutors">Become a tutor</a><a href="#apply">Apply</a><a href="/portal/?for=tutor">Tutor login</a><a href="#ambassadors">Become an ambassador</a><a href="/portal/?for=ambassador">Ambassador login</a><a href="#study" data-feature="study">Study Network</a></nav>
+  <div class="col"><h4>Contact</h4><a href="#about">About us</a><a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a><a href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener">Instagram @jointhinkr</a><a href="https://www.tiktok.com/@jointhinkr" target="_blank" rel="noopener">TikTok @jointhinkr</a><a href="#help">Report a problem</a></div>
   <div class="legal"><span>© 2026 Thinkr. All rights reserved.</span><a href="/terms/">Terms, privacy and refunds</a></div>
 </div></footer>
 
@@ -1493,13 +1490,13 @@ body.srch-open{overflow:hidden}
   // Title and description for each page, for search results and browser tabs.
   var PAGES={
     home:["Online Tutoring in Miami | Thinkr","Online tutoring from high school and college students who recently took the same course and earned a top grade. Every session recorded. Free 10-minute call."],
-    how:["How It Works | Thinkr Online Tutoring | Miami","Start with a free 10-minute call, choose a tutor who fits how your child learns, and pay per session. Weekly goals and progress notes for parents."],
+    how:["How It Works | Thinkr Online Tutoring | Miami","Start with a free 10-minute call, choose a tutor who fits how you learn, and pay per session. Weekly goals and progress notes after every session."],
     pricing:["Tutoring Prices | Thinkr | Miami","One-on-one tutoring from $50 an hour, classes of 3 to 30 at $30 per student. Pay per session by secure link, or save with a package."],
     classes:["Live Online Classes | Thinkr | Miami","Missed a unit? Live online classes on one unit of a course, taught by a student lecturer to 3 to 30 students, at $30 per student per hour."],
     parents:["Parents and Safety | Thinkr Online Tutoring | Miami","Parents approve the tutor and schedule, every session is recorded, and every tutor's grades, references and ID are checked before they teach."],
     tutors:["Become a Tutor | Thinkr | Miami","High school, college and graduate students: tutor a course you did well in, set your own hours and get paid for every session. Apply online."],
     apply:["Apply to Tutor | Thinkr | Miami","Apply to tutor with Thinkr. Share the courses you aced, two references and your availability, then book a short video interview."],
-    find:["Find a Tutor | Book Now | Thinkr | Miami","Book a free 10-minute call and we will choose the right tutor for your child together, or book a tutor directly. Takes about two minutes."],
+    find:["Find a Tutor | Book Now | Thinkr | Miami","Book a free 10-minute call and we will choose the right tutor together, or book a tutor directly. Takes about two minutes."],
     ambassadors:["Become a Thinkr Ambassador | Thinkr","Students who share Thinkr with families and friends, one or two per school. Apply to be an ambassador, or log in to your ambassador portal."],
     about:["About Us | Thinkr | Miami","Why Thinkr started, the students behind it, our ambassadors and how to reach us by email or Instagram."],
     study:["Study Network | Thinkr","A monthly membership for study partners and live study sessions."]
@@ -1542,6 +1539,7 @@ body.srch-open{overflow:hidden}
   }
   window.addEventListener("hashchange",function(){
     show();
+    if(location.hash==="#meet"){location.replace("/portal/#ourtutors");return;}
     if(location.hash==="#request"||location.hash==="#book"||location.hash==="#meet"||location.hash==="#help"||location.hash==="#pay"||location.hash==="#contact"){var el=document.getElementById({"#meet":"meet","#help":"concernform","#pay":"pay","#contact":"contact"}[location.hash]||"book");if(el)el.scrollIntoView();}
     else window.scrollTo(0,0);
   });
@@ -1618,24 +1616,7 @@ body.srch-open{overflow:hidden}
         }).join("");
         document.querySelectorAll("#our-ambassadors .ambs,#amb-meet .ambs").forEach(function(box){box.innerHTML=html});
       }).catch(function(){});
-    fetch(SB_URL+"/rest/v1/rpc/public_tutor_cards",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:"{}"})
-      .then(function(r){return r.ok?r.json():[]})
-      .then(function(rows){
-        if(!Array.isArray(rows)||!rows.length)return;
-        renderTutors(TUTORS.concat(rows.map(function(r){
-          var first=r.first_name||"",li=String(r.last_initial||"").replace(/\.$/,"");
-          var c=r.classes;if(typeof c==="string"){try{c=JSON.parse(c)}catch(e){c=[]}}
-          var formats=(r.formats||[]).join(", ");
-          var lv=r.level||"",yr=String(r.year||"").trim(),y,u="";
-          if(lv==="High school"){yr=yr.split(/\s+(?:at|from)\s+|,|@/i)[0].trim();y="High school "+(yr?yr.toLowerCase():"student")}
-          else{y=yr?(lv==="Graduate"?yr:(lv?lv+" ":"")+yr.toLowerCase()):(lv==="Graduate"?"Graduate student":lv?lv+" student":"");
-            u=[r.college,r.major?(lv!=="College"||/major$/i.test(r.major)?r.major:r.major+" major"):""].filter(Boolean).join(" · ")}
-          return {i:first.charAt(0)||"T",n:first+(li?" "+li+".":""),y:y,u:u,lm:r.last_minute===true,
-            h:r.one_line,b:r.bio,e:r.experience,p:photoUrl(r.photo_path),
-            c:(Array.isArray(c)?c:[]).map(cls).filter(function(x){return x[0]}),
-            l:r.languages||[],f:formats};
-        })));
-      }).catch(function(){});
+    // The tutor list now lives in the portal (Our tutors), so it no longer loads here.
   }
 
   var T=[

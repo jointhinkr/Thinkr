@@ -188,7 +188,13 @@ footer{border-top:1px solid var(--rule);padding-block:24px;font-size:.9rem;color
 .fstep.later .fnum{background:var(--paper-2);color:var(--ink-2)}
 .fstep .grow{min-width:0;flex:1}
 @media (max-width:520px){.fstep{flex-direction:column;gap:10px}}
+/* Shown inside the Thinkr portal (My sessions): no header or footer. */
+html.embed{padding-top:0}
+html.embed header.top,html.embed footer{display:none}
+html.embed main{padding-block:18px 12px}
+html.embed h1{font-size:clamp(1.5rem,4vw,2rem)}
 </style>
+<script>if (new URLSearchParams(location.search).get("embed") === "1" && window.parent !== window) document.documentElement.classList.add("embed");</script>
 </head>
 <body>
 <header class="top">
@@ -348,6 +354,11 @@ async function load(){
   if (data && data.status === "matched" && (!data.paid || !data.meet_link)) timer = setTimeout(() => { if (!document.hidden) load(); else timer = setTimeout(load, 20000); }, 20000);
 }
 window.addEventListener("hashchange", () => location.reload());
+// Inside the portal, tell the portal how tall this page is so it fits without a second scrollbar.
+if (document.documentElement.classList.contains("embed") && window.ResizeObserver) {
+  const tell = () => parent.postMessage({thinkrFamilyHeight: document.documentElement.scrollHeight}, location.origin);
+  new ResizeObserver(tell).observe(document.body); window.addEventListener("load", tell);
+}
 document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
 load();
 </script>

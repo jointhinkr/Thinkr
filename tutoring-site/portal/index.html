@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tutor Portal | Thinkr</title>
+<title>Thinkr Portal | Thinkr</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -74,7 +74,13 @@ form.stack{display:grid;gap:16px}
 .msg.info{background:var(--paper-2);color:var(--ink-2)}
 
 /* login */
-.login{max-width:440px;margin:6vh auto 0;display:grid;gap:22px}
+.login{max-width:460px;margin:6vh auto 0;display:grid;gap:22px}
+.roletabs{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--paper-2);border:1px solid var(--rule);border-radius:999px}
+.roletabs button{flex:1 1 auto;font:600 .92rem var(--font-body);border:0;background:none;color:var(--ink-2);padding:8px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.roletabs button[aria-selected="true"]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(20,24,60,.15)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:18px;margin:8px 0 28px}
+.famsec{display:grid;gap:6px;margin:0 0 36px}
+iframe.famframe{width:100%;border:1px solid var(--rule);border-radius:var(--r);height:640px;display:block;margin-top:10px;background:var(--paper)}
 
 /* home checklist */
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
@@ -185,7 +191,7 @@ footer{border-top:1px solid var(--rule);padding-block:24px;font-size:.9rem;color
 <header class="top">
   <div class="wrap">
     <a class="logo" href="/">Think<span>r</span></a>
-    <span class="badge">Tutor portal</span>
+    <span class="badge">Portal</span>
     <nav class="tabs" id="tabs" hidden aria-label="Portal sections"></nav>
   </div>
 </header>
@@ -195,7 +201,7 @@ footer{border-top:1px solid var(--rule);padding-block:24px;font-size:.9rem;color
 </main>
 
 <footer><div class="wrap row" style="justify-content:space-between">
-  <span>Thinkr portal. For approved Thinkr tutors and ambassadors only.</span>
+  <span>Thinkr portal for students, families, tutors and ambassadors.</span>
   <span><a href="/terms/">Terms and privacy</a> · <a href="/">Back to thinkr.social</a></span>
 </div></footer>
 
@@ -213,13 +219,32 @@ const TEMPLATES = [
 // A "set your password" email link lands here with type=recovery, or with an error if it expired.
 const URL_HASH = new URLSearchParams(location.hash.slice(1));
 const FROM_RESET_LINK = URL_HASH.get("type") === "recovery";
-const FOR_AMB = new URLSearchParams(location.search).get("for") === "ambassador";
+// Which sign-in tab to show: ?for=family (students and families, the default), ?for=tutor or ?for=ambassador.
+const ROLE_Q = new URLSearchParams(location.search).get("for");
+let LOGIN_ROLE = ["tutor","ambassador","family"].includes(ROLE_Q) ? ROLE_Q : "family";
+const LOGIN_COPY = {
+  family: {tab:"Students and families", eyebrow:"Students and families", h:"Your Thinkr account",
+    intro:"See your sessions, pay, get your Google Meet links and meet our tutors in one place.",
+    createH:"New here? Create your account", createP:"Enter your email and we'll send you a link to set your password. Use the email you booked with, and your sessions show up here.",
+    sent:"A link to set your password is on its way. Check spam too. The link works for one hour, so open it soon. If you ask more than once, only the newest email works.",
+    foot:'Want to tutor instead? <a href="/#tutors">Become a tutor</a>.'},
+  tutor: {tab:"Tutors", eyebrow:"For approved tutors", h:"Tutor sign in",
+    intro:"New here? Create your password first. Already have one? Sign in below.",
+    createH:"First time here? Create your password", createP:"Enter the email Thinkr approved. We'll email you a link. Open it and pick your password.",
+    sent:"If Thinkr has approved that email, a link to set your password is on its way. Check spam too. The link works for one hour, so open it soon. If you ask more than once, only the newest email works.",
+    foot:'Not a tutor yet? <a href="/#tutors">Become a tutor</a>.'},
+  ambassador: {tab:"Ambassadors", eyebrow:"For Thinkr ambassadors", h:"Ambassador sign in",
+    intro:"New here? Create your password first. Already have one? Sign in below.",
+    createH:"First time here? Create your password", createP:"Enter the email you applied with. We'll email you a link. Open it and pick your password.",
+    sent:"If Thinkr has approved that email, a link to set your password is on its way. Check spam too. The link works for one hour, so open it soon. If you ask more than once, only the newest email works.",
+    foot:'Not an ambassador yet? <a href="/#ambassadors">Learn more</a>.'}
+};
 const RESET_LINK_ERROR = URL_HASH.get("error_code") || URL_HASH.get("error") ? "That link has expired or was already used. Ask for a new one with \"Email me the link\" and open only the newest email." : "";
 if (URL_HASH.has("error") || URL_HASH.has("error_code")) history.replaceState(null, "", location.pathname);
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true, autoRefreshToken:true}});
 const app = document.getElementById("app");
 const tabsEl = document.getElementById("tabs");
-const S = {user:null, tutor:null, amb:null, admin:false, ready:false, content:[], progress:new Set(), tab:"home", page:{}, week:0, filter:{level:"", fit:false}};
+const S = {user:null, tutor:null, amb:null, family:[], admin:false, ready:false, content:[], progress:new Set(), tab:"home", page:{}, week:0, filter:{level:"", fit:false}};
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const h = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content; };
@@ -237,13 +262,17 @@ sb.auth.onAuthStateChange((ev, session) => { if (ev === "SIGNED_OUT") { S.user =
 
 function showLogin(msg){
   tabsEl.hidden = true;
+  document.querySelector("header .badge").textContent = "Portal";
+  const L = LOGIN_COPY[LOGIN_ROLE];
   app.innerHTML = `
   <div class="login">
-    <div><p class="eyebrow">${FOR_AMB ? "For Thinkr ambassadors" : "For approved tutors and ambassadors"}</p><h1>${FOR_AMB ? "Ambassador sign in" : "Tutor sign in"}</h1>
-    <p class="muted" style="margin-top:10px">New here? Create your password first. Already have one? Sign in below.</p></div>
+    <div class="roletabs" role="tablist" aria-label="Who are you?">${Object.entries(LOGIN_COPY).map(([k, c]) =>
+      `<button type="button" role="tab" data-role="${k}" aria-selected="${k === LOGIN_ROLE}">${c.tab}</button>`).join("")}</div>
+    <div><p class="eyebrow">${L.eyebrow}</p><h1>${L.h}</h1>
+    <p class="muted" style="margin-top:10px">${L.intro}</p></div>
     <div class="card soft stack" id="createBox">
-      <strong style="font-size:1.05rem">First time here? Create your password</strong>
-      <p class="muted" style="margin:0;font-size:.95rem">Enter the email Thinkr approved. We'll email you a link. Open it and pick your password.</p>
+      <strong style="font-size:1.05rem">${L.createH}</strong>
+      <p class="muted" style="margin:0;font-size:.95rem">${L.createP}</p>
       ${msg ? `<p class="msg bad" style="margin:0">${esc(msg)}</p>` : ""}
       <form class="stack" id="resetForm">
         <label>Email<input type="email" name="email" autocomplete="username" required></label>
@@ -258,19 +287,24 @@ function showLogin(msg){
       <div id="loginMsg"></div>
       <button class="btn" type="submit">Sign in</button>
     </form>
-    <p class="muted" style="font-size:.95rem">Forgot your password? Use "Email me the link" above to make a new one, or message the Thinkr team at jointhinkr@gmail.com.<br>
-    Want to tutor with Thinkr? <a href="/#apply">Apply here</a>. Want to be an ambassador? <a href="/#ambassadors">Learn more</a>.</p>
+    <p class="muted" style="font-size:.95rem">Forgot your password? Use "Email me the link" above to make a new one, or message the Thinkr team at jointhinkr@gmail.com.<br>${L.foot}</p>
   </div>`;
+  app.querySelector(".roletabs").onclick = e => {
+    const b = e.target.closest("button[data-role]"); if (!b || b.dataset.role === LOGIN_ROLE) return;
+    LOGIN_ROLE = b.dataset.role;
+    history.replaceState(null, "", location.pathname + "?for=" + LOGIN_ROLE);
+    showLogin();
+  };
   document.getElementById("resetForm").onsubmit = async e => {
     e.preventDefault();
     const f = new FormData(e.target), btn = e.target.querySelector("button"), m = document.getElementById("resetMsg");
     btn.disabled = true;
     const email = f.get("email").trim();
-    let { error } = await sb.functions.invoke("portal-login-help", {body: {email, for: FOR_AMB ? "ambassador" : ""}});
-    if (error) ({ error } = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + "/portal/" + (FOR_AMB ? "?for=ambassador" : "")}));
+    let { error } = await sb.functions.invoke("portal-login-help", {body: {email, for: LOGIN_ROLE}});
+    if (error) ({ error } = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + "/portal/?for=" + LOGIN_ROLE}));
     btn.disabled = false;
     m.innerHTML = error ? `<p class="msg bad">That didn't go through. Message the Thinkr team at jointhinkr@gmail.com and we'll set up your password for you.</p>`
-      : `<p class="msg ok">If Thinkr has approved that email, a link to set your password is on its way. Check spam too. The link works for one hour, so open it soon. If you ask more than once, only the newest email works.</p>`;
+      : `<p class="msg ok">${LOGIN_COPY[LOGIN_ROLE].sent}</p>`;
   };
   document.getElementById("loginForm").onsubmit = async e => {
     e.preventDefault();
@@ -285,17 +319,20 @@ function showLogin(msg){
 
 async function loadMe(){
   const uid = S.user.id;
-  const [t, a, m] = await Promise.all([
+  const [t, a, m, f] = await Promise.all([
     sb.from("portal_tutors").select("*").eq("user_id", uid).maybeSingle(),
     sb.from("portal_admins").select("user_id").eq("user_id", uid).maybeSingle(),
-    sb.rpc("portal_my_ambassador")
+    sb.rpc("portal_my_ambassador"),
+    sb.rpc("portal_my_family")
   ]);
   S.tutor = t.data && t.data.active ? t.data : null; S.admin = !!a.data; S.amb = m.data || null;
-  if (!S.admin && !S.tutor && !S.amb) {
-    tabsEl.hidden = true;
-    app.innerHTML = `<div class="login"><h1>Almost there</h1><p class="muted">This login isn't set up as an active Thinkr tutor or ambassador account. If you think that's a mistake, message the Thinkr team at jointhinkr@gmail.com.</p><button class="btn" id="out">Sign out</button></div>`;
-    document.getElementById("out").onclick = () => sb.auth.signOut();
-    return;
+  S.family = Array.isArray(f.data) ? f.data.filter(r => /^[0-9a-f]{48}$/.test(r.token || "")) : [];
+  // Anyone else signed in is a student or family: their sessions, our tutors and booking.
+  if (FAM_ONLY()) {
+    if (FROM_RESET_LINK && !S.resetDone) return showNewPassword();
+    buildTabs();
+    const st = location.hash.replace("#","");
+    return go(["mysessions","ourtutors"].includes(st) ? st : "mysessions");
   }
   if (FROM_RESET_LINK && !S.resetDone) return showNewPassword();
   if ((S.tutor && S.tutor.must_change_password) || (!S.tutor && S.amb && S.amb.me.must_change_password)) return showNewPassword();
@@ -340,26 +377,31 @@ function showNewPassword(){
 
 /* ---------------- shell ---------------- */
 const AMB_ONLY = () => !!S.amb && !S.tutor && !S.admin;
+const FAM_ONLY = () => !S.amb && !S.tutor && !S.admin;
+function tabClick(e){
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.tab === "signout") return sb.auth.signOut();
+  if (b.dataset.tab === "book") { location.href = "/#book"; return; }
+  go(b.dataset.tab);
+}
+function setTabs(tabs, badge){
+  document.querySelector("header .badge").textContent = badge;
+  tabsEl.innerHTML = tabs.map(([k,l]) => `<button data-tab="${k}">${l}</button>`).join("");
+  tabsEl.hidden = false;
+  tabsEl.onclick = tabClick;
+}
 function buildTabs(){
-  if (AMB_ONLY()) {
-    document.querySelector("header .badge").textContent = "Ambassador portal";
-    tabsEl.innerHTML = [["amb","Home"],["ambhow","How it works"],["signout","Sign out"]].map(([k,l]) => `<button data-tab="${k}">${l}</button>`).join("");
-    tabsEl.hidden = false;
-    tabsEl.onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.tab === "signout") return sb.auth.signOut(); go(b.dataset.tab); };
-    return;
-  }
+  const mine = S.family.length ? [["mysessions","My sessions"]] : [];
+  if (FAM_ONLY()) return setTabs([["mysessions","My sessions"],["ourtutors","Our tutors"],["book","Book a tutor"],["signout","Sign out"]], "Students and families");
+  if (AMB_ONLY()) return setTabs([["amb","Home"],["ambhow","How it works"], ...mine, ["signout","Sign out"]], "Ambassador portal");
   const tabs = [["home","Home"], ["board","Session board"]];
   if (S.tutor) tabs.push(["earnings","Earnings"]);
   if (S.amb) tabs.push(["amb","Ambassador"]);
   if (S.tutor) tabs.push(["profile","My profile"]);
   tabs.push(["guide","Guide"],["guidelines","Guidelines"],["training","Training"],["templates","Templates"]);
   if (S.admin) tabs.push(["admin","Admin"]);
-  tabs.push(["signout","Sign out"]);
-  tabsEl.innerHTML = tabs.map(([k,l]) => `<button data-tab="${k}">${l}</button>`).join("");
-  tabsEl.hidden = false;
-  tabsEl.onclick = e => { const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.tab === "signout") return sb.auth.signOut();
-    go(b.dataset.tab); };
+  tabs.push(...mine, ["signout","Sign out"]);
+  setTabs(tabs, "Tutor portal");
 }
 function go(tab){
   const [t, slug] = tab.split("/");
@@ -367,13 +409,57 @@ function go(tab){
   history.replaceState(null, "", "#" + tab);
   tabsEl.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === t ? "page" : "false"));
   window.scrollTo(0,0);
-  if (AMB_ONLY() && !["amb","ambhow"].includes(t)) return go("amb");
+  if (FAM_ONLY() && !["mysessions","ourtutors"].includes(t)) return go("mysessions");
+  if (AMB_ONLY() && !["amb","ambhow","mysessions","ourtutors"].includes(t)) return go("amb");
   if (!AMB_ONLY() && t === "ambhow") return go("amb");
   if (t === "amb" && !S.amb) return go("home");
   ({amb:renderAmbassador, ambhow:renderAmbHow, home:renderHome, board:renderBoard, profile:renderProfile, guide:renderReading, guidelines:renderReading, training:renderReading,
-    templates:renderTemplates, admin:renderAdmin, earnings:renderEarnings}[t] || renderHome)();
+    templates:renderTemplates, admin:renderAdmin, earnings:renderEarnings, mysessions:renderMySessions, ourtutors:renderOurTutors}[t] || renderHome)();
 }
-window.addEventListener("hashchange", () => { if (S.user && S.content.length) { const t = location.hash.slice(1); if (t && t !== S.tab + (S.page[S.tab] ? "/" + S.page[S.tab] : "")) go(t); } });
+window.addEventListener("hashchange", () => { if (S.user && (S.content.length || FAM_ONLY())) { const t = location.hash.slice(1); if (t && t !== S.tab + (S.page[S.tab] ? "/" + S.page[S.tab] : "")) go(t); } });
+
+/* ---------------- students and families ---------------- */
+// Each booking's family page (pay first, then the Meet link) shows inside the portal. It reports its height so it fits.
+window.addEventListener("message", e => {
+  if (e.origin !== location.origin || !e.data || typeof e.data.thinkrFamilyHeight !== "number") return;
+  document.querySelectorAll("iframe.famframe").forEach(fr => { if (fr.contentWindow === e.source) fr.style.height = Math.min(Math.max(e.data.thinkrFamilyHeight, 200), 8000) + "px"; });
+});
+function renderMySessions(){
+  const rows = S.family;
+  const who = esc((S.user && S.user.email) || "this email");
+  app.innerHTML = `
+    <p class="eyebrow">My sessions</p><h1>${rows.length ? "Your sessions" : "Welcome to Thinkr."}</h1>
+    <p class="lead">${rows.length ? "Pay for each session, get your Google Meet link and see what comes next." : "Once you book with " + who + ", your sessions show up here, with payment and your Google Meet links."}</p>
+    ${rows.length ? rows.map(r => `<section class="famsec">
+        <p class="eyebrow" style="margin:0">${esc(r.course || "Tutoring")}${r.second_course ? " and " + esc(r.second_course) : ""} · booked ${esc(new Date(r.created_at).toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"}))}</p>
+        <iframe class="famframe" src="/family/?embed=1#${esc(r.token)}" title="${esc(r.course || "Session")} details" loading="lazy"></iframe>
+      </section>`).join("")
+    : `<div class="card soft row" style="justify-content:space-between;margin:0 0 22px"><span><strong>Ready to start?</strong> <span class="muted">Book a session or a free 10-minute call.</span></span><a class="btn primary small" href="/#book">Book a tutor</a></div>
+       <div class="card row" style="justify-content:space-between"><span><strong>Meet our tutors</strong> <span class="muted">Students who recently took your course and earned a top grade in it.</span></span><button class="btn small" data-go="ourtutors">See tutors</button></div>
+       <p class="muted" style="margin-top:22px;font-size:.95rem">Booked with a different email? Sign out and sign in with that one.</p>`}`;
+  app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+}
+function tutorCardFromPublic(r){
+  let c = r.classes; if (typeof c === "string") { try { c = JSON.parse(c); } catch { c = []; } }
+  const classes = (Array.isArray(c) ? c : []).map(x => Array.isArray(x) ? {course:x[0], grade:x[1]}
+    : x && typeof x === "object" ? {course:x.course || x.name || x.class || x.subject || "", grade:x.grade || x.score || ""} : {course:String(x || ""), grade:""}).filter(x => x.course);
+  return {first_name:r.first_name, last_initial:String(r.last_initial || "").replace(/\.$/, ""), level:r.level, year:r.year, college:r.college, major:r.major,
+    one_line:r.one_line, bio:r.bio, classes, languages:r.languages || [], formats:r.formats || [], photo_path:r.photo_path, last_minute:r.last_minute === true};
+}
+async function renderOurTutors(){
+  app.innerHTML = `
+    <p class="eyebrow">Our tutors</p><h1>Meet our tutors</h1>
+    <p class="lead">Every tutor here was reviewed and approved by Thinkr, and teaches only courses they have shown us a grade or score report for.</p>
+    <div class="tgrid" id="tg"><p class="muted">Loading…</p></div>
+    <div class="card soft row" style="justify-content:space-between"><span><strong>Want one of them?</strong> <span class="muted">When you book, write their name in the box about what feels hard right now, and we'll check whether they're free.</span></span><a class="btn primary small" href="/#book">Book a tutor</a></div>`;
+  const { data, error } = await sb.rpc("public_tutor_cards");
+  if (S.tab !== "ourtutors") return;
+  const tg = document.getElementById("tg");
+  const rows = Array.isArray(data) ? data : [];
+  tg.innerHTML = error ? `<p class="msg bad">The tutor list didn't load. Reload the page to try again.</p>`
+    : rows.length ? rows.map(r => cardHTML(tutorCardFromPublic(r))).join("")
+    : `<p class="muted">New tutors are being approved now. Check back soon, or book and we'll match you.</p>`;
+}
 
 /* ---------------- home ---------------- */
 function renderHome(){
@@ -749,9 +835,9 @@ function renderProfile(){
   const p = profileData();
   const status = t.draft_status === "submitted" ? `<p class="msg info">Your changes are with the Thinkr team for review. You can keep editing, and they'll stay in review.</p>`
     : t.draft_status === "changes_requested" ? `<p class="msg bad"><strong>The Thinkr team asked for changes:</strong> ${esc(t.review_note || "See our message.")}</p>`
-    : t.published ? `<p class="msg ok">Your card is live in Get to know your tutors. Any change you make goes to the Thinkr team before it shows.</p>`
-    : t.draft && t.draft.from_application ? `<p class="msg info">We filled this in from your tutor application and fixed small typos. Check it, change anything you like, then send it to the Thinkr team. Once it's approved, the card on the right goes up in Get to know your tutors on thinkr.social.</p>`
-    : `<p class="msg info">Fill this in and send it to the Thinkr team. Once it's approved, the card on the right goes up in Get to know your tutors on thinkr.social.</p>`;
+    : t.published ? `<p class="msg ok">Your card is live in Our tutors, where families see it in the portal. Any change you make goes to the Thinkr team before it shows.</p>`
+    : t.draft && t.draft.from_application ? `<p class="msg info">We filled this in from your tutor application and fixed small typos. Check it, change anything you like, then send it to the Thinkr team. Once it's approved, the card on the right goes up in Our tutors, where families see it in the portal.</p>`
+    : `<p class="msg info">Fill this in and send it to the Thinkr team. Once it's approved, the card on the right goes up in Our tutors, where families see it in the portal.</p>`;
   app.innerHTML = `
     <p class="eyebrow">My profile</p><h1>Your tutor card</h1>
     <p class="lead">Families only ever see your first name and last initial. Everything you write here is reviewed by the Thinkr team before it goes live.</p>
@@ -1767,7 +1853,7 @@ async function ambassadorSitePhoto(a){
   return r.path || "";
 }
 async function updateWebsite(btn){
-  if (!confirm("Put every approved tutor and every active ambassador on thinkr.social now?")) return;
+  if (!confirm("Show every approved tutor in Our tutors and every active ambassador on thinkr.social now?")) return;
   const out = document.getElementById("siteUpdMsg");
   btn.disabled = true; out.innerHTML = `<p class="msg info">Updating…</p>`;
   try {
@@ -1830,7 +1916,7 @@ async function renderAdmin(){
   app.innerHTML = `<p class="eyebrow">Admin</p><h1>Tutors and sessions</h1><p class="lead">Confirm the students tutors pick, add approved tutors and review their profiles. Nobody appears on the site until you approve them, and every later edit waits for you too.</p>
     <div id="pendAdm"></div>
     <div class="card soft" id="siteUpd" style="display:grid;gap:10px;margin:0 0 28px"><strong>Update website</strong>
-      <p class="muted" style="margin:0">Puts every tutor whose profile you've approved and every active ambassador on thinkr.social right away, with their photos. It changes what the pages show without a new site deploy. To hide one person after, untick Show next to them.</p>
+      <p class="muted" style="margin:0">Puts every tutor whose profile you've approved in Our tutors (the families' portal) and every active ambassador on thinkr.social right away, with their photos. It changes what the pages show without a new site deploy. To hide one person after, untick Show next to them.</p>
       <div class="row"><button class="btn primary small" id="siteUpdBtn">Update website</button></div><div id="siteUpdMsg"></div></div>
     <div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div>`;
   S.ambReady = renderAmbassadors();
@@ -1857,7 +1943,7 @@ async function renderAdmin(){
           <dl class="diff">${Object.entries(d).filter(([k]) => !["photo_path"].includes(k)).map(([k,v]) => `<div><dt>${esc(k.replace("_"," "))}</dt><dd>${esc(Array.isArray(v) ? v.map(x => typeof x === "object" ? x.course + (x.grade ? " (" + x.grade + ")" : "") : x).join(", ") : v)}</dd></div>`).join("")}</dl>
           <label>Note to ${esc(t.first_name)} <small>Optional. Required if you send it back.</small><textarea data-note style="min-height:70px"></textarea></label>
           <div class="row"><button class="btn primary small" data-approve>Approve and post</button><button class="btn small quiet" data-back>Send back</button></div>
-          <p class="muted" style="font-size:.88rem;margin:0">Approving puts this card in "Get to know your tutors" on the site. Check classes and grades against their transcript first.</p>
+          <p class="muted" style="font-size:.88rem;margin:0">Approving puts this card in Our tutors, the tutor list families see in the portal. Check classes and grades against their transcript first.</p>
         </div></div>`; }).join("")}</div>` : ""}
 
     <h2 id="alltutors">All tutors</h2>
@@ -1895,7 +1981,7 @@ async function renderAdmin(){
         <li>Create their login here.</li>
         <li>Send them the portal link, their email and the temporary password. For a tutor under 18, copy a parent.</li>
         <li>They sign in and choose their own password. If they applied on the site with the same email, their profile is already filled in from the application (photo included). They check it, change anything they like and send it to you.</li>
-        <li>You approve it here, and their card goes up in "Get to know your tutors" on the site. Untick Show anytime to hide it.</li>
+        <li>You approve it here, and their card goes up in Our tutors, the tutor list families see in the portal. Untick Show anytime to hide it.</li>
       </ol>
       <p class="muted" style="margin:0;font-size:.92rem">Forgot password? Use New password and send them the new temporary one.</p>
     </div></div>`;
