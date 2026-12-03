@@ -173,9 +173,10 @@ async function saveReferral(kind, data) {
 
 // Keeps the profile parts of a tutor application in Supabase, so Admin can fill the
 // tutor's profile draft when it creates their login. The photo is copied now, while
-// Netlify's link to it still works. Guardian details, references, the grades file and
-// the short answer are not sent.
-const APP_FIELDS = ["email", "name", "level", "school", "grade_year", "age_group", "courses", "languages", "classes",
+// Netlify's link to it still works. The parent or guardian's name and email are kept for
+// applicants under 18, so Admin can copy them onto the tutor's login. References, the
+// grades file and the short answer are not sent.
+const APP_FIELDS = ["email", "name", "level", "school", "grade_year", "age_group", "guardian_name", "guardian_email", "courses", "languages", "classes",
   "availability", "profile_name", "profile_headline", "profile_bio", "profile_experience",
   "wants_ambassador", "ambassador_bio", "ambassador_why", "ambassador_phone", "ambassador_quota_ack"];
 const PHOTO_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif" };

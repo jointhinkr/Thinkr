@@ -1256,11 +1256,11 @@ body.srch-open{overflow:hidden}
         </div>
         <p class="hint">Required. Once a family books you, we share your email with that family so the parents can contact you about sessions. It never appears on your public profile.</p>
         <div class="two">
-          <label>I am a<select name="level" required><option value="">Choose one</option><option>High school student</option><option>College student</option><option>Graduate student</option></select></label>
+          <label>I am a<select name="level" id="ap-level" required><option value="">Choose one</option><option>High school student</option><option>College student</option><option>Graduate student</option></select></label>
           <label>School<input name="school" placeholder="Your current school"></label>
         </div>
         <div class="two">
-          <label>Grade or year<input name="grade_year" placeholder="11th grade, sophomore, first-year PhD"></label>
+          <label>Grade or year<select name="grade_year" id="ap-year" required><option value="">Choose "I am a" first</option></select></label>
           <label>Age<select name="age_group" id="ap-age" required><option value="">Choose one</option><option value="16 or 17">16 or 17</option><option value="18 or older">18 or older</option><option value="Under 16">Under 16</option></select></label>
         </div>
       </div>
@@ -1667,6 +1667,19 @@ body.srch-open{overflow:hidden}
       });
     });
   });
+
+  // grade or year: options follow "I am a"
+  var YEARS={"High school student":[["Freshman","Freshman (9th grade)"],["Sophomore","Sophomore (10th grade)"],["Junior","Junior (11th grade)"],["Senior","Senior (12th grade)"]],
+    "College student":[["Freshman","Freshman"],["Sophomore","Sophomore"],["Junior","Junior"],["Senior","Senior"],["Fifth year","Fifth year or more"]],
+    "Graduate student":[["First-year master's","First-year master's"],["Second-year master's","Second-year master's"],["First-year PhD","First-year PhD"],["Second-year PhD","Second-year PhD"],["Third-year PhD","Third-year PhD"],["Fourth-year PhD or later","Fourth-year PhD or later"],["Law school","Law school"],["Medical school","Medical school"]]};
+  $("ap-level").addEventListener("change",function(){
+    var y=$("ap-year"),was=y.value,list=YEARS[this.value]||[];
+    y.innerHTML="";
+    var first=document.createElement("option");first.value="";first.textContent=list.length?"Choose one":'Choose "I am a" first';y.appendChild(first);
+    list.forEach(function(o){var e=document.createElement("option");e.value=o[0];e.textContent=o[1];y.appendChild(e)});
+    if(list.some(function(o){return o[0]===was}))y.value=was;
+  });
+  if($("ap-level").value)$("ap-level").dispatchEvent(new Event("change"));
 
   // under 18 applicants
   $("ap-age").addEventListener("change",function(){

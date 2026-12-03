@@ -687,6 +687,30 @@ function renderReading(){
 }
 
 /* ---------------- profile ---------------- */
+// Same year choices as the tutor application on thinkr.social. [value, label]
+const YEAR_OPTIONS = {
+  "High school": [["Freshman","Freshman (9th grade)"],["Sophomore","Sophomore (10th grade)"],["Junior","Junior (11th grade)"],["Senior","Senior (12th grade)"]],
+  "College": [["Freshman","Freshman"],["Sophomore","Sophomore"],["Junior","Junior"],["Senior","Senior"],["Fifth year","Fifth year or more"]],
+  "Graduate": [["First-year master's","First-year master's"],["Second-year master's","Second-year master's"],["First-year PhD","First-year PhD"],["Second-year PhD","Second-year PhD"],["Third-year PhD","Third-year PhD"],["Fourth-year PhD or later","Fourth-year PhD or later"],["Law school","Law school"],["Medical school","Medical school"]]};
+// Turns typed years from older applications ("11th", "11th grade", "junior") into one of the choices above.
+function normYear(level, text){
+  const t = String(text || "").trim(), low = t.toLowerCase(), opts = YEAR_OPTIONS[level] || [];
+  if (!t) return "";
+  const hit = opts.find(([v]) => v.toLowerCase() === low); if (hit) return hit[0];
+  if (level === "High school") {
+    const m = low.match(/\b(9|10|11|12)(?:th)?\b/); if (m) return {9:"Freshman",10:"Sophomore",11:"Junior",12:"Senior"}[m[1]];
+    const w = ["freshman","sophomore","junior","senior"].find(x => low.includes(x)); if (w) return w[0].toUpperCase() + w.slice(1);
+  }
+  if (level === "College") {
+    const w = ["freshman","sophomore","junior","senior"].find(x => low.includes(x)); if (w) return w[0].toUpperCase() + w.slice(1);
+  }
+  return t;
+}
+function yearOptionsHTML(level, current){
+  const opts = YEAR_OPTIONS[level] || [], cur = String(current || "");
+  const extra = cur && !opts.some(([v]) => v === cur) ? `<option value="${esc(cur)}" selected>${esc(cur)}</option>` : "";
+  return `<option value="">Choose one</option>${extra}` + opts.map(([v, l]) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(l)}</option>`).join("");
+}
 function profileData(){
   const t = S.tutor, d = t.draft || {};
   const pick = k => (k in d) ? d[k] : t[k];
@@ -737,7 +761,7 @@ function renderProfile(){
         <div class="grid2"><label>First name<input name="first_name" value="${esc(p.first_name)}" maxlength="30" required></label>
           <label>Last initial<input name="last_initial" value="${esc(p.last_initial)}" maxlength="1" required></label></div>
         <div class="grid2"><label>You're in<select name="level">${["High school","College","Graduate"].map(o => `<option ${p.level===o?"selected":""}>${o}</option>`).join("")}</select></label>
-          <label>Year <small>e.g. Junior, or Sophomore. High school tutors: please leave your school's name out.</small><input name="year" value="${esc(p.year)}" maxlength="40"></label></div>
+          <label>Year<select name="year" id="pfYear">${yearOptionsHTML(p.level || "High school", normYear(p.level || "High school", p.year))}</select></label></div>
         <div class="grid2" id="collegeFields" ${p.level === "College" || p.level === "Graduate" ? "" : "hidden"}><label>University or college<input name="college" value="${esc(p.college)}" maxlength="80" placeholder="University of Miami"></label>
           <label>Major or field<input name="major" value="${esc(p.major)}" maxlength="80" placeholder="Biology"></label></div>
         <label>One line about you <small>Up to 90 characters</small><input name="one_line" value="${esc(p.one_line)}" maxlength="90" placeholder="I make chemistry feel like common sense."></label>
@@ -774,6 +798,7 @@ function renderProfile(){
       college:college ? (f.get("college") || "").trim() : "", major:college ? (f.get("major") || "").trim() : "", last_minute:f.get("last_minute") === "on"};
   };
   const update = () => { const d = collect(); document.getElementById("collegeFields").hidden = !(d.level === "College" || d.level === "Graduate"); document.getElementById("preview").innerHTML = cardHTML(d); };
+  form.level.addEventListener("change", () => { const y = document.getElementById("pfYear"), was = y.value; y.innerHTML = yearOptionsHTML(form.level.value, (YEAR_OPTIONS[form.level.value] || []).some(([v]) => v === was) ? was : ""); });
   form.addEventListener("change", update);
   form.addEventListener("input", update);
   document.getElementById("photo").onchange = async e => {
@@ -1629,7 +1654,7 @@ function draftFromApplication(a, form){
   const level = form.level || appLevel(a.level), college = level === "College" || level === "Graduate";
   const formats = ["One-on-one"]; if (/^yes|maybe/i.test(a.teach_classes || "")) formats.push("Classes");
   return {first_name: form.first_name, last_initial: form.last_initial, level,
-    year: tidyText(a.grade_year, false).slice(0, 40),
+    year: normYear(level, tidyText(a.grade_year, false)).slice(0, 40),
     one_line: tidyText(a.profile_headline, false).replace(/\.$/, "").slice(0, 90),
     bio: tidyText(a.profile_bio).slice(0, 600),
     experience: tidyText(a.profile_experience).slice(0, 400),
@@ -1779,6 +1804,8 @@ async function renderAdmin(){
     if (!addForm.school.value) addForm.school.value = a.school || "";
     if (lv) addForm.level.value = lv;
     if (a.under_18 === true && !addForm.is_minor.checked) { addForm.is_minor.checked = true; document.getElementById("parentFields").hidden = false; }
+    if (a.under_18 === true && !addForm.parent_name.value && a.guardian_name) addForm.parent_name.value = a.guardian_name;
+    if (a.under_18 === true && !addForm.parent_email.value && a.guardian_email) addForm.parent_email.value = a.guardian_email;
     note.innerHTML = `<p class="msg ok" style="margin:0">Found their application from ${esc(new Date(a.created_at).toLocaleDateString())}. Their profile will be filled in from it when you create the login.</p>`;
   };
   document.getElementById("addForm").onsubmit = async e => {
