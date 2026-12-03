@@ -1,6 +1,7 @@
 -- Thinkr pay plan, Dec 2, 2026 (replaces 62/38). Source: "Thinkr Pricing and Pay Plan" doc and "Thinkr Finances" sheet.
--- One-on-one: tutor 75% of the regular session price, Thinkr 25% (changed from 70/30 on Dec 3, 2026). The $5 Thinkr fee (per one-on-one session, or once per package) is Thinkr's and is not part of tutor pay.
--- Packages (Dec 3, 2026): 5, 10 or 20 sessions at the regular price plus one $5 Thinkr fee per package; the tutor gets 75% of every session.
+-- One-on-one: now the Loyalty Ladder (Dec 3, 2026, live via portal_ladder_pct): Thinkr keeps 30% of a tutor's
+--   first 3 paid sessions, 20% of sessions 4 to 9, 10% from session 10 on. The 75/25 math below is outdated. The $5 Thinkr fee (per one-on-one session, or once per package) is Thinkr's and is not part of tutor pay.
+-- Packages (Dec 3, 2026): 5, 10 or 20 sessions at the regular price plus one $5 Thinkr fee per package; each session follows the Loyalty Ladder.
 --   Older packages (3/5/10/20 at 2/4/6/8% off) are still recognized for past payments.
 -- Classes and small groups (3 to 30 students, $30 each per hour): the tutor gets $50 for 3 students plus $8 per extra student,
 --   so each student's payment carries (5000 + 800*(n-3)) / n cents of tutor pay per hour.

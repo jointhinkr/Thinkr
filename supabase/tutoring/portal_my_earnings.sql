@@ -1,7 +1,7 @@
 -- Tutor portal Earnings tab. Read-only: returns the signed-in tutor's own finished
 -- sessions, tips and ambassador referrals. Changes no payment data.
--- Pay terms (Dec 2, 2026 plan, see pay_plan.sql): one-on-one 75% of the regular session
--- price to the tutor; classes $50 for 3 students plus $8 per extra student. Needs pay_plan.sql.
+-- Pay terms: one-on-one follows the Loyalty Ladder (Dec 3, 2026, live via portal_ladder_pct):
+-- the tutor keeps 70% of the first 3 paid sessions, 80% of sessions 4 to 9, 90% from session 10; classes $50 for 3 students plus $8 per extra student. Needs pay_plan.sql.
 -- Tips: the tutor share already stored on session_tips (100% after the card fee).
 -- Ambassador bonuses: 15% of Thinkr's share of each referred tutor's first paid session;
 -- $15 for every 10 families that book.
