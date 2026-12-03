@@ -310,7 +310,7 @@ function render(v){
         : `${hours > 1 ? `<p class="msg info" style="margin:0 0 14px">On the Stripe page, tap <strong>Qty</strong> and change it to <strong>${hours}</strong>, one for each hour. The total should then read <strong>${total != null ? money(total) : ""}</strong>.</p>` : ""}
       <a class="btn primary" href="${esc(pay.url + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay ${total != null ? money(total) : ""} with Stripe</a>
       ${pkgHTML(v, "Or prepay several weeks at once and save. A package covers this session and the weeks after it:")}`}
-      <p class="muted" style="margin:14px 0 0;font-size:.92rem">Payments go through Stripe, so Thinkr never sees your card number. After you pay, come back to this page. Your Google Meet link shows up here within a minute or two. Cancel at least 24 hours before a session for a full refund.${v.weekly ? " Weekly sessions are paid one at a time, and nothing is charged automatically." : ""}</p>
+      <p class="muted" style="margin:14px 0 0;font-size:.92rem">Payments go through Stripe, so Thinkr never sees your card number. After you pay, come back to this page. Your Google Meet link shows up here within a minute or two. Cancel at least 24 hours before a session for a full refund.${v.weekly ? " Weekly sessions are paid one at a time or as a package, and nothing is charged automatically." : ""}</p>
       <button class="btn small quiet" id="recheck" style="margin-top:12px">I paid, check again</button>`;
   const meetBody = v.paid
     ? (v.meet_link ? `<p>Join from a computer or phone a couple of minutes early. Sessions are recorded, and we share the recording with you.</p>
