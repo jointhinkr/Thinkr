@@ -252,6 +252,8 @@ legend{font-weight:600;margin-bottom:6px;padding:0}
 .subrow a{white-space:nowrap;text-decoration:none;font-size:.88rem;padding:5px 12px;border-radius:999px;background:var(--paper-2);color:var(--ink)}
 .subrow a:hover{background:var(--hl);color:var(--hl-ink)}
 .ambs{display:grid;grid-template-columns:1fr;gap:16px;margin-top:24px}
+#our-ambassadors{max-width:none}
+#our-ambassadors > :not(.ambs){max-width:760px}
 @media (min-width:540px){.ambs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:800px){.ambs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:1060px){.ambs{grid-template-columns:repeat(4,minmax(0,1fr))}}
