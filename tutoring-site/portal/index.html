@@ -215,6 +215,16 @@ table.list th{font:500 .75rem var(--font-mono);text-transform:uppercase;letter-s
 .req dd{margin:0}
 .req textarea{min-height:70px;font-size:.95rem}
 .lock{display:grid;gap:14px;max-width:640px}
+/* study bank and notes */
+.filters input{width:auto;padding:7px 10px}
+.sbgroup{margin:0 0 30px}
+.sblist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sbitem{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--rule);border-radius:12px;padding:12px 14px;background:var(--paper)}
+.sbitem .grow{min-width:0;flex:1 1 240px}
+.notes{display:grid;gap:12px}
+.note{border-left:3px solid var(--pen);padding:4px 0 4px 14px}
+.famextra{display:grid;gap:10px;margin-top:6px}
+.famextra details summary{cursor:pointer}
 footer{border-top:1px solid var(--rule);padding-block:24px;font-size:.9rem;color:var(--ink-2)}
 </style>
 </head>
@@ -365,7 +375,7 @@ async function loadMe(){
     S.famAgreed = ag.data === true;
     buildTabs();
     const st = location.hash.replace("#","");
-    return go(["mysessions","ourtutors"].includes(st) ? st : "mysessions");
+    return go(["mysessions","ourtutors","studybank"].includes(st) ? st : "mysessions");
   }
   if (FROM_RESET_LINK && !S.resetDone) return showNewPassword();
   if ((S.tutor && S.tutor.must_change_password) || (!S.tutor && S.amb && S.amb.me.must_change_password)) return showNewPassword();
@@ -425,9 +435,9 @@ function setTabs(tabs, badge){
 }
 function buildTabs(){
   const mine = S.family.length ? [["mysessions","My sessions"]] : [];
-  if (FAM_ONLY()) return setTabs([["mysessions","My sessions"],["ourtutors","Our tutors"],["book","Book a tutor"],["signout","Sign out"]], "Students and families");
-  if (AMB_ONLY()) return setTabs([["amb","Home"],["ambhow","How it works"], ...mine, ["signout","Sign out"]], "Ambassador portal");
-  const tabs = [["home","Home"], ["board","Session board"]];
+  if (FAM_ONLY()) return setTabs([["mysessions","My sessions"],["ourtutors","Our tutors"],["studybank","Study bank"],["book","Book a tutor"],["signout","Sign out"]], "Students and families");
+  if (AMB_ONLY()) return setTabs([["amb","Home"],["ambhow","How it works"], ...mine, ["studybank","Study bank"], ["signout","Sign out"]], "Ambassador portal");
+  const tabs = [["home","Home"], ["board","Session board"], ["studybank","Study bank"]];
   if (S.tutor || S.admin) tabs.push(["messages","Messages"]);
   if (S.tutor) tabs.push(["earnings","Earnings"]);
   if (S.amb) tabs.push(["amb","Ambassador"]);
@@ -443,13 +453,14 @@ function go(tab){
   history.replaceState(null, "", "#" + tab);
   tabsEl.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === t ? "page" : "false"));
   window.scrollTo(0,0);
-  if (FAM_ONLY() && !["mysessions","ourtutors"].includes(t)) return go("mysessions");
-  if (AMB_ONLY() && !["amb","ambhow","mysessions","ourtutors"].includes(t)) return go("amb");
+  if (FAM_ONLY() && !["mysessions","ourtutors","studybank"].includes(t)) return go("mysessions");
+  if (AMB_ONLY() && !["amb","ambhow","mysessions","ourtutors","studybank"].includes(t)) return go("amb");
+  if (t === "notes" && !S.tutor && !S.admin) return go("home");
   if (!AMB_ONLY() && t === "ambhow") return go("amb");
   if (t === "amb" && !S.amb) return go("home");
   if (t === "messages" && !S.tutor && !S.admin) return go("home");
   ({amb:renderAmbassador, ambhow:renderAmbHow, home:renderHome, board:renderBoard, profile:renderProfile, guide:renderReading, guidelines:renderReading, training:renderReading,
-    templates:renderTemplates, admin:renderAdmin, earnings:renderEarnings, messages:renderMessages, mysessions:renderMySessions, ourtutors:renderOurTutors}[t] || renderHome)();
+    templates:renderTemplates, admin:renderAdmin, earnings:renderEarnings, messages:renderMessages, mysessions:renderMySessions, ourtutors:renderOurTutors, studybank:renderStudyBank, notes:renderNotes}[t] || renderHome)();
 }
 window.addEventListener("hashchange", () => { if (S.user && (S.content.length || FAM_ONLY())) { const t = location.hash.slice(1); if (t && t !== S.tab + (S.page[S.tab] ? "/" + S.page[S.tab] : "")) go(t); } });
 
@@ -474,11 +485,13 @@ function renderMySessions(){
     ${rows.length ? rows.map(r => `<section class="famsec">
         <p class="eyebrow" style="margin:0">${esc(r.course || "Tutoring")}${r.second_course ? " and " + esc(r.second_course) : ""} · booked ${esc(new Date(r.created_at).toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"}))}</p>
         <iframe class="famframe" src="/family/?embed=1#${esc(r.token)}" title="${esc(r.course || "Session")} details" loading="lazy"></iframe>
+        <div class="famextra" data-famextra="${esc(r.token)}"></div>
       </section>`).join("")
     : `<div class="card soft row" style="justify-content:space-between;margin:0 0 22px"><span><strong>Ready to start?</strong> <span class="muted">Book a session or a free 10-minute call.</span></span><a class="btn primary small" href="/#book">Book a tutor</a></div>
        <div class="card row" style="justify-content:space-between"><span><strong>Meet our tutors</strong> <span class="muted">Students who recently took your course and earned a top grade in it.</span></span><button class="btn small" data-go="ourtutors">See tutors</button></div>
        <p class="muted" style="margin-top:22px;font-size:.95rem">Booked with a different email? Sign out and sign in with that one.</p>`}`;
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+  rows.forEach(r => { const box = app.querySelector(`[data-famextra="${r.token}"]`); if (box) loadFamilyExtras(r, box); });
 }
 // Our tutors (Dec 3, 2026): profiles stay private until a family pays. First name, level, classes, why they fit,
 // languages and availability only. Photos and full profiles show on the family page after the first payment.
@@ -777,7 +790,7 @@ async function renderEarnings(){
   const tipCell = list => list && list.length ? list.map(t => `<strong>${dollars(t.tutor_cents || 0)}</strong><br><span class="muted" style="font-size:.85rem">${dollars(t.amount_cents)} tip, ${dollars(t.fee_cents || 0)} card fee${t.payout_sent_at ? " · paid out" : ""}</span>`).join("<br>") : `<span class="muted">None</span>`;
   const what = x => {
     const course = esc(x.course || "Tutoring") + (x.second_course ? " and " + esc(x.second_course) : "");
-    const bits = [x.student_first_name ? "With " + esc(x.student_first_name) : "", x.student_grade ? esc(x.student_grade) : "", x.class_size ? "Class of " + x.class_size : "", x.session_no > 1 || sessions.some(y => y.request_id === x.request_id && y.session_no > 1) ? "Week " + x.session_no : ""].filter(Boolean);
+    const bits = [x.student_first_name ? "With " + esc(x.student_first_name) : "", x.student_grade ? esc(x.student_grade) : "", x.class_size ? "Class of " + x.class_size : "", x.backup ? "Covered as backup" : "", x.session_no > 1 || sessions.some(y => y.request_id === x.request_id && y.session_no > 1) ? "Week " + x.session_no : ""].filter(Boolean);
     return `<strong>${course}</strong>${bits.length ? `<br><span class="muted" style="font-size:.85rem">${bits.join(" · ")}</span>` : ""}`;
   };
   const rows = sessions.map(x => { const st = new Date(x.starts_at);
@@ -1220,8 +1233,9 @@ async function renderBoard(){
   const { data, error } = await sb.rpc("portal_board_v2");
   if (error) { app.innerHTML = `<p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1><p class="msg bad">The board didn't load. Reload the page, or message the Thinkr team at jointhinkr@gmail.com.</p>`; return; }
   S.board = data || [];
-  const { data: meets } = await sb.from("session_meets").select("*");
+  const [{ data: meets }, { data: bk }] = await Promise.all([sb.from("session_meets").select("*"), sb.rpc("portal_backup_board")]);
   S.meets = meets || [];
+  S.backups = bk || {open:[], covering:[], asked:[]};
   drawBoard();
 }
 
@@ -1263,6 +1277,8 @@ function drawBoard(){
     <div class="wk">${dayCells}</div>
     <div class="legend"><span><i class="mine"></i>Your confirmed sessions</span><span><i class="wait"></i>Picked, waiting for Thinkr</span><span><i></i>Open requests, by the times the family gave</span></div>
 
+    ${(S.backups?.covering || []).length ? `<h2 style="margin-top:44px">Sessions you're covering</h2><div class="reqs" style="margin-top:16px">${S.backups.covering.map(b => backupCardHTML(b, true)).join("")}</div>` : ""}
+    ${(S.backups?.open || []).length ? `<h2 style="margin-top:44px">Backup needed</h2><p class="muted">These students' regular tutor can't make one session. Cover it and it's yours for that session only.</p><div class="reqs" style="margin-top:16px">${S.backups.open.map(b => backupCardHTML(b, false)).join("")}</div>` : ""}
     ${matched.length ? `<h2 style="margin-top:44px">Your students</h2><div class="reqs" style="margin-top:16px">${matched.map(reqCard).join("")}</div>` : ""}
     ${waiting.length ? `<h2 style="margin-top:44px">Waiting for Thinkr to confirm</h2><div class="reqs" style="margin-top:16px">${waiting.map(reqCard).join("")}</div>` : ""}
 
@@ -1281,6 +1297,7 @@ function drawBoard(){
   document.getElementById("fLevel").onchange = e => { S.filter.level = e.target.value; drawBoard(); };
   const fit = document.getElementById("fFit"); if (fit) fit.onchange = e => { S.filter.fit = e.target.checked; drawBoard(); };
   wireReqs();
+  wireBackups();
   matched.forEach(loadContact);
 }
 
@@ -1311,7 +1328,9 @@ function reqCard(r){
       <div data-contact="${r.id}"><dt>Family</dt><dd class="muted">Loading…</dd></div>
       ${r.needs ? `<div><dt>Family notes</dt><dd>${esc(r.needs)}</dd></div>` : ""}
     </dl>
-    <p class="muted" style="margin:0;font-size:.88rem">The Thinkr team has told the family you're their tutor. Email the parent to introduce yourself before the first session, and copy a parent on every message to the student.</p>`;
+    <div class="row"><button class="btn small" data-notes="${esc(r.id)}">Session notes</button></div>
+    ${backupBoxHTML(r)}
+    <p class="muted" style="margin:0;font-size:.88rem">The Thinkr team has told the family you're their tutor. Say hi in Thinkr chat before the first session, and add session notes after each one so a backup tutor can pick up where you left off.</p>`;
   }
   return `<article class="req" id="req-${r.id}">
     ${badges ? `<div class="chips">${badges}</div>` : ""}
@@ -1358,6 +1377,264 @@ async function loadContact(r){
   el.innerHTML = (c ? `${esc(c.parent_name || "Parent")}${c.student_first_name ? ` (student: ${esc(c.student_first_name)})` : ""}${S.admin && c.email ? `<br><a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ""}<br>` : "")
     + `<button class="btn small" data-chat="${esc(r.id)}" style="margin-top:6px">Message in Thinkr chat</button>`;
   const cb = el.querySelector("[data-chat]"); if (cb) cb.onclick = () => go("messages/" + r.id);
+}
+
+/* ---------------- study bank ---------------- */
+// Dec 3, 2026: notes, practice problems and slides from Thinkr tutors, sorted by school and class.
+// Files sit in a private folder. Each one waits for the Thinkr team before students see it, and opens through a short-lived link.
+const STUDY_KINDS = ["Notes", "Practice problems", "Slides", "Study guide", "Other"];
+const kb = n => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round((n || 0) / 1024)) + " KB";
+async function renderStudyBank(){
+  app.innerHTML = `<p class="eyebrow">Study bank</p><h1>Study bank</h1><p class="muted">Loading…</p>`;
+  const { data, error } = await sb.rpc("portal_study_bank");
+  if (S.tab !== "studybank") return;
+  if (error || !data) { app.innerHTML = `<p class="eyebrow">Study bank</p><h1>Study bank</h1><p class="msg bad">The study bank didn't load. Reload the page, or message the Thinkr team at jointhinkr@gmail.com.</p>`; return; }
+  S.study = data; S.sf = S.sf || {school:"", cls:"", q:""};
+  drawStudyBank();
+}
+function drawStudyBank(){
+  const d = S.study, items = d.items || [], f = S.sf;
+  if (!d.access) {
+    app.innerHTML = `<p class="eyebrow">Study bank</p><h1>Study bank</h1>
+      <p class="lead">Notes, practice problems and slides from Thinkr tutors who took the same classes, sorted by school and class.</p>
+      <div class="card soft row" style="justify-content:space-between"><span><strong>It opens once you book.</strong> <span class="muted">A free 10-minute call counts.</span></span><a class="btn primary small" href="/#book">Book a tutor</a></div>`;
+    return;
+  }
+  const schools = [...new Set(items.map(i => i.school))].sort((a, b) => a.localeCompare(b));
+  const classes = [...new Set(items.filter(i => !f.school || i.school === f.school).map(i => i.class_name))].sort((a, b) => a.localeCompare(b));
+  const q = f.q.trim().toLowerCase();
+  const shown = items.filter(i => (!f.school || i.school === f.school) && (!f.cls || i.class_name === f.cls)
+    && (!q || [i.title, i.class_name, i.school, i.kind].join(" ").toLowerCase().includes(q)));
+  const groups = {};
+  shown.forEach(i => { const k = i.school + "\u0000" + i.class_name; (groups[k] = groups[k] || []).push(i); });
+  const pending = items.filter(i => i.status === "pending");
+  const itemHTML = i => `<li class="sbitem" data-sb="${esc(i.id)}">
+      <div class="grow"><strong>${esc(i.title)}</strong> <span class="pill">${esc(i.kind)}</span>${i.status === "pending" ? ` <span class="pill wait">Waiting for review</span>` : ""}
+        <br><span class="muted" style="font-size:.88rem">Shared by ${esc(i.by)} · ${esc(new Date(i.created_at).toLocaleDateString([], {month:"short", day:"numeric", year:"numeric"}))}${i.size ? " · " + kb(i.size) : ""}</span></div>
+      <div class="row"><button class="btn small" data-open="${esc(i.path)}">Open</button>
+        ${S.admin && i.status === "pending" ? `<button class="btn small primary" data-approve>Approve</button>` : ""}
+        ${S.admin || i.mine ? `<button class="btn small quiet" data-remove>Remove</button>` : ""}</div></li>`;
+  app.innerHTML = `
+    <p class="eyebrow">Study bank</p><h1>Study bank</h1>
+    <p class="lead">${S.tutor || S.admin ? "Notes, practice problems and slides from Thinkr tutors, sorted by school and class. Share yours and they help every student in that class."
+      : "Notes, practice problems and slides from Thinkr tutors who took the same classes, sorted by school and class."}</p>
+    ${S.admin && pending.length ? `<p class="msg">${pending.length} ${pending.length === 1 ? "file is" : "files are"} waiting for your review. Open each one before you approve it.</p>` : ""}
+    <div class="filters">
+      <label>School<select id="sbSchool"><option value="">All schools</option>${schools.map(s => `<option ${s === f.school ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label>
+      <label>Class<select id="sbClass"><option value="">All classes</option>${classes.map(c => `<option ${c === f.cls ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+      <label>Search<input id="sbQ" value="${esc(f.q)}" placeholder="Derivatives, unit 4…"></label>
+      <span class="muted" style="font-size:.9rem;padding-bottom:6px">${shown.length} ${shown.length === 1 ? "file" : "files"}</span>
+    </div>
+    ${shown.length ? Object.entries(groups).map(([k, list]) => { const [s, c] = k.split("\u0000");
+        return `<section class="sbgroup"><p class="eyebrow" style="margin:0">${esc(s)}</p><h3 style="margin:2px 0 10px">${esc(c)}</h3><ul class="sblist">${list.map(itemHTML).join("")}</ul></section>`; }).join("")
+      : `<p class="card soft muted" style="margin:0">${items.length ? "Nothing matches. Try another school or class." : "Nothing here yet. Tutors are adding their first notes now."}</p>`}
+    ${d.can_share ? `<form class="card stack" id="sbForm" style="margin-top:40px">
+      <h2>Share a file</h2>
+      <p class="muted" style="margin:0">PDF, Word, PowerPoint or a photo, up to 10 MB. The Thinkr team checks every file before students see it. Students see your first name only.</p>
+      <div class="grid2"><label>School<input name="school" list="sbSchools" maxlength="120" required placeholder="Doral Academy"></label>
+        <label>Class<input name="cls" list="sbClasses" maxlength="120" required placeholder="AP Calculus AB"></label></div>
+      <datalist id="sbSchools">${schools.map(s => `<option value="${esc(s)}">`).join("")}</datalist>
+      <datalist id="sbClasses">${[...new Set(items.map(i => i.class_name))].map(c => `<option value="${esc(c)}">`).join("")}</datalist>
+      <div class="grid2"><label>Title<input name="title" maxlength="140" required placeholder="Unit 4 derivatives review"></label>
+        <label>Type<select name="kind">${STUDY_KINDS.map(k => `<option>${k}</option>`).join("")}</select></label></div>
+      <label>File<input type="file" name="file" required accept=".pdf,.docx,.pptx,.png,.jpg,.jpeg,.webp"></label>
+      <label class="check"><input type="checkbox" name="ok" required> <span>These are my own notes or practice problems. No copies of a teacher's real tests, quizzes or answer keys, and no names, emails or phone numbers.</span></label>
+      <div id="sbMsg"></div>
+      <div><button class="btn primary" type="submit">Send for review</button></div>
+    </form>` : ""}`;
+  document.getElementById("sbSchool").onchange = e => { f.school = e.target.value; f.cls = ""; drawStudyBank(); };
+  document.getElementById("sbClass").onchange = e => { f.cls = e.target.value; drawStudyBank(); };
+  const qi = document.getElementById("sbQ");
+  qi.oninput = () => { clearTimeout(S.sbT); S.sbT = setTimeout(() => { f.q = qi.value; drawStudyBank(); const n = document.getElementById("sbQ"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
+  app.querySelectorAll("[data-open]").forEach(b => b.onclick = async () => {
+    const w = window.open("", "_blank");
+    const { data, error } = await sb.storage.from("study-bank").createSignedUrl(b.dataset.open, 600);
+    if (error || !data) { if (w) w.close(); b.insertAdjacentHTML("afterend", `<span class="msg bad" style="margin:0">That file didn't open. Try again.</span>`); return; }
+    if (w) w.location = data.signedUrl; else location.href = data.signedUrl;
+  });
+  app.querySelectorAll("[data-sb]").forEach(li => {
+    const id = li.dataset.sb;
+    const act = async (action, btn) => { btn.disabled = true;
+      const { error } = await sb.rpc("portal_study_review", {p_id:id, p_action:action});
+      if (error) { btn.disabled = false; return li.insertAdjacentHTML("beforeend", `<p class="msg bad" style="margin:0">${esc(error.message)}</p>`); }
+      renderStudyBank(); };
+    const ap = li.querySelector("[data-approve]"); if (ap) ap.onclick = () => act("approve", ap);
+    const rm = li.querySelector("[data-remove]"); if (rm) rm.onclick = () => { if (confirm("Remove this file from the study bank?")) act("remove", rm); };
+  });
+  const form = document.getElementById("sbForm");
+  if (form) form.onsubmit = async e => {
+    e.preventDefault();
+    const fd = new FormData(form), file = fd.get("file"), m = document.getElementById("sbMsg"), btn = form.querySelector("button[type=submit]");
+    const bad = t => { m.innerHTML = `<p class="msg bad">${esc(t)}</p>`; btn.disabled = false; };
+    if (!file || !file.size) return bad("Choose a file first.");
+    if (file.size > 10485760) return bad("That file is over 10 MB. Save a smaller PDF and try again.");
+    if (!/\.(pdf|docx|pptx|png|jpe?g|webp)$/i.test(file.name)) return bad("Use a PDF, Word, PowerPoint or photo file.");
+    btn.disabled = true; m.innerHTML = `<p class="muted">Uploading…</p>`;
+    const safe = file.name.replace(/[^A-Za-z0-9._-]+/g, "-").slice(-80);
+    const path = `${S.user.id}/${Date.now()}-${safe}`;
+    const up = await sb.storage.from("study-bank").upload(path, file, {contentType:file.type || undefined, upsert:false});
+    if (up.error) return bad("The upload didn't go through: " + up.error.message);
+    const { error } = await sb.rpc("portal_study_add", {p_path:path, p_school:fd.get("school"), p_class:fd.get("cls"), p_title:fd.get("title"),
+      p_kind:fd.get("kind"), p_name:file.name.slice(0, 200), p_size:file.size});
+    if (error) { await sb.storage.from("study-bank").remove([path]); return bad(error.message); }
+    S.study = null; await renderStudyBank();
+    const m2 = document.getElementById("sbMsg");
+    if (m2) m2.innerHTML = `<p class="msg ok">${S.admin ? "Added. Approve it above so students can see it." : "Sent. Students see it once the Thinkr team approves it."}</p>`;
+  };
+}
+
+/* ---------------- session notes that follow the student ---------------- */
+// Every tutor who teaches a student, including a backup, sees the same notes. The family sees them in My sessions.
+function noteHTML(n, canDelete){
+  const day = n.session_date ? new Date(n.session_date + "T12:00:00") : new Date(n.created_at);
+  return `<article class="note" data-note="${esc(n.id)}">
+    <p class="eyebrow" style="margin:0">${esc(day.toLocaleDateString([], {weekday:"short", month:"short", day:"numeric", year:"numeric"}))} · ${esc(n.course || "Session")} · ${esc(n.tutor_name)}</p>
+    <p style="margin:6px 0 0;white-space:pre-line"><strong>Covered:</strong> ${esc(n.covered)}</p>
+    ${n.next_steps ? `<p style="margin:6px 0 0;white-space:pre-line"><strong>Next:</strong> ${esc(n.next_steps)}</p>` : ""}
+    ${n.upcoming ? `<p style="margin:6px 0 0"><strong>Coming up:</strong> ${esc(n.upcoming)}</p>` : ""}
+    ${canDelete && n.mine ? `<button class="btn small quiet" data-delnote style="margin-top:8px">Delete</button>` : ""}
+  </article>`;
+}
+async function renderNotes(){
+  const id = S.page.notes;
+  app.innerHTML = `<p class="eyebrow">Session notes</p><h1>Session notes</h1><p class="muted">Loading…</p>`;
+  const { data, error } = id ? await sb.rpc("portal_student_notes", {p_request:id}) : {data:null};
+  if (S.tab !== "notes") return;
+  if (error || !data) { app.innerHTML = `<p class="eyebrow">Session notes</p><h1>Session notes</h1><p class="msg bad">These notes are only open to the tutors teaching this student.</p><button class="btn" data-go="board">Back to the session board</button>`;
+    app.querySelector("[data-go]").onclick = () => go("board"); return; }
+  const who = data.student_name || "this student", notes = data.notes || [];
+  app.innerHTML = `
+    <div class="row" style="justify-content:space-between"><p class="eyebrow" style="margin:0">Session notes</p><button class="btn small quiet" data-go="board">Back to the board</button></div>
+    <h1>${esc(who)}'s notes</h1>
+    <p class="lead">Every tutor who works with ${esc(who)} sees these, so a new or backup tutor starts where the last session ended. ${esc(who)} and their family see them too.</p>
+    ${data.role === "tutor" || data.role === "admin" ? `<form class="card stack" id="noteForm" style="margin:0 0 30px">
+      <strong>Add notes from a session</strong>
+      <label>Session date<input type="date" name="d" value="${new Date().toLocaleDateString("en-CA")}" required></label>
+      <label>What you covered<textarea name="covered" maxlength="1500" required placeholder="Chain rule and implicit differentiation. Strong on the basics, slower on word problems."></textarea></label>
+      <label>What to work on next <small>Optional</small><textarea name="next" maxlength="1000" placeholder="Related rates. Redo problems 4 to 8 from the review."></textarea></label>
+      <label>Tests or deadlines coming up <small>Optional</small><input name="up" maxlength="300" placeholder="Unit 4 test on Friday"></label>
+      <p class="muted" style="margin:0;font-size:.88rem">Keep it about the work. Phone numbers, emails and links can't be saved.</p>
+      <div id="noteMsg"></div><div><button class="btn primary" type="submit">Save notes</button></div>
+    </form>` : ""}
+    <h2>${notes.length ? "Past sessions" : "No notes yet"}</h2>
+    ${notes.length ? `<div class="notes">${notes.map(n => noteHTML(n, true)).join("")}</div>` : `<p class="muted">Notes from each session show up here, newest first.</p>`}`;
+  app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+  const form = document.getElementById("noteForm");
+  if (form) form.onsubmit = async e => {
+    e.preventDefault();
+    const fd = new FormData(form), btn = form.querySelector("button");
+    btn.disabled = true;
+    const { error } = await sb.rpc("portal_add_student_note", {p_request:id, p_date:fd.get("d"), p_covered:fd.get("covered"), p_next:fd.get("next") || null, p_upcoming:fd.get("up") || null});
+    if (error) { btn.disabled = false; document.getElementById("noteMsg").innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
+    renderNotes();
+  };
+  app.querySelectorAll("[data-delnote]").forEach(b => b.onclick = async () => {
+    if (!confirm("Delete this note?")) return;
+    const { error } = await sb.rpc("portal_delete_student_note", {p_id:b.closest("[data-note]").dataset.note});
+    if (error) return alert(error.message); renderNotes();
+  });
+}
+// Families: notes and any backup tutor, under each booking in My sessions.
+async function loadFamilyExtras(r, box){
+  const [n, b] = await Promise.all([sb.rpc("portal_student_notes", {p_token:r.token}), sb.rpc("portal_family_backups", {p_token:r.token})]);
+  const notes = (n.data && n.data.notes) || [], backs = b.data || [];
+  box.innerHTML = backs.map(x => { const at = new Date(x.session_at);
+      return `<p class="msg" style="margin:0">${x.status === "covered" ? `${esc(x.backup_name || "Another Thinkr tutor")} is covering your session on ${esc(fmtDay(at))} at ${esc(fmtTime(at))}. They've read your past session notes. Same time, same Google Meet link.`
+        : `Your tutor can't make the session on ${esc(fmtDay(at))} at ${esc(fmtTime(at))}. We're finding another Thinkr tutor to cover it.`}</p>`; }).join("")
+    + (notes.length ? `<details class="card soft"><summary><strong>Session notes</strong> <span class="muted">(${notes.length})</span></summary><div class="notes" style="margin-top:12px">${notes.map(x => noteHTML(x, false)).join("")}</div></details>` : "");
+}
+
+/* ---------------- backup tutors ---------------- */
+// The regular tutor asks for a backup for one session. Another ready tutor covers it from the session board.
+// Pay for that session goes to whoever teaches it, at their own Loyalty Ladder step.
+function upcomingSessions(r){
+  if (!r.session_start) return [];
+  const out = [];
+  for (let n = 1; n <= (r.weekly ? 520 : 1) && out.length < 4; n++) { const at = sessionDate(r, n); if (at > new Date()) out.push([n, at]); }
+  return out;
+}
+function backupBoxHTML(r){
+  const asked = ((S.backups && S.backups.asked) || []).filter(b => b.request_id === r.id);
+  const taken = new Set(asked.map(b => b.session_no));
+  const opts = upcomingSessions(r).filter(([n]) => !taken.has(n));
+  return `${asked.map(b => { const at = new Date(b.session_at);
+      return `<p class="muted" style="margin:0;font-size:.9rem" data-bkrow="${esc(b.id)}">${b.status === "covered"
+        ? `<span class="pill go">Covered</span> ${esc(b.backup_name || "Another tutor")} is teaching ${esc(fmtDay(at))} at ${esc(fmtTime(at))}.`
+        : `<span class="pill wait">Finding a backup</span> for ${esc(fmtDay(at))} at ${esc(fmtTime(at))}. <button class="btn small quiet" data-bkcancel="${esc(b.id)}" style="padding:0 8px">I can make it</button>`}</p>`; }).join("")}
+    ${opts.length ? `<div data-bkbox hidden style="display:grid;gap:8px">
+      <label>Which session can't you make?<select data-bkn>${opts.map(([n, at]) => `<option value="${n}">${esc(fmtDay(at))}, ${esc(fmtTime(at))}</option>`).join("")}</select></label>
+      <label>Note for the backup tutor <small>Optional. Only Thinkr tutors see this.</small><textarea data-bknote maxlength="400" placeholder="We're on unit 4. Test is Friday, so focus on practice problems."></textarea></label>
+      <div class="row"><button class="btn primary small" data-bkask>Ask for a backup</button><button class="btn small quiet" data-bkx>Cancel</button></div>
+    </div>
+    <button class="btn small quiet" style="justify-self:start" data-bkopen>Can't make a session?</button>` : ""}`;
+}
+function backupCardHTML(b, covering){
+  const at = new Date(b.session_at);
+  return `<article class="req" data-bk="${esc(b.id)}">
+    <div class="chips">${covering ? `<span class="pill go">You're covering</span>` : `<span class="pill wait">Backup needed</span>`}${at - Date.now() < 864e5 ? `<span class="pill wait">Within 24 hours</span>` : ""}</div>
+    <h3>${esc(b.course)}${b.second_course ? " and " + esc(b.second_course) : ""}</h3>
+    <dl>
+      <div><dt>When</dt><dd>${esc(fmtDay(at))}, ${esc(fmtTime(at))} · ${esc(lenText(b.minutes || 60))}</dd></div>
+      ${covering && b.student_name ? `<div><dt>Student</dt><dd>${esc(b.student_name)}${b.student_grade ? " · " + esc(b.student_grade) : ""}</dd></div>`
+        : b.student_grade ? `<div><dt>Student</dt><dd>${esc(b.student_grade)}${b.curriculum && !/not sure|standard/i.test(b.curriculum) ? " · " + esc(b.curriculum) : ""}</dd></div>` : ""}
+      ${b.language && b.language !== "English" ? `<div><dt>Language</dt><dd>${esc(b.language)}</dd></div>` : ""}
+      ${b.note ? `<div><dt>From their tutor</dt><dd>${esc(b.note)}</dd></div>` : ""}
+      ${covering && b.needs ? `<div><dt>Family notes</dt><dd>${esc(b.needs)}</dd></div>` : ""}
+      ${covering ? `<div><dt>Meet link</dt><dd>${b.meet_link ? `<a href="${esc(b.meet_link)}" target="_blank" rel="noopener">${esc(b.meet_link.replace(/^https:\/\//, ""))}</a>` : `<span class="muted">The Thinkr team adds it before the session.</span>`}</dd></div>` : ""}
+    </dl>
+    ${covering ? `<div class="row"><button class="btn small primary" data-notes="${esc(b.request_id)}">Read the session notes</button><button class="btn small quiet" data-bkgive>Give it back</button></div>
+      <p class="muted" style="margin:0;font-size:.88rem">Read the notes before you start, and add your own after. You're paid for this session at your Loyalty Ladder step.</p>`
+      : S.tutor ? `<button class="btn primary small" style="justify-self:start" data-bkcover>Cover this session</button>
+      <p class="muted" style="margin:0;font-size:.88rem">Their regular tutor can't make it. Once you cover it, you see the student's session notes and the Meet link, and you're paid for this session at your Loyalty Ladder step.</p>` : ""}
+  </article>`;
+}
+function wireBackups(){
+  app.querySelectorAll(".req").forEach(card => {
+    const open = card.querySelector("[data-bkopen]"), box = card.querySelector("[data-bkbox]");
+    if (open && box) {
+      open.onclick = () => { box.hidden = false; open.hidden = true; };
+      card.querySelector("[data-bkx]").onclick = () => { box.hidden = true; open.hidden = false; };
+      const ask = card.querySelector("[data-bkask]");
+      ask.onclick = async () => { ask.disabled = true;
+        const { error } = await sb.rpc("portal_request_backup", {p_request:card.id.slice(4), p_session_no:+card.querySelector("[data-bkn]").value, p_note:card.querySelector("[data-bknote]").value || null});
+        if (error) { ask.disabled = false; return box.insertAdjacentHTML("beforeend", `<p class="msg bad" style="margin:0">${esc(error.message)}</p>`); }
+        renderBoard(); };
+    }
+    card.querySelectorAll("[data-bkcancel]").forEach(b => b.onclick = async () => { b.disabled = true;
+      const { error } = await sb.rpc("portal_cancel_backup", {p_id:b.dataset.bkcancel});
+      if (error) { b.disabled = false; return alert(error.message); } renderBoard(); });
+    const cover = card.querySelector("[data-bkcover]");
+    if (cover) cover.onclick = async () => { cover.disabled = true;
+      const { error } = await sb.rpc("portal_cover_backup", {p_id:card.dataset.bk});
+      if (error) { cover.disabled = false; return card.insertAdjacentHTML("beforeend", `<p class="msg bad" style="margin:0">${esc(error.message)}</p>`); }
+      renderBoard(); };
+    const give = card.querySelector("[data-bkgive]");
+    if (give) give.onclick = async () => { if (!confirm("Give this session back? Another tutor can cover it.")) return; give.disabled = true;
+      const { error } = await sb.rpc("portal_release_backup", {p_id:card.dataset.bk});
+      if (error) { give.disabled = false; return alert(error.message); } renderBoard(); };
+    card.querySelectorAll("[data-notes]").forEach(b => b.onclick = () => go("notes/" + b.dataset.notes));
+  });
+}
+async function renderBackupsAdmin(){
+  const box = document.getElementById("bkAdm"); if (!box) return;
+  const { data } = await sb.rpc("portal_admin_backups");
+  const rows = data || [];
+  if (!rows.length) { box.innerHTML = ""; return; }
+  box.innerHTML = `<h2 id="backups">Backup tutors</h2>
+    <p class="muted">When a tutor can't make a session, any ready tutor can cover it from the session board. Pay for that session goes to whoever covers it. Families see who's covering in their chat and in My sessions.</p>
+    <div class="scroll" style="margin:10px 0 34px"><table class="list"><thead><tr><th>Session</th><th>When</th><th>Regular tutor</th><th>Backup</th><th></th></tr></thead><tbody>
+    ${rows.map(b => { const at = new Date(b.session_at); return `<tr data-bkadm="${esc(b.id)}">
+      <td><strong>${esc(b.course || "Session")}</strong>${b.student_name ? `<br><span class="muted" style="font-size:.85rem">${esc(b.student_name)}</span>` : ""}${b.note ? `<br><span class="muted" style="font-size:.85rem">${esc(b.note)}</span>` : ""}</td>
+      <td style="font-size:.9rem">${esc(fmtDay(at))}<br>${esc(fmtTime(at))}</td>
+      <td>${esc(b.regular_name || "")}</td>
+      <td>${b.status === "covered" ? `<span class="pill go">${esc(b.backup_name || "Covered")}</span>` : `<span class="pill wait">Finding a tutor</span>`}</td>
+      <td>${at > new Date() ? `<button class="btn small quiet" data-bkadmx>Cancel backup</button>` : ""}</td></tr>`; }).join("")}
+    </tbody></table></div>`;
+  box.querySelectorAll("[data-bkadmx]").forEach(b => b.onclick = async () => {
+    if (!confirm("Cancel this backup? The regular tutor teaches the session, and the family is told in chat.")) return;
+    const { error } = await sb.rpc("portal_cancel_backup", {p_id:b.closest("tr").dataset.bkadm});
+    if (error) return alert(error.message); renderBackupsAdmin();
+  });
 }
 
 /* ---------------- templates ---------------- */
@@ -2141,9 +2418,14 @@ async function renderAdmin(){
     <div class="card soft" id="siteUpd" style="display:grid;gap:10px;margin:0 0 28px"><strong>Update website</strong>
       <p class="muted" style="margin:0">Puts every tutor whose profile you've approved in Our tutors (the families' portal) and every active ambassador on thinkr.social right away, with their photos. It changes what the pages show without a new site deploy. To hide one person after, untick Show next to them.</p>
       <div class="row"><button class="btn primary small" id="siteUpdBtn">Update website</button></div><div id="siteUpdMsg"></div></div>
+    <div id="bkAdm"></div><div id="sbAdm"></div>
     <div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div>`;
   S.ambReady = renderAmbassadors();
   renderPending();
+  renderBackupsAdmin();
+  sb.rpc("portal_study_bank").then(({data}) => { const n = ((data && data.items) || []).filter(i => i.status === "pending").length, box = document.getElementById("sbAdm");
+    if (box && n) { box.innerHTML = `<div class="card soft row" style="justify-content:space-between;margin:0 0 28px"><span><strong>Study bank:</strong> ${n} ${n === 1 ? "file is" : "files are"} waiting for your review.</span><button class="btn small primary" data-go="studybank">Review</button></div>`;
+      box.querySelector("[data-go]").onclick = () => go("studybank"); } });
   document.getElementById("siteUpdBtn").onclick = e => updateWebsite(e.target);
   const [{data: tutors}, {data: prog}, {data: ambRows}] = await Promise.all([
     sb.from("portal_tutors").select("*").order("created_at"),

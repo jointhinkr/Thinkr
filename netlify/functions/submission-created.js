@@ -289,7 +289,7 @@ function familySections(first, student, course, direct, token, email, isNew) {
     next: direct
       ? "We're matching you with a tutor who is free at the times you gave us. We'll email you to confirm your tutor and the first session."
       : "If you already picked a time for your free 10-minute call, you're all set. Calendly sends you a separate email with the Google Meet link. If you didn't get to pick a time, just reply to this email and we'll set it up.",
-    account: `Log in at ${PORTAL} with this email address${email ? ` (${email})` : ""}. That's where you see your sessions, pay and message your tutor.` + (isNew === false ? "" : ` We sent you a separate email with a link to set your password. If that link has expired, tap "Forgot your password?" on the log-in page and we'll send you a new one.`),
+    account: `Log in at ${PORTAL} with this email address${email ? ` (${email})` : ""}. That's where you see your sessions, pay and message your tutor.` + (isNew === false ? "" : ` We sent you a separate email with a link to set your password. If that link has expired, tap "Email me the link" on the log-in page and we'll send you a new one.`),
     family: token ? familyLink(token) : "",
     good: [
       "Payment is due before each session, by secure link. Your Google Meet link shows once you've paid.",
