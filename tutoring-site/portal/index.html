@@ -491,7 +491,7 @@ function renderHome(){
         <div class="bar"><span style="width:${training.length ? Math.round(done/training.length*100) : 0}%"></span></div>
         <p class="muted" style="margin:0">${done} of ${training.length} modules complete.</p>
         <p class="eyebrow" style="margin:12px 0 0">Need help?</p>
-        <p style="margin:0">Message the Thinkr team anytime at jointhinkr@gmail.com. If a student is ever in danger, call 911 first.</p>
+        <p style="margin:0">Message the Thinkr team anytime at jointhinkr@gmail.com or call <a href="tel:+17864809024">(786) 480-9024</a>. If a student is ever in danger, call 911 first.</p>
       </div></div>` : `<button class="btn primary" data-go="admin">Open Admin</button>`}`;
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
 }

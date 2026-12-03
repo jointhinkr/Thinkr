@@ -24,40 +24,74 @@ function expiryText(ms) {
 }
 const clean = (n) => String(n || "").replace(/[<>&"]/g, "").slice(0, 40);
 
-function buildText(first, link, email, expires) {
+const BANNER = "https://thinkr.social/email/thinkr-banner.png";
+const hl = (v) => `<span style="background-color:#fbe46a">${esc(v)}</span>`;
+
+function buildText(first, link, email, expires, school) {
   return [
+    "Congratulations!",
+    school ? `You're officially a Thinkr ambassador for ${school}.` : "You're officially a Thinkr ambassador.",
+    "",
     first ? `Hi ${first},` : "Hi,",
     "",
-    "Welcome to the Thinkr ambassador team. Your ambassador portal is ready.",
+    school
+      ? `We're so excited to have you representing Thinkr at ${school}! Your ambassador portal is set up and ready for you.`
+      : "We're so excited to have you representing Thinkr! Your ambassador portal is set up and ready for you.",
     "",
-    "Open this link to pick your password:",
+    "YOUR LOGIN",
+    `Email: ${email}`,
+    "Set your password here:",
     link,
     "",
-    `This link expires at ${expires}, one hour after this email was sent. Please open it and set your password before then.`,
+    `Heads up: please set your password within an hour (by ${expires}), or this link will expire. If that happens, no worries! Just email us at jointhinkr@gmail.com and we'll send you a new one ASAP.`,
     "",
-    `If it has expired, no problem: go to ${PORTAL}, choose "Email me the link" and enter ${email} to get a new one.`,
+    "WHAT'S NEXT",
+    "1. Set your password within the hour.",
+    "2. Check your ambassador page for your monthly goal and progress.",
+    "3. Start spreading the word! You earn bonuses for the tutors and families you bring to Thinkr.",
     "",
-    "In the portal you can see who has named you, how close you are to this month's goal and what you have earned. Our founder will also add you to the ambassador group chat.",
-    "",
-    "If you have a question, just reply to this email or write to jointhinkr@gmail.com.",
-    "",
-    "Thank you,",
-    "The Thinkr team",
+    "So glad you're here!",
+    "Cami",
+    "Founder, Thinkr",
     "https://thinkr.social",
   ].join("\n");
 }
 
-function buildHtml(first, link, email, expires) {
-  return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a">
-<p>${first ? `Hi ${esc(first)},` : "Hi,"}</p>
-<p>Welcome to the Thinkr ambassador team. Your ambassador portal is ready.</p>
-<p><a href="${esc(link)}" style="display:inline-block;background:#2B3FD6;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Set your password</a></p>
-<p><strong>This link expires at ${esc(expires)}</strong>, one hour after this email was sent. Please open it and set your password before then.</p>
-<p>If it has expired, no problem: go to the <a href="${PORTAL}">ambassador login</a>, choose "Email me the link" and enter ${esc(email)} to get a new one.</p>
-<p>In the portal you can see who has named you, how close you are to this month's goal and what you have earned. Our founder will also add you to the ambassador group chat.</p>
-<p>If you have a question, just reply to this email or write to <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>.</p>
-<p>Thank you,<br>The Thinkr team<br><a href="https://thinkr.social">thinkr.social</a></p>
-</div>`;
+function buildHtml(first, link, email, expires, school) {
+  const P = 'style="margin:0 0 6px 0"';
+  return `<table width="100%" cellpadding="0" cellspacing="0" bgcolor="#f2f4fd" style="background-color:#f2f4fd"><tr><td style="padding:24px 12px;font-family:Helvetica,Arial,sans-serif">
+<table width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="max-width:600px;margin:0 auto;background-color:#ffffff;border-radius:16px">
+<tr><td style="padding:36px 32px 8px 32px;text-align:center">
+<p style="margin:0;font-size:30px;color:#f5c518">&#10022;</p>
+<h1 style="margin:6px 0 8px 0;font-size:34px;line-height:1.2;color:#2b3fd6;font-weight:800">Congratulations!</h1>
+<p style="margin:0;font-size:19px;line-height:1.4;color:#1c1f3a;font-weight:600">You&#39;re officially a Thinkr ambassador${school ? ` for ${esc(school)}` : ""}.</p>
+</td></tr>
+<tr><td style="padding:24px 32px 0 32px;font-size:16px;line-height:1.6;color:#1c1f3a">
+<p style="margin:0 0 14px 0">${first ? `Hi ${esc(first)},` : "Hi,"}</p>
+<p style="margin:0 0 20px 0">We&#39;re so excited to have you representing Thinkr${school ? ` at ${esc(school)}` : ""}! Your ambassador portal is set up and ready for you.</p>
+</td></tr>
+<tr><td style="padding:0 32px">
+<table width="100%" cellpadding="0" cellspacing="0" bgcolor="#eef0fc" style="background-color:#eef0fc;border-radius:12px">
+<tr><td style="padding:20px 22px;font-size:16px;line-height:1.7;color:#1c1f3a">
+<p style="margin:0 0 6px 0;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#2b3fd6;font-weight:700">Your login</p>
+<p style="margin:0 0 14px 0"><b>Email:</b> ${esc(email)}</p>
+<table cellpadding="0" cellspacing="0"><tr><td bgcolor="#2b3fd6" style="background-color:#2b3fd6;border-radius:999px"><a href="${esc(link)}" style="display:inline-block;padding:12px 24px;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px">Set your password</a></td></tr></table>
+<p style="margin:14px 0 0 0;font-size:14px;line-height:1.5;color:#4a4f6e"><b style="color:#2b3fd6">Heads up:</b> please set your password within an hour (by ${hl(expires)}), or this link will expire. If that happens, no worries! Just email us at <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a> and we&#39;ll send you a new one ASAP.</p>
+</td></tr></table>
+</td></tr>
+<tr><td style="padding:24px 32px 0 32px;font-size:16px;line-height:1.6;color:#1c1f3a">
+<p style="margin:0 0 8px 0;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#2b3fd6;font-weight:700">What&#39;s next</p>
+<p ${P}>1. Set your password within the hour.</p>
+<p ${P}>2. Check your ambassador page for your monthly goal and progress.</p>
+<p style="margin:0 0 20px 0">3. Start spreading the word! You earn bonuses for the tutors and families you bring to Thinkr.</p>
+<p style="margin:0 0 4px 0">So glad you&#39;re here!</p>
+<p style="margin:0;font-weight:700">Cami</p>
+<p style="margin:0 0 28px 0;font-size:14px;color:#4a4f6e">Founder, Thinkr</p>
+</td></tr>
+<tr><td style="padding:0"><img src="${BANNER}" alt="thinkr" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:0 0 16px 16px"></td></tr>
+</table>
+<p style="text-align:center;margin:14px 0 0 0;font-size:12px;color:#8a8fae"><a href="https://thinkr.social" style="color:#8a8fae">thinkr.social</a></p>
+</td></tr></table>`;
 }
 
 exports.handler = async (event) => {
@@ -88,13 +122,14 @@ exports.handler = async (event) => {
   if (!out.link || !/^https:\/\/annjjvxxpfkxqzznwlcv\.supabase\.co\//.test(out.link)) return json(502, { error: "Couldn't make the login link." });
 
   const first = clean(out.first_name);
+  const school = String(out.school || "").replace(/[<>&"]/g, "").slice(0, 80);
   const expires = expiryText(started + LINK_MINUTES * 60000);
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: FROM, to: [out.email], reply_to: REPLY_TO, subject: "Your Thinkr ambassador login",
-        text: buildText(first, out.link, out.email, expires), html: buildHtml(first, out.link, out.email, expires) }),
+      body: JSON.stringify({ from: FROM, to: [out.email], reply_to: REPLY_TO, subject: "Congratulations! You're officially a Thinkr ambassador \u2726",
+        text: buildText(first, out.link, out.email, expires, school), html: buildHtml(first, out.link, out.email, expires, school) }),
     });
     if (!res.ok) return json(502, { error: "The email didn't send. Resend status " + res.status + "." });
   } catch (err) {

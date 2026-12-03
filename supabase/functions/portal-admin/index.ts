@@ -128,7 +128,7 @@ Deno.serve(async (req) => {
     const gen = await service.auth.admin.generateLink({ type: "recovery", email: loginEmail,
       options: { redirectTo: "https://thinkr.social/portal/?for=ambassador" } });
     if (gen.error || !gen.data?.properties?.action_link) return json({ error: gen.error?.message || "Couldn't make the link." }, 400);
-    return json({ ok: true, email: loginEmail, first_name: first, link: gen.data.properties.action_link });
+    return json({ ok: true, email: loginEmail, first_name: first, school: a.school ?? "", link: gen.data.properties.action_link });
   }
 
   if (action === "reset_password") {
