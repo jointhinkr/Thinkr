@@ -1071,13 +1071,14 @@ function renderTemplates(){
 const GRADES = ["5th to 8th grade","9th grade","10th grade","11th grade","12th grade","College"];
 async function renderRequestsAdmin(tutors){
   const box = document.getElementById("reqAdm"); if (!box) return;
-  const [{data: reqs, error}, {data: contacts}, {data: payments}, {data: tipRows}, {data: settings}, {data: meets}] = await Promise.all([
+  const [{data: reqs, error}, {data: contacts}, {data: payments}, {data: tipRows}, {data: settings}, {data: meets}, {data: unmatched}] = await Promise.all([
     sb.from("session_requests").select("*").order("created_at"),
     sb.from("session_request_contacts").select("*"),
     sb.from("session_payments").select("*").order("paid_at"),
     sb.from("session_tips").select("*").order("paid_at"),
     sb.from("site_settings").select("*"),
-    sb.from("session_meets").select("*")
+    sb.from("session_meets").select("*"),
+    sb.from("stripe_unmatched_payments").select("*").is("resolved_at", null).order("created_at")
   ]);
   if (error) { box.innerHTML = `<p class="msg bad">Session requests didn't load: ${esc(error.message)}</p>`; return; }
   const cOf = id => (contacts || []).find(c => c.request_id === id) || {};
@@ -1097,7 +1098,8 @@ async function renderRequestsAdmin(tutors){
   const adminShare = (r, cents, all) => { const t = tutorCents(r.price_key, r.session_minutes, classSize(r, all));
     return t != null ? t * sessionsInPayment(r.price_key, r.session_minutes, cents) : Math.round(cents * TUTOR_PCT / 100); };
   const paidCell = r => { const ps = paysOf(r.id), tot = ps.reduce((a, p) => a + p.amount_cents, 0);
-    return ps.length ? `<span class="pill go">Paid</span><br><span style="font-size:.85rem">${dollars(tot)}${ps.length > 1 ? `, ${ps.length} payments` : ""}<br>Last ${esc(new Date(ps[ps.length - 1].paid_at).toLocaleDateString())}${ps[ps.length - 1].source === "stripe" ? " by Stripe" : ""}</span>`
+    const pk = ps.filter(p => p.package_size > 1), pkN = [...new Set(pk.map(p => p.package_size))];
+    return ps.length ? `<span class="pill go">Paid</span><br><span style="font-size:.85rem">${dollars(tot)}${pk.length ? `, ${ps.length} sessions paid (${pkN.map(n => n + "-session package").join(", ")})` : ps.length > 1 ? `, ${ps.length} payments` : ""}<br>Last ${esc(new Date(ps[ps.length - 1].paid_at).toLocaleDateString())}${ps[ps.length - 1].source === "stripe" ? " by Stripe" : ""}</span>`
       : `<span class="pill wait">Not paid</span>`; };
   // One Google Meet link per session. Session 1 uses the link from the match; weekly sessions after it each get their own.
   const meetRow = r => { const c = sessionNo(r), nums = r.weekly ? [c, c + 1] : [1];
@@ -1152,6 +1154,7 @@ async function renderRequestsAdmin(tutors){
         : `<tr><td colspan="7" class="muted">None yet.</td></tr>`}</tbody></table></div>
     <p class="muted" style="font-size:.9rem;margin:-12px 0 24px">Payments from the family page show up here by themselves once Stripe is connected to the site. Use Mark paid for anything paid another way, like Zelle or cash. Each payment unlocks the Meet link on the family's page.</p>
     ${closed.length ? `<p class="muted" style="font-size:.9rem">${closed.length} closed request${closed.length === 1 ? "" : "s"} hidden.</p>` : ""}
+    ${unmatchedHTML(unmatched || [], (reqs || []).filter(r => r.status === "matched"), cOf)}
     ${payoutsHTML(pays, reqs || [], tName, tipRows || [], tutors || [], ((settings || []).find(x => x.key === "tip_link") || {}).value || "")}
 
     <details class="card soft" style="margin:6px 0 40px"><summary style="cursor:pointer;font-weight:600">Add a request yourself</summary>
@@ -1199,8 +1202,7 @@ async function renderRequestsAdmin(tutors){
       const cents = Math.round(parseFloat(String(ans).replace(/[$,\s]/g, "")) * 100);
       if (!Number.isFinite(cents) || cents <= 0) return fail(el, "Enter an amount like 65.");
       const note = prompt("How did they pay? (Optional, like Zelle or cash)", "") || null;
-      const { error } = await sb.from("session_payments").insert({request_id:id, tutor_id:r.claimed_by, amount_cents:cents,
-        tutor_share_cents:adminShare(r, cents, reqs), source:"admin", note: note ? note.slice(0, 300) : null});
+      const { error } = await sb.rpc("portal_admin_record_payment", {p_request:id, p_amount:cents, p_note: note ? note.slice(0, 300) : null});
       if (error) return fail(el, error.message); renderAdmin(); };
     const ro = el.querySelector("[data-reopen]");
     if (ro) ro.onclick = async () => { const { error } = await sb.rpc("portal_admin_request", {p_id:id, p_action:"reopen"}); if (error) return fail(el, error.message); renderAdmin(); };
@@ -1273,9 +1275,31 @@ function tipsHTML(tips, tName, tutors, tipLink){
       <p class="muted" style="font-size:.92rem">Paste your Stripe "Tip your tutor" payment link here. As soon as you save it, a Tip button shows under the prices on the Pay for a session page, and on each family page once their first session has ended. Clear it and save to hide the buttons.</p>
       <div class="row"><input type="url" data-tiplink value="${esc(tipLink)}" placeholder="https://buy.stripe.com/..." style="flex:1;min-width:0" aria-label="Stripe tip link"><button class="btn small primary" data-savetip>Save</button></div></div>`;
 }
+// Stripe payments with no family link, matched by email but not to exactly one family. Pick the family to add each one.
+function unmatchedHTML(list, matched, cOf){
+  if (!list.length) return "";
+  const opts = matched.map(r => { const c = cOf(r.id); return `<option value="${r.id}">${esc(c.parent_name || "No name")}${c.student_first_name ? ` (${esc(c.student_first_name)})` : ""}, ${esc(r.course)}</option>`; }).join("");
+  return `<h3 style="margin-top:26px">Payments to match</h3>
+    <p class="muted" style="font-size:.92rem">Someone paid from a link on the site, and their email didn't match exactly one family with a confirmed tutor. Pick the family and add it. A package adds one paid session per week.</p>
+    <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Paid</th><th>Email on Stripe</th><th>Amount</th><th>Family</th></tr></thead><tbody>
+    ${list.map(u => `<tr data-unmatched="${u.id}"><td style="font-size:.9rem">${esc(new Date(u.created_at).toLocaleDateString())}</td><td>${esc(u.email || "None given")}</td><td>${dollars(u.amount_cents)}</td>
+      <td><div class="row" style="flex-wrap:nowrap"><select data-fam aria-label="Family"><option value="">Pick the family</option>${opts}</select><button class="btn small primary" data-addmatch>Add</button></div></td></tr>`).join("")}
+    </tbody></table></div>`;
+}
 function payoutsHTML(pays, reqs, tName, tips, tutors, tipLink){
+  // A package is one row per session. A package session counts toward the tutor's pay once it has been taught.
+  const now = Date.now(), byReq = {};
+  pays.forEach(p => (byReq[p.request_id] = byReq[p.request_id] || []).push(p));
+  const dueAt = p => { if (!(p.package_size > 1)) return null;
+    const r = reqs.find(x => x.id === p.request_id), k = byReq[p.request_id].indexOf(p) + 1;
+    if (!r || !r.session_start || (k > 1 && !r.weekly)) return Infinity;
+    return new Date(r.session_start).getTime() + (k - 1) * 7 * 864e5 + (r.session_minutes || 60) * 6e4; };
+  const pkgNo = p => pays.filter(x => x.package_id === p.package_id).indexOf(p) + 1;
+  const prepaid = pays.filter(p => !p.payout_sent_at && dueAt(p) > now);
+  pays = pays.filter(p => !prepaid.includes(p));
+  const undoBtn = p => p.source === "admin" ? ` <button class="btn small quiet" data-undopay="${p.package_id ? "pkg:" + p.package_id : p.id}" style="padding:0 8px">Remove</button>` : "";
   const groups = {};
-  pays.forEach(p => { const w = dayKey(payWeekOf(p.paid_at)), k = (p.tutor_id || "none") + "|" + w;
+  pays.forEach(p => { const d = dueAt(p), w = dayKey(payWeekOf(d ? new Date(Math.max(new Date(p.paid_at).getTime(), d)) : p.paid_at)), k = (p.tutor_id || "none") + "|" + w;
     (groups[k] = groups[k] || {tutor:p.tutor_id, week:w, items:[]}).items.push(p); });
   const rows = Object.values(groups).map(g => ({...g, owed: g.items.reduce((a, p) => a + p.tutor_share_cents, 0),
     paid: g.items.reduce((a, p) => a + p.amount_cents, 0), sent: g.items.every(p => p.payout_sent_at),
@@ -1296,11 +1320,17 @@ function payoutsHTML(pays, reqs, tName, tips, tutors, tipLink){
     ${rows.length ? rows.map(g => `<tr data-payout="${g.items.map(p => p.id).join(",")}">
       <td><strong>${esc(who(g.tutor))}</strong></td>
       <td style="font-size:.9rem">${esc(new Date(g.week + "T12:00:00").toLocaleDateString([], {month:"short", day:"numeric", year:"numeric"}))}</td>
-      <td style="font-size:.9rem">${g.items.map(p => `${esc(course(p.request_id))}, ${esc(new Date(p.paid_at).toLocaleDateString([], {month:"short", day:"numeric"}))}${p.note ? ` <span class="muted">(${esc(p.note)})</span>` : ""}${p.source === "admin" ? ` <button class="btn small quiet" data-undopay="${p.id}" style="padding:0 8px">Remove</button>` : ""}`).join("<br>")}</td>
+      <td style="font-size:.9rem">${g.items.map(p => `${esc(course(p.request_id))}, ${p.package_size > 1 ? `session ${pkgNo(p)} of a ${p.package_size}-session package, taught ${esc(new Date(dueAt(p)).toLocaleDateString([], {month:"short", day:"numeric"}))}` : esc(new Date(p.paid_at).toLocaleDateString([], {month:"short", day:"numeric"}))}${p.note ? ` <span class="muted">(${esc(p.note)})</span>` : ""}${undoBtn(p)}`).join("<br>")}</td>
       <td>${dollars(g.paid)}</td><td><strong>${dollars(g.owed)}</strong></td>
       <td>${g.sent ? `<span class="pill go">Sent</span> <span style="font-size:.85rem">${esc(new Date(g.sentAt).toLocaleDateString())}${g.method ? " by " + esc(g.method) : ""}</span> <button class="btn small quiet" data-unsend>Undo</button>`
         : `<div class="row" style="flex-wrap:nowrap"><select data-method aria-label="How you paid"><option>Zelle</option><option>Venmo</option><option>PayPal</option><option>Cash</option><option>Other</option></select><button class="btn small primary" data-send>Mark sent</button></div>`}</td></tr>`).join("")
       : `<tr><td colspan="6" class="muted">No paid sessions yet.</td></tr>`}</tbody></table></div>
+    ${prepaid.length ? `<h3>Prepaid package sessions not taught yet</h3>
+      <p class="muted" style="font-size:.92rem">These are paid for but not taught yet. Each one moves into the table above, and into what you owe the tutor, once its session has happened.</p>
+      <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Tutor</th><th>Class</th><th>Sessions left</th><th>Tutor's pay once taught</th></tr></thead><tbody>
+      ${Object.values(prepaid.reduce((o, p) => { const g = o[p.package_id] = o[p.package_id] || {first:p, n:0, owed:0}; g.n++; g.owed += p.tutor_share_cents; return o; }, {})).map(g =>
+        `<tr data-payout=""><td><strong>${esc(who(g.first.tutor_id))}</strong></td><td style="font-size:.9rem">${esc(course(g.first.request_id))}, ${g.first.package_size}-session package${undoBtn(g.first)}</td><td>${g.n}</td><td>${dollars(g.owed)}</td></tr>`).join("")}
+      </tbody></table></div>` : ""}
     ${tipsHTML(tips, tName, tutors, tipLink)}
     <h3>${yr} totals</h3>
     <div class="scroll" style="margin:10px 0 8px"><table class="list"><thead><tr><th>Tutor</th><th>Sent this year</th><th>Not sent yet</th><th></th></tr></thead><tbody>
@@ -1311,6 +1341,13 @@ function payoutsHTML(pays, reqs, tName, tips, tutors, tipLink){
 }
 function bindPayouts(box){
   const err = (el, m) => el.insertAdjacentHTML("beforeend", `<p class="msg bad" style="margin:8px 0 0">${esc(m)}</p>`);
+  box.querySelectorAll("[data-unmatched]").forEach(row => {
+    const b = row.querySelector("[data-addmatch]");
+    b.onclick = async () => { const fam = row.querySelector("[data-fam]").value; if (!fam) return err(row.lastElementChild, "Pick the family first.");
+      b.disabled = true;
+      const { error } = await sb.rpc("portal_admin_record_payment", {p_request: fam, p_amount: null, p_note: null, p_unmatched: row.dataset.unmatched});
+      if (error) { b.disabled = false; return err(row.lastElementChild, error.message); } renderAdmin(); };
+  });
   box.querySelectorAll("[data-tip]").forEach(row => {
     const id = row.dataset.tip, cell = row.lastElementChild;
     const upd = async (patch, btn) => { if (btn) btn.disabled = true;
@@ -1346,7 +1383,8 @@ function bindPayouts(box){
       if (error) return err(row.lastElementChild, error.message); renderAdmin(); };
     row.querySelectorAll("[data-undopay]").forEach(b => b.onclick = async () => {
       if (!confirm("Remove this payment? The family's Meet link hides again if it was their only payment.")) return;
-      const { error } = await sb.from("session_payments").delete().eq("id", b.dataset.undopay);
+      const v = b.dataset.undopay, q = sb.from("session_payments").delete();
+      const { error } = await (v.startsWith("pkg:") ? q.eq("package_id", v.slice(4)) : q.eq("id", v));
       if (error) return err(row.lastElementChild, error.message); renderAdmin(); });
   });
 }

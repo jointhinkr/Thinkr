@@ -179,6 +179,8 @@ footer{border-top:1px solid var(--rule);padding-block:24px;font-size:.9rem;color
 <style>
 .fsteps{display:grid;gap:16px;margin-top:8px}
 .fstep{display:flex;gap:16px;align-items:flex-start}
+.pkgs{margin-top:18px;padding-top:16px;border-top:1px solid var(--rule)}
+.pkgrow{display:flex;flex-wrap:wrap;gap:8px}
 .fstep h2{font-size:1.35rem;margin:2px 0 12px}
 .fnum{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font:800 1rem var(--font-display);background:var(--pen);color:var(--pen-ink)}
 .fstep.done .fnum{background:var(--ok);color:#fff}
@@ -216,6 +218,20 @@ const PAY = {
   group:   {url:"https://buy.stripe.com/aFa28r6rX0OY7UMeOx2cg04", label:"Class, per student", unit:"hour per student"},
   class:   {url:"https://buy.stripe.com/3cI5kDeYt69ia2U5dX2cg05", label:"Class, per student", unit:"hour per student"}
 };
+// Prepaid packages of one-hour weekly sessions. The discount is 2%, 4%, 6% or 8%.
+const PKG = {
+  hs:      {3:"6oUbJ117Dapy2AsgWF2cg08", 5:"bJe4gzdUp1T2b6Y49T2cg09", 10:"8x27sL2bHapya2U49T2cg0a", 20:"dRm3cv9E9gNW6QIcGp2cg0b"},
+  college: {3:"bJebJ14jP9lua2U49T2cg0c", 5:"fZubJ15nTapyb6Yayh2cg0d", 10:"4gMcN5bMh69idf6dKt2cg0e", 20:"8x29AT4jPfJS1wo21L2cg0f"},
+  grad:    {3:"eVq28reYt0OY2As49T2cg0g", 5:"cNicN57w10OY4IAdKt2cg0h", 10:"cNidR9aIdapy2AsfSB2cg0i", 20:"6oUfZh3fLfJS0sk35P2cg0j"}
+};
+const PKG_OFF = {3:2, 5:4, 10:6, 20:8};
+function pkgHTML(v, intro){
+  const links = PKG[v.price_key];
+  if (!links || !v.weekly || (v.session_minutes || 60) !== 60 || !v.hourly_cents) return "";
+  return `<div class="pkgs"><p style="margin:0 0 10px">${intro}</p><div class="pkgrow">${[3, 5, 10, 20].map(n =>
+    `<a class="btn small" href="${esc("https://buy.stripe.com/" + links[n] + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">${n} sessions, ${money(Math.round(v.hourly_cents * n * (1 - PKG_OFF[n] / 100)))}</a>`).join("")}</div>
+    <p class="muted" style="margin:10px 0 0;font-size:.9rem">${PKG_OFF[3]}% off for 3 sessions, up to ${PKG_OFF[20]}% off for 20. Each session you've prepaid unlocks its Meet link on its own, and this page shows how many are left.</p></div>`;
+}
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:false, autoRefreshToken:false}});
 const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -283,13 +299,17 @@ function render(v){
       ${pay ? `<div><dt>Price</dt><dd>${total != null ? `<strong>${money(total)}</strong> · ` : ""}${esc(pay.label)}, ${money(v.hourly_cents)} per ${pay.unit}</dd></div>` : ""}
     </dl>`;
   let payBody;
-  if (v.paid) payBody = details + `<p class="msg ok" style="margin:0">Paid. Thank you! ${later ? "This week's" : "Your"} Google Meet link is below.</p>${v.weekly ? `<p class="muted" style="margin:12px 0 0;font-size:.95rem">For weekly sessions, pay before each one with the same button. Each payment covers one session and unlocks that session's Meet link. Nothing is charged automatically.${pay ? ` <a href="${esc(pay.url + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay for the next session</a>${whole && hours > 1 ? ` On the Stripe page, set Qty to ${hours}.` : ""}` : ""}</p>` : ""}`;
+  const left = Math.max(0, (v.sessions_paid || 0) - (v.session_no || 1));
+  if (v.paid && left > 0) payBody = details + `<p class="msg ok" style="margin:0">Paid. Thank you! ${later ? "This week's" : "Your"} Google Meet link is below.</p>
+      <p style="margin:12px 0 0"><strong>${left} prepaid ${left === 1 ? "session" : "sessions"} left</strong> after this one. Each week's Meet link shows up here on its own, with nothing more to pay until they're used.</p>`;
+  else if (v.paid) payBody = details + `<p class="msg ok" style="margin:0">Paid. Thank you! ${later ? "This week's" : "Your"} Google Meet link is below.</p>${v.weekly ? `<p class="muted" style="margin:12px 0 0;font-size:.95rem">For weekly sessions, pay before each one with the same button. Each payment covers one session and unlocks that session's Meet link. Nothing is charged automatically.${pay ? ` <a href="${esc(pay.url + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay for the next session</a>${whole && hours > 1 ? ` On the Stripe page, set Qty to ${hours}.` : ""}` : ""}</p>${pkgHTML(v, "Or prepay several weeks at once and save:")}` : ""}`;
   else if (!pay) payBody = details + `<p class="msg info" style="margin:0">We'll email you the payment link shortly.</p>`;
   else payBody = details + `
       <p style="margin:0 0 14px">${later ? "Please pay for this week's session before it starts. Its Google Meet link shows up here once it's paid." : "Please pay before the session."}</p>
       ${!whole ? `<p class="msg info" style="margin:0">This session is ${mins} minutes. Reply to our email and we'll send you a payment link for the exact amount.</p>`
         : `${hours > 1 ? `<p class="msg info" style="margin:0 0 14px">On the Stripe page, tap <strong>Qty</strong> and change it to <strong>${hours}</strong>, one for each hour. The total should then read <strong>${total != null ? money(total) : ""}</strong>.</p>` : ""}
-      <a class="btn primary" href="${esc(pay.url + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay ${total != null ? money(total) : ""} with Stripe</a>`}
+      <a class="btn primary" href="${esc(pay.url + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay ${total != null ? money(total) : ""} with Stripe</a>
+      ${pkgHTML(v, "Or prepay several weeks at once and save. A package covers this session and the weeks after it:")}`}
       <p class="muted" style="margin:14px 0 0;font-size:.92rem">Payments go through Stripe, so Thinkr never sees your card number. After you pay, come back to this page. Your Google Meet link shows up here within a minute or two. Cancel at least 24 hours before a session for a full refund.${v.weekly ? " Weekly sessions are paid one at a time, and nothing is charged automatically." : ""}</p>
       <button class="btn small quiet" id="recheck" style="margin-top:12px">I paid, check again</button>`;
   const meetBody = v.paid

@@ -48,10 +48,14 @@ exports.handler = async (event) => {
   const nameField = (s.custom_fields || []).find((f) => /tutor/i.test(`${f.key || ""} ${(f.label && f.label.custom) || ""}`));
   const isTip = ref.startsWith("tip_") || !!nameField;
   const token = isTip ? ref.replace(/^tip_/, "") : ref;
-  if (!isTip && !/^[0-9a-f]{48}$/.test(token)) return { statusCode: 200, body: "Not a session payment" };
+  // A session or package bought from a public link has no family token. Match it by the buyer's email instead;
+  // if that finds no single family, it waits in Admin under "Payments to match".
+  const byEmail = !isTip && !/^[0-9a-f]{48}$/.test(token);
+  const email = String((s.customer_details && s.customer_details.email) || s.customer_email || "").slice(0, 200);
 
-  const rpc = isTip ? "portal_record_stripe_tip" : "portal_record_stripe_payment";
-  const args = { p_token: /^[0-9a-f]{48}$/.test(token) ? token : null, p_ref: String(s.id || evt.id), p_amount: Number(s.amount_total) || 0 };
+  const rpc = isTip ? "portal_record_stripe_tip" : byEmail ? "portal_record_stripe_payment_email" : "portal_record_stripe_payment";
+  const args = byEmail ? { p_email: email, p_ref: String(s.id || evt.id), p_amount: Number(s.amount_total) || 0 }
+    : { p_token: /^[0-9a-f]{48}$/.test(token) ? token : null, p_ref: String(s.id || evt.id), p_amount: Number(s.amount_total) || 0 };
   if (isTip) args.p_name = nameField && nameField.text ? String(nameField.text.value || "").slice(0, 120) : null;
   const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${rpc}`, {
     method: "POST",
