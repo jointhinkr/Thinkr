@@ -1,7 +1,7 @@
 -- Tutor portal Earnings tab. Read-only: returns the signed-in tutor's own finished
 -- sessions, tips and ambassador referrals. Changes no payment data.
--- Pay terms (Dec 2, 2026 plan, see pay_plan_70_30.sql): one-on-one 75% of the regular session
--- price to the tutor; classes $50 for 3 students plus $8 per extra student. Needs pay_plan_70_30.sql.
+-- Pay terms (Dec 2, 2026 plan, see pay_plan.sql): one-on-one 75% of the regular session
+-- price to the tutor; classes $50 for 3 students plus $8 per extra student. Needs pay_plan.sql.
 -- Tips: the tutor share already stored on session_tips (100% after the card fee).
 -- Ambassador bonuses: 15% of Thinkr's share of each referred tutor's first paid session;
 -- $15 for every 10 families that book.
@@ -108,4 +108,4 @@ $$;
 revoke all on function public.portal_my_earnings() from public, anon;
 grant execute on function public.portal_my_earnings() to authenticated;
 
--- portal_record_stripe_payment lives in pay_plan_70_30.sql (75/25 plan since Dec 3, 2026).
+-- portal_record_stripe_payment lives in pay_plan.sql (75/25 plan since Dec 3, 2026).

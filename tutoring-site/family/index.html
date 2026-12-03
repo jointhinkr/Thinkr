@@ -218,21 +218,20 @@ const PAY = {
   group:   {url:"https://buy.stripe.com/aFa28r6rX0OY7UMeOx2cg04", label:"Class, per student", unit:"hour per student"},
   class:   {url:"https://buy.stripe.com/3cI5kDeYt69ia2U5dX2cg05", label:"Class, per student", unit:"hour per student"}
 };
-// Prepaid packages of one-hour weekly sessions. The discount is 2%, 4%, 6% or 8%.
+// Prepaid packages of 5, 10 or 20 one-hour weekly sessions at the regular price, plus one $5 Thinkr fee per package (Dec 3, 2026).
 const PKG = {
-  hs:      {3:"eVq6oH4jPgNWfneayh2cg0n", 5:"dRmfZh2bH2X67UMgWF2cg0o", 10:"8x200jcQl69i5MEcGp2cg0p", 20:"00waEXbMh2X6df635P2cg0q"},
-  college: {3:"fZubJ1aId1T2b6Y6i12cg0r", 5:"bJefZh6rXeFO6QIayh2cg0s", 10:"fZu4gzdUpfJSb6Y49T2cg0t", 20:"3cIdR9aId9lugri5dX2cg0u"},
-  grad:    {3:"28E5kD17DeFO5MEeOx2cg0v", 5:"dRm28r17D55eejaayh2cg0w", 10:"4gM7sLg2x0OYfne0XH2cg0x", 20:"eVqdR92bH8hqcb249T2cg0y"}
+  hs:      {5:"8x28wPg2x41afne35P2cg0z", 10:"7sYeVdeYt7dm4IAeOx2cg0A", 20:"eVq8wP03zapygri35P2cg0B"},
+  college: {5:"cNi9AT03zeFO2AsfSB2cg0C", 10:"8x29AT2bHapy3Ew35P2cg0D", 20:"6oUaEX17D41a4IAdKt2cg0E"},
+  grad:    {5:"28E7sL5nT9lu1wodKt2cg0F", 10:"eVq4gz6rXeFOa2U21L2cg0G", 20:"00w4gzaId2X6eja49T2cg0H"}
 };
-const PKG_OFF = {3:2, 5:4, 10:6, 20:8};
 // $5 Thinkr fee per one-on-one session (Dec 3, 2026). Classes have no fee. It goes to Thinkr, not the tutor.
 const FEE = k => (k === "group" || k === "class") ? 0 : 500;
 function pkgHTML(v, intro){
   const links = PKG[v.price_key];
   if (!links || !v.weekly || (v.session_minutes || 60) !== 60 || !v.hourly_cents) return "";
-  return `<div class="pkgs"><p style="margin:0 0 10px">${intro}</p><div class="pkgrow">${[3, 5, 10, 20].map(n =>
-    `<a class="btn small" href="${esc("https://buy.stripe.com/" + links[n] + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">${n} sessions, ${money(Math.round(v.hourly_cents * n * (1 - PKG_OFF[n] / 100)) + FEE(v.price_key) * n)}</a>`).join("")}</div>
-    <p class="muted" style="margin:10px 0 0;font-size:.9rem">${PKG_OFF[3]}% off for 3 sessions, up to ${PKG_OFF[20]}% off for 20. Prices include the $5 Thinkr fee per session. Each session you've prepaid unlocks its Meet link on its own, and this page shows how many are left.</p></div>`;
+  return `<div class="pkgs"><p style="margin:0 0 10px">${intro}</p><div class="pkgrow">${[5, 10, 20].map(n =>
+    `<a class="btn small" href="${esc("https://buy.stripe.com/" + links[n] + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">${n} sessions, ${money(v.hourly_cents * n + FEE(v.price_key))}</a>`).join("")}</div>
+    <p class="muted" style="margin:10px 0 0;font-size:.9rem">A package pays just one $5 Thinkr fee, so you save the fee on every session after the first. Prices include that one fee. Each session you've prepaid unlocks its Meet link on its own, and this page shows how many are left.</p></div>`;
 }
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:false, autoRefreshToken:false}});
 const app = document.getElementById("app");

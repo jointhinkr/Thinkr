@@ -409,14 +409,15 @@ function renderHome(){
 }
 
 /* ---------------- earnings ---------------- */
-// Pay plan (Dec 2, 2026, "Thinkr Pricing and Pay Plan"; replaces 62/38). Same rules as pay_plan_70_30.sql.
+// Pay plan (Dec 2, 2026, "Thinkr Pricing and Pay Plan"; replaces 62/38). Same rules as supabase/tutoring/pay_plan.sql.
 // One-on-one: the tutor keeps 75% of the regular session price, Thinkr keeps 25% (Dec 3, 2026).
-// Packages (3/5/10/20 sessions at 2/4/6/8% off): the discount comes out of Thinkr's share.
+// Packages (Dec 3, 2026): 5, 10 or 20 sessions at the regular price plus one $5 Thinkr fee per package. The tutor gets 75% of every session.
+// Older packages (3/5/10/20 at 2/4/6/8% off, fee per session or none) are still recognized for past payments.
 // Groups and classes (3 to 30 students, $30 each): the tutor gets $50 for 3 students plus $8 per extra student.
 // Ambassador tutor bonus: 15% of Thinkr's share of a recruited tutor's first paid session.
 // Tips go 100% to the tutor after the card fee. Read-only: amounts come from portal_my_earnings().
 const TUTOR_PCT = 75, THINKR_PCT = 25, AMB_PCT = 15, CLASS_BASE = 5000, CLASS_EXTRA = 800;
-const PKGS = [[3, 2], [5, 4], [10, 6], [20, 8]];
+const PKGS = [5, 10, 20], OLD_PKGS = [[3, 2], [5, 4], [10, 6], [20, 8]];
 const isClassKey = k => k === "group" || k === "class";
 const classPay = n => CLASS_BASE + CLASS_EXTRA * (Math.max(3, n || 3) - 3);
 // Tutor pay for one session of one request (one student's share in a class), in cents.
@@ -430,7 +431,8 @@ function sessionsInPayment(key, mins, cents){
   const s = PRICE_CENTS[key] ? PRICE_CENTS[key] * (mins || 60) / 60 : 0;
   if (!s || !(cents > 0)) return 1;
   if (!isClassKey(key)) {
-    for (const [n, d] of PKGS) { const pk = Math.round(s * n * (1 - d / 100)); if (Math.abs(cents - pk) <= 1 || Math.abs(cents - pk - 500 * n) <= 1) return n; }
+    for (const n of PKGS) if (Math.abs(cents - (s * n + 500)) <= 1) return n;
+    for (const [n, d] of OLD_PKGS) { const pk = Math.round(s * n * (1 - d / 100)); if (Math.abs(cents - pk) <= 1 || Math.abs(cents - pk - 500 * n) <= 1) return n; }
     const k = Math.round(cents / (s + 500)); if (k >= 1 && Math.abs(cents - k * (s + 500)) <= 1) return k;
   }
   return Math.max(1, Math.round(cents / s));
@@ -511,7 +513,7 @@ function payExplainHTML(){
       ${sizes.map(n => `<tr><td>${n}</td><td>${dollars(n * PRICE_CENTS.class)}</td><td><strong>${dollars(classPay(n))}</strong></td><td class="muted">${dollars(n * PRICE_CENTS.class - classPay(n))}</td></tr>`).join("")}
     </tbody></table></div>
     <div class="grid2" style="align-items:start;margin-bottom:40px">
-      <div class="prose"><h3 style="margin-top:0">Packages</h3><p>Families can buy 3, 5, 10 or 20 sessions at once for 2% to 8% off. The discount comes out of Thinkr's share, so you still make ${TUTOR_PCT}% of the regular price for every session in a package.</p>
+      <div class="prose"><h3 style="margin-top:0">Packages</h3><p>Families can buy 5, 10 or 20 sessions at once. Sessions in a package are full price, and the family pays one $5 Thinkr fee for the whole package instead of one per session, so you still make ${TUTOR_PCT}% of the regular price for every session in a package.</p>
         <h3>Longer sessions</h3><p>Pay scales with time. A 90-minute session with a high school tutor is $75, so you make ${dollars(tutorCents("hs", 90))}.</p>
         <h3>Tips</h3><p>Families can tip from their family page after a session. Tips are 100% yours, every single one! Only the card fee comes out (about 2.9% plus 30 cents). A $10 tip comes to about $9.41.</p>
         <h3>Getting paid</h3><p>Once the family's payment comes in, the Thinkr team sends your pay by Zelle, Venmo or PayPal and marks it <strong>Paid out</strong> here. Weekly students pay before each week, so each week is its own session.</p></div>
@@ -1315,7 +1317,7 @@ function payoutsHTML(pays, reqs, tName, tips, tutors, tipLink){
     if (p.payout_sent_at) { if (new Date(p.payout_sent_at).getFullYear() === yr) y.sent += p.tutor_share_cents; } else y.owed += p.tutor_share_cents; });
   const owedTotal = rows.filter(r => !r.sent).reduce((a, r) => a + r.owed, 0) + tips.filter(t => t.tutor_id && !t.payout_sent_at).reduce((a, t) => a + t.tutor_share_cents, 0);
   return `<h2 id="payouts" style="margin-top:34px">Payouts to tutors</h2>
-    <p class="muted">One-on-one sessions split 75/25: 75% of the regular session price to the tutor, 25% to Thinkr, before Stripe's fee. Package discounts come out of Thinkr's share. Classes pay the tutor $50 for 3 students plus $8 per extra student. Tips are 100% the tutor's and are listed separately below. The $5 Thinkr fee on one-on-one payments goes to Thinkr and is not part of tutor pay. Pay tutors yourself by Zelle, Venmo or PayPal, then mark the week as sent.${owedTotal ? ` <strong>You owe ${dollars(owedTotal)} right now.</strong>` : ""}</p>
+    <p class="muted">One-on-one sessions split 75/25: 75% of the regular session price to the tutor, 25% to Thinkr, before Stripe's fee. Packages are 5, 10 or 20 sessions at the regular price with one $5 Thinkr fee per package. Classes pay the tutor $50 for 3 students plus $8 per extra student. Tips are 100% the tutor's and are listed separately below. The $5 Thinkr fee on one-on-one payments goes to Thinkr and is not part of tutor pay. Pay tutors yourself by Zelle, Venmo or PayPal, then mark the week as sent.${owedTotal ? ` <strong>You owe ${dollars(owedTotal)} right now.</strong>` : ""}</p>
     <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Tutor</th><th>Week of</th><th>Paid sessions</th><th>Families paid</th><th>Tutor's pay</th><th></th></tr></thead><tbody>
     ${rows.length ? rows.map(g => `<tr data-payout="${g.items.map(p => p.id).join(",")}">
       <td><strong>${esc(who(g.tutor))}</strong></td>

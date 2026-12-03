@@ -1,5 +1,5 @@
 -- Dec 3, 2026 (Cami): one-on-one split changes from 70/30 to 75/25 (tutor 75%, Thinkr 25%).
--- Applied as migration pay_plan_75_25. pay_plan_70_30.sql and portal_my_earnings.sql already show 0.75.
+-- Applied as migration pay_plan_75_25. pay_plan.sql and portal_my_earnings.sql already show 0.75.
 do $$
 declare f text; d text;
 begin

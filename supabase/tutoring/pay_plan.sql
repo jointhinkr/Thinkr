@@ -1,6 +1,7 @@
 -- Thinkr pay plan, Dec 2, 2026 (replaces 62/38). Source: "Thinkr Pricing and Pay Plan" doc and "Thinkr Finances" sheet.
--- One-on-one: tutor 75% of the regular session price, Thinkr 25% (changed from 70/30 on Dec 3, 2026). The $5 family service fee (not charged on the site yet) is Thinkr's.
--- Packages (3/5/10/20 at 2/4/6/8% off): the discount comes out of Thinkr's share; the tutor still gets 75% of the regular price.
+-- One-on-one: tutor 75% of the regular session price, Thinkr 25% (changed from 70/30 on Dec 3, 2026). The $5 Thinkr fee (per one-on-one session, or once per package) is Thinkr's and is not part of tutor pay.
+-- Packages (Dec 3, 2026): 5, 10 or 20 sessions at the regular price plus one $5 Thinkr fee per package; the tutor gets 75% of every session.
+--   Older packages (3/5/10/20 at 2/4/6/8% off) are still recognized for past payments.
 -- Classes and small groups (3 to 30 students, $30 each per hour): the tutor gets $50 for 3 students plus $8 per extra student,
 --   so each student's payment carries (5000 + 800*(n-3)) / n cents of tutor pay per hour.
 -- Ambassador tutor bonus: 15% of Thinkr's share (fee not counted) of a recruited tutor's first paid session.
@@ -25,14 +26,17 @@ returns integer language sql immutable set search_path = '' as $$
   end;
 $$;
 
--- How many sessions one payment covers: a package price, a whole number of sessions,
--- or either of those with the $5 fee per session added (for when the fee is charged).
+-- How many sessions one payment covers: a package (5, 10 or 20 sessions plus one $5 fee), an older discounted
+-- package (with or without the fee per session), or a whole number of sessions with or without the $5 fee each.
 create or replace function public.portal_sessions_in_payment(p_key text, p_mins integer, p_amount integer)
 returns integer language plpgsql immutable set search_path = '' as $$
 declare s numeric := public.portal_price_cents(p_key) * coalesce(p_mins, 60) / 60.0; n int; d numeric; k int;
 begin
   if s is null or s <= 0 or coalesce(p_amount, 0) <= 0 then return 1; end if;
   if p_key not in ('group', 'class') then
+    foreach n in array array[5, 10, 20] loop
+      if abs(p_amount - (s * n + 500)) <= 1 then return n; end if;
+    end loop;
     foreach n in array array[3, 5, 10, 20] loop
       d := case n when 3 then 0.02 when 5 then 0.04 when 10 then 0.06 else 0.08 end;
       if abs(p_amount - round(s * n * (1 - d))) <= 1 or abs(p_amount - round(s * n * (1 - d)) - 500 * n) <= 1 then return n; end if;
