@@ -1197,7 +1197,7 @@ body.srch-open{overflow:hidden}
     </div>
 
     <!-- Registers the "tutor-request" form with Netlify. Direct bookings from the form below are sent under this name; free-call requests stay under "diagnostic-call". -->
-    <form name="tutor-request" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true"><input type="hidden" name="bot-field"><input type="hidden" name="suggested_match"><input type="hidden" name="availability"><input type="hidden" name="email"><input type="hidden" name="account_status"><input type="hidden" name="request_type"><input type="hidden" name="parent_name"><input type="hidden" name="student_first_name"><input type="hidden" name="student_grade"><input type="hidden" name="phone"><input type="hidden" name="course"><input type="hidden" name="curriculum"><input type="hidden" name="needs"><input type="hidden" name="hours"><input type="hidden" name="language"><input type="hidden" name="extra_use"><input type="hidden" name="second_course"><input type="hidden" name="tutor_type"><input type="hidden" name="preferred_time"><input type="hidden" name="package"><input type="hidden" name="last_minute"><input type="hidden" name="call_with"><input type="hidden" name="ambassador"><input type="hidden" name="confirm"><input type="hidden" name="recording_consent"><input type="hidden" name="preferred_tutor"><input type="hidden" name="preferred_tutor_id"></form>
+    <form name="tutor-request" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true"><input type="hidden" name="bot-field"><input type="hidden" name="suggested_match"><input type="hidden" name="availability"><input type="hidden" name="email"><input type="hidden" name="account_status"><input type="hidden" name="request_type"><input type="hidden" name="parent_name"><input type="hidden" name="student_first_name"><input type="hidden" name="student_grade"><input type="hidden" name="phone"><input type="hidden" name="course"><input type="hidden" name="curriculum"><input type="hidden" name="needs"><input type="hidden" name="hours"><input type="hidden" name="language"><input type="hidden" name="extra_use"><input type="hidden" name="second_course"><input type="hidden" name="tutor_type"><input type="hidden" name="preferred_time"><input type="hidden" name="package"><input type="hidden" name="last_minute"><input type="hidden" name="call_with"><input type="hidden" name="ambassador"><input type="hidden" name="confirm"><input type="hidden" name="recording_consent"><input type="hidden" name="preferred_tutor"><input type="hidden" name="preferred_tutor_id"><input type="hidden" name="wanted_time"><input type="hidden" name="wanted_at"><input type="hidden" name="test_date"></form>
     <form id="bookform" class="formgrid" name="diagnostic-call" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate hidden>
       <input type="hidden" name="form-name" value="diagnostic-call">
       <input type="hidden" name="suggested_match" id="rq-match" value="">
@@ -1249,6 +1249,7 @@ body.srch-open{overflow:hidden}
           </div>
           <label id="bk-ptutorl">Tutor you'd like (optional)<input name="preferred_tutor" id="bk-ptutor" maxlength="40" autocomplete="off" placeholder="First name from Our tutors"></label>
           <input type="hidden" name="preferred_tutor_id" id="bk-ptid" value="">
+          <p class="hint" id="bk-ptutorhint" hidden></p>
           <label>Pay per session or buy a package?<select name="package" id="bk-pkg"><option>Pay per session</option><option value="5 sessions">Package of 5 sessions (save $20)</option><option value="10 sessions">Package of 10 sessions (save $45)</option><option value="20 sessions">Package of 20 sessions (save $95)</option></select><small class="hint" id="bk-pkghint" hidden>Packages are for one-on-one sessions. See <a href="#packages">package prices</a>.</small></label>
           <label class="check"><input type="checkbox" name="last_minute" id="bk-lm" value="yes"> <span>This is within the next 24 hours. You may get any available tutor, and the session is booked once a tutor claims it.</span></label>
           <p class="hint" id="bk-lmhint" hidden>For short-notice sessions, you may be matched with any available tutor. You pay that tutor's rate.</p>
@@ -1264,6 +1265,12 @@ body.srch-open{overflow:hidden}
             <label><input type="checkbox" value="Sundays"> Sundays</label>
           </div>
         </fieldset>
+        <div class="two">
+          <label>Specific date and time you want (optional)<input type="datetime-local" name="wanted_time" id="bk-want"></label>
+          <label>Test or quiz date (optional)<input type="date" name="test_date" id="bk-test"></label>
+        </div>
+        <input type="hidden" name="wanted_at" id="bk-wantat" value="">
+        <p class="hint">Have a test or quiz coming up? Add its date and we'll only book sessions before it.</p>
       </div>
 
       <div class="bkstep" data-step="4" hidden>
@@ -1873,7 +1880,8 @@ body.srch-open{overflow:hidden}
   // A free-call request goes to Netlify as "diagnostic-call"; a direct booking as "tutor-request".
   (function(){var bf=document.getElementById("bookform");if(!bf)return;
     bf.addEventListener("submit",function(){var r=bf.querySelector('input[name="request_type"]:checked'),direct=r&&r.value!=="Free 10-minute call",fn=bf.querySelector('input[name="form-name"]');
-      if(fn)fn.value=direct?"tutor-request":"diagnostic-call";bf.setAttribute("name",fn?fn.value:"diagnostic-call")});
+      if(fn)fn.value=direct?"tutor-request":"diagnostic-call";bf.setAttribute("name",fn?fn.value:"diagnostic-call");
+      var w=$("bk-want"),d=w&&w.value?new Date(w.value):null;$("bk-wantat").value=d&&!isNaN(d)?d.toISOString():""});
   })();
   function wire(formId,doneId,after){
     var form=$(formId);
@@ -1982,7 +1990,7 @@ body.srch-open{overflow:hidden}
   function bkReady(email,isNew){
     BK.email=email;BK.newAcct=!!isNew;$("bk-email").value=email;$("bk-acctst").value=isNew?"new":"existing";
     $("bk-as").textContent="Booking as "+email+"."+(BK.tutor?" You asked for "+BK.tutor+".":"");
-    if(BK.tutor){
+    if(BK.tutor||BK.anyone){
       var rd=document.querySelector('input[name="request_type"][value="Book a tutor directly"]');
       if(rd){rd.checked=true;rd.dispatchEvent(new Event("change"))}
       document.querySelectorAll(".bkchoice").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.choice==="Book a tutor directly")});
@@ -1993,10 +2001,13 @@ body.srch-open{overflow:hidden}
   // "Book with [name]" from Our tutors in the portal (Dec 4, 2026): /?tutor=Ana&tid=<card id>&lvl=High school#book
   (function(){
     var q;try{q=new URLSearchParams(location.search)}catch(e){return}
+    if(q.get("anyone")==="1"){BK.anyone=true;var at=$("bk-ttype"),ao=Array.prototype.filter.call(at.options,function(o){return /^Any available/.test(o.value)})[0];if(ao){at.value=ao.value;at.dispatchEvent(new Event("change"))}return}
     var n=String(q.get("tutor")||"").replace(/[^A-Za-z\u00C0-\u024F' -]/g,"").trim().slice(0,40);if(!n)return;
     var id=String(q.get("tid")||"");if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))id="";
     BK.tutor=n;$("bk-ptutor").value=n;$("bk-ptid").value=id;
-    $("bk-ptutor").addEventListener("input",function(){$("bk-ptid").value=""});
+    var hint=$("bk-ptutorhint");
+    if(id){hint.textContent="Your booking goes only to "+n+", and it works if "+n+" is free. If not, we'll suggest another tutor, and nothing is booked until you approve them.";hint.hidden=false}
+    $("bk-ptutor").addEventListener("input",function(){$("bk-ptid").value="";hint.hidden=true});
     var tt={"High school":"High school tutor, one-on-one ($50 / hour)","College":"College tutor, one-on-one ($65 / hour)","Graduate":"Graduate tutor, one-on-one ($75 / hour)"}[q.get("lvl")];
     if(tt){$("bk-ttype").value=tt;$("bk-ttype").dispatchEvent(new Event("change"))}
   })();
@@ -2045,12 +2056,23 @@ body.srch-open{overflow:hidden}
     document.querySelectorAll(".bkchoice").forEach(function(x){x.setAttribute("aria-pressed",x===c)});
     bkShow("form",1);
   })});
+  // The optional specific time must be in the future, the test date today or later, and the time before the test.
+  function bkDateMsg(box){
+    var w=box.querySelector("#bk-want"),t=box.querySelector("#bk-test");if(!w||!t)return null;
+    var today=new Date();today.setHours(0,0,0,0);
+    var wd=w.value?new Date(w.value):null,td=t.value?new Date(t.value+"T00:00"):null;
+    if(wd&&(isNaN(wd)||wd<new Date()))return["Pick a date and time that hasn't passed yet.",w];
+    if(td&&(isNaN(td)||td<today))return["The test or quiz date has already passed.",t];
+    if(wd&&td&&wd>=new Date(td.getTime()+864e5))return["Pick a session time before the test or quiz date.",w];
+    return null;
+  }
   function stepOk(){
     var box=document.querySelector('#bookform .bkstep[data-step="'+BK.step+'"]'),err=$("bookform").querySelector("[data-err]"),bad=null;
     box.querySelectorAll("[required]").forEach(function(f){if(bad||f.closest("[hidden]"))return;if(f.type==="checkbox"?!f.checked:!String(f.value).trim())bad=f});
     if(bad){err.textContent="Please fill in the required fields.";err.hidden=false;bad.focus();return false}
     var tel=box.querySelector('input[type="tel"][required]');
     if(tel&&!PHONE_OK(tel.value)){err.textContent="Please enter your phone number with the area code.";err.hidden=false;tel.focus();return false}
+    var dm=bkDateMsg(box);if(dm){err.textContent=dm[0];err.hidden=false;dm[1].focus();return false}
     err.hidden=true;return true;
   }
   $("bk-next").addEventListener("click",function(){if(stepOk())bkShow("form",BK.step+1)});

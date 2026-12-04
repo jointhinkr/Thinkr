@@ -24,7 +24,9 @@ function requestLevel(r) {
   return "any";
 }
 const claimable = (r) => r.request_type === "Book a tutor directly" && requestLevel(r) !== "class";
-const nextStep = (r) => claimable(r)
+const nextStep = (r) => r.requested_tutor && claimable(r)
+  ? "If you can take it, open the session board and claim it. If you can't, just leave it and Thinkr will find them someone else."
+  : claimable(r)
   ? "If you can take it, open the session board and claim it. The first tutor to claim a booking gets it."
   : "If you can teach it, open the session board and press Send to Thinkr on the request. We'll confirm the match with you.";
 const first = (n) => String(n || "").trim().split(/\s+/)[0].replace(/[<>&"]/g, "").slice(0, 40);
@@ -52,7 +54,7 @@ function textBody(name, r) {
   return [
     name ? `Hi ${name},` : "Hi,",
     "",
-    "A new student just asked for a tutor on Thinkr.",
+    r.requested_tutor ? "A new student asked for you on Thinkr. Only you can see this booking." : "A new student just asked for a tutor on Thinkr.",
     "",
     ...details(r).map(([k, v]) => `${k}: ${v}`),
     "",
@@ -67,7 +69,7 @@ function textBody(name, r) {
 function htmlBody(name, r) {
   return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a">
 <p>${name ? `Hi ${esc(name)},` : "Hi,"}</p>
-<p>A new student just asked for a tutor on Thinkr.</p>
+<p>${r.requested_tutor ? "A new student asked for you on Thinkr. Only you can see this booking." : "A new student just asked for a tutor on Thinkr."}</p>
 <p>${details(r).map(([k, v]) => `<strong>${esc(k)}:</strong> ${esc(v)}`).join("<br>")}</p>
 <p>${esc(nextStep(r))}</p>
 <p><a href="${BOARD}" style="display:inline-block;background:#2B3FD6;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Open the session board</a></p>
@@ -79,7 +81,7 @@ function htmlBody(name, r) {
 async function alertTutors({ requestId, token, bearer, resendKey, dryRun }) {
   const h = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${bearer}`, "Content-Type": "application/json" };
   const where = requestId ? `id=eq.${encodeURIComponent(requestId)}` : `family_token=eq.${encodeURIComponent(token)}`;
-  const cols = "id,status,request_type,tutor_type,price_key,course,second_course,student_grade,session_minutes,hours_requested,language,availability,preferred_time,last_minute,tutors_alerted_at";
+  const cols = "id,status,request_type,tutor_type,price_key,course,second_course,student_grade,session_minutes,hours_requested,language,availability,preferred_time,last_minute,tutors_alerted_at,requested_tutor";
   const got = await fetch(`${SUPABASE_URL}/rest/v1/session_requests?${where}&select=${cols}`, { headers: h });
   if (!got.ok) return { ok: false, error: `Couldn't read the request (${got.status}).` };
   const r = (await got.json())[0];
@@ -87,16 +89,18 @@ async function alertTutors({ requestId, token, bearer, resendKey, dryRun }) {
   if (r.status !== "open") return { ok: false, error: "This request isn't open anymore." };
   if (r.tutors_alerted_at) return { ok: true, already: true, sent: 0 };
 
-  const tg = await fetch(`${SUPABASE_URL}/rest/v1/portal_tutors?active=eq.true&select=first_name,email,languages,last_minute,level`, { headers: h });
+  const tg = await fetch(`${SUPABASE_URL}/rest/v1/portal_tutors?active=eq.true&select=user_id,first_name,email,languages,last_minute,level`, { headers: h });
   if (!tg.ok) return { ok: false, error: `Couldn't read the tutor list (${tg.status}).` };
   let tutors = (await tg.json()).filter((t) => EMAIL_RE.test(String(t.email || "").trim()));
   const lvl = requestLevel(r);
-  if (lvl !== "any" && lvl !== "class") tutors = tutors.filter((t) => t.level === lvl);
+  // A family who asked for one tutor (Book with [name]): only that tutor hears about it.
+  if (r.requested_tutor) tutors = tutors.filter((t) => t.user_id === r.requested_tutor);
+  else if (lvl !== "any" && lvl !== "class") tutors = tutors.filter((t) => t.level === lvl);
   // Short-notice requests go to tutors who take short-notice sessions, and other languages to tutors
   // who list that language, when anyone does. Otherwise every active tutor hears about it.
-  if (r.last_minute && tutors.some((t) => t.last_minute)) tutors = tutors.filter((t) => t.last_minute);
+  if (!r.requested_tutor && r.last_minute && tutors.some((t) => t.last_minute)) tutors = tutors.filter((t) => t.last_minute);
   const lang = String(r.language || "").toLowerCase();
-  if (lang && lang !== "english" && lang !== "other") {
+  if (!r.requested_tutor && lang && lang !== "english" && lang !== "other") {
     const speak = tutors.filter((t) => (t.languages || []).some((l) => String(l).toLowerCase().includes(lang)));
     if (speak.length) tutors = speak;
   }
@@ -110,7 +114,7 @@ async function alertTutors({ requestId, token, bearer, resendKey, dryRun }) {
   const marked = mark.ok ? await mark.json().catch(() => []) : [];
   if (!marked.length) return { ok: true, already: true, sent: 0 };
 
-  const subject = `New student request: ${String(r.course).replace(/[\r\n]/g, " ").slice(0, 80)}`;
+  const subject = `${r.requested_tutor ? "A student asked for you" : "New student request"}: ${String(r.course).replace(/[\r\n]/g, " ").slice(0, 80)}`;
   const batch = tutors.map((t) => ({
     from: FROM, to: [String(t.email).trim()], reply_to: REPLY_TO, subject,
     text: textBody(first(t.first_name), r), html: htmlBody(first(t.first_name), r),

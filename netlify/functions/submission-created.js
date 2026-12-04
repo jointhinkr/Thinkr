@@ -154,7 +154,7 @@ async function send(key, to, subject, text, html, label) {
 const SUPABASE_URL = "https://annjjvxxpfkxqzznwlcv.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFubmpqdnh4cGZreHF6em53bGN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwNDU1NzMsImV4cCI6MjA5NjYyMTU3M30.UZ_K_WFRf5ceplC1k6CqDJiY2zFpxVwKMbi9G2cTDAM";
 const BOARD_FIELDS = ["request_type", "tutor_type", "student_grade", "course", "curriculum", "needs", "language",
-  "availability", "preferred_time", "last_minute", "hours", "second_course", "parent_name", "email", "student_first_name", "call_with", "phone"];
+  "availability", "preferred_time", "last_minute", "hours", "second_course", "parent_name", "email", "student_first_name", "call_with", "phone", "wanted_at", "test_date"];
 
 // Optional "which ambassador told you about us" box on both forms.
 // Saved to ambassador_referrals through submit_referral, which the anon key can
@@ -268,6 +268,9 @@ async function addToBoard(data) {
   // Admin and the board show it.
   const asked = String(data.preferred_tutor || "").replace(/[^A-Za-z\u00C0-\u024F' -]/g, "").trim().slice(0, 40);
   if (asked) p.needs = `Asked for tutor: ${asked}.` + (p.needs ? " " + p.needs : "");
+  // The tutor's id from a "Book with [name]" button, so the booking goes only to them.
+  const tid = String(data.preferred_tutor_id || "").trim();
+  if (asked && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tid)) p.preferred_tutor_id = tid;
   if (!p.course) return null;
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/portal_submit_request`, {

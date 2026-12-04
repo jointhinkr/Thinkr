@@ -428,11 +428,40 @@ function render(v){
   const head = `<p class="eyebrow">Family page</p><h1>Tutoring for ${who}</h1>
     <p class="lead">${classesText(v)}${v.student_grade ? ", " + esc(v.student_grade) : ""}</p>`;
   if (v.status !== "matched") {
+    const ch = CHOICE || {}, of = ch.offer;
+    if (of) {
+      const at = new Date(of.start);
+      app.innerHTML = head + `<div class="fsteps">
+        ${step(1, `Approve ${esc(of.first_name)} as your tutor`, `<p>${ch.requested && ch.requested !== of.first_name ? `${esc(ch.requested)} isn't free for this booking, so we found another tutor who can do it.` : "We found a tutor for this booking."} Nothing is booked until you approve.</p>
+          <dl class="diff" style="margin:0 0 14px">
+            <div><dt>Tutor</dt><dd><strong>${esc(of.first_name)}</strong>${of.level ? `, ${esc(String(of.level).toLowerCase())} tutor` : ""}${of.one_line ? `<br>${esc(of.one_line)}` : ""}</dd></div>
+            ${Array.isArray(of.classes) && of.classes.length ? `<div><dt>Classes</dt><dd>${esc(of.classes.slice(0, 8).map(c => c && typeof c === "object" ? c.course : c).filter(Boolean).join(", "))}</dd></div>` : ""}
+            <div><dt>First session</dt><dd>${esc(whenText(at))}</dd></div>
+            <div><dt>Length</dt><dd>${lenText(of.minutes || 60)}</dd></div>
+          </dl>
+          <div class="row" style="gap:10px"><button class="btn primary" data-approve>Approve ${esc(of.first_name)}</button><button class="btn quiet" data-decline>Say no</button></div>
+          <p class="muted" style="margin:12px 0 0;font-size:.92rem">Once you approve, we email you the payment link right away. If you say no, we'll look for someone else.</p>
+          <div data-ansmsg></div>`, "now")}
+        </div>${v.agreed ? "" : `<div style="margin-top:22px">${agreementHTML(v.student_first_name)}</div>`}`;
+      const msg = app.querySelector("[data-ansmsg]");
+      app.querySelectorAll("[data-approve],[data-decline]").forEach(b => b.onclick = async () => {
+        const yes = b.hasAttribute("data-approve");
+        if (!yes && !confirm("Say no to this tutor? We'll look for someone else.")) return;
+        app.querySelectorAll("[data-approve],[data-decline]").forEach(x => x.disabled = true);
+        let out = {};
+        try { const res = await fetch("/.netlify/functions/suggestion-answer", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({token, yes})}); out = await res.json(); } catch (_) {}
+        if (!out.ok) { app.querySelectorAll("[data-approve],[data-decline]").forEach(x => x.disabled = false); msg.innerHTML = `<p class="msg bad" style="margin:12px 0 0">That didn't go through. Reload the page and try again.</p>`; return; }
+        load();
+      });
+      if (!v.agreed) wireAgreement(app, token, load);
+      return;
+    }
     app.innerHTML = head + `<div class="fsteps">
       ${step(1, "We have your request", isHW(v)
         ? `<p>Your homework help request went to every Thinkr tutor. The first one who's free claims it and sets the time.</p>
         <p class="muted" style="margin:0">We'll email you as soon as a tutor claims it. This page will then show the time, a button to pay $33 ($30 plus the $3 Thinkr fee), your Google Meet link and your tutor.${v.hw_left > 0 ? ` You have ${v.hw_left} homework help ${v.hw_left === 1 ? "session" : "sessions"} left on your package, so this one is already covered.` : ""}</p>`
         : `<p>${/^any available/i.test(v.tutor_type || "") ? "Your request went to every Thinkr tutor, and the first one to claim it is your tutor." : "We're finding a tutor who took this class recently and is free at the times you gave us" + (v.availability ? ` (${esc(v.availability)})` : "") + "."}</p>
+        ${(CHOICE || {}).requested ? `<p>You asked for ${esc(CHOICE.requested)}, so your booking went only to them. If ${esc(CHOICE.requested)} isn't free, we'll suggest another tutor here, and nothing is booked until you approve.</p>` : ""}
         <p class="muted" style="margin:0">${/^any available/i.test(v.tutor_type || "") ? "The price depends on the tutor who takes it: their level's hourly rate plus the $5 Thinkr fee. " : ""}We'll email you as soon as your first session is set. This page will then show the price, a button to pay, your Google Meet link and your tutor.</p>`, "now")}
       </div>${v.agreed ? "" : `<div style="margin-top:22px">${agreementHTML(v.student_first_name)}</div>`}`;
     if (!v.agreed) wireAgreement(app, token, load);
@@ -505,11 +534,13 @@ function render(v){
   const rc = document.getElementById("recheck");
   if (rc) rc.onclick = () => { rc.textContent = "Checking…"; load(); };
 }
-let timer = null, TIP = "";
+let timer = null, TIP = "", CHOICE = null;
 async function load(){
   if (!/^[0-9a-f]{48}$/.test(token)) return render(null);
   if (!TIP) { const r = await sb.rpc("public_tip_link"); if (typeof r.data === "string" && /^https:\/\/(buy|donate)\.stripe\.com\/[A-Za-z0-9_\/-]+$/.test(r.data)) TIP = r.data; }
   const { data, error } = await sb.rpc("portal_family_view", {p_token: token});
+  CHOICE = null;
+  if (data && data.status !== "matched") { const c = await sb.rpc("family_tutor_choice", {p_token: token}); CHOICE = c.data || null; }
   if (error) { app.innerHTML = `<p class="msg bad">This page didn't load. Reload it, or email us at jointhinkr@gmail.com.</p>`; return; }
   render(data);
   showChat(data);

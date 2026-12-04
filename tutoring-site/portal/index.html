@@ -557,7 +557,7 @@ async function renderOurTutors(){
     <p class="eyebrow">Our tutors</p><h1>Meet our tutors</h1>
     <p class="lead">Every tutor here was reviewed and approved by Thinkr, and teaches only courses they have shown us a grade or score report for. To keep tutors safe, you see their first name here. Their photo and full profile show on your family page once you've paid for your first session with them.</p>
     <div class="tgrid" id="tg"><p class="muted">Loading…</p></div>
-    <div class="card soft row" style="justify-content:space-between"><span><strong>Like someone here?</strong> <span class="muted">Tap Book with them and we'll check that they're free.</span></span><a class="btn primary small" href="/#book">Book a tutor</a></div>`;
+    <div class="card soft row" style="justify-content:space-between"><span><strong>Like someone here?</strong> <span class="muted">Tap Book with them. Your booking goes only to that tutor, and it works if they're free. If they aren't, we'll suggest someone else, and nothing is booked until you approve them.</span></span><a class="btn primary small" href="/?anyone=1#book">Book with anyone available</a></div>`;
   // Ranked list: Star, then Trusted, then Rising tutors. Falls back to the plain list if it isn't there.
   let { data, error } = await sb.rpc("public_tutor_cards_ranked");
   if (error) ({ data, error } = await sb.rpc("public_tutor_cards"));
@@ -1259,8 +1259,14 @@ function timesText(r){
   const parts = [];
   if (r.availability) parts.push(r.availability);
   if (r.preferred_time) parts.push("First session: " + r.preferred_time);
+  if (r.wanted_at) parts.push("They'd like " + fmtDay(new Date(r.wanted_at)) + ", " + fmtTime(new Date(r.wanted_at)));
   return parts.join(". ") || "Flexible. Thinkr sets the time with the family.";
 }
+// A test or quiz date (YYYY-MM-DD) as a readable day. Sessions have to be on or before it.
+function testDay(d){ if (!d) return ""; const [y, m, day] = String(d).split("-").map(Number); return new Date(y, m - 1, day).toLocaleDateString([], {weekday:"short", month:"short", day:"numeric"}); }
+function testMax(d){ return d ? d + "T23:59" : ""; }
+// An ISO time as the value of a datetime-local input, in this browser's time zone.
+function localInput(iso){ const d = new Date(iso); if (isNaN(d)) return ""; const p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
 
 async function renderBoard(){
   await checkReady();
@@ -1275,7 +1281,7 @@ async function renderBoard(){
     return;
   }
   app.innerHTML = `<p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1><p class="muted">Loading…</p>`;
-  const { data, error } = await sb.rpc("portal_board_v3");
+  const { data, error } = await sb.rpc("portal_board_v4");
   // Loyal families (5+ paid sessions). Tutors see a badge on their own students' cards only.
   sb.rpc("portal_loyal_requests").then(({ data: ly }) => { S.loyal = new Set(ly || []); if (S.loyal.size && S.tab === "board") drawBoard(); });
   if (error) { app.innerHTML = `<p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1><p class="msg bad">The board didn't load. Reload the page, or message the Thinkr team at jointhinkr@gmail.com.</p>`; return; }
@@ -1283,6 +1289,7 @@ async function renderBoard(){
   const [{ data: meets }, { data: bk }] = await Promise.all([sb.from("session_meets").select("*"), sb.rpc("portal_backup_board")]);
   S.meets = meets || [];
   S.backups = bk || {open:[], covering:[], asked:[]};
+  if (S.tutor) { const { data: of } = await sb.rpc("portal_offers_for_me"); S.offers = of || []; } else S.offers = [];
   drawBoard();
 }
 
@@ -1324,6 +1331,7 @@ function drawBoard(){
     <div class="wk">${dayCells}</div>
     <div class="legend"><span><i class="mine"></i>Your confirmed sessions</span><span><i class="wait"></i>Sent to Thinkr, waiting</span><span><i></i>Open requests, by the times the family gave</span></div>
 
+    ${(S.offers || []).length ? `<h2 style="margin-top:44px">Thinkr asked you to take these</h2><p class="muted">Approve with your Meet link if the time works, or tell us you can't. The family approves next, then pays.</p><div class="reqs" style="margin-top:16px">${S.offers.map(offerCardHTML).join("")}</div>` : ""}
     ${(S.backups?.covering || []).length ? `<h2 style="margin-top:44px">Sessions you're covering</h2><div class="reqs" style="margin-top:16px">${S.backups.covering.map(b => backupCardHTML(b, true)).join("")}</div>` : ""}
     ${(S.backups?.open || []).length ? `<h2 style="margin-top:44px">Backup needed</h2><p class="muted">These students' regular tutor can't make one session. Cover it and it's yours for that session only.</p><div class="reqs" style="margin-top:16px">${S.backups.open.map(b => backupCardHTML(b, false)).join("")}</div>` : ""}
     ${matched.length ? `<h2 style="margin-top:44px">Your students</h2><div class="reqs" style="margin-top:16px">${matched.map(reqCard).join("")}</div>` : ""}
@@ -1344,6 +1352,7 @@ function drawBoard(){
   document.getElementById("fLevel").onchange = e => { S.filter.level = e.target.value; drawBoard(); };
   const fit = document.getElementById("fFit"); if (fit) fit.onchange = e => { S.filter.fit = e.target.checked; drawBoard(); };
   wireReqs();
+  wireOffers();
   wireBackups();
   matched.forEach(loadContact);
 }
@@ -1353,6 +1362,8 @@ function reqCard(r){
   const call = /call/i.test(r.request_type || "");
   const badges = [r.last_minute ? `<span class="pill wait">Within 24 hours</span>` : "",
     S.loyal && S.loyal.has(r.id) ? `<span class="pill go">Loyal family</span>` : "",
+    r.asked_me && r.status === "open" ? `<span class="pill go">They asked for you</span>` : "",
+    r.test_date ? `<span class="pill wait">Test ${esc(testDay(r.test_date))}</span>` : "",
     S.tutor && r.status === "open" && fitsMe(r) ? `<span class="pill go">Fits your classes</span>` : "",
     r.status === "claimed" ? `<span class="pill wait">Waiting for Thinkr</span>` : "",
     r.status === "matched" ? `<span class="pill go">Confirmed</span>` : "",
@@ -1362,14 +1373,14 @@ function reqCard(r){
   const hw = /^homework help/i.test(r.tutor_type || "");
   if (r.status === "open" && S.tutor && r.auto) action = `
     <div data-pickbox hidden style="display:grid;gap:8px">
-      <label>First session <small>Pick a time from the ones the family gave. Your time zone.</small><input type="datetime-local" data-start required></label>
+      <label>First session <small>Pick a time from the ones the family gave. Your time zone.${r.test_date ? ` It has to be on or before their test, ${esc(testDay(r.test_date))}.` : ""}</small><input type="datetime-local" data-start ${r.test_date ? `max="${testMax(r.test_date)}"` : ""} ${r.wanted_at ? `value="${localInput(r.wanted_at)}"` : ""} required></label>
       ${hw ? "" : `<label class="check"><input type="checkbox" data-weekly> <span>Every week at this time</span></label>`}
       <label>Google Meet link <small>Make one at meet.google.com and paste it here.</small><input type="url" data-meet placeholder="https://meet.google.com/abc-defg-hij" required></label>
       <label>Note for the Thinkr team <small>Optional</small><textarea data-note maxlength="400"></textarea></label>
       <p class="muted" style="margin:0;font-size:.88rem">Claiming emails the family their pay link. They see the Meet link once they pay.</p>
       <div class="row"><button class="btn primary small" data-take>Claim this session</button><button class="btn small quiet" data-cancel>Cancel</button></div>
     </div>
-    <button class="btn primary small" style="justify-self:start" data-pick>Claim</button>`;
+    <div class="row"><button class="btn primary small" data-pick>Claim</button>${r.asked_me ? `<button class="btn small quiet" data-pass>I can't take it</button>` : ""}</div>`;
   else if (r.status === "open" && S.tutor) action = `
     <div data-pickbox hidden style="display:grid;gap:8px">
       <label>Why you're a good fit <small>Optional. Only the Thinkr team sees this.</small><textarea data-note maxlength="400" placeholder="I took AP Calc BC last year and got a 5."></textarea></label>
@@ -1404,6 +1415,7 @@ function reqCard(r){
       <div><dt>When</dt><dd>${esc(timesText(r))}</dd></div>
       ${r.language && r.language !== "English" ? `<div><dt>Language</dt><dd>${esc(r.language)}</dd></div>` : ""}
       ${asked ? `<div><dt>Asked for</dt><dd>${esc(asked)}</dd></div>` : ""}
+      ${r.test_date ? `<div><dt>Test or quiz</dt><dd>${esc(testDay(r.test_date))}. Sessions go before it.</dd></div>` : ""}
       <div><dt>Start</dt><dd>${call ? "Free 10-minute call with Thinkr first" : hw ? "Homework help, 30 minutes" : "Booking directly"}</dd></div>
     </dl>
     ${action}
@@ -1433,6 +1445,14 @@ function wireReqs(){
       await emailFamilyAuto(id);
       renderBoard();
     };
+    const pass = card.querySelector("[data-pass]");
+    if (pass) pass.onclick = async () => {
+      if (!confirm("Tell Thinkr you can't take this student? We'll find them another tutor.")) return;
+      pass.disabled = true;
+      const out = await offerAnswer({id, action:"pass"});
+      if (!out.ok) { pass.disabled = false; return alert(out.error || "That didn't go through. Try again."); }
+      renderBoard();
+    };
     const claim = card.querySelector("[data-claim]");
     if (claim) claim.onclick = async () => {
       claim.disabled = true;
@@ -1445,6 +1465,50 @@ function wireReqs(){
       if (!confirm("Give this session back to the board? Another tutor can claim it.")) return;
       const { error } = await sb.rpc("portal_release_request", {p_id:id});
       if (error) return alert(error.message); renderBoard();
+    };
+  });
+}
+
+// Requests Thinkr asked this tutor to take (the Needs you flow in Admin).
+function offerCardHTML(o){
+  return `<article class="req" id="offer-${o.id}">
+    <div class="chips"><span class="pill go">Thinkr asked you</span>${o.test_date ? `<span class="pill wait">Test ${esc(testDay(o.test_date))}</span>` : ""}</div>
+    <h3>${esc([o.course, o.second_course].filter(Boolean).join(" and "))}</h3>
+    <dl>
+      <div><dt>First session</dt><dd>${esc(fmtDay(new Date(o.suggested_start)))}, ${esc(fmtTime(new Date(o.suggested_start)))} · ${esc(lenText(o.session_minutes))}</dd></div>
+      ${o.student_grade ? `<div><dt>Student</dt><dd>${esc(o.student_grade)}${o.curriculum && !/not sure|standard/i.test(o.curriculum) ? " · " + esc(o.curriculum) : ""}</dd></div>` : ""}
+      ${o.availability ? `<div><dt>Times that work for them</dt><dd>${esc(o.availability)}</dd></div>` : ""}
+      ${o.language && o.language !== "English" ? `<div><dt>Language</dt><dd>${esc(o.language)}</dd></div>` : ""}
+    </dl>
+    <label>Google Meet link <small>Make one at meet.google.com and paste it here.</small><input type="url" data-ometa placeholder="https://meet.google.com/abc-defg-hij"></label>
+    <div class="row"><button class="btn primary small" data-oyes>Approve</button><button class="btn small quiet" data-ono>Can't take it</button></div>
+  </article>`;
+}
+async function offerAnswer(body){
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    const res = await fetch("/.netlify/functions/offer-answer", {method:"POST",
+      headers:{"Content-Type":"application/json", Authorization:"Bearer " + session.access_token}, body:JSON.stringify(body)});
+    return await res.json().catch(() => ({ok:false}));
+  } catch (_) { return {ok:false}; }
+}
+function wireOffers(){
+  app.querySelectorAll("[id^=offer-]").forEach(card => {
+    const id = card.id.slice(6), say = m => { card.querySelectorAll(".msg").forEach(x => x.remove()); card.insertAdjacentHTML("beforeend", `<p class="msg bad" style="margin:0">${esc(m)}</p>`); };
+    card.querySelector("[data-oyes]").onclick = async e => {
+      const meet = card.querySelector("[data-ometa]").value.trim();
+      if (!/^https:\/\/meet\.google\.com\/[A-Za-z0-9-]+(\?\S*)?$/.test(meet)) return say("Paste your Google Meet link. It starts with https://meet.google.com/");
+      e.target.disabled = true;
+      const out = await offerAnswer({id, action:"yes", meet});
+      if (!out.ok) { e.target.disabled = false; return say(out.error || "That didn't go through. Try again."); }
+      renderBoard();
+    };
+    card.querySelector("[data-ono]").onclick = async e => {
+      if (!confirm("Tell Thinkr you can't take this one?")) return;
+      e.target.disabled = true;
+      const out = await offerAnswer({id, action:"no"});
+      if (!out.ok) { e.target.disabled = false; return say(out.error || "That didn't go through. Try again."); }
+      renderBoard();
     };
   });
 }
@@ -1748,6 +1812,103 @@ function renderTemplates(){
 
 /* ---------------- admin: session requests ---------------- */
 const GRADES = ["5th to 8th grade","9th grade","10th grade","11th grade","12th grade","College"];
+
+/* ---------------- admin: Needs you ----------------
+   First claim wins is the normal flow. A booking comes to Cami when the tutor the family asked for
+   can't take it (or isn't a Thinkr tutor), when nobody claims it in time, or when a test is close:
+   48 hours after booking, 24 hours when the session or test is less than 3 days out, and 30 minutes
+   for short-notice bookings and homework help. She picks a tutor and a time, the tutor approves,
+   she sends it to the family, and the family's approval sends the pay link. */
+const todayET = () => new Date().toLocaleDateString("en-CA", {timeZone:"America/New_York"});
+const isPastTest = r => !!r.test_date && r.test_date < todayET();
+const isHW = r => r.price_key === "hw" || /^homework help/i.test(r.tutor_type || "");
+function claimWindowHours(r){
+  if (r.last_minute || isHW(r)) return 0.5;
+  const soon = [r.wanted_at, r.test_date ? r.test_date + "T12:00:00" : null].filter(Boolean).map(x => new Date(x).getTime()).filter(x => !isNaN(x));
+  return soon.length && Math.min(...soon) - new Date(r.created_at).getTime() < 3 * 864e5 ? 24 : 48;
+}
+function needsYou(open, tName){
+  const out = {act:[], waiting:[]}, now = Date.now();
+  for (const r of open) {
+    if (isPastTest(r)) continue;
+    const st = r.suggestion_status, who = r.suggested_tutor ? tName(r.suggested_tutor) : "";
+    if (st === "tutor") { out.waiting.push([r, `Waiting on ${who} to approve`]); continue; }
+    if (st === "family") { out.waiting.push([r, `Waiting on the family to approve ${who}`]); continue; }
+    let why = "";
+    if (st === "tutor_ok") why = `${who} approved. Send it to the family.`;
+    else if (st === "tutor_no") why = `${who} can't take it. Pick someone else.`;
+    else if (st === "family_no") why = `The family said no to ${who}. Pick someone else.`;
+    else if (r.requested_passed_at) why = `${tName(r.requested_tutor)}, the tutor they asked for, can't take it.`;
+    else if (!r.requested_tutor && /^Asked for tutor: /.test(r.needs || "") && r.request_type === "Book a tutor directly") why = "They asked for a tutor who isn't on Thinkr.";
+    else if (r.test_date && r.test_date <= new Date(now + 864e5).toLocaleDateString("en-CA", {timeZone:"America/New_York"})) why = `Their test is ${testDay(r.test_date)}, and nobody has taken it yet.`;
+    else { const h = claimWindowHours(r); if (now - new Date(r.created_at).getTime() > h * 36e5) why = r.requested_tutor ? `${tName(r.requested_tutor)}, the tutor they asked for, hasn't taken it in ${h} hours.` : `Nobody claimed it in ${h < 1 ? "30 minutes" : h + " hours"}.`; }
+    if (why) out.act.push([r, why]);
+  }
+  return out;
+}
+function needsYouHTML(nd, tutors, tName){
+  const list = (tutors || []).filter(t => t.active).sort((a, b) => String(a.first_name).localeCompare(b.first_name));
+  const opts = r => `<option value="">Choose a tutor</option>` + list.map(t => `<option value="${esc(t.user_id)}" ${t.user_id === r.requested_tutor && !r.requested_passed_at ? "selected" : ""}>${esc(t.first_name)} ${esc(t.last_initial || "")}.${t.level ? " · " + esc(t.level) : ""}</option>`).join("");
+  const card = ([r, why]) => `<div class="card" data-need="${r.id}" style="display:grid;gap:10px">
+      <div class="chips"><span class="pill wait">${esc(why)}</span>${r.test_date ? `<span class="pill wait">Test ${esc(testDay(r.test_date))}</span>` : ""}</div>
+      <h3 style="margin:0">${esc(classesOf(r))}</h3>
+      <p class="muted" style="margin:0;font-size:.92rem">${esc(askedLen(r))}${r.student_grade ? " · " + esc(r.student_grade) : ""}${r.tutor_type ? " · " + esc(r.tutor_type) : ""}<br>${esc(timesText(r))}</p>
+      ${r.suggestion_status === "tutor_ok" ? `<p style="margin:0">${esc(tName(r.suggested_tutor))} · ${esc(fmtDay(new Date(r.suggested_start)))}, ${esc(fmtTime(new Date(r.suggested_start)))}</p>
+        <div class="row"><button class="btn primary small" data-nsend>Send to the family</button><button class="btn small quiet" data-ncancel>Pick someone else</button></div>
+        <p class="muted" style="margin:0;font-size:.88rem">The family gets an email to approve on their family page. Once they approve, the pay link goes out by itself.</p>`
+      : `<div class="grid2"><label>Tutor<select data-ntutor>${opts(r)}</select></label>
+        <label>First session <small>Your time zone${r.test_date ? `. On or before ${esc(testDay(r.test_date))}` : ""}</small><input type="datetime-local" data-nstart ${r.test_date ? `max="${testMax(r.test_date)}"` : ""} ${r.wanted_at ? `value="${localInput(r.wanted_at)}"` : ""}></label></div>
+        <div class="row"><button class="btn primary small" data-nask>Ask this tutor</button></div>
+        <p class="muted" style="margin:0;font-size:.88rem">The tutor gets an email and approves on their session board with their Meet link. Then you send it to the family here.</p>`}
+    </div>`;
+  const wait = ([r, why]) => `<div class="row" data-need="${r.id}" style="justify-content:space-between;border-top:1px solid var(--rule);padding:10px 0">
+      <span><strong>${esc(classesOf(r))}</strong> · ${esc(why)}${r.suggested_start ? `, ${esc(fmtDay(new Date(r.suggested_start)))} ${esc(fmtTime(new Date(r.suggested_start)))}` : ""}</span>
+      <button class="btn small quiet" data-ncancel>Cancel and pick again</button></div>`;
+  return `<h2 id="needs-you" style="margin-top:8px">Needs you${nd.act.length ? ` <span class="pill wait">${nd.act.length}</span>` : ""}</h2>
+    ${nd.act.length ? `<div style="display:grid;gap:18px;margin:14px 0 20px">${nd.act.map(card).join("")}</div>` : `<p class="card soft muted" style="margin:14px 0 20px">Nothing needs you right now. Bookings show up here when the tutor a family asked for can't take it, when nobody claims one in time, or when a test is close.</p>`}
+    ${nd.waiting.length ? `<h3>Waiting on an answer</h3><div style="margin:6px 0 30px">${nd.waiting.map(wait).join("")}</div>` : ""}`;
+}
+async function needsCall(body){
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    const res = await fetch("/.netlify/functions/offer-tutor", {method:"POST",
+      headers:{"Content-Type":"application/json", Authorization:"Bearer " + (session ? session.access_token : "")}, body:JSON.stringify(body)});
+    const out = await res.json().catch(() => ({}));
+    return res.ok ? out : {error: out.error || "That didn't go through (error " + res.status + ")."};
+  } catch (_) { return {error:"That didn't go through. Check your connection and try again."}; }
+}
+function bindNeedsYou(box, reqs){
+  const fail = (el, m) => { el.querySelectorAll(".msg").forEach(x => x.remove()); el.insertAdjacentHTML("beforeend", `<p class="msg bad" style="margin:0">${esc(m)}</p>`); };
+  box.querySelectorAll("[data-need]").forEach(el => {
+    const id = el.dataset.need, r = reqs.find(x => x.id === id) || {};
+    const ask = el.querySelector("[data-nask]");
+    if (ask) ask.onclick = async () => {
+      const tutor = el.querySelector("[data-ntutor]").value, sv = el.querySelector("[data-nstart]").value, at = sv ? new Date(sv) : null;
+      if (!tutor) return fail(el, "Choose a tutor.");
+      if (!at || isNaN(at) || at < new Date()) return fail(el, "Pick a first session time that hasn't passed.");
+      if (r.test_date && localInput(at.toISOString()).slice(0, 10) > r.test_date) return fail(el, `Pick a time on or before their test, ${testDay(r.test_date)}.`);
+      ask.disabled = true;
+      const out = await needsCall({action:"offer", id, tutor, start:at.toISOString()});
+      if (out.error) { ask.disabled = false; return fail(el, out.error); }
+      ADMIN_FLASH = out.emailed ? `Asked ${out.tutor}. They got an email to approve it.` : `Asked ${out.tutor}. Their email didn't send, so let them know it's on their session board.`;
+      renderAdmin();
+    };
+    const snd = el.querySelector("[data-nsend]");
+    if (snd) snd.onclick = async () => {
+      snd.disabled = true;
+      const out = await needsCall({action:"send", id});
+      if (out.error) { snd.disabled = false; return fail(el, out.error); }
+      ADMIN_FLASH = out.emailed ? "Sent to the family. They approve on their family page, and the pay link goes out right after." : "Sent, but the family email didn't go out. Copy their family link and send it yourself.";
+      renderAdmin();
+    };
+    const cn = el.querySelector("[data-ncancel]");
+    if (cn) cn.onclick = async () => {
+      if (!confirm("Cancel this and pick again? The tutor or family can't approve it after this.")) return;
+      const { error } = await sb.rpc("admin_cancel_offer", {p_id:id});
+      if (error) return fail(el, error.message); renderAdmin();
+    };
+  });
+}
 async function renderRequestsAdmin(tutors){
   const box = document.getElementById("reqAdm"); if (!box) return;
   const [{data: reqs, error}, {data: contacts}, {data: payments}, {data: tipRows}, {data: settings}, {data: meets}, {data: unmatched}] = await Promise.all([
@@ -1791,9 +1952,13 @@ async function renderRequestsAdmin(tutors){
         matched = (reqs || []).filter(r => r.status === "matched"), closed = (reqs || []).filter(r => r.status === "closed");
   // A booking nobody claimed: open for 2 hours, or 30 minutes when it's short notice or homework help. Free-call requests and classes wait for Cami anyway.
   const unclaimed = open.filter(r => Date.now() - new Date(r.created_at).getTime() > ((r.last_minute || r.price_key === "hw" || /^homework help/i.test(r.tutor_type || "")) ? 30 : 120) * 6e4);
+  const nd = needsYou(open, tName);
+  // Once a student's test date has passed with nothing booked, the request leaves the open lists.
+  const expired = open.filter(isPastTest), openLive = open.filter(r => !isPastTest(r));
   box.innerHTML = `
+    ${needsYouHTML(nd, tutors, tName)}
     <h2 id="requests" style="margin-top:8px">Session requests</h2>
-    <p class="muted">Families who booked on thinkr.social land here and on the tutors' session board. Direct bookings match themselves: the first tutor to claim one sets the time and Meet link, and the family gets their pay link by email. A booking for a level goes only to tutors at that level, and "Any available tutor" and homework help go to every tutor. You only step in for free-call requests, classes, and bookings nobody has claimed. Tutors never see the family's email or phone number.</p>
+    <p class="muted">Families who booked on thinkr.social land here and on the tutors' session board. Direct bookings match themselves: the first tutor to claim one sets the time and Meet link, and the family gets their pay link by email. A booking for a level goes only to tutors at that level, and "Any available tutor" and homework help go to every tutor. You only step in for free-call requests, classes, and what shows under Needs you: a named tutor who passed or went quiet, a booking nobody claimed in time, or a test coming up soon. Tutors never see the family's email or phone number.</p>
     ${claimed.length ? `<h3>Sent to you by a tutor, waiting for you</h3><div style="display:grid;gap:18px;margin:14px 0 30px">${claimed.map(r => `
       <div class="card grid2" data-req="${r.id}" style="align-items:start">
         <div><h3 style="margin:0 0 8px">${esc(classesOf(r))}</h3><dl class="diff">
@@ -1815,10 +1980,10 @@ async function renderRequestsAdmin(tutors){
           <p class="muted" style="font-size:.88rem;margin:0">Confirming shows ${esc(tName(r.claimed_by))} the student's first name, notes and the Meet link, never the family's email or phone. The family gets an email with the time, the price and a link to their family page. They pay there first, and then the page shows the Meet link and ${esc(tName(r.claimed_by))}'s card.</p>
         </form></div>`).join("")}</div>` : `<p class="card soft muted" style="margin:14px 0 24px">Nothing waiting for you.</p>`}
 
-    <h3>Open on the board (${open.length})${unclaimed.length ? ` <span class="pill wait">${unclaimed.length} nobody has claimed</span>` : ""}</h3>
+    <h3>Open on the board (${openLive.length})${unclaimed.length ? ` <span class="pill wait">${unclaimed.length} nobody has claimed</span>` : ""}</h3>
     ${unclaimed.length ? `<p class="muted" style="font-size:.92rem;margin:6px 0 0">Marked Nobody yet: open for over ${"2 hours"} (30 minutes when it's within 24 hours or homework help). Use Email tutors to nudge them, or reach out to a tutor yourself.</p>` : ""}
     <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Course</th><th>When</th><th>Family</th><th>Posted</th><th></th></tr></thead><tbody>
-      ${open.length ? open.map(r => `<tr data-req="${r.id}"><td><strong>${esc(classesOf(r))}</strong><br><span class="muted" style="font-size:.85rem">${esc(r.session_minutes === 30 ? "30 min homework help" : hrsText(r.hours_requested))} · ${esc(r.student_grade || "")}${r.last_minute ? " · within 24 hours" : ""}</span></td>
+      ${openLive.length ? openLive.map(r => `<tr data-req="${r.id}"><td><strong>${esc(classesOf(r))}</strong><br><span class="muted" style="font-size:.85rem">${esc(r.session_minutes === 30 ? "30 min homework help" : hrsText(r.hours_requested))} · ${esc(r.student_grade || "")}${r.last_minute ? " · within 24 hours" : ""}</span>${r.test_date ? `<br><span class="pill wait">Test ${esc(testDay(r.test_date))}</span>` : ""}</td>
         <td style="font-size:.9rem">${when(r)}</td><td style="font-size:.9rem">${fam(r)}</td>
         <td style="font-size:.85rem">${esc(new Date(r.created_at).toLocaleDateString())}${unclaimed.includes(r) ? `<br><span class="pill wait">Nobody yet</span>` : ""}<br><span class="muted">${r.tutors_alerted_at ? "Tutors emailed" : "Tutors not emailed"}</span></td><td><div class="row">${r.tutors_alerted_at ? "" : `<button class="btn small" data-alert>Email tutors</button>`}<button class="btn small quiet" data-copy>Copy family link</button><button class="btn small quiet" data-close>Close</button></div></td></tr>`).join("")
         : `<tr><td colspan="5" class="muted">Nothing open.</td></tr>`}</tbody></table></div>
@@ -1837,6 +2002,7 @@ async function renderRequestsAdmin(tutors){
         : `<tr><td colspan="7" class="muted">None yet.</td></tr>`}</tbody></table></div>
     <p class="muted" style="font-size:.9rem;margin:-12px 0 24px">Payments from the family page show up here by themselves once Stripe is connected to the site. Use Mark paid for anything paid another way, like Zelle or cash. Each payment unlocks the Meet link on the family's page.</p>
     ${closed.length ? `<p class="muted" style="font-size:.9rem">${closed.length} closed request${closed.length === 1 ? "" : "s"} hidden.</p>` : ""}
+    ${expired.length ? `<p class="muted" style="font-size:.9rem">${expired.length} request${expired.length === 1 ? "" : "s"} hidden because the student's test date passed with nothing booked. ${expired.length === 1 ? "It's" : "They're"} still saved.</p>` : ""}
     ${unmatchedHTML(unmatched || [], (reqs || []).filter(r => r.status === "matched"), cOf)}
     ${payoutsHTML(pays, reqs || [], tName, tipRows || [], tutors || [], ((settings || []).find(x => x.key === "tip_link") || {}).value || "")}
 
@@ -1911,6 +2077,7 @@ async function renderRequestsAdmin(tutors){
       b.textContent = "Saved"; setTimeout(() => { b.textContent = "Save"; }, 1800);
     });
   });
+  bindNeedsYou(box, reqs || []);
   bindPayouts(box);
   document.getElementById("reqAdd").onsubmit = async e => {
     e.preventDefault(); const f = e.target, d = new FormData(f), m = document.getElementById("reqAddMsg");
