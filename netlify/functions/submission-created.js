@@ -20,7 +20,7 @@ function textBody(first) {
     "Thank you for applying to tutor with Thinkr. We received your application and we read every one.",
     "",
     "What happens next:",
-    "- Within 1 to 3 business days, we review your classes and your reference.",
+    "- Within 1 to 3 business days, we review your classes and grades.",
     "- Many tutors don't need an interview. If we'd like a quick 5 to 10 minute video call, we'll email you a link to pick a time.",
     "- Once you're approved, you get an email with your Thinkr login. Set your password, check your profile, and you can start taking students.",
     "",
@@ -40,7 +40,7 @@ function htmlBody(first) {
 <p>Thank you for applying to tutor with Thinkr. We received your application and we read every one.</p>
 <p><strong>What happens next</strong></p>
 <ul>
-<li>Within 1 to 3 business days, we review your classes and your reference.</li>
+<li>Within 1 to 3 business days, we review your classes and grades.</li>
 <li>Many tutors don't need an interview. If we'd like a quick 5 to 10 minute video call, we'll email you a link to pick a time.</li>
 <li>Once you're approved, you get an email with your Thinkr login. Set your password, check your profile, and you can start taking students.</li>
 </ul>
@@ -61,7 +61,7 @@ function clip(v, n) {
 const ABOUT =
   "Thinkr is an online tutoring network where high school and college students tutor other students in courses they recently took and did well in. " +
   "Sessions take place on Google Meet and are recorded, and tutors are paid for every session they teach. " +
-  "Before Thinkr approves a tutor, we check their grades and a reference and search the public sex offender registry, and most tutors also have a 5 to 10 minute video interview.";
+  "Before Thinkr approves a tutor, we check their grades and search the public sex offender registry, and most tutors also have a 5 to 10 minute video interview.";
 
 function summaryRows(data) {
   return [
@@ -182,7 +182,7 @@ async function saveReferral(kind, data) {
 // Keeps the profile parts of a tutor application in Supabase, so Admin can fill the
 // tutor's profile draft when it creates their login. The photo is copied now, while
 // Netlify's link to it still works. The parent or guardian's name and email are kept for
-// applicants under 18, so Admin can copy them onto the tutor's login. References, the
+// applicants under 18, so Admin can copy them onto the tutor's login. The
 // grades file and the short answer are not sent.
 const APP_FIELDS = ["email", "name", "phone", "level", "school", "grade_year", "age_group", "guardian_name", "guardian_email", "courses", "languages", "classes",
   "availability", "profile_name", "profile_headline", "profile_bio", "profile_experience",
