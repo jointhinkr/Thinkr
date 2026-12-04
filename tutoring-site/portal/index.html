@@ -1988,7 +1988,16 @@ async function renderRequestsAdmin(tutors){
   if (error) { box.innerHTML = `<p class="msg bad">Session requests didn't load: ${esc(error.message)}</p>`; return; }
   const cOf = id => (contacts || []).find(c => c.request_id === id) || {};
   const tName = uid => { const t = (tutors || []).find(x => x.user_id === uid); return t ? `${t.first_name} ${t.last_initial}.` : "A tutor"; };
-  const fam = r => { const c = cOf(r.id); return `${esc(c.parent_name || "No name")}${c.student_first_name ? ` (student: ${esc(c.student_first_name)})` : ""}<br>${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ""}${c.phone ? `<br>${esc(c.phone)}` : ""}`; };
+  // Admin only (the contacts table is admin-only). Since Dec 4, 2026 bookings say who booked; students under 18
+  // add a parent or guardian, and the student's own email is kept apart from the account email.
+  const fam = r => { const c = cOf(r.id), stu = c.booker_role === "Student";
+    const mail = e => `<a href="mailto:${esc(e)}">${esc(e)}</a>`;
+    const who = stu ? ` (student${c.student_age === "Under 18" ? ", under 18" : c.student_age ? ", 18 or older" : ""})`
+      : c.student_first_name ? ` (student: ${esc(c.student_first_name)})` : "";
+    const se = c.student_email && (c.student_email || "").toLowerCase() !== (c.email || "").toLowerCase() ? `<br>Student's email: ${mail(c.student_email)}` : "";
+    const g = c.guardian_name || c.guardian_email || c.guardian_phone
+      ? `<br>Parent or guardian: ${esc(c.guardian_name || "No name")}${c.guardian_email ? `, ${mail(c.guardian_email)}` : ""}${c.guardian_phone ? `, ${esc(c.guardian_phone)}` : ""}` : "";
+    return `${esc(c.parent_name || "No name")}${who}<br>${c.email ? mail(c.email) : ""}${c.phone ? `<br>${esc(c.phone)}` : ""}${se}${g}`; };
   const when = r => esc(timesText(r));
   const pays = payments || [];
   const paysOf = id => pays.filter(p => p.request_id === id);

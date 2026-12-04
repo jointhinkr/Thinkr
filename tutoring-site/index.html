@@ -782,7 +782,7 @@ body.srch-open{overflow:hidden}
     </div>
     <div class="howpanel" role="tabpanel" id="how-steps">
     <ol class="steps">
-      <li><div><h3>Book a free 10-minute call</h3><p>Fill out a short form about the student and the course. A parent or guardian fills it out for students under 18. Then you pick a time for the call on our calendar, and the Google Meet link is emailed to you. The call is optional, and you can also book a tutor directly.</p></div></li>
+      <li><div><h3>Book a free 10-minute call</h3><p>Fill out a short form about the student and the course. Students under 18 add a parent or guardian's name, email and phone. Then you pick a time for the call on our calendar, and the Google Meet link is emailed to you. The call is optional, and you can also book a tutor directly.</p></div></li>
       <li><div><h3>Get to know each other</h3><p>On the call we talk with the student, with a parent there or on their own, whichever you prefer. We ask about the course, what feels hard right now, any upcoming tests and how they like to learn. The free call is not recorded.</p></div></li>
       <li><div><h3>Choose a tutor and set the schedule</h3><p>Before the call ends, we suggest a tutor and set up the first sessions at times that work for you.</p></div></li>
       <li><div><h3>Your tutor gets the notes</h3><p>We share the notes from the call with the tutor, so the first session starts with what the student actually needs.</p></div></li>
@@ -893,7 +893,7 @@ body.srch-open{overflow:hidden}
       <p class="lede">We designed Thinkr so parents always know who their child is working with and what happens in each session.</p>
     </div>
     <div class="safe">
-      <div><h3>Parents approve the tutor and schedule</h3><p>Students under 18 are signed up by a parent or guardian. You approve the tutor and the schedule, and you are copied on every scheduling email. Tutors under 18 also need consent from their own parent.</p></div>
+      <div><h3>Parents approve the tutor and schedule</h3><p>Students under 18 give us your name, email and phone when they book. You approve the tutor and the schedule, and you are copied on every scheduling email. Tutors under 18 also need consent from their own parent.</p></div>
       <div><h3>Every tutoring session is recorded</h3><p>Sessions are recorded on Google Meet, and Meet shows everyone that the session is being recorded. Parents and tutors agree to recording in writing before the first session, as Florida law requires, and we send you the recording afterward.</p></div>
       <div><h3>Automatic chat moderation</h3><p>Thinkr chat automatically stops messages that share personal contact information or try to move the conversation to another app, and the Thinkr team sees every message it stops.</p></div>
       <div><h3>The Thinkr team checks in</h3><p>We can read every Thinkr chat, and we may join a session to see how it's going.</p></div>
@@ -1154,7 +1154,7 @@ body.srch-open{overflow:hidden}
     <div class="head">
       <p class="eyebrow">Get started</p>
       <h2>Book a tutor or a free call</h2>
-      <p class="lede">Create your account or log in, choose how you want to start, then tell us about the class. It takes about two minutes. For students under 18, a parent or guardian books.</p>
+      <p class="lede">Create your account or log in, choose how you want to start, then tell us about the class. It takes about two minutes. Students under 18 add a parent or guardian's contact.</p>
     </div>
     <div class="bookflow">
     <div><p class="bkcount" id="bk-count">Step 1 of 6</p></div>
@@ -1197,7 +1197,7 @@ body.srch-open{overflow:hidden}
     </div>
 
     <!-- Registers the "tutor-request" form with Netlify. Direct bookings from the form below are sent under this name; free-call requests stay under "diagnostic-call". -->
-    <form name="tutor-request" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true"><input type="hidden" name="bot-field"><input type="hidden" name="suggested_match"><input type="hidden" name="availability"><input type="hidden" name="email"><input type="hidden" name="account_status"><input type="hidden" name="request_type"><input type="hidden" name="parent_name"><input type="hidden" name="student_first_name"><input type="hidden" name="student_grade"><input type="hidden" name="phone"><input type="hidden" name="course"><input type="hidden" name="curriculum"><input type="hidden" name="needs"><input type="hidden" name="hours"><input type="hidden" name="language"><input type="hidden" name="extra_use"><input type="hidden" name="second_course"><input type="hidden" name="tutor_type"><input type="hidden" name="preferred_time"><input type="hidden" name="package"><input type="hidden" name="last_minute"><input type="hidden" name="call_with"><input type="hidden" name="ambassador"><input type="hidden" name="confirm"><input type="hidden" name="recording_consent"><input type="hidden" name="preferred_tutor"><input type="hidden" name="preferred_tutor_id"><input type="hidden" name="wanted_time"><input type="hidden" name="wanted_at"><input type="hidden" name="test_date"></form>
+    <form name="tutor-request" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true"><input type="hidden" name="bot-field"><input type="hidden" name="suggested_match"><input type="hidden" name="availability"><input type="hidden" name="email"><input type="hidden" name="account_status"><input type="hidden" name="request_type"><input type="hidden" name="parent_name"><input type="hidden" name="student_first_name"><input type="hidden" name="student_grade"><input type="hidden" name="phone"><input type="hidden" name="course"><input type="hidden" name="curriculum"><input type="hidden" name="needs"><input type="hidden" name="hours"><input type="hidden" name="language"><input type="hidden" name="extra_use"><input type="hidden" name="second_course"><input type="hidden" name="tutor_type"><input type="hidden" name="preferred_time"><input type="hidden" name="package"><input type="hidden" name="last_minute"><input type="hidden" name="call_with"><input type="hidden" name="ambassador"><input type="hidden" name="confirm"><input type="hidden" name="recording_consent"><input type="hidden" name="preferred_tutor"><input type="hidden" name="preferred_tutor_id"><input type="hidden" name="wanted_time"><input type="hidden" name="wanted_at"><input type="hidden" name="test_date"><input type="hidden" name="booker_role"><input type="hidden" name="student_age"><input type="hidden" name="student_email"><input type="hidden" name="guardian_name"><input type="hidden" name="guardian_email"><input type="hidden" name="guardian_phone"></form>
     <form id="bookform" class="formgrid" name="diagnostic-call" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate hidden>
       <input type="hidden" name="form-name" value="diagnostic-call">
       <input type="hidden" name="suggested_match" id="rq-match" value="">
@@ -1214,13 +1214,27 @@ body.srch-open{overflow:hidden}
         <h3>About you and the student</h3>
         <p class="bkwho" id="bk-as"></p>
         <div class="two">
+          <label>Are you a student or a parent?<select name="booker_role" id="bk-role" required><option value="">Choose one</option><option>Student</option><option>Parent or guardian</option></select></label>
+          <label id="bk-agel" hidden>Are you under or over 18?<select name="student_age" id="bk-age"><option value="">Choose one</option><option>Under 18</option><option>18 or older</option></select></label>
+        </div>
+        <div class="two">
           <label>Your name<input name="parent_name" id="bk-name" autocomplete="name" required></label>
-          <label>Student's first name<input name="student_first_name" id="bk-student" required></label>
+          <label id="bk-studentl">Student's first name<input name="student_first_name" id="bk-student" required></label>
         </div>
         <label>Grade<select name="student_grade" id="bk-grade" required><option value="">Choose one</option><option>5th to 8th grade</option><option>9th grade</option><option>10th grade</option><option>11th grade</option><option>12th grade</option><option>College</option></select></label>
-        <p class="hint" style="margin:0">Booking for yourself? Put your own name in both boxes.</p>
-        <label>Phone number<input name="phone" id="bk-phone" type="tel" maxlength="40" autocomplete="tel" required></label>
-        <p class="hint" style="margin:0">Only the Thinkr team sees your phone number. Tutors never do.</p>
+        <div class="two">
+          <label><span id="bk-semailt">Student's email</span><input name="student_email" id="bk-semail" type="email" maxlength="200" autocomplete="off"></label>
+          <label>Your phone number<input name="phone" id="bk-phone" type="tel" maxlength="40" autocomplete="tel" required></label>
+        </div>
+        <div id="bk-guard" class="bkgroup" hidden>
+          <p class="hint" style="margin:0">Since you're under 18, we need a parent or guardian's contact before you book.</p>
+          <label>Parent or guardian's name<input name="guardian_name" id="bk-gname" maxlength="120" autocomplete="off"></label>
+          <div class="two">
+            <label>Parent or guardian's email<input name="guardian_email" id="bk-gemail" type="email" maxlength="200" autocomplete="off"></label>
+            <label>Parent or guardian's phone<input name="guardian_phone" id="bk-gphone" type="tel" maxlength="40" autocomplete="off"></label>
+          </div>
+        </div>
+        <p class="hint" style="margin:0">Only the Thinkr team sees phone numbers and emails. Tutors never do.</p>
       </div>
 
       <div class="bkstep" data-step="2" hidden>
@@ -1276,7 +1290,7 @@ body.srch-open{overflow:hidden}
       <div class="bkstep" data-step="4" hidden>
         <h3>Last step</h3>
         <label>Did a Thinkr ambassador tell you about us? Write their full name (optional).<input name="ambassador" maxlength="120" autocomplete="off" placeholder="First and last name" list="amb-names"></label><datalist id="amb-names"><option value="Cristian Veloso"><option value="Lal Yolbulan"></datalist>
-        <label class="check"><input type="checkbox" name="confirm" value="yes" required> <span>I am the student's parent or guardian, or I am a student who is 18 or older.</span></label>
+        <label class="check"><input type="checkbox" name="confirm" value="yes" required> <span id="bk-confirmt">I am the student's parent or guardian, or I am a student who is 18 or older.</span></label>
         <label class="check"><input type="checkbox" name="recording_consent" value="yes" required> <span>I understand that tutoring sessions are recorded on Google Meet and the recording is shared with me. The free call is not recorded.</span></label>
         <p class="hint" style="margin:0">The call is free. Payment is due before each tutoring session, by secure link. Cancel at least 24 hours before a session for a full refund. Later cancellations cannot be refunded.</p>
       </div>
@@ -1889,8 +1903,9 @@ body.srch-open{overflow:hidden}
         else if(f.type==="email"&&!/^\S+@\S+\.\S+$/.test(f.value)) bad=f;
       });
       if(bad){err.textContent="Please fill in the required fields, including the boxes at the end.";err.hidden=false;bad.focus();return}
-      var tel=form.querySelector('input[type="tel"][required]');
-      if(tel&&!PHONE_OK(tel.value)){err.textContent="Please enter your phone number with the area code.";err.hidden=false;tel.focus();return}
+      var tels=form.querySelectorAll('input[type="tel"][required]'),tel=null;
+      for(var ti=0;ti<tels.length;ti++)if(!PHONE_OK(tels[ti].value)){tel=tels[ti];break}
+      if(tel){err.textContent="Please enter each phone number with the area code.";err.hidden=false;tel.focus();return}
       var amb=form.elements.ambassador;
       if(amb&&amb.value.trim()&&amb.value.trim().split(/\s+/).length<2){err.textContent="Please write the ambassador's first and last name.";err.hidden=false;amb.focus();return}
       var big=null;form.querySelectorAll('input[type="file"]').forEach(function(f){var mb=f.name==="profile_photo"?2:5;if(!big&&f.files[0]&&f.files[0].size>mb*1024*1024)big=[f,mb]});
@@ -1981,7 +1996,7 @@ body.srch-open{overflow:hidden}
   }
   function bkReady(email,isNew){
     BK.email=email;BK.newAcct=!!isNew;$("bk-email").value=email;$("bk-acctst").value=isNew?"new":"existing";
-    $("bk-as").textContent="Booking as "+email+"."+(BK.tutor?" You asked for "+BK.tutor+".":"");
+    $("bk-as").textContent="Booking as "+email+"."+(BK.tutor?" You asked for "+BK.tutor+".":"");if($("bk-role").value==="Student"&&!$("bk-semail").value)$("bk-semail").value=email;
     if(BK.tutor||BK.anyone){
       var rd=document.querySelector('input[name="request_type"][value="Book a tutor directly"]');
       if(rd){rd.checked=true;rd.dispatchEvent(new Event("change"))}
@@ -2058,12 +2073,37 @@ body.srch-open{overflow:hidden}
     if(wd&&td&&wd>=new Date(td.getTime()+864e5))return["Pick a session time before the test or quiz date.",w];
     return null;
   }
+  // Who is booking (Dec 4, 2026). Students say if they are under 18; under 18 must add a parent or
+  // guardian's name, email and phone. The student's own email is asked either way (optional when a parent
+  // books, since younger students may not have one). Only Admin sees these.
+  function bkWho(){
+    var role=$("bk-role").value,stu=role==="Student",age=$("bk-age").value,minor=stu&&age==="Under 18";
+    $("bk-agel").hidden=!stu;$("bk-age").required=stu;if(!stu)$("bk-age").value="";
+    $("bk-studentl").hidden=stu;
+    $("bk-semailt").textContent=stu?"Your email":"Student's email (optional)";$("bk-semail").required=stu;
+    if(stu&&!$("bk-semail").value)$("bk-semail").value=BK.email||"";
+    $("bk-guard").hidden=!minor;["bk-gname","bk-gemail","bk-gphone"].forEach(function(id){$(id).required=minor});
+    $("bk-confirmt").textContent=minor?"I'm a student under 18, and my parent or guardian listed above knows I'm booking with Thinkr.":"I am the student's parent or guardian, or I am a student who is 18 or older.";
+    bkSyncStudent();
+  }
+  function bkSyncStudent(){if($("bk-role").value==="Student")$("bk-student").value=String($("bk-name").value||"").trim().split(/\s+/)[0]||""}
+  $("bk-role").addEventListener("change",bkWho);$("bk-age").addEventListener("change",bkWho);$("bk-name").addEventListener("input",bkSyncStudent);
+  function bkWhoMsg(box){
+    var se=box.querySelector("#bk-semail");if(!se)return null;
+    if(se.value.trim()&&!EMAIL_OK.test(se.value.trim()))return["Please enter a valid email for the student.",se];
+    if($("bk-guard").hidden)return null;
+    var ge=$("bk-gemail"),v=ge.value.trim().toLowerCase();
+    if(!EMAIL_OK.test(v))return["Please enter a valid email for your parent or guardian.",ge];
+    if(v===se.value.trim().toLowerCase())return["Your parent or guardian's email needs to be different from yours.",ge];
+    return null;
+  }
   function stepOk(){
     var box=document.querySelector('#bookform .bkstep[data-step="'+BK.step+'"]'),err=$("bookform").querySelector("[data-err]"),bad=null;
     box.querySelectorAll("[required]").forEach(function(f){if(bad||f.closest("[hidden]"))return;if(f.type==="checkbox"?!f.checked:!String(f.value).trim())bad=f});
     if(bad){err.textContent="Please fill in the required fields.";err.hidden=false;bad.focus();return false}
-    var tel=box.querySelector('input[type="tel"][required]');
-    if(tel&&!PHONE_OK(tel.value)){err.textContent="Please enter your phone number with the area code.";err.hidden=false;tel.focus();return false}
+    var tels=box.querySelectorAll('input[type="tel"][required]');
+    for(var i=0;i<tels.length;i++)if(!PHONE_OK(tels[i].value)){err.textContent="Please enter each phone number with the area code.";err.hidden=false;tels[i].focus();return false}
+    var wm=bkWhoMsg(box);if(wm){err.textContent=wm[0];err.hidden=false;wm[1].focus();return false}
     var dm=bkDateMsg(box);if(dm){err.textContent=dm[0];err.hidden=false;dm[1].focus();return false}
     err.hidden=true;return true;
   }
