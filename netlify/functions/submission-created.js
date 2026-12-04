@@ -403,7 +403,8 @@ async function emailAmbassadorApplicant(data) {
 exports.handler = async (event) => {
   try {
     const payload = JSON.parse(event.body || "{}").payload || {};
-    if (payload.form_name === "diagnostic-call") {
+    // "diagnostic-call" is a free 10-minute call request; "tutor-request" is a direct booking. Both go on the board.
+    if (payload.form_name === "diagnostic-call" || payload.form_name === "tutor-request") {
       await saveReferral("family", payload.data || {});
       const token = await addToBoard(payload.data || {});
       await emailFamily(payload.data || {}, token);

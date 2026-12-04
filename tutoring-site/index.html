@@ -1196,6 +1196,8 @@ body.srch-open{overflow:hidden}
       <div class="bknav"><button class="btn" type="button" data-back>Back</button></div>
     </div>
 
+    <!-- Registers the "tutor-request" form with Netlify. Direct bookings from the form below are sent under this name; free-call requests stay under "diagnostic-call". -->
+    <form name="tutor-request" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true"><input type="hidden" name="bot-field"><input type="hidden" name="suggested_match"><input type="hidden" name="availability"><input type="hidden" name="email"><input type="hidden" name="account_status"><input type="hidden" name="request_type"><input type="hidden" name="parent_name"><input type="hidden" name="student_first_name"><input type="hidden" name="student_grade"><input type="hidden" name="phone"><input type="hidden" name="course"><input type="hidden" name="curriculum"><input type="hidden" name="needs"><input type="hidden" name="hours"><input type="hidden" name="language"><input type="hidden" name="extra_use"><input type="hidden" name="second_course"><input type="hidden" name="tutor_type"><input type="hidden" name="preferred_time"><input type="hidden" name="package"><input type="hidden" name="last_minute"><input type="hidden" name="call_with"><input type="hidden" name="ambassador"><input type="hidden" name="confirm"><input type="hidden" name="recording_consent"></form>
     <form id="bookform" class="formgrid" name="diagnostic-call" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate hidden>
       <input type="hidden" name="form-name" value="diagnostic-call">
       <input type="hidden" name="suggested_match" id="rq-match" value="">
@@ -1451,7 +1453,7 @@ body.srch-open{overflow:hidden}
         <p class="hint">Students and families see this once you're approved. It shows your first name and last initial only, never your school or contact details.</p>
         <div class="aiwrite">
           <button class="btn" type="button" id="ap-write">Write it for me</button>
-          <p class="hint" id="ap-writehint">Drafts your one line and bio from the classes you picked. Press it again for another version, then make it sound like you. You're also welcome to use an AI tool such as ChatGPT or Claude to write these, as long as every word is true.</p>
+          <p class="hint" id="ap-writehint">Uses AI to draft your one line and bio from the classes and grades you entered. Press it again for another version, then make it sound like you. You're also welcome to use an AI tool such as ChatGPT or Claude to write these, as long as every word is true.</p>
         </div>
         <div class="two">
           <label>Name on your profile <span class="req" aria-hidden="true">*</span><input name="profile_name" id="ap-pname" placeholder="Sofia R." maxlength="40" required aria-required="true"></label>
@@ -1866,6 +1868,11 @@ body.srch-open{overflow:hidden}
     sc.scrollIntoView();
   }
   function PHONE_OK(v){var n=String(v||"").replace(/\D/g,"").length;return n>=10&&n<=15}
+  // A free-call request goes to Netlify as "diagnostic-call"; a direct booking as "tutor-request".
+  (function(){var bf=document.getElementById("bookform");if(!bf)return;
+    bf.addEventListener("submit",function(){var r=bf.querySelector('input[name="request_type"]:checked'),direct=r&&r.value!=="Free 10-minute call",fn=bf.querySelector('input[name="form-name"]');
+      if(fn)fn.value=direct?"tutor-request":"diagnostic-call";bf.setAttribute("name",fn?fn.value:"diagnostic-call")});
+  })();
   function wire(formId,doneId,after){
     var form=$(formId);
     form.addEventListener("submit",function(e){
@@ -2183,13 +2190,32 @@ body.srch-open{overflow:hidden}
       if(langs.length>1)bio.push("I can tutor in "+joinAnd(langs)+".");
       turn++;return{head:head,bio:bio.join(" ").slice(0,600)};
     }
+    // Tries the AI writer first (bio-writer function). If it's off, busy or fails, the template above writes the draft.
+    var aiTurn=0;
+    function aiDraft(){
+      var cs=chosen.filter(function(c){return c.grade.trim()});
+      if(!cs.length||!window.fetch)return Promise.resolve(null);
+      var ctl=window.AbortController?new AbortController():null,timer=ctl?setTimeout(function(){ctl.abort()},12000):0;
+      return fetch("/.netlify/functions/bio-writer",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctl?ctl.signal:undefined,
+        body:JSON.stringify({email:form.elements.email.value.trim(),level:form.elements.level.value,year:form.elements.grade_year.value,
+          classes:cs.map(function(c){return{name:c.name,grade:c.grade.trim()}}),languages:form.elements.languages.value,
+          experience:(form.elements.profile_experience||{}).value||"",version:aiTurn})})
+        .then(function(r){return r.ok?r.json():null}).then(function(j){clearTimeout(timer);if(j&&j.ok&&j.headline&&j.bio){aiTurn++;return{head:j.headline,bio:j.bio}}return null})
+        .catch(function(){clearTimeout(timer);return null});
+    }
     $("ap-write").addEventListener("click",function(){
-      var h=$("ap-headline"),b=$("ap-bio"),d=draft();
-      if(!d){$("ap-writehint").textContent="Add your classes and grades in step 2 first, then press this again.";return}
+      var btn=this,h=$("ap-headline"),b=$("ap-bio"),hint=$("ap-writehint");
+      saveCourses();
+      if(!chosen.some(function(c){return c.grade.trim()})){hint.textContent="Add your classes and grades in step 2 first, then press this again.";return}
       var edited=(h.value.trim()&&h.value!==lastHead)||(b.value.trim()&&b.value!==lastBio);
       if(edited&&!window.confirm("Replace what you wrote with a new draft?"))return;
-      h.value=d.head;b.value=d.bio;lastHead=d.head;lastBio=d.bio;
-      $("ap-writehint").textContent="Here's a draft. Read it, change anything that doesn't sound like you, and press again for another version. You're also welcome to use an AI tool such as ChatGPT or Claude for this, as long as every word is true.";
+      btn.disabled=true;var label=btn.textContent;btn.textContent="Writing...";
+      aiDraft().then(function(d){
+        d=d||draft();btn.disabled=false;btn.textContent=label;
+        if(!d)return;
+        h.value=d.head;b.value=d.bio;lastHead=d.head;lastBio=d.bio;
+        hint.textContent="Here's a draft. Read it, change anything that doesn't sound like you, and press again for another version. You're also welcome to use an AI tool such as ChatGPT or Claude for this, as long as every word is true.";
+      });
     });
     $("ap-ambwrite").addEventListener("click",function(){
       var b=$("ap-ambbio"),full=form.elements.name.value.trim().replace(/\s+/g," "),first=full.split(" ")[0]||"I",sch=form.elements.school.value.trim()||"[your school]";
