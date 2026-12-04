@@ -221,6 +221,12 @@ table.list th{font:500 .75rem var(--font-mono);text-transform:uppercase;letter-s
 .sblist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .sbitem{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--rule);border-radius:12px;padding:12px 14px;background:var(--paper)}
 .sbitem .grow{min-width:0;flex:1 1 240px}
+.sbfolders{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.sbfolder{display:grid;gap:4px;text-align:left;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:14px;cursor:pointer;min-width:0}
+.sbfolder:hover{border-color:var(--ink-2)}
+.sbfolder span{font-size:.85rem}
+.sbfold{font-size:.8rem;display:flex;align-items:center;gap:6px}
+.sbfold select{width:auto;max-width:220px;padding:6px 8px;font-size:.85rem}
 .notes{display:grid;gap:12px}
 .note{border-left:3px solid var(--pen);padding:4px 0 4px 14px}
 .famextra{display:grid;gap:10px;margin-top:6px}
@@ -1534,6 +1540,7 @@ async function loadContact(r){
 
 /* ---------------- study bank ---------------- */
 // Dec 3, 2026: notes, practice problems and slides from Thinkr tutors, sorted by school and class.
+// Dec 4: Thinkr materials, a folder per common class (regular and honors together, AP and IB separate). Admins edit the folders.
 // Files sit in a private folder. Each one waits for the Thinkr team before students see it, and opens through a short-lived link.
 const STUDY_KINDS = ["Notes", "Practice problems", "Slides", "Study guide", "Other"];
 const kb = n => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round((n || 0) / 1024)) + " KB";
@@ -1542,52 +1549,86 @@ async function renderStudyBank(){
   const { data, error } = await sb.rpc("portal_study_bank");
   if (S.tab !== "studybank") return;
   if (error || !data) { app.innerHTML = `<p class="eyebrow">Study bank</p><h1>Study bank</h1><p class="msg bad">The study bank didn't load. Reload the page, or message the Thinkr team at jointhinkr@gmail.com.</p>`; return; }
-  S.study = data; S.sf = S.sf || {school:"", cls:"", q:""};
+  S.study = data; S.sf = S.sf || {school:"", cls:"", q:"", folder:""};
   drawStudyBank();
 }
 function drawStudyBank(){
-  const d = S.study, items = d.items || [], f = S.sf;
+  const d = S.study, items = d.items || [], f = S.sf, folders = d.folders || [];
   if (!d.access) {
     app.innerHTML = `<p class="eyebrow">Study bank</p><h1>Study bank</h1>
-      <p class="lead">Notes, practice problems and slides from Thinkr tutors who took the same classes, sorted by school and class.</p>
+      <p class="lead">Notes, practice problems and slides from Thinkr tutors who took the same classes, sorted by class and school.</p>
       <div class="card soft row" style="justify-content:space-between"><span><strong>It opens once your first session is paid.</strong> <span class="muted">Book a tutor, and the study bank, Thinkr chat and session notes open as soon as you pay.</span></span><a class="btn primary small" href="/#book">Book a tutor</a></div>`;
     return;
   }
-  const schools = [...new Set(items.map(i => i.school))].sort((a, b) => a.localeCompare(b));
-  const classes = [...new Set(items.filter(i => !f.school || i.school === f.school).map(i => i.class_name))].sort((a, b) => a.localeCompare(b));
+  const FN = {}; folders.forEach(x => FN[x.id] = x.name);
+  if (f.folder && !FN[f.folder]) f.folder = "";
+  const inFolder = i => i.folder_id && FN[i.folder_id];
   const q = f.q.trim().toLowerCase();
-  const shown = items.filter(i => (!f.school || i.school === f.school) && (!f.cls || i.class_name === f.cls)
-    && (!q || [i.title, i.class_name, i.school, i.kind].join(" ").toLowerCase().includes(q)));
+  const hit = i => !q || [i.title, i.class_name, i.school, i.kind, FN[i.folder_id] || ""].join(" ").toLowerCase().includes(q);
+  const fItems = items.filter(inFolder), sItems = items.filter(i => !inFolder(i));
+  const schools = [...new Set(sItems.map(i => i.school))].sort((a, b) => a.localeCompare(b));
+  const classes = [...new Set(sItems.filter(i => !f.school || i.school === f.school).map(i => i.class_name))].sort((a, b) => a.localeCompare(b));
+  const shown = sItems.filter(i => (!f.school || i.school === f.school) && (!f.cls || i.class_name === f.cls) && hit(i));
   const groups = {};
   shown.forEach(i => { const k = i.school + "\u0000" + i.class_name; (groups[k] = groups[k] || []).push(i); });
   const pending = items.filter(i => i.status === "pending");
+  const folderSel = (sel, attrs, none) => `<select ${attrs}><option value="">${none}</option>${folders.map(x => `<option value="${esc(x.id)}" ${x.id === sel ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>`;
   const itemHTML = i => `<li class="sbitem" data-sb="${esc(i.id)}">
       <div class="grow"><strong>${esc(i.title)}</strong> <span class="pill">${esc(i.kind)}</span>${i.status === "pending" ? ` <span class="pill wait">Waiting for review</span>` : ""}
-        <br><span class="muted" style="font-size:.88rem">Shared by ${esc(i.by)} · ${esc(new Date(i.created_at).toLocaleDateString([], {month:"short", day:"numeric", year:"numeric"}))}${i.size ? " · " + kb(i.size) : ""}</span></div>
+        <br><span class="muted" style="font-size:.88rem">Shared by ${esc(i.by)} · ${esc(new Date(i.created_at).toLocaleDateString([], {month:"short", day:"numeric", year:"numeric"}))}${i.size ? " · " + kb(i.size) : ""}${inFolder(i) && i.school !== "Thinkr materials" ? " · from " + esc(i.school) : ""}</span></div>
       <div class="row"><button class="btn small" data-open="${esc(i.path)}">Open</button>
+        ${S.admin ? `<label class="sbfold">Folder ${folderSel(i.folder_id || "", "data-setfolder", "No folder (school list)")}</label>` : ""}
         ${S.admin && i.status === "pending" ? `<button class="btn small primary" data-approve>Approve</button>` : ""}
         ${S.admin || i.mine ? `<button class="btn small quiet" data-remove>Remove</button>` : ""}</div></li>`;
+  // Thinkr materials: a folder per class
+  let mat;
+  if (f.folder) {
+    const list = fItems.filter(i => i.folder_id === f.folder && hit(i));
+    mat = `<div class="row" style="justify-content:space-between;margin:0 0 12px"><h3 style="margin:0">${esc(FN[f.folder])}</h3><button class="btn small quiet" id="sbAll">All folders</button></div>
+      ${list.length ? `<ul class="sblist">${list.map(itemHTML).join("")}</ul>` : `<p class="card soft muted" style="margin:0">${q ? "Nothing in this folder matches your search." : "Nothing in this folder yet."}</p>`}`;
+  } else if (q) {
+    const list = fItems.filter(hit), byF = {};
+    list.forEach(i => (byF[i.folder_id] = byF[i.folder_id] || []).push(i));
+    mat = list.length ? folders.filter(x => byF[x.id]).map(x => `<section class="sbgroup"><h3 style="margin:2px 0 10px">${esc(x.name)}</h3><ul class="sblist">${byF[x.id].map(itemHTML).join("")}</ul></section>`).join("")
+      : `<p class="card soft muted" style="margin:0">No Thinkr materials match your search.</p>`;
+  } else {
+    mat = folders.length ? `<div class="sbfolders">${folders.map(x => { const n = fItems.filter(i => i.folder_id === x.id && i.status === "approved").length,
+        w = S.admin ? fItems.filter(i => i.folder_id === x.id && i.status === "pending").length : 0;
+        return `<button class="sbfolder" data-folder="${esc(x.id)}"><strong>${esc(x.name)}</strong><span class="muted">${n ? n + (n === 1 ? " file" : " files") : "Empty for now"}${w ? ` · ${w} waiting` : ""}</span></button>`; }).join("")}</div>`
+      : `<p class="card soft muted" style="margin:0">No folders yet.</p>`;
+  }
+  const manage = S.admin && !f.folder && !q ? `<details class="card soft" style="margin-top:16px"><summary><strong>Edit folders</strong> <span class="muted">Add, rename or remove a class folder</span></summary>
+      <p class="muted" style="font-size:.9rem">Removing a folder keeps its files. They move to the school list under Thinkr materials.</p>
+      <ul class="sblist" id="sbFolderEdit">${folders.map(x => `<li class="sbitem" data-fid="${esc(x.id)}"><input value="${esc(x.name)}" maxlength="120" style="flex:1 1 240px;width:auto"><div class="row"><button class="btn small" data-fsave>Save</button><button class="btn small quiet" data-fremove>Remove</button></div></li>`).join("")}
+        <li class="sbitem"><input id="sbNewFolder" maxlength="120" placeholder="New folder, like AP Environmental Science" style="flex:1 1 240px;width:auto"><button class="btn small primary" id="sbAddFolder">Add folder</button></li></ul>
+      <div id="sbFolderMsg"></div></details>` : "";
   app.innerHTML = `
     <p class="eyebrow">Study bank</p><h1>Study bank</h1>
-    <p class="lead">${S.tutor || S.admin ? "Notes, practice problems and slides from Thinkr tutors, sorted by school and class. Share yours and they help every student in that class."
-      : "Notes, practice problems and slides from Thinkr tutors who took the same classes, sorted by school and class."}</p>
-    ${S.admin && pending.length ? `<p class="msg">${pending.length} ${pending.length === 1 ? "file is" : "files are"} waiting for your review. Open each one before you approve it.</p>` : ""}
-    <div class="filters">
+    <p class="lead">${S.tutor || S.admin ? "Notes, practice problems and slides from Thinkr tutors, sorted by class and school. Share yours and they help every student in that class."
+      : "Notes, practice problems and slides from Thinkr tutors who took the same classes, sorted by class and school."}</p>
+    ${S.admin && pending.length ? `<p class="msg">${pending.length} ${pending.length === 1 ? "file is" : "files are"} waiting for your review. Open each one, pick its folder, then approve it.</p>` : ""}
+    <div class="filters"><label>Search<input id="sbQ" value="${esc(f.q)}" placeholder="Derivatives, unit 4…"></label></div>
+    <section style="margin:10px 0 44px"><p class="eyebrow" style="margin:0">Thinkr materials</p><h2 style="margin:2px 0 6px">Class folders</h2>
+      <p class="muted" style="margin:0 0 16px">Regular and honors share a folder. AP and IB classes each have their own.</p>
+      ${mat}${manage}</section>
+    <section><p class="eyebrow" style="margin:0">From tutors' schools</p><h2 style="margin:2px 0 6px">By school and class</h2>
+    <div class="filters" style="margin-top:10px">
       <label>School<select id="sbSchool"><option value="">All schools</option>${schools.map(s => `<option ${s === f.school ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label>
       <label>Class<select id="sbClass"><option value="">All classes</option>${classes.map(c => `<option ${c === f.cls ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
-      <label>Search<input id="sbQ" value="${esc(f.q)}" placeholder="Derivatives, unit 4…"></label>
       <span class="muted" style="font-size:.9rem;padding-bottom:6px">${shown.length} ${shown.length === 1 ? "file" : "files"}</span>
     </div>
     ${shown.length ? Object.entries(groups).map(([k, list]) => { const [s, c] = k.split("\u0000");
         return `<section class="sbgroup"><p class="eyebrow" style="margin:0">${esc(s)}</p><h3 style="margin:2px 0 10px">${esc(c)}</h3><ul class="sblist">${list.map(itemHTML).join("")}</ul></section>`; }).join("")
-      : `<p class="card soft muted" style="margin:0">${items.length ? "Nothing matches. Try another school or class." : "Nothing here yet. Tutors are adding their first notes now."}</p>`}
+      : `<p class="card soft muted" style="margin:0">${sItems.length ? "Nothing matches. Try another school or class." : "Nothing here yet. Tutors are adding their first notes now."}</p>`}
+    </section>
     ${d.can_share ? `<form class="card stack" id="sbForm" style="margin-top:40px">
       <h2>Share a file</h2>
       <p class="muted" style="margin:0">PDF, Word, PowerPoint or a photo, up to 10 MB. The Thinkr team checks every file before students see it. Students see your first name only.</p>
-      <div class="grid2"><label>School<input name="school" list="sbSchools" maxlength="120" required placeholder="Doral Academy"></label>
+      <label>Where it goes${folderSel(f.folder || "", 'name="folder" id="sbWhere"', "My school's class (pick below)")}</label>
+      <div class="grid2" id="sbSchoolBox"><label>School<input name="school" list="sbSchools" maxlength="120" required placeholder="Doral Academy"></label>
         <label>Class<input name="cls" list="sbClasses" maxlength="120" required placeholder="AP Calculus AB"></label></div>
       <datalist id="sbSchools">${schools.map(s => `<option value="${esc(s)}">`).join("")}</datalist>
-      <datalist id="sbClasses">${[...new Set(items.map(i => i.class_name))].map(c => `<option value="${esc(c)}">`).join("")}</datalist>
+      <datalist id="sbClasses">${[...new Set(sItems.map(i => i.class_name))].map(c => `<option value="${esc(c)}">`).join("")}</datalist>
       <div class="grid2"><label>Title<input name="title" maxlength="140" required placeholder="Unit 4 derivatives review"></label>
         <label>Type<select name="kind">${STUDY_KINDS.map(k => `<option>${k}</option>`).join("")}</select></label></div>
       <label>File<input type="file" name="file" required accept=".pdf,.docx,.pptx,.png,.jpg,.jpeg,.webp"></label>
@@ -1595,10 +1636,12 @@ function drawStudyBank(){
       <div id="sbMsg"></div>
       <div><button class="btn primary" type="submit">Send for review</button></div>
     </form>` : ""}`;
-  document.getElementById("sbSchool").onchange = e => { f.school = e.target.value; f.cls = ""; drawStudyBank(); };
-  document.getElementById("sbClass").onchange = e => { f.cls = e.target.value; drawStudyBank(); };
+  const ss = document.getElementById("sbSchool"); if (ss) ss.onchange = e => { f.school = e.target.value; f.cls = ""; drawStudyBank(); };
+  const sc = document.getElementById("sbClass"); if (sc) sc.onchange = e => { f.cls = e.target.value; drawStudyBank(); };
   const qi = document.getElementById("sbQ");
   qi.oninput = () => { clearTimeout(S.sbT); S.sbT = setTimeout(() => { f.q = qi.value; drawStudyBank(); const n = document.getElementById("sbQ"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
+  app.querySelectorAll("[data-folder]").forEach(b => b.onclick = () => { f.folder = b.dataset.folder; drawStudyBank(); window.scrollTo(0, 0); });
+  const all = document.getElementById("sbAll"); if (all) all.onclick = () => { f.folder = ""; drawStudyBank(); };
   app.querySelectorAll("[data-open]").forEach(b => b.onclick = async () => {
     const w = window.open("", "_blank");
     const { data, error } = await sb.storage.from("study-bank").createSignedUrl(b.dataset.open, 600);
@@ -1607,33 +1650,55 @@ function drawStudyBank(){
   });
   app.querySelectorAll("[data-sb]").forEach(li => {
     const id = li.dataset.sb;
+    const fail = m => li.insertAdjacentHTML("beforeend", `<p class="msg bad" style="margin:0">${esc(m)}</p>`);
     const act = async (action, btn) => { btn.disabled = true;
       const { error } = await sb.rpc("portal_study_review", {p_id:id, p_action:action});
-      if (error) { btn.disabled = false; return li.insertAdjacentHTML("beforeend", `<p class="msg bad" style="margin:0">${esc(error.message)}</p>`); }
+      if (error) { btn.disabled = false; return fail(error.message); }
       renderStudyBank(); };
     const ap = li.querySelector("[data-approve]"); if (ap) ap.onclick = () => act("approve", ap);
     const rm = li.querySelector("[data-remove]"); if (rm) rm.onclick = () => { if (confirm("Remove this file from the study bank?")) act("remove", rm); };
+    const fs = li.querySelector("[data-setfolder]"); if (fs) fs.onchange = async () => { fs.disabled = true;
+      const { error } = await sb.rpc("portal_study_set_folder", {p_id:id, p_folder:fs.value || null});
+      if (error) { fs.disabled = false; return fail(error.message); }
+      renderStudyBank(); };
   });
+  const fmsg = t => { const m = document.getElementById("sbFolderMsg"); if (m) m.innerHTML = `<p class="msg bad">${esc(t)}</p>`; };
+  const keepOpen = async () => { await renderStudyBank(); const dd = app.querySelector("details"); if (dd) dd.open = true; };
+  app.querySelectorAll("[data-fid]").forEach(li => {
+    const id = li.dataset.fid, inp = li.querySelector("input");
+    li.querySelector("[data-fsave]").onclick = async () => { const { error } = await sb.rpc("portal_study_folder_save", {p_id:id, p_name:inp.value}); if (error) return fmsg(error.message); keepOpen(); };
+    li.querySelector("[data-fremove]").onclick = async () => { if (!confirm(`Remove the folder "${inp.value}"? Its files stay in the study bank.`)) return;
+      const { error } = await sb.rpc("portal_study_folder_remove", {p_id:id}); if (error) return fmsg(error.message); keepOpen(); };
+  });
+  const addF = document.getElementById("sbAddFolder");
+  if (addF) addF.onclick = async () => { const v = document.getElementById("sbNewFolder").value;
+    const { error } = await sb.rpc("portal_study_folder_save", {p_id:null, p_name:v}); if (error) return fmsg(error.message); keepOpen(); };
   const form = document.getElementById("sbForm");
-  if (form) form.onsubmit = async e => {
-    e.preventDefault();
-    const fd = new FormData(form), file = fd.get("file"), m = document.getElementById("sbMsg"), btn = form.querySelector("button[type=submit]");
-    const bad = t => { m.innerHTML = `<p class="msg bad">${esc(t)}</p>`; btn.disabled = false; };
-    if (!file || !file.size) return bad("Choose a file first.");
-    if (file.size > 10485760) return bad("That file is over 10 MB. Save a smaller PDF and try again.");
-    if (!/\.(pdf|docx|pptx|png|jpe?g|webp)$/i.test(file.name)) return bad("Use a PDF, Word, PowerPoint or photo file.");
-    btn.disabled = true; m.innerHTML = `<p class="muted">Uploading…</p>`;
-    const safe = file.name.replace(/[^A-Za-z0-9._-]+/g, "-").slice(-80);
-    const path = `${S.user.id}/${Date.now()}-${safe}`;
-    const up = await sb.storage.from("study-bank").upload(path, file, {contentType:file.type || undefined, upsert:false});
-    if (up.error) return bad("The upload didn't go through: " + up.error.message);
-    const { error } = await sb.rpc("portal_study_add", {p_path:path, p_school:fd.get("school"), p_class:fd.get("cls"), p_title:fd.get("title"),
-      p_kind:fd.get("kind"), p_name:file.name.slice(0, 200), p_size:file.size});
-    if (error) { await sb.storage.from("study-bank").remove([path]); return bad(error.message); }
-    S.study = null; await renderStudyBank();
-    const m2 = document.getElementById("sbMsg");
-    if (m2) m2.innerHTML = `<p class="msg ok">${S.admin ? "Added. Approve it above so students can see it." : "Sent. Students see it once the Thinkr team approves it."}</p>`;
-  };
+  if (form) {
+    const where = document.getElementById("sbWhere"), box = document.getElementById("sbSchoolBox");
+    const syncWhere = () => { const inF = !!where.value; box.hidden = inF; box.querySelectorAll("input").forEach(x => x.required = !inF); };
+    where.onchange = syncWhere; syncWhere();
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const fd = new FormData(form), file = fd.get("file"), m = document.getElementById("sbMsg"), btn = form.querySelector("button[type=submit]");
+      const bad = t => { m.innerHTML = `<p class="msg bad">${esc(t)}</p>`; btn.disabled = false; };
+      if (!file || !file.size) return bad("Choose a file first.");
+      if (file.size > 10485760) return bad("That file is over 10 MB. Save a smaller PDF and try again.");
+      if (!/\.(pdf|docx|pptx|png|jpe?g|webp)$/i.test(file.name)) return bad("Use a PDF, Word, PowerPoint or photo file.");
+      btn.disabled = true; m.innerHTML = `<p class="muted">Uploading…</p>`;
+      const safe = file.name.replace(/[^A-Za-z0-9._-]+/g, "-").slice(-80);
+      const path = `${S.user.id}/${Date.now()}-${safe}`;
+      const up = await sb.storage.from("study-bank").upload(path, file, {contentType:file.type || undefined, upsert:false});
+      if (up.error) return bad("The upload didn't go through: " + up.error.message);
+      const folder = fd.get("folder") || null;
+      const { error } = await sb.rpc("portal_study_add", {p_path:path, p_school:folder ? "" : fd.get("school"), p_class:folder ? "" : fd.get("cls"), p_title:fd.get("title"),
+        p_kind:fd.get("kind"), p_name:file.name.slice(0, 200), p_size:file.size, p_folder:folder});
+      if (error) { await sb.storage.from("study-bank").remove([path]); return bad(error.message); }
+      S.study = null; await renderStudyBank();
+      const m2 = document.getElementById("sbMsg");
+      if (m2) m2.innerHTML = `<p class="msg ok">${S.admin ? "Added. Approve it above so students can see it." : "Sent. Students see it once the Thinkr team approves it."}</p>`;
+    };
+  }
 }
 
 /* ---------------- session notes that follow the student ---------------- */
