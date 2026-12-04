@@ -549,7 +549,7 @@ async function renderOurTutors(){
     <p class="eyebrow">Our tutors</p><h1>Meet our tutors</h1>
     <p class="lead">Every tutor here was reviewed and approved by Thinkr, and teaches only courses they have shown us a grade or score report for. To keep tutors safe, you see their first name here. Their photo and full profile show on your family page once you've paid for your first session with them.</p>
     <div class="tgrid" id="tg"><p class="muted">Loading…</p></div>
-    <div class="card soft row" style="justify-content:space-between"><span><strong>Want one of them?</strong> <span class="muted">When you book, write their name in the box about what feels hard right now, and we'll check whether they're free.</span></span><a class="btn primary small" href="/#book">Book a tutor</a></div>`;
+    <div class="card soft row" style="justify-content:space-between"><span><strong>Like someone here?</strong> <span class="muted">Mention their name when you book and we'll check that they're free.</span></span><a class="btn primary small" href="/#book">Book a tutor</a></div>`;
   // Ranked list: Star, then Trusted, then Rising tutors. Falls back to the plain list if it isn't there.
   let { data, error } = await sb.rpc("public_tutor_cards_ranked");
   if (error) ({ data, error } = await sb.rpc("public_tutor_cards"));
