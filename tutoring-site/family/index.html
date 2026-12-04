@@ -257,9 +257,24 @@ const PKG = {
 };
 // $5 Thinkr fee per one-on-one session (Dec 3, 2026). Classes have no fee. It goes to Thinkr, not the tutor.
 const FEE = k => (k === "group" || k === "class") ? 0 : 500;
+// 30-minute homework help (Dec 3, 2026): half the hourly price plus a $2.50 Thinkr fee.
+// Loyal families: after 5 paid sessions the Thinkr fee is waived, so they pay with the no-fee links below (Dec 4, 2026).
+const PAY_HW = {hs:'https://buy.stripe.com/dRm14n03z69i1wo6i12cg0O', college:'https://buy.stripe.com/dRmfZhg2xbtC3EwgWF2cg0P', grad:'https://buy.stripe.com/cNi8wP8A57dmejaayh2cg0Q'};        // $27.50, $35, $40 (with the $2.50 fee)
+const PAY_HW_NOFEE = {hs:'https://buy.stripe.com/dRm28r2bH1T26QI35P2cg0L', college:'https://buy.stripe.com/fZu7sL8A59lu6QI21L2cg0M', grad:'https://buy.stripe.com/fZu8wPaId9lua2U49T2cg0N'};  // $25, $32.50, $37.50
+const PAY_NOFEE = {hs:'https://buy.stripe.com/4gM28rdUp1T27UM0XH2cg0I', college:'https://buy.stripe.com/8x2bJ17w1eFO5ME49T2cg0J', grad:'https://buy.stripe.com/00wbJ117D55e4IAgWF2cg0K'};     // $50, $65, $75 per hour, Qty = hours
+const feeFor = v => v.fee_cents != null ? v.fee_cents
+  : v.fee_waived ? 0 : (FEE(v.price_key) && (v.session_minutes || 60) <= 30 ? 250 : FEE(v.price_key));
+function payUrlFor(v){
+  const k = v.price_key, mins = v.session_minutes || 60, fee = feeFor(v);
+  if (!PAY[k]) return null;
+  if (!FEE(k)) return PAY[k].url;
+  if (mins === 30) return (fee ? PAY_HW : PAY_HW_NOFEE)[k] || null;
+  if (mins % 60) return null;
+  return fee ? PAY[k].url : (PAY_NOFEE[k] || null);
+}
 function pkgHTML(v, intro){
   const links = PKG[v.price_key];
-  if (!links || !v.weekly || (v.session_minutes || 60) !== 60 || !v.hourly_cents) return "";
+  if (!links || !v.weekly || (v.session_minutes || 60) !== 60 || !v.hourly_cents || v.fee_waived) return "";
   return `<div class="pkgs"><p style="margin:0 0 10px">${intro}</p><div class="pkgrow">${[5, 10, 20].map(n =>
     `<a class="btn small" href="${esc("https://buy.stripe.com/" + links[n] + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">${n} sessions, ${money(v.hourly_cents * n + FEE(v.price_key))}</a>`).join("")}</div>
     <p class="muted" style="margin:10px 0 0;font-size:.9rem">A package pays just one $5 Thinkr fee, so you save the fee on every session after the first. Prices include that one fee. Each session you've prepaid unlocks its Meet link on its own, and this page shows how many are left.</p></div>`;
@@ -285,7 +300,7 @@ function cardLines(p){
 function cardHTML(p){
   const img = photoUrl(p.photo_path);
   const [line1, line2] = cardLines(p);
-  return `<div class="tcard"><div class="top"><span>Thinkr tutor</span>${p.last_minute ? `<span class="pill go">Last-minute OK</span>` : `<span>${esc(p.level || "")}</span>`}</div>
+  return `<div class="tcard"><div class="top"><span>${p.title ? esc(p.title) + " tutor" : "Thinkr tutor"}</span>${p.last_minute ? `<span class="pill go">Last-minute OK</span>` : `<span>${esc(p.level || "")}</span>`}</div>
     <div class="body">
       <div class="who"><div class="avatar">${img ? `<img src="${esc(img)}" alt="">` : esc((p.first_name||"?")[0])}</div>
         <div><strong style="font-size:1.1rem">${esc(p.first_name || "First name")}</strong><br><span class="muted" style="font-size:.92rem">${esc(line1)}</span>${line2 ? `<br><span class="muted" style="font-size:.92rem">${esc(line2)}</span>` : ""}</div></div>
@@ -299,7 +314,7 @@ function cardHTML(p){
 
 // Before a family pays, they see only first name, level, classes, why the tutor fits, languages and availability.
 function privateCardHTML(p){
-  return `<div class="tcard"><div class="top"><span>Thinkr tutor</span><span>${esc(p.level || "")}</span></div>
+  return `<div class="tcard"><div class="top"><span>${p.title ? esc(p.title) + " tutor" : "Thinkr tutor"}</span><span>${esc(p.level || "")}</span></div>
     <div class="body">
       <div class="who"><div class="avatar">${esc((p.first_name||"?")[0])}</div>
         <div><strong style="font-size:1.1rem">${esc(p.first_name || "Your tutor")}</strong><br><span class="muted" style="font-size:.92rem">${esc(p.level ? p.level + " tutor" : "Thinkr tutor")}</span></div></div>
@@ -421,7 +436,8 @@ function render(v){
   const pay = PAY[v.price_key];
   const start = v.session_start ? new Date(v.session_start) : null;
   const mins = v.session_minutes || 60, hours = mins / 60, whole = Number.isInteger(hours);
-  const total = v.hourly_cents ? Math.round(v.hourly_cents * hours) + FEE(v.price_key) : null;
+  const fee = feeFor(v), payUrl = payUrlFor(v), hw = mins === 30 && FEE(v.price_key) > 0;
+  const total = v.hourly_cents ? Math.round(v.hourly_cents * hours) + fee : null;
   const t = v.tutor;
   // Weekly families pay before each session, and each session has its own Meet link.
   const later = v.weekly && v.session_no > 1;
@@ -429,20 +445,20 @@ function render(v){
   const details = `<dl class="diff" style="margin:0 0 14px">
       ${later ? `<div><dt>This week's session</dt><dd>${esc(whenText(thisStart))}</dd></div>`
         : start ? `<div><dt>First session</dt><dd>${esc(whenText(start))}${v.weekly ? "<br>Then every week at the same time" : ""}</dd></div>` : ""}
-      <div><dt>Length</dt><dd>${lenText(mins)}${v.second_course ? `, covering ${classesText(v)}` : ""}</dd></div>
-      ${pay ? `<div><dt>Price</dt><dd>${total != null ? `<strong>${money(total)}</strong> · ` : ""}${esc(pay.label)}, ${money(v.hourly_cents)} per ${pay.unit}${FEE(v.price_key) ? ` + $5 Thinkr fee <span class="muted" style="font-size:.88rem">(helps run Thinkr, matching, scheduling, payments, support and our student ambassadors)</span>` : ""}</dd></div>` : ""}
+      <div><dt>Length</dt><dd>${lenText(mins)}${hw ? ", homework help" : ""}${v.second_course ? `, covering ${classesText(v)}` : ""}</dd></div>
+      ${pay ? `<div><dt>Price</dt><dd>${total != null ? `<strong>${money(total)}</strong> · ` : ""}${esc(pay.label)}, ${money(v.hourly_cents)} per ${pay.unit}${hw ? ", half price for 30 minutes" : ""}${fee ? ` + ${money(fee)} Thinkr fee <span class="muted" style="font-size:.88rem">(helps run Thinkr, matching, scheduling, payments, support and our student ambassadors)</span>` : ""}${!fee && v.fee_waived && FEE(v.price_key) ? `<br><span class="muted" style="font-size:.88rem">No Thinkr fee. Your family has paid for 5 sessions with us, so the fee is waived from now on.</span>` : ""}</dd></div>` : ""}
     </dl>`;
   let payBody;
   const left = Math.max(0, (v.sessions_paid || 0) - (v.session_no || 1));
   if (v.paid && left > 0) payBody = details + `<p class="msg ok" style="margin:0">Paid. Thank you! ${later ? "This week's" : "Your"} Google Meet link is below.</p>
       <p style="margin:12px 0 0"><strong>${left} prepaid ${left === 1 ? "session" : "sessions"} left</strong> after this one. Each week's Meet link shows up here on its own, with nothing more to pay until they're used.</p>`;
-  else if (v.paid) payBody = details + `<p class="msg ok" style="margin:0">Paid. Thank you! ${later ? "This week's" : "Your"} Google Meet link is below.</p>${v.weekly ? `<p class="muted" style="margin:12px 0 0;font-size:.95rem">For weekly sessions, pay before each one with the same button. Each payment covers one session and unlocks that session's Meet link. Nothing is charged automatically.${pay ? ` <a href="${esc(pay.url + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay for the next session</a>${whole && hours > 1 ? ` On the Stripe page, set Qty to ${hours}.` : ""}` : ""}</p>${pkgHTML(v, "Or prepay several weeks at once and save:")}` : ""}`;
+  else if (v.paid) payBody = details + `<p class="msg ok" style="margin:0">Paid. Thank you! ${later ? "This week's" : "Your"} Google Meet link is below.</p>${v.weekly ? `<p class="muted" style="margin:12px 0 0;font-size:.95rem">For weekly sessions, pay before each one with the same button. Each payment covers one session and unlocks that session's Meet link. Nothing is charged automatically.${pay ? ` ${payUrl ? `<a href="${esc(payUrl + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay for the next session</a>` : "Reply to our email for the next session's payment link."}${whole && hours > 1 ? ` On the Stripe page, set Qty to ${hours}.` : ""}` : ""}</p>${pkgHTML(v, "Or prepay several weeks at once and save:")}` : ""}`;
   else if (!pay) payBody = details + `<p class="msg info" style="margin:0">We'll email you the payment link shortly.</p>`;
   else payBody = details + `
       <p style="margin:0 0 14px">${later ? "Please pay for this week's session before it starts. Its Google Meet link shows up here once it's paid." : "Please pay before the session."}</p>
-      ${!whole ? `<p class="msg info" style="margin:0">This session is ${mins} minutes. Reply to our email and we'll send you a payment link for the exact amount.</p>`
+      ${!payUrl ? `<p class="msg info" style="margin:0">This session is ${lenText(mins)}${total != null ? ` and costs ${money(total)}` : ""}. Reply to our email and we'll send you a payment link for the exact amount.</p>`
         : `${hours > 1 ? `<p class="msg info" style="margin:0 0 14px">On the Stripe page, tap <strong>Qty</strong> on the session line and change it to <strong>${hours}</strong>, one for each hour. The total should then read <strong>${total != null ? money(total) : ""}</strong>.</p>` : ""}
-      <a class="btn primary" href="${esc(pay.url + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay ${total != null ? money(total) : ""} with Stripe</a>
+      <a class="btn primary" href="${esc(payUrl + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay ${total != null ? money(total) : ""} with Stripe</a>
       ${pkgHTML(v, "Or prepay several weeks at once and save. A package covers this session and the weeks after it:")}`}
       <p class="muted" style="margin:14px 0 0;font-size:.92rem">Payments go through Stripe, so Thinkr never sees your card number. After you pay, come back to this page. Your Google Meet link shows up here within a minute or two. Cancel at least 24 hours before a session for a full refund.${v.weekly ? " Weekly sessions are paid one at a time or as a package, and nothing is charged automatically." : ""}</p>
       <button class="btn small quiet" id="recheck" style="margin-top:12px">I paid, check again</button>`;

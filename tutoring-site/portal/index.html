@@ -496,7 +496,7 @@ function renderMySessions(){
 // Our tutors (Dec 3, 2026): profiles stay private until a family pays. First name, level, classes, why they fit,
 // languages and availability only. Photos and full profiles show on the family page after the first payment.
 function privateCardHTML(p){
-  return `<div class="tcard"><div class="top"><span>Thinkr tutor</span>${p.last_minute ? `<span class="pill go">Last-minute OK</span>` : `<span>${esc(p.level || "")}</span>`}</div>
+  return `<div class="tcard"><div class="top"><span>${p.title ? esc(p.title) + " tutor" : "Thinkr tutor"}</span>${p.last_minute ? `<span class="pill go">Last-minute OK</span>` : `<span>${esc(p.level || "")}</span>`}</div>
     <div class="body">
       <div class="who"><div class="avatar">${esc((p.first_name||"?")[0])}</div>
         <div><strong style="font-size:1.1rem">${esc(p.first_name || "Tutor")}</strong><br><span class="muted" style="font-size:.92rem">${esc(p.level ? p.level + " tutor" : "Thinkr tutor")}</span></div></div>
@@ -510,7 +510,7 @@ function tutorCardFromPublic(r){
   let c = r.classes; if (typeof c === "string") { try { c = JSON.parse(c); } catch { c = []; } }
   const classes = (Array.isArray(c) ? c : []).map(x => Array.isArray(x) ? {course:x[0], grade:x[1]}
     : x && typeof x === "object" ? {course:x.course || x.name || x.class || x.subject || "", grade:x.grade || x.score || ""} : {course:String(x || ""), grade:""}).filter(x => x.course);
-  return {first_name:r.first_name, level:r.level, one_line:r.one_line, classes, languages:r.languages || [], availability:r.availability || "", last_minute:r.last_minute === true};
+  return {first_name:r.first_name, level:r.level, one_line:r.one_line, classes, languages:r.languages || [], availability:r.availability || "", last_minute:r.last_minute === true, title:r.title || ""};
 }
 async function renderOurTutors(){
   app.innerHTML = `
@@ -518,7 +518,9 @@ async function renderOurTutors(){
     <p class="lead">Every tutor here was reviewed and approved by Thinkr, and teaches only courses they have shown us a grade or score report for. To keep tutors safe, you see their first name here. Their photo and full profile show on your family page once you've paid for your first session with them.</p>
     <div class="tgrid" id="tg"><p class="muted">Loading…</p></div>
     <div class="card soft row" style="justify-content:space-between"><span><strong>Want one of them?</strong> <span class="muted">When you book, write their name in the box about what feels hard right now, and we'll check whether they're free.</span></span><a class="btn primary small" href="/#book">Book a tutor</a></div>`;
-  const { data, error } = await sb.rpc("public_tutor_cards");
+  // Ranked list: Star, then Trusted, then Rising tutors. Falls back to the plain list if it isn't there.
+  let { data, error } = await sb.rpc("public_tutor_cards_ranked");
+  if (error) ({ data, error } = await sb.rpc("public_tutor_cards"));
   if (S.tab !== "ourtutors") return;
   const tg = document.getElementById("tg");
   const rows = Array.isArray(data) ? data : [];
@@ -735,7 +737,9 @@ function renderHome(){
 // Ambassador tutor bonus: 15% of Thinkr's share of a recruited tutor's first paid session.
 // Tips go 100% to the tutor after the card fee. Read-only: amounts come from portal_my_earnings().
 const AMB_PCT = 15, CLASS_BASE = 5000, CLASS_EXTRA = 800;
-const LADDER = [{from:1, to:3, pct:70}, {from:4, to:9, pct:80}, {from:10, to:null, pct:90}];
+// Titles (Dec 3, 2026): Rising, Trusted, Star. 30-minute homework help counts as half a step.
+const LADDER = [{from:1, to:3, pct:70, title:"Rising"}, {from:4, to:9, pct:80, title:"Trusted"}, {from:10, to:null, pct:90, title:"Star"}];
+const ladderTitle = done => (done || 0) >= 9 ? "Star" : (done || 0) >= 3 ? "Trusted" : "Rising";
 const ladderPct = n => (n || 1) <= 3 ? 70 : n <= 9 ? 80 : 90;
 const TUTOR_PCT = 70, THINKR_PCT = 30; // first step of the ladder
 const PKGS = [5, 10, 20], OLD_PKGS = [[3, 2], [5, 4], [10, 6], [20, 8]];
@@ -753,9 +757,10 @@ function sessionsInPayment(key, mins, cents){
   const s = PRICE_CENTS[key] ? PRICE_CENTS[key] * (mins || 60) / 60 : 0;
   if (!s || !(cents > 0)) return 1;
   if (!isClassKey(key)) {
+    const fee = (mins || 60) <= 30 ? 250 : 500; // homework help has a $2.50 fee
     for (const n of PKGS) if (Math.abs(cents - (s * n + 500)) <= 1) return n;
     for (const [n, d] of OLD_PKGS) { const pk = Math.round(s * n * (1 - d / 100)); if (Math.abs(cents - pk) <= 1 || Math.abs(cents - pk - 500 * n) <= 1) return n; }
-    const k = Math.round(cents / (s + 500)); if (k >= 1 && Math.abs(cents - k * (s + 500)) <= 1) return k;
+    const k = Math.round(cents / (s + fee)); if (k >= 1 && Math.abs(cents - k * (s + fee)) <= 1) return k;
   }
   return Math.max(1, Math.round(cents / s));
 }
@@ -823,8 +828,8 @@ function payExplainHTML(){
     <div class="card soft" style="margin:12px 0 18px">
       <p style="margin:0"><strong>The Loyalty Ladder: the more you teach with Thinkr, the more you keep.</strong> Thinkr's share of each one-on-one session goes down as you teach more paid sessions, and it never goes back up.</p>
       <div class="ladder">${LADDER.map(l => { const done = S.ladder ? S.ladder.done : null, on = done != null && done + 1 >= l.from && (l.to == null || done + 1 <= l.to);
-        return `<div class="${on ? "on" : ""}"><span class="muted" style="font-size:.85rem">${l.to ? `Sessions ${l.from} to ${l.to}` : `Session ${l.from} and on`}</span><strong>You keep ${l.pct}%</strong><span class="muted" style="font-size:.85rem">Thinkr keeps ${100 - l.pct}%${on ? " · you're here" : ""}</span></div>`; }).join("")}</div>
-      <p class="muted" style="margin:0;font-size:.9rem">${S.ladder ? `You've taught ${S.ladder.done} paid one-on-one ${S.ladder.done === 1 ? "session" : "sessions"}, so your next one pays ${S.ladder.pct}%. ` : ""}On a $50 high school session, that's $35 for your first 3 sessions, $40 for sessions 4 to 9, and $45 from session 10 on. Every paid one-on-one session counts, including each session in a package. Families also pay a $5 Thinkr fee on each one-on-one session, and it never comes out of your pay.</p>
+        return `<div class="${on ? "on" : ""}"><span class="muted" style="font-size:.85rem">${l.title} · ${l.to ? `sessions ${l.from} to ${l.to}` : `session ${l.from} and on`}</span><strong>You keep ${l.pct}%</strong><span class="muted" style="font-size:.85rem">Thinkr keeps ${100 - l.pct}%${on ? " · you're here" : ""}</span></div>`; }).join("")}</div>
+      <p class="muted" style="margin:0;font-size:.9rem">${S.ladder ? `You've taught ${S.ladder.done} paid one-on-one ${S.ladder.done === 1 ? "session" : "sessions"}, so you're a ${ladderTitle(S.ladder.done)} tutor and your next one pays ${S.ladder.pct}%. ` : ""}On a $50 high school session, that's $35 for your first 3 sessions, $40 for sessions 4 to 9, and $45 from session 10 on. Every paid one-on-one session counts, including each session in a package, and a 30-minute homework help session counts as half a session. Families see your title, and Trusted and Star tutors show first on Our tutors. Families also pay a $5 Thinkr fee on each one-on-one session, and it never comes out of your pay.</p>
     </div>
     <h3>One-on-one sessions</h3>
     <div class="scroll" style="margin:8px 0 24px"><table class="list"><thead><tr><th>One-hour session</th><th>Session price</th><th>Sessions 1 to 3</th><th>Sessions 4 to 9</th><th>Session 10 and on</th></tr></thead><tbody>
@@ -1177,7 +1182,7 @@ function fitsMe(r){ const mine = new Set((S.tutor?.classes || []).flatMap(c => t
 const hrsText = n => (n || 1) === 1 ? "1 hour" : n + " hours";
 const lenText = m => m % 60 ? m + " min" : hrsText(m / 60);
 const classesOf = r => r.second_course ? `${r.course} and ${r.second_course}` : r.course;
-const askedLen = r => (r.hours_requested || 1) > 1 ? `${hrsText(r.hours_requested)}${r.second_course ? `, split between ${r.course} and ${r.second_course}` : ` of ${r.course}`}` : "1 hour";
+const askedLen = r => r.session_minutes === 30 ? "30 minutes, homework help" : (r.hours_requested || 1) > 1 ? `${hrsText(r.hours_requested)}${r.second_course ? `, split between ${r.course} and ${r.second_course}` : ` of ${r.course}`}` : "1 hour";
 function askedFor(tt){ tt = String(tt || "").replace(/\s*\(.*?\)\s*/g, " ").trim(); return !tt || /not sure/i.test(tt) ? "" : tt; }
 function daysFor(r){
   const a = String(r.availability || ""), out = [], wd = [];
@@ -1231,6 +1236,8 @@ async function renderBoard(){
   }
   app.innerHTML = `<p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1><p class="muted">Loading…</p>`;
   const { data, error } = await sb.rpc("portal_board_v2");
+  // Loyal families (5+ paid sessions). Tutors see a badge on their own students' cards only.
+  sb.rpc("portal_loyal_requests").then(({ data: ly }) => { S.loyal = new Set(ly || []); if (S.loyal.size && S.tab === "board") drawBoard(); });
   if (error) { app.innerHTML = `<p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1><p class="msg bad">The board didn't load. Reload the page, or message the Thinkr team at jointhinkr@gmail.com.</p>`; return; }
   S.board = data || [];
   const [{ data: meets }, { data: bk }] = await Promise.all([sb.from("session_meets").select("*"), sb.rpc("portal_backup_board")]);
@@ -1305,6 +1312,7 @@ function reqCard(r){
   const asked = askedFor(r.tutor_type);
   const call = /call/i.test(r.request_type || "");
   const badges = [r.last_minute ? `<span class="pill wait">Within 24 hours</span>` : "",
+    S.loyal && S.loyal.has(r.id) ? `<span class="pill go">Loyal family</span>` : "",
     S.tutor && r.status === "open" && fitsMe(r) ? `<span class="pill go">Fits your classes</span>` : "",
     r.status === "claimed" ? `<span class="pill wait">Waiting for Thinkr</span>` : "",
     r.status === "matched" ? `<span class="pill go">Confirmed</span>` : ""].join("");
@@ -1714,7 +1722,7 @@ async function renderRequestsAdmin(tutors){
           <div><dt>Start</dt><dd>${esc(r.request_type || "")}</dd></div></dl></div>
         <form class="stack" data-confirm>
           <label>First session <small>Your time zone</small><input type="datetime-local" name="start" required></label>
-          <div class="grid2"><label>Length<select name="minutes">${[30,45,60,90,120,180].map(m => `<option value="${m}" ${m === (r.hours_requested || 1) * 60 ? "selected" : ""}>${lenText(m)}</option>`).join("")}</select></label>
+          <div class="grid2"><label>Length<select name="minutes">${[30,45,60,90,120,180].map(m => `<option value="${m}" ${m === (r.session_minutes || (r.hours_requested || 1) * 60) ? "selected" : ""}>${lenText(m)}</option>`).join("")}</select></label>
           <label class="check" style="align-self:end;padding-bottom:10px"><input type="checkbox" name="weekly"> Every week</label></div>
           <label>Google Meet link<input type="url" name="meet" placeholder="https://meet.google.com/abc-defg-hij" pattern="https://.*"></label>
           <label>Price${r.tutor_type ? ` <small>Family asked for: ${esc(r.tutor_type)}</small>` : ""}${priceSelect(defaultPrice(r))}</label>
@@ -1725,7 +1733,7 @@ async function renderRequestsAdmin(tutors){
 
     <h3>Open on the board (${open.length})</h3>
     <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Course</th><th>When</th><th>Family</th><th>Posted</th><th></th></tr></thead><tbody>
-      ${open.length ? open.map(r => `<tr data-req="${r.id}"><td><strong>${esc(classesOf(r))}</strong><br><span class="muted" style="font-size:.85rem">${esc(hrsText(r.hours_requested))} · ${esc(r.student_grade || "")}${r.last_minute ? " · within 24 hours" : ""}</span></td>
+      ${open.length ? open.map(r => `<tr data-req="${r.id}"><td><strong>${esc(classesOf(r))}</strong><br><span class="muted" style="font-size:.85rem">${esc(r.session_minutes === 30 ? "30 min homework help" : hrsText(r.hours_requested))} · ${esc(r.student_grade || "")}${r.last_minute ? " · within 24 hours" : ""}</span></td>
         <td style="font-size:.9rem">${when(r)}</td><td style="font-size:.9rem">${fam(r)}</td>
         <td style="font-size:.85rem">${esc(new Date(r.created_at).toLocaleDateString())}</td><td><div class="row"><button class="btn small quiet" data-copy>Copy family link</button><button class="btn small quiet" data-close>Close</button></div></td></tr>`).join("")
         : `<tr><td colspan="5" class="muted">Nothing open.</td></tr>`}</tbody></table></div>
