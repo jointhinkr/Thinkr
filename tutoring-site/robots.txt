@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /portal/
+Disallow: /family/
+Disallow: /parent-consent/
+
+Sitemap: https://thinkr.social/sitemap.xml

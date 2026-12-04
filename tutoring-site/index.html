@@ -9,6 +9,7 @@
 <meta property="og:description" content="Online tutoring from high school and college students who recently took the same course. Every session recorded so you can watch it again.">
 <meta property="og:image" content="https://thinkr.social/og.png">
 <meta property="og:url" content="https://thinkr.social/">
+<link rel="canonical" href="https://thinkr.social/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -233,6 +234,24 @@ legend{font-weight:600;margin-bottom:6px;padding:0}
 .bkstep > h3{font-size:1.35rem;margin:0}
 #bookform .formpart{border-top:0;padding-top:0}
 .linkbtn{all:unset;cursor:pointer;color:var(--pen);text-decoration:underline;text-underline-offset:3px}
+/* Tutor application, step by step (Dec 4, 2026) */
+#applyform .bkstep{border-top:0;padding-top:0}
+.cpick{position:relative}
+.clist{list-style:none;margin:6px 0 0;padding:6px;position:absolute;left:0;right:0;z-index:20;background:var(--paper);border:1.5px solid var(--rule);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);max-height:320px;overflow:auto}
+.clist li{padding:10px 12px;border-radius:8px;cursor:pointer}
+.clist li[aria-selected="true"],.clist li:hover{background:var(--rule)}
+.clist li small{color:var(--ink-2);margin-left:6px}
+.cchosen{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cchosen li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 12px;border:1.5px solid var(--rule);border-radius:12px}
+.cchosen li > span{flex:1 1 220px;min-width:0;font-weight:600}
+.cchosen li input{width:150px;flex:0 0 auto}
+.cchosen li button{all:unset;cursor:pointer;color:var(--ink-2);padding:4px 6px;font-size:.9rem;text-decoration:underline}
+.aiwrite{display:grid;gap:8px;padding:16px;border:1.5px dashed var(--rule);border-radius:12px}
+.aiwrite .btn{justify-self:start}
+.aprules{margin:0;padding-left:1.2em;display:grid;gap:6px;color:var(--ink-2);font-size:.95rem}
+.apnext{margin:0;padding-left:1.3em;display:grid;gap:10px}
+.apmore summary{cursor:pointer;color:var(--pen);font-weight:600}
+.apmore[open] summary{margin-bottom:12px}
 
 .formpart h3{margin:0}
 .hint{font-size:.9rem;color:var(--ink-2);margin:0}
@@ -646,7 +665,7 @@ body.srch-open{overflow:hidden}
       <div class="svc"><span class="who-t">Graduate tutor</span><div class="amt">$75<small> / hour</small></div><span class="fee">+ $5 Thinkr fee per session</span><p>Master's or PhD student in the subject. A good fit for Higher Level courses, extended essays and advanced material.</p><a class="textlink" href="#book">Book now <span aria-hidden="true">→</span></a></div>
       <div class="svc"><span class="who-t">Classes</span><div class="amt">$30<small> / student / hour</small></div><p>A live class on one unit with a student lecturer, for 3 to 30 students.</p><a class="textlink" href="#classes">How classes work <span aria-hidden="true">→</span></a></div>
     </div>
-    <p class="hint" style="margin:16px 0 0">Stuck on one assignment? Book <a href="#homework-help">30-minute homework help</a> with any tutor for half their hourly rate, plus a $2.50 Thinkr fee.</p>
+    <p class="hint" style="margin:16px 0 0">Stuck on one assignment? Book <a href="#homework-help">30-minute homework help</a> with whichever tutor is free for $30, plus a $3 Thinkr fee.</p>
   </div></section>
 
   <section class="tint"><div class="wrap">
@@ -677,7 +696,7 @@ body.srch-open{overflow:hidden}
   <section class="band"><div class="wrap">
     <p class="eyebrow" style="color:inherit;opacity:.8">Bilingual tutoring</p>
     <div class="hello" aria-label="Hello in several languages"><span class="now">Hi</span><span class="now">Hola</span><span>Olá</span><span>Bonjou</span><span>Bonjour</span><span>你好</span><span>Ciao</span></div>
-    <p class="lede">Sessions are available in English, Spanish and other languages, so you can learn in the language you're most comfortable with. We are starting in Miami. <span class="placeholder" style="color:inherit;border-color:currentColor">Languages depend on tutors who join</span></p>
+    <p class="lede">Sessions are available in English, Spanish and other languages, so you can learn in the language you're most comfortable with. Each tutor lists the languages they teach in.</p>
   </div></section>
 
   <section class="ctaband"><div class="wrap">
@@ -692,8 +711,8 @@ body.srch-open{overflow:hidden}
       <p class="lede">Classes are live online lessons on one unit of a course, taught by a student lecturer to a group of 3 to 30 students. They are a good fit when a game, a debate tournament or a trip means missing part of a unit at school.</p>
       <div class="row"><a class="btn" href="#classes">How classes work</a></div>
     </div>
-    <div class="class-card" aria-label="Sample class">
-      <div class="row" style="justify-content:space-between;margin:0"><span class="eyebrow">Sample class</span><span class="placeholder">Example only</span></div>
+    <div class="class-card" aria-label="Example class">
+      <div class="row" style="justify-content:space-between;margin:0"><span class="eyebrow">Example class</span></div>
       <h3 style="margin:0">AP Calculus BC, Unit 4: Applications of derivatives</h3>
       <dl>
         <dt>Lecturer</dt><dd>College student, earned a 5 on the exam</dd>
@@ -722,12 +741,12 @@ body.srch-open{overflow:hidden}
   <section><div class="wrap">
     <div class="head"><p class="eyebrow">Questions</p><h2>What parents usually ask.</h2></div>
     <div class="faq">
-      <details><summary>How much does tutoring cost?</summary><p>One-on-one sessions are $50 an hour with a high school tutor, $65 with a college tutor and $75 with a graduate tutor, plus a $5 Thinkr fee per session. It helps keep Thinkr running: the website and tutor portal, matching each student with the right tutor, scheduling, secure payments, support and paying our student ambassadors. Classes, for 3 to 30 students, are $30 per student per hour with no fee. Pay per session, or buy a package of 5 to 20 sessions and pay just one $5 Thinkr fee. For one assignment, 30-minute homework help is half the hourly price plus a $2.50 Thinkr fee.</p></details>
-      <details><summary>What is 30-minute homework help?</summary><p>A half-hour one-on-one session for one assignment, with a tutor at any level. It costs half the tutor's hourly rate, so $25, $32.50 or $37.50, plus a $2.50 Thinkr fee. The tutor explains how to solve the problems so the student can finish the rest on their own. They won't just give answers. To book one, pick 30 minutes, homework help as the session length.</p></details>
+      <details><summary>How much does tutoring cost?</summary><p>One-on-one sessions are $50 an hour with a high school tutor, $65 with a college tutor and $75 with a graduate tutor, plus a $5 Thinkr fee per session. It helps keep Thinkr running: the website and tutor portal, matching each student with the right tutor, scheduling, secure payments, support and paying our student ambassadors. Classes, for 3 to 30 students, are $30 per student per hour with no fee. Pay per session, or buy a package of 5 to 20 sessions and pay just one $5 Thinkr fee. For one assignment, 30-minute homework help with any available tutor is $30 plus a $3 Thinkr fee.</p></details>
+      <details><summary>What is 30-minute homework help?</summary><p>A last-minute half-hour one-on-one session for one assignment, with whichever tutor is free. There's no grade level to pick. It costs $30 plus a $3 Thinkr fee, so $33 in all, or buy 5, 10 or 20 sessions and pay the $3 fee once. The tutor explains how to solve the problems so the student can finish the rest on their own. They won't just give answers. To book one, pick 30 minutes, homework help as the session length.</p></details>
       <details><summary>Do families who keep booking pay less?</summary><p>Yes. After your family's first 5 paid sessions, the Thinkr fee drops off every session after that, for good. It counts every session booked with the same email, and your family page shows the new price automatically.</p></details>
       <details><summary>What grades do you tutor?</summary><p>We tutor students in 5th through 12th grade, along with college students.</p></details>
       <details><summary>Is the first call really free?</summary><p>Yes. The 10-minute call on Google Meet is free, with no commitment. We get to know the student, find out what they need and suggest a tutor. If you already know what you need, you can skip it and book a tutor directly.</p></details>
-      <details><summary>How do you check your tutors?</summary><p>Before anyone tutors, we check their grades with a transcript or score report, contact their references, meet them on a short video interview where they show ID, and search the public sex offender registry. Tutors can only teach courses they have shown proof for.</p></details>
+      <details><summary>How do you check your tutors?</summary><p>Before anyone tutors, we check their grades with a transcript or score report, contact a reference and search the public sex offender registry. Most tutors also meet us on a short video call where they show ID. Tutors can only teach courses they have shown proof for.</p></details>
       <details><summary>Where do sessions happen, and can I watch them?</summary><p>Sessions are on Google Meet, using links Thinkr sends. Every tutoring session is recorded with your consent, so you can watch it afterward.</p></details>
       <details><summary>When do I pay, and what if we need to cancel?</summary><p>Once we confirm your tutor and session time, you pay by card through Stripe before the session, and we send the Google Meet link. Let us know at least 24 hours before the session and we will refund it or move it to another time.</p></details>
       <details><summary>What if my tutor gets sick right before a test?</summary><p>Another Thinkr tutor covers that session. They read the notes from your past sessions first, so you pick up where you left off. The time and Google Meet link stay the same, and we tell you in Thinkr chat who is covering.</p></details>
@@ -827,9 +846,9 @@ body.srch-open{overflow:hidden}
       <p class="lede">Every tutor and class lecturer goes through the same review before they can teach. Tutors must be at least 16.</p>
     </div>
     <ol class="steps">
-      <li><div><h3>Apply online</h3><p>Tell us which courses you want to teach, the grades you earned, two references and when you are available. Upload a report card or score report if you have one. It takes about ten minutes.</p></div></li>
-      <li><div><h3>Grade check and references</h3><p>You need an A or B in the class, a passing AP score, or a 6 or 7 in the IB subject for every course you teach. To tutor the SAT, you need a 1450 or higher, and to tutor the ACT, a 32 or higher. We compare the grades you list with your uploaded report card or score report, and we contact both of your references.</p></div></li>
-      <li><div><h3>Video interview, ID and grade check, demo lesson</h3><p>You meet with us on Google Meet for 5 to 10 minutes. You show a government photo ID or school ID on camera so we can confirm who you are, and you open your school portal or College Board account on screen so we can match your grades to the original. We do not copy or keep either. Then you explain one concept as if you were teaching a student.</p></div></li>
+      <li><div><h3>Apply online</h3><p>Tell us the classes you'd teach, the grades you earned, one reference and when you're free. It takes about two minutes, and you can upload a report card or score report too.</p></div></li>
+      <li><div><h3>Grade check and reference</h3><p>You need an A or B in the class, a passing AP score, or a 6 or 7 in the IB subject for every course you teach. To tutor the SAT, you need a 1450 or higher, and to tutor the ACT, a 32 or higher. We compare the grades you list with your uploaded report card or score report, and we contact your reference.</p></div></li>
+      <li><div><h3>Video interview, if we ask for one</h3><p>Many tutors don't need one. If we'd like to meet you, we email you a link and you join us on Google Meet for 5 to 10 minutes. You show a government photo ID or school ID on camera so we can confirm who you are, and you open your school portal or College Board account on screen so we can match your grades to the original. We do not copy or keep either. Then you explain one concept as if you were teaching a student.</p></div></li>
       <li><div><h3>Safety screening</h3><p>We search the public sex offender registry for every tutor. Tutors 18 or older also agree to a criminal background check before meeting any student.</p></div></li>
       <li><div><h3>Sign the tutor agreement</h3><p>You review and sign the tutor agreement, the session rules and consent to recording. If you are under 18, a parent or guardian signs with you. Then your profile goes up for Thinkr families.</p></div></li>
       <li><div><h3>Set up payment</h3><p>Approved tutors enter their payment and tax information through a secure payment provider, not on this website. If you are under 18, a parent or guardian helps with this step.</p></div></li>
@@ -856,7 +875,7 @@ body.srch-open{overflow:hidden}
     <div class="head"><p class="eyebrow">Questions</p><h2>What tutors usually ask.</h2></div>
     <div class="faq">
       <details><summary>How much will I make tutoring?</summary><p>It depends on your level of study and how many sessions you have taught with Thinkr. One-on-one sessions are $50 an hour with a high school tutor, $65 with a college tutor and $75 with a graduate tutor. You keep 70% of the session price for your first 3 paid sessions, 80% for sessions 4 to 9 and 90% from session 10 on. Families also pay a $5 Thinkr fee per one-on-one session, and it never comes out of your pay. For classes you get $50 for 3 students plus $8 for each extra student, so a class of 10 pays you $106. And tips? 100% yours, every time! Only the card fee comes out.</p></details>
-      <details><summary>What is the Loyalty Ladder?</summary><p>It is how Thinkr pays tutors for one-on-one sessions. Thinkr keeps 30% of your first 3 paid sessions, 20% of sessions 4 to 9 and 10% from session 10 on, so the more you teach, the more you keep. Every paid one-on-one session counts, including each session in a package, and your share never goes back down. For example, a high school tutor makes $35 on each of their first 3 sessions, $40 on sessions 4 to 9 and $45 from session 10 on. A college tutor makes $45.50, then $52, then $58.50. A graduate tutor makes $52.50, then $60, then $67.50. A 30-minute homework help session is paid the same way, at half the hourly price, and counts as half a step. Each step comes with a title: Rising for sessions 1 to 3, Trusted for sessions 4 to 9 and Star from session 10 on. Families see your title, and Trusted and Star tutors show first when they look through our tutors. Your Earnings page in the tutor portal shows which step you are on.</p></details>
+      <details><summary>What is the Loyalty Ladder?</summary><p>It is how Thinkr pays tutors for one-on-one sessions. Thinkr keeps 30% of your first 3 paid sessions, 20% of sessions 4 to 9 and 10% from session 10 on, so the more you teach, the more you keep. Every paid one-on-one session counts, including each session in a package, and your share never goes back down. For example, a high school tutor makes $35 on each of their first 3 sessions, $40 on sessions 4 to 9 and $45 from session 10 on. A college tutor makes $45.50, then $52, then $58.50. A graduate tutor makes $52.50, then $60, then $67.50. A 30-minute homework help session is paid the same way on its $30 price, and counts as half a step. Each step comes with a title: Rising for sessions 1 to 3, Trusted for sessions 4 to 9 and Star from session 10 on. Families see your title, and Trusted and Star tutors show first when they look through our tutors. Your Earnings page in the tutor portal shows which step you are on.</p></details>
       <details><summary>Do I keep my tips?</summary><p>Yes! You keep 100% of every tip. Only the card fee comes out (about 2.9% plus 30 cents), so a $10 tip is about $9.41 for you.</p></details>
       <details><summary>How do families tip?</summary><p>After a session, families can tap "Tip your tutor," choose an amount and add your name. Tips are paid out with your session earnings.</p></details>
       <details><summary>What if I can't make a session?</summary><p>Tap "Can't make a session?" on your student in the tutor portal, and another Thinkr tutor can cover it. Whoever teaches the session is paid for it. Add notes after every session so your backup knows where you left off.</p></details>
@@ -871,13 +890,13 @@ body.srch-open{overflow:hidden}
     <div class="head">
       <p class="eyebrow">Parents and safety</p>
       <h1>Safety and transparency in every session.</h1>
-      <p class="lede">We designed Thinkr so parents always know who their child is working with and what happens in each session. <span class="placeholder">How it will work at launch</span></p>
+      <p class="lede">We designed Thinkr so parents always know who their child is working with and what happens in each session.</p>
     </div>
     <div class="safe">
       <div><h3>Parents approve the tutor and schedule</h3><p>Students under 18 are signed up by a parent or guardian. You approve the tutor and the schedule, and you are copied on every scheduling email. Tutors under 18 also need consent from their own parent.</p></div>
       <div><h3>Every tutoring session is recorded</h3><p>Sessions are recorded on Google Meet, and Meet shows everyone that the session is being recorded. Parents and tutors agree to recording in writing before the first session, as Florida law requires, and we send you the recording afterward.</p></div>
-      <div><h3>Automated monitoring</h3><p>Software reviews sessions and flags concerns, such as sharing personal contact information or attempts to move the conversation to another app.</p></div>
-      <div><h3>Moderators review sessions</h3><p>Trained moderators join a random selection of sessions and review anything that has been flagged.</p></div>
+      <div><h3>Automatic chat moderation</h3><p>Thinkr chat automatically stops messages that share personal contact information or try to move the conversation to another app, and the Thinkr team sees every message it stops.</p></div>
+      <div><h3>The Thinkr team checks in</h3><p>We can read every Thinkr chat, and we may join a session to see how it's going.</p></div>
       <div><h3>Every message goes through Thinkr chat</h3><p>Tutors and families talk only in Thinkr chat and meet only on the Google Meet links Thinkr sends. Thinkr chat blocks phone numbers, emails, links and social media handles, and payments go through Thinkr. A tutor who tries to contact a family outside Thinkr is removed.</p></div>
       <div><h3>Tutor profiles stay private</h3><p>Before you pay, you see a tutor's first name, classes and availability. Their photo and full profile show once you have paid for your first session. We never share a tutor's last name or email.</p></div>
       <div><h3>Weekly goals and progress notes</h3><p>Each session ends with goals for the week. The tutor checks in between sessions and sends a short progress note after every session, all in Thinkr chat, where you can read every message.</p></div>
@@ -904,13 +923,13 @@ body.srch-open{overflow:hidden}
     </div>
     <p class="hint" style="margin:12px 0 0;font-size:.9rem">One-on-one sessions have a $5 Thinkr fee per session, and a package pays just one $5 fee for the whole package. It helps keep Thinkr running: the website and tutor portal, matching each student with the right tutor, scheduling, secure payments, support and paying our student ambassadors. Classes have no fee.</p>
     <div id="homework-help" style="margin-top:40px;border:1px solid var(--rule);border-radius:var(--r);padding:28px;display:grid;gap:20px">
-      <div><p class="eyebrow">30-minute homework help</p><h2 style="margin:6px 0 0">Stuck on tonight's homework? Book half an hour.</h2><p class="lede" style="margin:10px 0 0">A short one-on-one session for the problem set or essay due tomorrow, with a tutor at any level. Your tutor works through it with you so you understand how to do it, instead of handing you the answers.</p></div>
+      <div><p class="eyebrow">30-minute homework help</p><h2 style="margin:6px 0 0">Stuck on tonight's homework? Book half an hour.</h2><p class="lede" style="margin:10px 0 0">A last-minute one-on-one session for the problem set or essay due tomorrow, with whichever tutor is free. No grade level to pick. Your tutor works through it with you so you understand how to do it, instead of handing you the answers.</p></div>
       <div class="grid3">
-        <div class="point"><span class="tag">High school tutor</span><h3>$25</h3><p>Plus a $2.50 Thinkr fee, so $27.50 in all.</p></div>
-        <div class="point"><span class="tag">College tutor</span><h3>$32.50</h3><p>Plus a $2.50 Thinkr fee, so $35 in all.</p></div>
-        <div class="point"><span class="tag">Graduate tutor</span><h3>$37.50</h3><p>Plus a $2.50 Thinkr fee, so $40 in all.</p></div>
+        <div class="point"><span class="tag">One session</span><h3>$30</h3><p>Plus a $3 Thinkr fee, so $33 in all.</p></div>
+        <div class="point"><span class="tag">5 sessions</span><h3>$153</h3><p>$150 plus one $3 Thinkr fee. Use them whenever you're stuck.</p></div>
+        <div class="point"><span class="tag">10 or 20 sessions</span><h3>$303 or $603</h3><p>$300 or $600, plus one $3 Thinkr fee.</p></div>
       </div>
-      <p class="hint" style="margin:0">To book one, choose <strong>30 minutes, homework help</strong> for the session length when you <a href="#book">book</a>. Tutors get the same share as on a regular session.</p>
+      <p class="hint" style="margin:0">To book one, choose <strong>30 minutes, homework help</strong> for the session length when you <a href="#book">book</a>. The first tutor who's free claims it, and you get your pay link by email. Packages are on your family page after your first booking.</p>
     </div>
     <div id="loyal-families" style="margin-top:20px;border:1px solid var(--rule);border-radius:var(--r);padding:28px;display:grid;gap:10px">
       <p class="eyebrow" style="margin:0">Loyal families</p>
@@ -987,13 +1006,13 @@ body.srch-open{overflow:hidden}
   <section><div class="wrap">
     <div class="head"><p class="eyebrow">Questions</p><h2>Common questions about pricing and sessions.</h2></div>
     <div class="faq">
-      <details><summary>How much does tutoring cost?</summary><p>One-on-one sessions are $50 an hour with a high school tutor, $65 with a college tutor and $75 with a graduate tutor, plus a $5 Thinkr fee per session. It helps keep Thinkr running: the website and tutor portal, matching each student with the right tutor, scheduling, secure payments, support and paying our student ambassadors. Classes, for 3 to 30 students, are $30 per student per hour with no fee. Pay per session, or buy a package of 5 to 20 sessions and pay just one $5 Thinkr fee. For one assignment, 30-minute homework help is half the hourly price plus a $2.50 Thinkr fee.</p></details>
+      <details><summary>How much does tutoring cost?</summary><p>One-on-one sessions are $50 an hour with a high school tutor, $65 with a college tutor and $75 with a graduate tutor, plus a $5 Thinkr fee per session. It helps keep Thinkr running: the website and tutor portal, matching each student with the right tutor, scheduling, secure payments, support and paying our student ambassadors. Classes, for 3 to 30 students, are $30 per student per hour with no fee. Pay per session, or buy a package of 5 to 20 sessions and pay just one $5 Thinkr fee. For one assignment, 30-minute homework help with any available tutor is $30 plus a $3 Thinkr fee.</p></details>
       <details><summary>How much of what I pay goes to the tutor?</summary><p>On one-on-one sessions, your tutor keeps 70% to 90% of the session price. Tutors start at 70%, move to 80% after 3 paid sessions with Thinkr and 90% after 9, and Thinkr keeps the rest. Sessions in a package are full price with one $5 Thinkr fee for the whole package, so your tutor is still paid in full. In classes, the tutor gets $50 for 3 students plus $8 for each extra student. The $5 Thinkr fee goes to Thinkr and never comes out of the tutor's pay. It helps run the platform, match tutors, handle scheduling, payments and support, and pay our student ambassadors. And tutors keep 100% of every tip! Only the card fee comes out. <a href="#where-money-goes">See the full breakdown</a>.</p></details>
-      <details><summary>What is 30-minute homework help?</summary><p>A half-hour one-on-one session for one assignment, with a tutor at any level. It costs half the tutor's hourly rate, so $25, $32.50 or $37.50, plus a $2.50 Thinkr fee. The tutor explains how to solve the problems so the student can finish the rest on their own. They won't just give answers. To book one, pick 30 minutes, homework help as the session length.</p></details>
+      <details><summary>What is 30-minute homework help?</summary><p>A last-minute half-hour one-on-one session for one assignment, with whichever tutor is free. There's no grade level to pick. It costs $30 plus a $3 Thinkr fee, so $33 in all, or buy 5, 10 or 20 sessions and pay the $3 fee once. The tutor explains how to solve the problems so the student can finish the rest on their own. They won't just give answers. To book one, pick 30 minutes, homework help as the session length.</p></details>
       <details><summary>Do families who keep booking pay less?</summary><p>Yes. After your family's first 5 paid sessions, the Thinkr fee drops off every session after that, for good. It counts every session booked with the same email, and your family page shows the new price automatically.</p></details>
       <details><summary>What grades do you tutor?</summary><p>We tutor students in 5th through 12th grade, along with college students.</p></details>
       <details><summary>Is the first call really free?</summary><p>Yes. The 10-minute call on Google Meet is free, with no commitment. We get to know the student, find out what they need and suggest a tutor. If you already know what you need, you can skip it and book a tutor directly.</p></details>
-      <details><summary>How do you check your tutors?</summary><p>Before anyone tutors, we check their grades with a transcript or score report, contact their references, meet them on a short video interview where they show ID, and search the public sex offender registry. Tutors can only teach courses they have shown proof for.</p></details>
+      <details><summary>How do you check your tutors?</summary><p>Before anyone tutors, we check their grades with a transcript or score report, contact a reference and search the public sex offender registry. Most tutors also meet us on a short video call where they show ID. Tutors can only teach courses they have shown proof for.</p></details>
       <details><summary>Where do sessions happen, and can I watch them?</summary><p>Sessions are on Google Meet, using links Thinkr sends. Every tutoring session is recorded with your consent, so you can watch it afterward.</p></details>
       <details><summary>When do I pay, and what if we need to cancel?</summary><p>Once we confirm your tutor and session time, you pay by card through Stripe before the session, and we send the Google Meet link. Let us know at least 24 hours before the session and we will refund it or move it to another time.</p></details>
     </div>
@@ -1172,7 +1191,7 @@ body.srch-open{overflow:hidden}
       <h3>How would you like to start?</h3>
       <div class="bkchoices">
         <button type="button" class="bkchoice" data-choice="Free 10-minute call"><span class="tag">Recommended</span><strong>A free 10-minute call</strong><span>We get to know the student on Google Meet and choose the right tutor together.</span></button>
-        <button type="button" class="bkchoice" data-choice="Book a tutor directly"><span class="tag">Know what you need?</span><strong>Book a tutor directly</strong><span>Tell us the class and when you're free, and we match a tutor and confirm by email.</span></button>
+        <button type="button" class="bkchoice" data-choice="Book a tutor directly"><span class="tag">Know what you need?</span><strong>Book a tutor directly</strong><span>Tell us the class and when you're free. The first tutor to claim it sets the time, and we email you the link to pay.</span></button>
       </div>
       <div class="bknav"><button class="btn" type="button" data-back>Back</button></div>
     </div>
@@ -1198,6 +1217,8 @@ body.srch-open{overflow:hidden}
         </div>
         <label>Grade<select name="student_grade" id="bk-grade" required><option value="">Choose one</option><option>5th to 8th grade</option><option>9th grade</option><option>10th grade</option><option>11th grade</option><option>12th grade</option><option>College</option></select></label>
         <p class="hint" style="margin:0">Booking for yourself? Put your own name in both boxes.</p>
+        <label>Phone number<input name="phone" id="bk-phone" type="tel" maxlength="40" autocomplete="tel" required></label>
+        <p class="hint" style="margin:0">Only the Thinkr team sees your phone number. Tutors never do.</p>
       </div>
 
       <div class="bkstep" data-step="2" hidden>
@@ -1208,24 +1229,26 @@ body.srch-open{overflow:hidden}
         </div>
         <label>What feels hard right now, and is there a test coming up? (optional)<textarea name="needs" id="bk-needs" placeholder="For example: unit 4 on derivatives, test on December 12."></textarea></label>
         <div class="two">
-          <label>How long should each session be?<select name="hours" id="bk-hours"><option value="1">1 hour</option><option value="0.5">30 minutes, homework help (half price)</option><option value="2">2 hours</option><option value="3">3 hours</option></select></label>
+          <label>How long should each session be?<select name="hours" id="bk-hours"><option value="1">1 hour</option><option value="0.5">30 minutes, homework help with any available tutor ($30 + $3 fee)</option><option value="2">2 hours</option><option value="3">3 hours</option></select></label>
           <label>Session language<select name="language" id="bk-lang"><option>English</option><option>Spanish</option><option>Portuguese</option><option>Haitian Creole</option><option>French</option><option>Other</option></select></label>
         </div>
         <label id="bk-usel" hidden>What should the extra time cover?<select name="extra_use" id="bk-use"><option value="same">More time on the same class</option><option value="second">A second class with the same tutor</option></select></label>
         <label id="bk-c2l" hidden>Second class<input name="second_course" id="bk-c2" maxlength="120" placeholder="AP Physics 1, or 8th grade English"></label>
         <p class="hint" id="bk-hhint" hidden>The price is per hour, so a 2-hour session costs twice the hourly rate.</p>
-        <p class="hint" id="bk-hwhint" hidden>Homework help is 30 minutes at half the hourly rate, plus a $2.50 Thinkr fee. Tell us the assignment above so your tutor can come ready.</p>
+        <p class="hint" id="bk-hwhint" hidden>Homework help is a last-minute 30-minute session with whichever tutor is free: $30 plus a $3 Thinkr fee. It's booked directly, with no free call. Tell us the assignment above so your tutor can come ready.</p>
       </div>
 
       <div class="bkstep" data-step="3" hidden>
         <h3>When works for you</h3>
         <div id="bk-direct" class="bkgroup" hidden>
           <div class="two">
-            <label>Type of tutor<select name="tutor_type" id="bk-ttype"><option value="">Choose one</option><option>High school tutor, one-on-one ($50 / hour)</option><option>College tutor, one-on-one ($65 / hour)</option><option>Graduate tutor, one-on-one ($75 / hour)</option><option>Class, 3 to 30 students ($30 / student / hour)</option><option>Not sure, match us</option></select></label>
+            <label>Type of tutor<select name="tutor_type" id="bk-ttype"><option value="">Choose one</option><option>High school tutor, one-on-one ($50 / hour)</option><option>College tutor, one-on-one ($65 / hour)</option><option>Graduate tutor, one-on-one ($75 / hour)</option><option>Class, 3 to 30 students ($30 / student / hour)</option><option>Any available tutor (the price depends on the tutor who takes it)</option><option>Not sure, match us</option></select></label>
             <label>Day and time for the first session<input name="preferred_time" id="bk-ptime" placeholder="Tuesday after 4 PM"></label>
           </div>
           <label>Pay per session or buy a package?<select name="package" id="bk-pkg"><option>Pay per session</option><option value="5 sessions">Package of 5 sessions (save $20)</option><option value="10 sessions">Package of 10 sessions (save $45)</option><option value="20 sessions">Package of 20 sessions (save $95)</option></select><small class="hint" id="bk-pkghint" hidden>Packages are for one-on-one sessions. See <a href="#packages">package prices</a>.</small></label>
-          <label class="check"><input type="checkbox" name="last_minute" value="yes"> <span>This is within the next 24 hours. We ask a tutor who takes short-notice sessions, and the session is booked once they confirm.</span></label>
+          <label class="check"><input type="checkbox" name="last_minute" id="bk-lm" value="yes"> <span>This is within the next 24 hours. You may get any available tutor, and the session is booked once a tutor claims it.</span></label>
+          <p class="hint" id="bk-lmhint" hidden>For short-notice sessions, you may be matched with any available tutor. You pay that tutor's rate.</p>
+          <p class="hint" id="bk-anyhint" hidden>Your booking goes to every Thinkr tutor, and the first one to claim it is your tutor. You pay their level's rate plus the $5 Thinkr fee, and your pay link shows the exact price.</p>
         </div>
         <label id="bk-withl">Who will join the free call?<select name="call_with" id="bk-with"><option>Student and parent</option><option>Student on their own</option><option>Parent only</option></select></label>
         <fieldset>
@@ -1280,7 +1303,7 @@ body.srch-open{overflow:hidden}
       <p>Lastly, the price. Many companies charge over $200 an hour just because tutoring is all they do, which I think is absurd.</p>
       <p>So, to spark some academic commitment and passion, I started Thinkr to be cheaper, better, and more fun.</p>
       <h2 style="margin-top:28px;font-size:1.45rem">A bit about me</h2>
-      <p>I'm a nationally competitive policy debater, and I qualified for the 2026 Tournament of Champions. I write op-eds on world politics in a column I started for my school newspaper. I also founded a book club that collects books for immigrant children, and we have fun meetings at school to talk about our group reads. Academically, I'm National Merit Commended, an AP Scholar with Distinction, and a member of NHS and a few other honor societies. And I love dogs, as you can probably tell.</p>
+      <p>I'm a nationally competitive policy debater, and I qualified for the Tournament of Champions in 2026 and 2027. I write op-eds on world politics in a column I started for my school newspaper. I also founded a book club that collects books for immigrant children, and we have fun meetings at school to talk about our group reads. Academically, I'm National Merit Commended, an AP Scholar with Distinction, and a member of NHS and a few other honor societies. And I love dogs, as you can probably tell.</p>
       <p class="hint">Founder, Thinkr</p>
     </div>
     </div>
@@ -1291,8 +1314,8 @@ body.srch-open{overflow:hidden}
         <p>Every Thinkr tutor goes through the same steps before they meet a student.</p>
       </div>
       <div class="safe">
-        <div><h3>1. Application</h3><p>They tell us which courses they want to teach, the grades they earned in them and two references.</p></div>
-        <div><h3>2. A short interview</h3><p>A 5 to 10 minute video call where they show a photo ID and open their grades on screen so we can check them.</p></div>
+        <div><h3>1. Application</h3><p>They tell us which courses they want to teach, the grades they earned in them and a reference.</p></div>
+        <div><h3>2. A grade check</h3><p>We match their grades to a report card or score report, and most tutors also join a 5 to 10 minute video call where they show a photo ID.</p></div>
         <div><h3>3. Approval</h3><p>After a safety screening, we approve them to teach only the courses they have proven.</p></div>
         <div><h3>4. The no-contact agreement</h3><p>Every tutor agrees to talk with families only through Thinkr chat and Thinkr's Google Meet links. Breaking it means removal.</p></div>
       </div>
@@ -1351,55 +1374,69 @@ body.srch-open{overflow:hidden}
     <div class="head">
       <p class="eyebrow">Become a tutor</p>
       <h1>Apply to tutor with Thinkr.</h1>
-      <p class="lede">This application is the first step. We review every application and reply by email. Please do not include your Social Security number, ID numbers, photos of your ID or bank details here. We check ID on a video call, and approved tutors provide payment and tax information later through a secure payment provider.</p>
+      <p class="lede">Six short steps, about two minutes. Please don't include your Social Security number, ID numbers, a photo of your ID or bank details. Approved tutors give payment and tax details later through a secure payment provider.</p>
     </div>
+    <div class="bookflow" id="apflow">
+    <div><p class="bkcount" id="ap-count">Step 1 of 6</p></div>
+    <ol class="bkprog" id="ap-prog" aria-hidden="true"><li class="on"></li><li></li><li></li><li></li><li></li><li></li></ol>
     <form id="applyform" class="formgrid" name="tutor-application" method="POST" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field" novalidate>
       <input type="hidden" name="form-name" value="tutor-application">
       <input type="hidden" name="availability" id="ap-avail" value="">
+      <input type="hidden" name="ref1_family" value="No">
+      <input type="hidden" name="recording" value="">
+      <input type="hidden" name="safety_rules" value="">
+      <input type="hidden" name="accountability" value="">
+      <input type="hidden" name="no_contact" value="">
+      <input type="hidden" name="grades_true" value="">
+      <input type="hidden" name="screening" value="">
       <p hidden><label>Leave this empty <input name="bot-field"></label></p>
 
-      <div class="formpart">
+      <div class="bkstep" data-step="1">
         <h3>About you</h3>
         <div class="two">
-          <label>Full name<input name="name" autocomplete="name" required></label>
+          <label>Full name <span class="req" aria-hidden="true">*</span><input name="name" autocomplete="name" required aria-required="true"></label>
           <label>Email <span class="req" aria-hidden="true">*</span><input name="email" type="email" autocomplete="email" required aria-required="true"></label>
         </div>
-        <p class="hint">Required. Once a family books you, we share your email with that family so the parents can contact you about sessions. It never appears on your public profile.</p>
+        <label>Phone number <span class="req" aria-hidden="true">*</span><input name="phone" type="tel" maxlength="40" autocomplete="tel" required aria-required="true"></label>
+        <p class="hint">Only the Thinkr team sees your email and phone number. We use your phone to add you to the Thinkr tutor group, and families never see either one.</p>
         <div class="two">
-          <label>I am a<select name="level" id="ap-level" required><option value="">Choose one</option><option>High school student</option><option>College student</option><option>Graduate student</option></select></label>
+          <label>I am a <span class="req" aria-hidden="true">*</span><select name="level" id="ap-level" required><option value="">Choose one</option><option>High school student</option><option>College student</option><option>Graduate student</option></select></label>
+          <label>Grade or year <span class="req" aria-hidden="true">*</span><select name="grade_year" id="ap-year" required><option value="">Choose "I am a" first</option></select></label>
+        </div>
+        <div class="two">
+          <label>Age <span class="req" aria-hidden="true">*</span><select name="age_group" id="ap-age" required><option value="">Choose one</option><option value="16 or 17">16 or 17</option><option value="18 or older">18 or older</option><option value="Under 16">Under 16</option></select></label>
           <label>School<input name="school" placeholder="Your current school"></label>
         </div>
-        <div class="two">
-          <label>Grade or year<select name="grade_year" id="ap-year" required><option value="">Choose "I am a" first</option></select></label>
-          <label>Age<select name="age_group" id="ap-age" required><option value="">Choose one</option><option value="16 or 17">16 or 17</option><option value="18 or older">18 or older</option><option value="Under 16">Under 16</option></select></label>
+        <div class="bkgroup" id="ap-guardian" hidden>
+          <p class="hint">Applicants under 18 need a parent or guardian's consent. We email them a short consent form, and they sign the tutor agreement with you.</p>
+          <div class="two">
+            <label>Parent or guardian name<input name="guardian_name" id="ap-gname"></label>
+            <label>Parent or guardian email<input name="guardian_email" id="ap-gemail" type="email"></label>
+          </div>
+          <label class="check"><input type="checkbox" name="guardian_aware" value="yes" id="ap-gaware"> <span>My parent or guardian knows I am applying.</span></label>
         </div>
+        <p class="note" id="ap-young" hidden>Thank you for your interest. Tutors need to be at least 16, so we cannot accept your application yet. We would be glad to hear from you when you turn 16.</p>
       </div>
 
-      <div class="formpart" id="ap-guardian" hidden>
-        <h3>Parent or guardian</h3>
-        <p class="hint">Applicants under 18 need a parent or guardian's consent. We will email them before your interview, and they sign the tutor agreement with you.</p>
-        <div class="two">
-          <label>Parent or guardian name<input name="guardian_name" id="ap-gname"></label>
-          <label>Parent or guardian email<input name="guardian_email" id="ap-gemail" type="email"></label>
+      <div class="bkstep" data-step="2" hidden>
+        <h3>Classes you'd tutor</h3>
+        <p class="hint">Search for each class, pick it, then add the grade or score you earned, like A, 5 or 7. Add up to 10.</p>
+        <div class="cpick">
+          <label>Find a class<input id="ap-csearch" type="search" autocomplete="off" placeholder="Try AP Calc, Algebra 2 Honors or IB Bio" role="combobox" aria-expanded="false" aria-controls="ap-clist" aria-autocomplete="list"></label>
+          <ul class="clist" id="ap-clist" role="listbox" hidden></ul>
         </div>
-      </div>
-      <div class="formpart" id="ap-young" hidden>
-        <p class="note">Thank you for your interest. Tutors need to be at least 16, so we cannot accept your application yet. We would be glad to hear from you when you turn 16.</p>
-      </div>
-
-      <div class="formpart">
-        <h3>What you would teach</h3>
-        <label>Courses you want to tutor, with the grade or score you earned<textarea name="courses" required placeholder="AP Calculus BC, 5 on the exam (May 2026)&#10;IB Biology HL, 7 (May 2026)&#10;SAT, 1510 (March 2026)"></textarea></label>
+        <ul class="cchosen" id="ap-cchosen" aria-live="polite"></ul>
+        <textarea name="courses" id="ap-courses" hidden></textarea>
         <label>Report card, transcript or score report (optional now, needed before approval)<input type="file" name="grades_file" id="ap-file" accept=".pdf,.png,.jpg,.jpeg,.heic"></label>
-        <p class="hint">PDF or photo, up to 5 MB. Cover or remove any student ID number before uploading.</p>
+        <p class="hint">PDF or photo, up to 5 MB. Cover any student ID number first.</p>
         <div class="two">
           <label>Languages you can tutor in<input name="languages" placeholder="English, Spanish"></label>
-          <label>Interested in teaching classes of 3 to 30 students?<select name="classes"><option>Maybe</option><option>Yes</option><option>No, private tutoring only</option></select></label>
+          <label>Teach classes of 3 to 30 students too?<select name="classes"><option>Maybe</option><option>Yes</option><option>No, private tutoring only</option></select></label>
         </div>
       </div>
 
-      <div class="formpart">
-        <h3>Availability</h3>
+      <div class="bkstep" data-step="3" hidden>
+        <h3>When you can tutor</h3>
         <div class="checks" data-for="ap-avail">
           <label><input type="checkbox" value="Weekday afternoons"> Weekday afternoons</label>
           <label><input type="checkbox" value="Weekday evenings"> Weekday evenings</label>
@@ -1409,53 +1446,40 @@ body.srch-open{overflow:hidden}
         <label>About how many hours a week?<select name="hours"><option>1 to 3</option><option>4 to 6</option><option>7 to 10</option><option>More than 10</option></select></label>
       </div>
 
-      <div class="formpart">
+      <div class="bkstep" data-step="4" hidden>
         <h3>Your tutor profile</h3>
-        <p class="hint">Families see this on our tutors page once you are approved. We review every profile before it appears and may edit it for length. Profiles show your first name and last initial only, never your school or contact details.</p>
-        <div class="two">
-          <label>Name on your profile<input name="profile_name" placeholder="Sofia R." maxlength="40" required></label>
-          <label>One line about you<input name="profile_headline" placeholder="Senior who loves making calculus click" maxlength="70" required></label>
+        <p class="hint">Students and families see this once you're approved. It shows your first name and last initial only, never your school or contact details.</p>
+        <div class="aiwrite">
+          <button class="btn" type="button" id="ap-write">Write it for me</button>
+          <p class="hint" id="ap-writehint">Drafts your one line and bio from the classes you picked. Press it again for another version, then make it sound like you. You're also welcome to use an AI tool such as ChatGPT or Claude to write these, as long as every word is true.</p>
         </div>
-        <label>Short bio for parents and students<textarea name="profile_bio" maxlength="600" required placeholder="What you like about the subjects you teach, how you explain things, and what a first session with you looks like. Three to five sentences."></textarea></label>
-        <label>Tutoring experience (optional)<textarea name="profile_experience" maxlength="400" placeholder="Past tutoring, mentoring or teaching. For example: tutored 6th grade math through my school's peer tutoring program for a year."></textarea></label>
-        <label>Profile photo (optional). Use a photo of yourself that you have the right to share.<input type="file" name="profile_photo" accept=".png,.jpg,.jpeg,.heic"></label>
-        <p class="hint">A clear, friendly photo of your face, up to 2 MB. No school logos or uniforms with your school's name. You can also add a photo later.</p>
+        <div class="two">
+          <label>Name on your profile <span class="req" aria-hidden="true">*</span><input name="profile_name" id="ap-pname" placeholder="Sofia R." maxlength="40" required aria-required="true"></label>
+          <label>One line about you <span class="req" aria-hidden="true">*</span><input name="profile_headline" id="ap-headline" placeholder="Senior with a 5 in AP Calculus BC" maxlength="70" required aria-required="true"></label>
+        </div>
+        <label>Short bio <span class="req" aria-hidden="true">*</span><textarea name="profile_bio" id="ap-bio" maxlength="600" required aria-required="true" placeholder="What you teach, how you explain things, and what a first session with you looks like. Three to five sentences."></textarea></label>
+        <label>Profile photo (optional)<input type="file" name="profile_photo" accept=".png,.jpg,.jpeg,.heic"></label>
+        <p class="hint">A clear photo of your face that you have the right to share, up to 2 MB. No school logos. You can add one later.</p>
+        <details class="apmore"><summary>Add tutoring experience (optional)</summary>
+          <label>Tutoring experience<textarea name="profile_experience" maxlength="400" placeholder="For example: tutored 6th grade math through my school's peer tutoring program for a year."></textarea></label>
+        </details>
       </div>
 
-      <div class="formpart">
-        <h3>References</h3>
-        <p class="hint">Two adults, 18 or older, who know you well, such as a family member, a sports coach or a teacher. One can be family, but at least one must be someone outside your family.</p>
+      <div class="bkstep" data-step="5" hidden>
+        <h3>One reference and one question</h3>
+        <p class="hint">An adult outside your family who knows you, like a teacher, coach or boss.</p>
         <div class="two">
-          <label>Reference 1 name<input name="ref1_name" required></label>
-          <label>How they know you<input name="ref1_relation" placeholder="AP Calculus teacher" required></label>
+          <label>Reference name <span class="req" aria-hidden="true">*</span><input name="ref1_name" required aria-required="true"></label>
+          <label>How they know you <span class="req" aria-hidden="true">*</span><input name="ref1_relation" placeholder="AP Calculus teacher" required aria-required="true"></label>
         </div>
-        <div class="two">
-          <label>Reference 1 email<input name="ref1_email" type="email" required></label>
-          <label>Family member?<select name="ref1_family" id="ref1-fam" required><option value="">Choose one</option><option value="No">No</option><option value="Yes">Yes</option></select></label>
-        </div>
-        <label class="check"><input type="checkbox" name="ref1_adult" value="yes" required> <span>Reference 1 is 18 or older.</span></label>
-        <div class="two">
-          <label>Reference 2 name<input name="ref2_name" required></label>
-          <label>How they know you<input name="ref2_relation" placeholder="Debate coach" required></label>
-        </div>
-        <div class="two">
-          <label>Reference 2 email<input name="ref2_email" type="email" required></label>
-          <label>Family member?<select name="ref2_family" id="ref2-fam" required><option value="">Choose one</option><option value="No">No</option><option value="Yes">Yes</option></select></label>
-        </div>
-        <label class="check"><input type="checkbox" name="ref2_adult" value="yes" required> <span>Reference 2 is 18 or older.</span></label>
+        <label>Reference email <span class="req" aria-hidden="true">*</span><input name="ref1_email" type="email" required aria-required="true"></label>
+        <label class="check"><input type="checkbox" name="ref1_adult" value="yes" required> <span>My reference is 18 or older and isn't in my family.</span></label>
+        <label>A student is stuck on something you know well. How would you help them get it? One or two sentences is enough. <span class="req" aria-hidden="true">*</span><textarea name="short_answer" required aria-required="true" style="min-height:90px"></textarea></label>
       </div>
 
-      <div class="formpart">
-        <h3>A short question</h3>
-        <label>A student is stuck on a concept you know well. How would you help them understand it? A few sentences is enough.<textarea name="short_answer" required></textarea></label>
-      </div>
-
-      <div class="formpart">
-        <h3>How you found us</h3>
-        <label>Did a Thinkr ambassador tell you about us? If so, write their full name (optional).<input name="ambassador" maxlength="120" autocomplete="off" placeholder="First and last name" list="amb-names"></label>
-      </div>
-      <div class="formpart">
-        <h3>Be an ambassador too (optional)</h3>
+      <div class="bkstep" data-step="6" hidden>
+        <h3>Last step</h3>
+        <label>Did a Thinkr ambassador tell you about us? Write their full name (optional).<input name="ambassador" maxlength="120" autocomplete="off" placeholder="First and last name" list="amb-names"></label>
         <label class="check"><input type="checkbox" id="ap-amb"> <span>I'd also like to be a Thinkr ambassador.</span></label>
         <div id="ap-ambinfo" hidden style="display:grid;gap:10px">
           <p class="hint" style="margin:0">Ambassadors tell families and friends about Thinkr, and we pick one or two at each school. You earn a bonus for families and tutors who join through you, and you see it all in your portal. Each month, at least 3 families book and at least 3 tutors apply with your name. They can be from anywhere.</p>
@@ -1463,33 +1487,40 @@ body.srch-open{overflow:hidden}
         </div>
         <div id="ap-ambform" hidden style="display:grid;gap:14px">
           <input type="hidden" name="wants_ambassador" id="ap-wants" value="">
-          <label>Two-sentence bio<textarea name="ambassador_bio" maxlength="500" placeholder="For example: Lal Yolbulan is Thinkr's ambassador for NSU University School. She helps connect local students and families with tutors, and she's joining as a tutor too."></textarea></label>
+          <label>Two-sentence bio<textarea name="ambassador_bio" id="ap-ambbio" maxlength="500" placeholder="For example: Lal Yolbulan is Thinkr's ambassador for NSU University School. She helps connect local students and families with tutors, and she's joining as a tutor too."></textarea></label>
+          <p class="hint" style="margin:0"><button class="linkbtn" type="button" id="ap-ambwrite">Write it for me</button> You can also use AI for this one, as long as it's true.</p>
           <label>Why should you be one of the one or two ambassadors from your school?<textarea name="ambassador_why" maxlength="1500" placeholder="A few sentences is enough."></textarea></label>
-          <label>Phone number<input name="ambassador_phone" type="tel" maxlength="40" autocomplete="tel"></label>
-          <p class="hint" style="margin:0">Only the Thinkr team sees your phone number. We use your profile photo from above, so please add one.</p>
+          <p class="hint" style="margin:0">We use your profile photo from step 4, so please add one.</p>
           <label class="check"><input type="checkbox" name="ambassador_quota_ack" value="yes"> <span>I understand that each month at least 3 families need to book and at least 3 tutors need to apply with my name. They can be from anywhere, including other schools, other states, social media, friends and family. If I don't meet the goal, I may lose my role as an ambassador, and if something comes up, I can talk it through with the Thinkr team.</span></label>
         </div>
-      </div>
-      <div class="formpart">
-        <h3>Confirm</h3>
-        <label class="check"><input type="checkbox" name="recording" value="yes" required> <span>I understand that every Thinkr session is recorded and that parents and Thinkr can watch the recordings.</span></label>
-        <label class="check"><input type="checkbox" name="safety_rules" value="yes" required> <span>I will meet students only on the Google Meet links Thinkr sends, and I will not contact students by phone, text or social media.</span></label>
-        <label class="check"><input type="checkbox" name="accountability" value="yes" required> <span>After each one-on-one session, I will set weekly goals with the student, send a midweek check-in in Thinkr chat, and send the family a short progress note in Thinkr chat.</span></label>
-        <label class="check"><input type="checkbox" name="no_contact" value="yes" required> <span>I will talk with Thinkr students and families only in Thinkr chat and on Thinkr's Google Meet links. I will never share my phone number, email or social media with them, ask for theirs, or tutor them outside Thinkr. I understand that breaking this rule means I am removed from Thinkr.</span></label>
-        <label class="check"><input type="checkbox" name="grades_true" value="yes" required> <span>The information in this application is accurate, including every grade and score I listed, and I will show the originals on the video call.</span></label>
-        <label class="check"><input type="checkbox" name="screening" value="yes" required> <span>I agree to show a photo ID on a video call, to a search of the public sex offender registry, and, if I am 18 or older, to a criminal background check.</span></label>
-        <label class="check"><input type="checkbox" name="guardian_aware" value="yes" id="ap-gaware"> <span>If I am under 18, my parent or guardian knows I am applying.</span></label>
+        <div class="bkgroup apagree">
+          <p style="margin:0;font-weight:600">Thinkr's tutor rules</p>
+          <ul class="aprules">
+            <li>Every session is recorded, and parents and Thinkr can watch the recordings.</li>
+            <li>I meet students only on the Google Meet links Thinkr sends.</li>
+            <li>I talk with students and families only in Thinkr chat and on Thinkr's Meet links. I never share my phone, email or social media, ask for theirs, or tutor them outside Thinkr. Breaking this rule means I'm removed.</li>
+            <li>After each one-on-one session, I set weekly goals with the student, send a midweek check-in and send the family a short progress note in Thinkr chat.</li>
+            <li>Every grade and score I listed is accurate, and I'll show the originals when asked.</li>
+            <li>I'll show a photo ID on a video call if Thinkr asks, and I agree to a search of the public sex offender registry and, if I'm 18 or older, a criminal background check.</li>
+          </ul>
+          <label class="check"><input type="checkbox" id="ap-agree" required> <span>I agree to all of Thinkr's tutor rules above.</span></label>
+        </div>
       </div>
 
-      <div><button class="btn primary" type="submit">Submit application</button></div>
       <p class="note" data-err hidden></p>
+      <div class="bknav"><button class="btn" type="button" id="ap-back" hidden>Back</button> <button class="btn primary" type="button" id="ap-next">Next</button> <button class="btn primary" type="submit" id="ap-submit" hidden>Submit application</button></div>
     </form>
     <div class="done" id="applydone" hidden>
       <h3>Thank you for applying to Thinkr.</h3>
-      <p class="note">We read every application, and you will hear back from us by email within 3 to 5 business days. If you have not heard from us by then, email us at <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>.</p>
-      <p class="note">The next step is a short video interview with us on Google Meet.</p>
-      <p><a class="btn primary" href="https://calendly.com/jointhinkr/thinkr-tutor-interview" target="_blank" rel="noopener">Book your 5 to 10 minute interview</a></p>
-      <p class="note">Have a question or concern in the meantime? Email <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>, or follow us on Instagram at <a href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener">@jointhinkr</a>.</p>
+      <p class="note">Here's what happens next.</p>
+      <ol class="apnext">
+        <li><strong>Right now:</strong> look for a confirmation email from hello@thinkr.social. If it's not in your inbox, check spam or promotions.</li>
+        <li><strong>Within 1 to 3 business days:</strong> we review your classes and reference. Many tutors don't need an interview. If we'd like a quick 5 to 10 minute video call, we'll email you a link to pick a time.</li>
+        <li><strong>Once you're approved:</strong> you get an email with your Thinkr login. Set your password, check your profile, and you can start taking students.</li>
+      </ol>
+      <p class="note" id="ap-donekid" hidden>Because you're under 18, we also email your parent or guardian a short consent form. Nothing moves forward until they fill it out, so let them know to look for it.</p>
+      <p class="note">Questions in the meantime? Email <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>, or follow us on Instagram at <a href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener">@jointhinkr</a>.</p>
+    </div>
     </div>
   </div></section>
 </div>
@@ -1601,6 +1632,7 @@ body.srch-open{overflow:hidden}
   <div class="legal"><span>© 2026 Thinkr. All rights reserved.</span><a href="/terms/">Terms, privacy and refunds</a></div>
 </div></footer>
 
+<script src="/classes.js?v=1"></script>
 <script>
 (function(){
   // Study Network switch. Set to true to bring it back (menu, home teaser, pricing note, footer link, #study page).
@@ -1615,7 +1647,7 @@ body.srch-open{overflow:hidden}
     classes:["Live Online Classes | Thinkr | Miami","Missed a unit? Live online classes on one unit of a course, taught by a student lecturer to 3 to 30 students, at $30 per student per hour."],
     parents:["Parents and Safety | Thinkr Online Tutoring | Miami","Parents approve the tutor and schedule, every session is recorded, and every tutor's grades, references and ID are checked before they teach."],
     tutors:["Become a Tutor | Thinkr | Miami","High school, college and graduate students: tutor a course you did well in, set your own hours and get paid for every session. Apply online."],
-    apply:["Apply to Tutor | Thinkr | Miami","Apply to tutor with Thinkr. Share the courses you aced, two references and your availability, then book a short video interview."],
+    apply:["Apply to Tutor | Thinkr | Miami","Apply to tutor with Thinkr. Six short steps, about two minutes: the classes you aced, one reference and when you are free."],
     find:["Find a Tutor | Book Now | Thinkr | Miami","Book a free 10-minute call and we will choose the right tutor together, or book a tutor directly. Takes about two minutes."],
     ambassadors:["Become a Thinkr Ambassador | Thinkr","Students who share Thinkr with families and friends, one or two per school. Apply to be an ambassador, or log in to your ambassador portal."],
     about:["About Us | Thinkr | Miami","Thinkr's mission, why it started, how tutors are chosen, our student ambassadors and how to reach us by email or Instagram."],
@@ -1809,7 +1841,6 @@ body.srch-open{overflow:hidden}
   $("ap-age").addEventListener("change",function(){
     var u=this.value==="16 or 17",y=this.value==="Under 16";$("ap-guardian").hidden=!u;$("ap-young").hidden=!y;
     $("ap-gname").required=u;$("ap-gemail").required=u;$("ap-gaware").required=u;
-    $("applyform").querySelector('button[type="submit"]').disabled=y;
   });
 
   // under 13 on the report form: ask a parent to send it
@@ -1834,6 +1865,7 @@ body.srch-open{overflow:hidden}
     var sc2=document.createElement("script");sc2.src="https://assets.calendly.com/assets/external/widget.js";sc2.async=true;document.body.appendChild(sc2);
     sc.scrollIntoView();
   }
+  function PHONE_OK(v){var n=String(v||"").replace(/\D/g,"").length;return n>=10&&n<=15}
   function wire(formId,doneId,after){
     var form=$(formId);
     form.addEventListener("submit",function(e){
@@ -1848,9 +1880,10 @@ body.srch-open{overflow:hidden}
         else if(f.type==="email"&&!/^\S+@\S+\.\S+$/.test(f.value)) bad=f;
       });
       if(bad){err.textContent="Please fill in the required fields, including the boxes at the end.";err.hidden=false;bad.focus();return}
+      var tel=form.querySelector('input[type="tel"][required]');
+      if(tel&&!PHONE_OK(tel.value)){err.textContent="Please enter your phone number with the area code.";err.hidden=false;tel.focus();return}
       var amb=form.elements.ambassador;
       if(amb&&amb.value.trim()&&amb.value.trim().split(/\s+/).length<2){err.textContent="Please write the ambassador's first and last name.";err.hidden=false;amb.focus();return}
-      if(formId==="applyform"&&$("ref1-fam").value==="Yes"&&$("ref2-fam").value==="Yes"){err.textContent="At least one of your references must be someone outside your family, like a teacher or coach.";err.hidden=false;$("ref2-fam").focus();return}
       var big=null;form.querySelectorAll('input[type="file"]').forEach(function(f){var mb=f.name==="profile_photo"?2:5;if(!big&&f.files[0]&&f.files[0].size>mb*1024*1024)big=[f,mb]});
       if(big){err.textContent="That file is larger than "+big[1]+" MB. Please upload a smaller one.";err.hidden=false;big[0].focus();return}
       err.hidden=true;
@@ -1879,15 +1912,20 @@ body.srch-open{overflow:hidden}
     g.addEventListener("change",sync);t.addEventListener("change",sync);})();
   function isDirect(){var r=document.querySelector('input[name="request_type"]:checked');return r&&r.value==="Book a tutor directly"}
   document.querySelectorAll('input[name="request_type"]').forEach(function(r){r.addEventListener("change",function(){
-    var d=isDirect();$("bk-direct").hidden=!d;$("bk-ttype").required=d;$("bk-ptime").required=d;$("bk-withl").hidden=d;
+    var d=isDirect();$("bk-direct").hidden=!d;$("bk-ttype").required=d&&$("bk-hours").value!=="0.5";$("bk-ptime").required=d;$("bk-withl").hidden=d;
     $("bk-submit").textContent=d?"Request a tutor":"Book the free call";
   })});
   function syncHours(){
     var hv=$("bk-hours").value,hw=hv==="0.5",many=hv!=="1"&&!hw,two=many&&$("bk-use").value==="second";
+    // Homework help is booked directly with any available tutor: no free call, no tutor type, no package here.
+    if(hw&&!isDirect()){var rd=document.querySelector('input[name="request_type"][value="Book a tutor directly"]');if(rd){rd.checked=true;rd.dispatchEvent(new Event("change"))}}
+    var tl=$("bk-ttype").closest("label"),pl=$("bk-pkg").closest("label");if(tl)tl.hidden=hw;if(pl)pl.hidden=hw;$("bk-ttype").required=isDirect()&&!hw;if(hw)$("bk-pkg").value="Pay per session";
     $("bk-usel").hidden=!many;$("bk-hhint").hidden=!many;$("bk-hwhint").hidden=!hw;$("bk-c2l").hidden=!two;$("bk-c2").required=two;
     if(!two)$("bk-c2").value="";
   }
-  $("bk-hours").addEventListener("change",syncHours);$("bk-use").addEventListener("change",syncHours);
+  $("bk-hours").addEventListener("change",syncHours);
+  $("bk-ttype").addEventListener("change",function(){$("bk-anyhint").hidden=!/^Any available/.test(this.value)});$("bk-use").addEventListener("change",syncHours);
+  if($("bk-lm"))$("bk-lm").addEventListener("change",function(){$("bk-lmhint").hidden=!this.checked});
   document.querySelectorAll(".levels button").forEach(function(b){b.addEventListener("click",function(){
     document.querySelectorAll(".levels button").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false")});
     document.querySelectorAll(".subrow").forEach(function(r){r.hidden=r.dataset.level!==b.dataset.level});
@@ -1903,7 +1941,7 @@ body.srch-open{overflow:hidden}
   (function(){
     var box=$("ap-amb"),info=$("ap-ambinfo"),fm=$("ap-ambform"),yes=$("ap-ambyes");
     if(!box) return;
-    var form=$("applyform"),need=["ambassador_bio","ambassador_why","ambassador_phone","ambassador_quota_ack"];
+    var form=$("applyform"),need=["ambassador_bio","ambassador_why","ambassador_quota_ack"];
     function setReq(on){need.forEach(function(n){form.elements[n].required=on});form.elements.profile_photo.required=on;$("ap-wants").value=on?"yes":""}
     box.addEventListener("change",function(){info.hidden=!box.checked||!fm.hidden;if(!box.checked){fm.hidden=true;setReq(false)}});
     yes.addEventListener("click",function(){info.hidden=true;fm.hidden=false;setReq(true);form.elements.ambassador_bio.focus()});
@@ -1986,6 +2024,8 @@ body.srch-open{overflow:hidden}
     var box=document.querySelector('#bookform .bkstep[data-step="'+BK.step+'"]'),err=$("bookform").querySelector("[data-err]"),bad=null;
     box.querySelectorAll("[required]").forEach(function(f){if(bad||f.closest("[hidden]"))return;if(f.type==="checkbox"?!f.checked:!String(f.value).trim())bad=f});
     if(bad){err.textContent="Please fill in the required fields.";err.hidden=false;bad.focus();return false}
+    var tel=box.querySelector('input[type="tel"][required]');
+    if(tel&&!PHONE_OK(tel.value)){err.textContent="Please enter your phone number with the area code.";err.hidden=false;tel.focus();return false}
     err.hidden=true;return true;
   }
   $("bk-next").addEventListener("click",function(){if(stepOk())bkShow("form",BK.step+1)});
@@ -1996,10 +2036,172 @@ body.srch-open{overflow:hidden}
   wire("bookform","bookdone",function(){
     $("bk-count").parentNode.hidden=true;$("bk-prog").hidden=true;
     if(BK.newAcct){var n=document.createElement("p");n.className="note";n.innerHTML='Your Thinkr account is ready. Check your email for a link to set your password. It works for one hour, and you can get a new one any time from <a href="/portal/?for=family">Log in</a>.';$("bookdone").appendChild(n)}
-    if(isDirect()){$("done-h").textContent="Thank you. We received your request.";$("done-p").textContent="We will email you to confirm your tutor and the session time, with a payment link and the Google Meet link.";return}
+    if(isDirect()){$("done-h").textContent="Thank you. We received your request.";$("done-p").textContent="As soon as a tutor claims your booking, we email you the session time and your payment link. The Google Meet link shows on your family page once you pay.";return}
     openScheduler();
   });
-  wire("applyform","applydone");
+  // ---- Tutor application, step by step (Dec 4, 2026) ----
+  // Six short steps, a searchable class picker with a grade or score for each class, and
+  // "Write it for me" for the profile line and bio (a fill-in from their answers; no AI service).
+  (function(){
+    var form=$("applyform");if(!form)return;
+    var AP={step:1},STEPS=6,chosen=[];
+    var KIND={};(window.THINKR_CLASSES||[]).forEach(function(c){KIND[c[0]]=c[1]});
+    var HINTS={ap:["5","4","3"],ib:["7","6","5"],ibcore:["A","B","C"],aice:["A","B","C"],test:[],grade:["A+","A","A-","B+","B"]};
+    var PH={ap:"AP score, like 5",ib:"IB score, like 7",ibcore:"Grade, like A",aice:"Grade, like A",test:"Your score",grade:"Grade, like A"};
+    Object.keys(HINTS).forEach(function(k){var d=document.createElement("datalist");d.id="ap-g-"+k;HINTS[k].forEach(function(v){var o=document.createElement("option");o.value=v;d.appendChild(o)});form.appendChild(d)});
+    function kindOf(n){if(KIND[n])return KIND[n];return /^AP /i.test(n)?"ap":/^IB /i.test(n)?"ib":/^AICE /i.test(n)?"aice":/\b(SAT|ACT|PSAT|SSAT|ISEE|HSPT)\b/.test(n)?"test":"grade"}
+    function progress(n){$("ap-count").textContent="Step "+n+" of "+STEPS;Array.prototype.forEach.call($("ap-prog").children,function(li,i){li.className=i<n?"on":""})}
+    function show(n){
+      AP.step=n;form.querySelectorAll(".bkstep").forEach(function(d){d.hidden=+d.dataset.step!==n});
+      progress(n);$("ap-back").hidden=n===1;$("ap-next").hidden=n===STEPS;$("ap-submit").hidden=n!==STEPS;
+      form.querySelector("[data-err]").hidden=true;
+      var top=$("apflow");if(top&&top.getBoundingClientRect().top<0)top.scrollIntoView();
+    }
+    function fail(msg,el){var err=form.querySelector("[data-err]");err.textContent=msg;err.hidden=false;if(el)el.focus();return false}
+    function stepOk(n){
+      var box=form.querySelector('.bkstep[data-step="'+n+'"]'),bad=null;
+      if(n===2){
+        saveCourses();
+        if(!chosen.length)return fail("Please add at least one class you'd tutor.",$("ap-csearch"));
+        var miss=null;chosen.forEach(function(c,i){if(!miss&&!c.grade.trim())miss=i});
+        if(miss!==null)return fail("Please add the grade or score you earned in "+chosen[miss].name+".",$("ap-cchosen").querySelectorAll("input")[miss]);
+      }
+      box.querySelectorAll("[required]").forEach(function(f){if(bad||f.closest("[hidden]"))return;if(f.type==="checkbox"?!f.checked:!String(f.value).trim())bad=f});
+      if(bad)return fail(bad.type==="checkbox"?"Please tick the box to go on.":bad.type==="file"?"Please add a profile photo. Ambassadors need one.":"Please fill in the required fields.",bad);
+      var em=null;box.querySelectorAll('input[type="email"]').forEach(function(f){if(!em&&f.value.trim()&&!/^\S+@\S+\.\S+$/.test(f.value.trim()))em=f});
+      if(em)return fail("Please check that email address.",em);
+      var tel=box.querySelector('input[type="tel"][required]');
+      if(tel&&!PHONE_OK(tel.value))return fail("Please enter your phone number with the area code.",tel);
+      if(n===1&&$("ap-age").value==="Under 16")return fail("Tutors need to be at least 16.",$("ap-age"));
+      if(n===5&&form.elements.ref1_email.value.trim().toLowerCase()===form.elements.email.value.trim().toLowerCase())return fail("Your reference needs their own email.",form.elements.ref1_email);
+      if(n===6){var amb=form.elements.ambassador;if(amb.value.trim()&&amb.value.trim().split(/\s+/).length<2)return fail("Please write the ambassador's first and last name.",amb)}
+      if(n===4||n===6){var big=null;box.querySelectorAll('input[type="file"]').forEach(function(f){var mb=f.name==="profile_photo"?2:5;if(!big&&f.files&&f.files[0]&&f.files[0].size>mb*1024*1024)big=[f,mb]});if(big)return fail("That file is larger than "+big[1]+" MB. Please upload a smaller one.",big[0])}
+      if(n===2){var gf=$("ap-file");if(gf.files&&gf.files[0]&&gf.files[0].size>5*1024*1024)return fail("That file is larger than 5 MB. Please upload a smaller one.",gf)}
+      return true;
+    }
+    function profileName(){var p=form.elements.profile_name;if(p.value.trim())return;var w=form.elements.name.value.trim().split(/\s+/).filter(Boolean);if(!w.length)return;var f=w[0].charAt(0).toUpperCase()+w[0].slice(1);p.value=w.length>1?f+" "+w[w.length-1].charAt(0).toUpperCase()+".":f}
+    $("ap-next").addEventListener("click",function(){if(!stepOk(AP.step))return;if(AP.step===1)profileName();show(AP.step+1)});
+    $("ap-back").addEventListener("click",function(){if(AP.step>1)show(AP.step-1)});
+    // Runs before the shared form handler: Enter on an early step means Next, and the last step
+    // checks every step again, fills in the hidden fields, then lets the shared handler send it.
+    form.addEventListener("submit",function(e){
+      if(AP.step<STEPS){e.preventDefault();e.stopImmediatePropagation();$("ap-next").click();return}
+      for(var i=1;i<=STEPS;i++){if(!stepOk(i)){e.preventDefault();e.stopImmediatePropagation();if(i!==STEPS){var m=form.querySelector("[data-err]").textContent;show(i);fail(m)}return}}
+      var yes=$("ap-agree").checked?"yes":"";["recording","safety_rules","accountability","no_contact","grades_true","screening"].forEach(function(n){form.elements[n].value=yes});
+      saveCourses();
+    });
+    // class picker
+    var q=$("ap-csearch"),list=$("ap-clist"),hits=[],cur=-1;
+    var ALIAS={apush:"ap us history",apes:"ap environmental science",apwh:"ap world history",apeuro:"ap european history",apgov:"ap us government",aplang:"ap english language",aplit:"ap english literature",apcsa:"ap computer science a",apcsp:"ap computer science principles",calc:"calculus",bio:"biology",chem:"chemistry",phys:"physics",gov:"government",econ:"economics",psych:"psychology",stats:"statistics",precalc:"precalculus",alg:"algebra",geo:"geometry",lit:"literature",lang:"language",hon:"honors",orgo:"organic chemistry",gen:"general",tok:"theory of knowledge",ee:"extended essay"};
+    function norm(t){return String(t).toLowerCase().replace(/[^a-z0-9/ ]+/g," ").replace(/\s+/g," ").trim()}
+    function search(t){
+      var words=norm(t).split(" ").filter(Boolean).map(function(w){return norm(ALIAS[w]||w)});if(!words.length)return[];
+      var taken={};chosen.forEach(function(c){taken[c.name]=1});
+      var out=[];(window.THINKR_CLASSES||[]).forEach(function(c){if(taken[c[0]])return;var n=norm(c[0]);if(words.every(function(w){return n.indexOf(w)>=0})){var sc=n.indexOf(words[0])===0?0:1;out.push([sc,c[0]])}});
+      out.sort(function(a,b){return a[0]-b[0]||a[1].length-b[1].length});
+      return out.slice(0,8).map(function(x){return x[1]});
+    }
+    function render(){
+      var t=q.value.trim();hits=search(t);
+      var typed=t&&!hits.some(function(h){return h.toLowerCase()===t.toLowerCase()})&&!chosen.some(function(c){return c.name.toLowerCase()===t.toLowerCase()});
+      list.innerHTML="";
+      hits.forEach(function(h,i){var li=document.createElement("li");li.setAttribute("role","option");li.id="ap-co"+i;li.textContent=h;li.dataset.v=h;list.appendChild(li)});
+      if(typed&&t.length>1){var li=document.createElement("li");li.setAttribute("role","option");li.id="ap-co"+hits.length;li.dataset.v=t.slice(0,60);li.innerHTML="";li.appendChild(document.createTextNode('Add "'+t.slice(0,60)+'"'));var sm=document.createElement("small");sm.textContent="not on the list";li.appendChild(sm);list.appendChild(li)}
+      cur=list.children.length?0:-1;mark();list.hidden=!list.children.length;q.setAttribute("aria-expanded",!list.hidden);
+    }
+    function mark(){Array.prototype.forEach.call(list.children,function(li,i){li.setAttribute("aria-selected",i===cur)});if(cur>=0){q.setAttribute("aria-activedescendant","ap-co"+cur);var li=list.children[cur];if(li.scrollIntoView&&list.scrollHeight>list.clientHeight)li.scrollIntoView({block:"nearest"})}else q.removeAttribute("aria-activedescendant")}
+    function close(){list.hidden=true;q.setAttribute("aria-expanded","false");cur=-1}
+    function pick(v){
+      if(!v)return;
+      if(chosen.length>=10){fail("You can add up to 10 classes. Remove one to add another.");return}
+      chosen.push({name:v.replace(/\s+/g," ").trim(),grade:""});q.value="";close();drawChosen(true);
+    }
+    function drawChosen(focusLast){
+      var ul=$("ap-cchosen");ul.innerHTML="";
+      chosen.forEach(function(c,i){
+        var li=document.createElement("li"),sp=document.createElement("span"),inp=document.createElement("input"),rm=document.createElement("button");
+        sp.textContent=c.name;var k=kindOf(c.name);
+        inp.value=c.grade;inp.maxLength=12;inp.placeholder=PH[k];inp.setAttribute("aria-label","Grade or score in "+c.name);if(HINTS[k].length)inp.setAttribute("list","ap-g-"+k);
+        inp.addEventListener("input",function(){c.grade=inp.value;saveCourses()});
+        inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();q.focus()}});
+        rm.type="button";rm.textContent="Remove";rm.setAttribute("aria-label","Remove "+c.name);
+        rm.addEventListener("click",function(){chosen.splice(i,1);drawChosen();saveCourses();q.focus()});
+        li.appendChild(sp);li.appendChild(inp);li.appendChild(rm);ul.appendChild(li);
+        if(focusLast&&i===chosen.length-1)setTimeout(function(){inp.focus()},0);
+      });
+      saveCourses();
+    }
+    function clean(v){return String(v).replace(/[,;\n\r]+/g," ").trim()}
+    function saveCourses(){$("ap-courses").value=chosen.map(function(c){return clean(c.name)+", "+clean(c.grade)}).join("\n")}
+    q.addEventListener("input",render);
+    q.addEventListener("focus",function(){if(q.value.trim())render()});
+    q.addEventListener("keydown",function(e){
+      if(e.key==="ArrowDown"){e.preventDefault();if(list.hidden)render();else if(cur<list.children.length-1){cur++;mark()}}
+      else if(e.key==="ArrowUp"){e.preventDefault();if(cur>0){cur--;mark()}}
+      else if(e.key==="Enter"){e.preventDefault();if(!list.hidden&&cur>=0)pick(list.children[cur].dataset.v)}
+      else if(e.key==="Escape"){close()}
+    });
+    list.addEventListener("mousedown",function(e){var li=e.target.closest("li");if(li){e.preventDefault();pick(li.dataset.v)}});
+    q.addEventListener("blur",function(){setTimeout(close,120)});
+    // "Write it for me": a first draft from their own answers. Each press gives another version.
+    var turn=0,lastHead="",lastBio="";
+    function art(g){return /^(A|F|8|11|18)\b/i.test(g)?"an ":"a "}
+    function scoreText(c){var g=c.grade.trim(),k=kindOf(c.name);
+      if(k==="ap")return art(g)+g+" on the "+c.name+" exam";
+      if(k==="test")return art(g)+g+" on the "+c.name;
+      return art(g)+g+" in "+c.name}
+    function strong(c){var g=c.grade.trim().toUpperCase(),k=kindOf(c.name);return k==="ap"?g==="5":k==="ib"?g==="7"||g==="6":k==="test"?true:/^A/.test(g)}
+    function joinAnd(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+(a.length>2?",":"")+" and "+a[a.length-1]}
+    function who(short){
+      var lv=form.elements.level.value,y=form.elements.grade_year.value;
+      if(/High/.test(lv))return short?(y||"High school student"):(y?"high school "+y.toLowerCase():"high school student");
+      if(/College/.test(lv))return short?"College "+(y?y.toLowerCase():"student"):(y?"college "+y.toLowerCase():"college student");
+      if(/Graduate/.test(lv)){var g=/PhD/.test(y)?"PhD student":/Law/.test(y)?"law student":/Medical/.test(y)?"medical student":/master/.test(y)?"master's student":"graduate student";return short?g.charAt(0).toUpperCase()+g.slice(1):g}
+      return short?"Student":"student";
+    }
+    function draft(){
+      saveCourses();var cs=chosen.filter(function(c){return c.grade.trim()});
+      if(!cs.length)return null;
+      var best=cs.filter(strong);if(!best.length)best=cs;
+      var top=best[0],names=cs.slice(0,3).map(function(c){return c.name});
+      var v=turn%3,head;
+      if(v===0)head=who(true)+" with "+scoreText(top).replace(" exam","").replace(/ on the AP /," in AP ");
+      else if(v===1)head=who(true)+" who tutors "+joinAnd(names.slice(0,2));
+      else head="Patient tutor for "+joinAnd(names.slice(0,2));
+      if(head.length>70)head=who(true)+" who tutors "+names[0];
+      if(head.length>70)head=("Tutor for "+names[0]).slice(0,70);
+      var w=who(false),open=(/^[aeiou]/i.test(w)?"I'm an ":"I'm a ")+w+" and I tutor "+joinAnd(names)+".";
+      var earned=best.slice(0,2).map(scoreText);
+      var how=["I explain things step by step and make sure each step makes sense before we move on.",
+        "I like to start with the problems you find hardest and work through them together until they feel easy.",
+        "I took these classes recently, so I remember exactly where they get confusing and how I got past it."][v];
+      var first=["In a first session, we look at what's coming up in class, work through a few problems together and set a goal for the week.",
+        "In a first session, I find out what's giving you trouble, we practice it together, and you leave with a plan for the next test.",
+        "In a first session, we go over your last quiz or homework, fix what went wrong and practice until it clicks."][v];
+      var langs=String(form.elements.languages.value||"").split(/[,/]| and /).map(function(x){return x.trim()}).filter(Boolean);
+      var bio=[open,"I earned "+joinAnd(earned)+".",how,first];
+      if(langs.length>1)bio.push("I can tutor in "+joinAnd(langs)+".");
+      turn++;return{head:head,bio:bio.join(" ").slice(0,600)};
+    }
+    $("ap-write").addEventListener("click",function(){
+      var h=$("ap-headline"),b=$("ap-bio"),d=draft();
+      if(!d){$("ap-writehint").textContent="Add your classes and grades in step 2 first, then press this again.";return}
+      var edited=(h.value.trim()&&h.value!==lastHead)||(b.value.trim()&&b.value!==lastBio);
+      if(edited&&!window.confirm("Replace what you wrote with a new draft?"))return;
+      h.value=d.head;b.value=d.bio;lastHead=d.head;lastBio=d.bio;
+      $("ap-writehint").textContent="Here's a draft. Read it, change anything that doesn't sound like you, and press again for another version. You're also welcome to use an AI tool such as ChatGPT or Claude for this, as long as every word is true.";
+    });
+    $("ap-ambwrite").addEventListener("click",function(){
+      var b=$("ap-ambbio"),full=form.elements.name.value.trim().replace(/\s+/g," "),first=full.split(" ")[0]||"I",sch=form.elements.school.value.trim()||"[your school]";
+      if(b.value.trim()&&!window.confirm("Replace what you wrote with a new draft?"))return;
+      b.value=(full||"[Your name]")+" is Thinkr's ambassador for "+sch+". "+first+" helps students and families there find tutors who recently took the same classes.";
+    });
+    // under 16 can't go on; 16 and 17 add a parent or guardian
+    $("ap-age").addEventListener("change",function(){var y=this.value==="Under 16";$("ap-next").disabled=y;$("ap-submit").disabled=y});
+    window.THINKR_APPLY_DONE=function(){$("ap-count").parentNode.hidden=true;$("ap-prog").hidden=true;$("ap-donekid").hidden=$("ap-age").value!=="16 or 17"};
+    show(1);
+  })();
+  wire("applyform","applydone",function(){if(window.THINKR_APPLY_DONE)window.THINKR_APPLY_DONE()});
   wire("concernform","concerndone");
   // School dropdown on the tutor and ambassador applications: schools Thinkr ambassadors already go to,
   // plus "Other, type it in". If the list doesn't load, the plain text box stays as it was.

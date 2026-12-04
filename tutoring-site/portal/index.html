@@ -371,6 +371,7 @@ async function loadMe(){
   // Anyone else signed in is a student or family: their sessions, our tutors and booking.
   if (FAM_ONLY()) {
     if (FROM_RESET_LINK && !S.resetDone) return showNewPassword();
+    if (!(await phoneOnFile())) return showPhone();
     const ag = await sb.rpc("portal_family_agreement_status");
     S.famAgreed = ag.data === true;
     buildTabs();
@@ -379,6 +380,7 @@ async function loadMe(){
   }
   if (FROM_RESET_LINK && !S.resetDone) return showNewPassword();
   if ((S.tutor && S.tutor.must_change_password) || (!S.tutor && S.amb && S.amb.me.must_change_password)) return showNewPassword();
+  if (!(await phoneOnFile())) return showPhone();
   const [c, p] = await Promise.all([
     sb.from("portal_content").select("*").order("sort"),
     sb.from("portal_progress").select("slug").eq("user_id", uid)
@@ -389,6 +391,36 @@ async function loadMe(){
   buildTabs();
   const startTab = location.hash.replace("#","");
   go(startTab && !startTab.includes("=") ? startTab : AMB_ONLY() ? "amb" : (S.ready ? "board" : "home"));
+}
+
+// Every login needs a phone number on file (Dec 4, 2026). Only the Thinkr team sees it.
+async function phoneOnFile(){
+  if (S.phoneDone) return true;
+  const { data, error } = await sb.rpc("portal_phone_on_file");
+  return !!error || data === true; // if the check fails, don't lock anyone out
+}
+function showPhone(){
+  tabsEl.hidden = true;
+  app.innerHTML = `
+  <div class="login">
+    <div><p class="eyebrow">One more thing</p><h1>Add your phone number</h1>
+    <p class="muted" style="margin-top:10px">Thinkr needs a phone number for every account, so we can reach you about sessions and add you to the Thinkr WhatsApp group. Only the Thinkr team sees it. Tutors and families never do.</p></div>
+    <form class="stack card" id="phForm">
+      <label>Phone number<input type="tel" name="phone" autocomplete="tel" placeholder="(305) 555-0123" required></label>
+      <div id="phMsg"></div>
+      <button class="btn primary" type="submit">Save and continue</button>
+    </form>
+  </div>`;
+  document.getElementById("phForm").onsubmit = async e => {
+    e.preventDefault();
+    const v = new FormData(e.target).get("phone"), m = document.getElementById("phMsg");
+    const d = String(v || "").replace(/\D/g, "");
+    if (d.length < 10 || d.length > 15) { m.innerHTML = `<p class="msg bad">Enter your phone number with the area code.</p>`; return; }
+    const { error } = await sb.rpc("portal_set_my_phone", {p_phone:v});
+    if (error) { m.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
+    S.phoneDone = true;
+    loadMe();
+  };
 }
 
 function showNewPassword(){
@@ -757,8 +789,8 @@ function sessionsInPayment(key, mins, cents){
   const s = PRICE_CENTS[key] ? PRICE_CENTS[key] * (mins || 60) / 60 : 0;
   if (!s || !(cents > 0)) return 1;
   if (!isClassKey(key)) {
-    const fee = (mins || 60) <= 30 ? 250 : 500; // homework help has a $2.50 fee
-    for (const n of PKGS) if (Math.abs(cents - (s * n + 500)) <= 1) return n;
+    const fee = key === "hw" ? 300 : (mins || 60) <= 30 ? 250 : 500; // homework help has a $3 Thinkr fee (older 30-minute bookings $2.50)
+    for (const n of PKGS) if (Math.abs(cents - (s * n + (key === "hw" ? 300 : 500))) <= 1) return n;
     for (const [n, d] of OLD_PKGS) { const pk = Math.round(s * n * (1 - d / 100)); if (Math.abs(cents - pk) <= 1 || Math.abs(cents - pk - 500 * n) <= 1) return n; }
     const k = Math.round(cents / (s + fee)); if (k >= 1 && Math.abs(cents - k * (s + fee)) <= 1) return k;
   }
@@ -1235,7 +1267,7 @@ async function renderBoard(){
     return;
   }
   app.innerHTML = `<p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1><p class="muted">Loading…</p>`;
-  const { data, error } = await sb.rpc("portal_board_v2");
+  const { data, error } = await sb.rpc("portal_board_v3");
   // Loyal families (5+ paid sessions). Tutors see a badge on their own students' cards only.
   sb.rpc("portal_loyal_requests").then(({ data: ly }) => { S.loyal = new Set(ly || []); if (S.loyal.size && S.tab === "board") drawBoard(); });
   if (error) { app.innerHTML = `<p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1><p class="msg bad">The board didn't load. Reload the page, or message the Thinkr team at jointhinkr@gmail.com.</p>`; return; }
@@ -1274,15 +1306,15 @@ function drawBoard(){
 
   app.innerHTML = `
     <p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1>
-    <p class="lead">${t ? "Pick the students you want. The Thinkr team confirms every match, sets the first session with the family and gives you the Google Meet link. Family names and emails stay private until then."
-      : "This is what ready tutors see. Confirm matches in the Admin tab."}</p>
+    <p class="lead">${t ? "Claim a booking to make it yours. Set the first session time and paste your Google Meet link, and the family gets their pay link right away. The first tutor to claim a booking gets it. Free-call requests and classes still go to the Thinkr team first. Family emails and phone numbers stay private."
+      : "This is what ready tutors see. Bookings are matched when a tutor claims them. Free-call requests and classes still need you in the Admin tab."}</p>
 
     <div class="row" style="justify-content:space-between">
       <h2>${esc(weekLabel)}</h2>
       <div class="row"><button class="btn small quiet" data-wk="-1" aria-label="Previous week">←</button><button class="btn small quiet" data-wk="0">This week</button><button class="btn small quiet" data-wk="1" aria-label="Next week">→</button></div>
     </div>
     <div class="wk">${dayCells}</div>
-    <div class="legend"><span><i class="mine"></i>Your confirmed sessions</span><span><i class="wait"></i>Picked, waiting for Thinkr</span><span><i></i>Open requests, by the times the family gave</span></div>
+    <div class="legend"><span><i class="mine"></i>Your confirmed sessions</span><span><i class="wait"></i>Sent to Thinkr, waiting</span><span><i></i>Open requests, by the times the family gave</span></div>
 
     ${(S.backups?.covering || []).length ? `<h2 style="margin-top:44px">Sessions you're covering</h2><div class="reqs" style="margin-top:16px">${S.backups.covering.map(b => backupCardHTML(b, true)).join("")}</div>` : ""}
     ${(S.backups?.open || []).length ? `<h2 style="margin-top:44px">Backup needed</h2><p class="muted">These students' regular tutor can't make one session. Cover it and it's yours for that session only.</p><div class="reqs" style="margin-top:16px">${S.backups.open.map(b => backupCardHTML(b, false)).join("")}</div>` : ""}
@@ -1315,9 +1347,22 @@ function reqCard(r){
     S.loyal && S.loyal.has(r.id) ? `<span class="pill go">Loyal family</span>` : "",
     S.tutor && r.status === "open" && fitsMe(r) ? `<span class="pill go">Fits your classes</span>` : "",
     r.status === "claimed" ? `<span class="pill wait">Waiting for Thinkr</span>` : "",
-    r.status === "matched" ? `<span class="pill go">Confirmed</span>` : ""].join("");
+    r.status === "matched" ? `<span class="pill go">Confirmed</span>` : "",
+    r.status === "matched" && r.paid === false ? `<span class="pill wait">Waiting for the family to pay</span>` : "",
+    r.status === "matched" && r.paid ? `<span class="pill go">Paid</span>` : ""].join("");
   let action = "";
-  if (r.status === "open" && S.tutor) action = `
+  const hw = /^homework help/i.test(r.tutor_type || "");
+  if (r.status === "open" && S.tutor && r.auto) action = `
+    <div data-pickbox hidden style="display:grid;gap:8px">
+      <label>First session <small>Pick a time from the ones the family gave. Your time zone.</small><input type="datetime-local" data-start required></label>
+      ${hw ? "" : `<label class="check"><input type="checkbox" data-weekly> <span>Every week at this time</span></label>`}
+      <label>Google Meet link <small>Make one at meet.google.com and paste it here.</small><input type="url" data-meet placeholder="https://meet.google.com/abc-defg-hij" required></label>
+      <label>Note for the Thinkr team <small>Optional</small><textarea data-note maxlength="400"></textarea></label>
+      <p class="muted" style="margin:0;font-size:.88rem">Claiming emails the family their pay link. They see the Meet link once they pay.</p>
+      <div class="row"><button class="btn primary small" data-take>Claim this session</button><button class="btn small quiet" data-cancel>Cancel</button></div>
+    </div>
+    <button class="btn primary small" style="justify-self:start" data-pick>Claim</button>`;
+  else if (r.status === "open" && S.tutor) action = `
     <div data-pickbox hidden style="display:grid;gap:8px">
       <label>Why you're a good fit <small>Optional. Only the Thinkr team sees this.</small><textarea data-note maxlength="400" placeholder="I took AP Calc BC last year and got a 5."></textarea></label>
       <div class="row"><button class="btn primary small" data-claim>Send to Thinkr</button><button class="btn small quiet" data-cancel>Cancel</button></div>
@@ -1338,7 +1383,9 @@ function reqCard(r){
     </dl>
     <div class="row"><button class="btn small" data-notes="${esc(r.id)}">Session notes</button></div>
     ${backupBoxHTML(r)}
-    <p class="muted" style="margin:0;font-size:.88rem">The Thinkr team has told the family you're their tutor. Say hi in Thinkr chat before the first session, and add session notes after each one so a backup tutor can pick up where you left off.</p>`;
+    ${r.paid === false ? `<p class="muted" style="margin:0;font-size:.88rem">The family has their pay link. Thinkr chat and the Meet link open for them once they pay. If you can't make it after all, give it back before they pay.</p>
+      <button class="btn small quiet" style="justify-self:start" data-release>Give it back</button>`
+      : `<p class="muted" style="margin:0;font-size:.88rem">Say hi in Thinkr chat before the first session, and add session notes after each one so a backup tutor can pick up where you left off.</p>`}`;
   }
   return `<article class="req" id="req-${r.id}">
     ${badges ? `<div class="chips">${badges}</div>` : ""}
@@ -1349,7 +1396,7 @@ function reqCard(r){
       <div><dt>When</dt><dd>${esc(timesText(r))}</dd></div>
       ${r.language && r.language !== "English" ? `<div><dt>Language</dt><dd>${esc(r.language)}</dd></div>` : ""}
       ${asked ? `<div><dt>Asked for</dt><dd>${esc(asked)}</dd></div>` : ""}
-      <div><dt>Start</dt><dd>${call ? "Free 10-minute call with Thinkr first" : "Booking directly"}</dd></div>
+      <div><dt>Start</dt><dd>${call ? "Free 10-minute call with Thinkr first" : hw ? "Homework help, 30 minutes" : "Booking directly"}</dd></div>
     </dl>
     ${action}
     <p class="muted" style="margin:0;font-size:.8rem">Posted ${esc(new Date(r.created_at).toLocaleDateString([], {month:"short", day:"numeric"}))}</p>
@@ -1361,6 +1408,23 @@ function wireReqs(){
     const id = card.id.slice(4), box = card.querySelector("[data-pickbox]"), pick = card.querySelector("[data-pick]");
     if (pick) pick.onclick = () => { box.hidden = false; pick.hidden = true; box.querySelector("textarea").focus(); };
     const cancel = card.querySelector("[data-cancel]"); if (cancel) cancel.onclick = () => { box.hidden = true; pick.hidden = false; };
+    const take = card.querySelector("[data-take]");
+    if (take) take.onclick = async () => {
+      box.querySelectorAll(".msg").forEach(x => x.remove());
+      const bad = m => box.insertAdjacentHTML("beforeend", `<p class="msg bad" style="margin:0">${esc(m)}</p>`);
+      const sv = card.querySelector("[data-start]").value, meet = card.querySelector("[data-meet]").value.trim();
+      const at = sv ? new Date(sv) : null;
+      if (!at || isNaN(at)) return bad("Pick the date and time of the first session.");
+      if (at < new Date(Date.now() - 30 * 6e4)) return bad("That time has already passed.");
+      if (!/^https:\/\/meet\.google\.com\/[A-Za-z0-9-]+(\?\S*)?$/.test(meet)) return bad("Paste your Google Meet link. It starts with https://meet.google.com/");
+      take.disabled = true;
+      const wk = card.querySelector("[data-weekly]");
+      const { error } = await sb.rpc("portal_claim_and_match", {p_id:id, p_start:at.toISOString(), p_weekly:!!(wk && wk.checked), p_meet:meet,
+        p_note:card.querySelector("[data-note]").value || null});
+      if (error) { take.disabled = false; return bad(error.message); }
+      await emailFamilyAuto(id);
+      renderBoard();
+    };
     const claim = card.querySelector("[data-claim]");
     if (claim) claim.onclick = async () => {
       claim.disabled = true;
@@ -1370,11 +1434,20 @@ function wireReqs(){
     };
     const rel = card.querySelector("[data-release]");
     if (rel) rel.onclick = async () => {
-      if (!confirm("Give this student back to the board? Another tutor can pick them.")) return;
+      if (!confirm("Give this session back to the board? Another tutor can claim it.")) return;
       const { error } = await sb.rpc("portal_release_request", {p_id:id});
       if (error) return alert(error.message); renderBoard();
     };
   });
+}
+
+// Right after a claim: the site emails the family their pay link. The tutor never sees the family's email.
+async function emailFamilyAuto(id){
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    await fetch("/.netlify/functions/match-email", {method:"POST",
+      headers:{"Content-Type":"application/json", Authorization:"Bearer " + session.access_token}, body:JSON.stringify({id})});
+  } catch (_) { /* Admin shows "Not emailed yet" and Cami can send it there */ }
 }
 
 async function loadContact(r){
@@ -1405,7 +1478,7 @@ function drawStudyBank(){
   if (!d.access) {
     app.innerHTML = `<p class="eyebrow">Study bank</p><h1>Study bank</h1>
       <p class="lead">Notes, practice problems and slides from Thinkr tutors who took the same classes, sorted by school and class.</p>
-      <div class="card soft row" style="justify-content:space-between"><span><strong>It opens once you book.</strong> <span class="muted">A free 10-minute call counts.</span></span><a class="btn primary small" href="/#book">Book a tutor</a></div>`;
+      <div class="card soft row" style="justify-content:space-between"><span><strong>It opens once your first session is paid.</strong> <span class="muted">Book a tutor, and the study bank, Thinkr chat and session notes open as soon as you pay.</span></span><a class="btn primary small" href="/#book">Book a tutor</a></div>`;
     return;
   }
   const schools = [...new Set(items.map(i => i.school))].sort((a, b) => a.localeCompare(b));
@@ -1681,12 +1754,13 @@ async function renderRequestsAdmin(tutors){
   if (error) { box.innerHTML = `<p class="msg bad">Session requests didn't load: ${esc(error.message)}</p>`; return; }
   const cOf = id => (contacts || []).find(c => c.request_id === id) || {};
   const tName = uid => { const t = (tutors || []).find(x => x.user_id === uid); return t ? `${t.first_name} ${t.last_initial}.` : "A tutor"; };
-  const fam = r => { const c = cOf(r.id); return `${esc(c.parent_name || "No name")}${c.student_first_name ? ` (student: ${esc(c.student_first_name)})` : ""}<br>${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ""}`; };
+  const fam = r => { const c = cOf(r.id); return `${esc(c.parent_name || "No name")}${c.student_first_name ? ` (student: ${esc(c.student_first_name)})` : ""}<br>${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ""}${c.phone ? `<br>${esc(c.phone)}` : ""}`; };
   const when = r => esc(timesText(r));
   const pays = payments || [];
   const paysOf = id => pays.filter(p => p.request_id === id);
   const tutorOf = uid => (tutors || []).find(x => x.user_id === uid);
   const defaultPrice = r => { const tt = (r.tutor_type || "").toLowerCase(), t = tutorOf(r.claimed_by);
+    if (r.price_key === "hw" || tt.startsWith("homework help")) return "hw";
     if (tt.includes("group")) return "group"; if (tt.includes("class")) return "class";
     if (tt.startsWith("high school")) return "hs"; if (tt.startsWith("college")) return "college"; if (tt.startsWith("graduate")) return "grad";
     return t ? ({"High school":"hs", "College":"college", "Graduate":"grad"}[t.level] || "college") : "college"; };
@@ -1707,10 +1781,12 @@ async function renderRequestsAdmin(tutors){
       </div>${r.weekly ? `<p class="muted" style="font-size:.85rem;margin:6px 0 0">Each week's link shows on the family page only after that week is paid.</p>` : ""}</td></tr>`; };
   const claimed = (reqs || []).filter(r => r.status === "claimed"), open = (reqs || []).filter(r => r.status === "open"),
         matched = (reqs || []).filter(r => r.status === "matched"), closed = (reqs || []).filter(r => r.status === "closed");
+  // A booking nobody claimed: open for 2 hours, or 30 minutes when it's short notice or homework help. Free-call requests and classes wait for Cami anyway.
+  const unclaimed = open.filter(r => Date.now() - new Date(r.created_at).getTime() > ((r.last_minute || r.price_key === "hw" || /^homework help/i.test(r.tutor_type || "")) ? 30 : 120) * 6e4);
   box.innerHTML = `
     <h2 id="requests" style="margin-top:8px">Session requests</h2>
-    <p class="muted">Families who booked on thinkr.social land here and on the tutors' session board. Tutors never see the family's name or email until you confirm a match.</p>
-    ${claimed.length ? `<h3>Picked by a tutor, waiting for you</h3><div style="display:grid;gap:18px;margin:14px 0 30px">${claimed.map(r => `
+    <p class="muted">Families who booked on thinkr.social land here and on the tutors' session board. Direct bookings match themselves: the first tutor to claim one sets the time and Meet link, and the family gets their pay link by email. A booking for a level goes only to tutors at that level, and "Any available tutor" and homework help go to every tutor. You only step in for free-call requests, classes, and bookings nobody has claimed. Tutors never see the family's email or phone number.</p>
+    ${claimed.length ? `<h3>Sent to you by a tutor, waiting for you</h3><div style="display:grid;gap:18px;margin:14px 0 30px">${claimed.map(r => `
       <div class="card grid2" data-req="${r.id}" style="align-items:start">
         <div><h3 style="margin:0 0 8px">${esc(classesOf(r))}</h3><dl class="diff">
           <div><dt>Asked for</dt><dd>${esc(askedLen(r))}</dd></div>
@@ -1728,14 +1804,15 @@ async function renderRequestsAdmin(tutors){
           <label>Price${r.tutor_type ? ` <small>Family asked for: ${esc(r.tutor_type)}</small>` : ""}${priceSelect(defaultPrice(r))}</label>
           <label class="check"><input type="checkbox" name="email_family" checked> Email the family their page</label>
           <div class="row"><button class="btn primary small" type="submit">Confirm match</button><button class="btn small quiet" type="button" data-reopen>Back to the board</button></div>
-          <p class="muted" style="font-size:.88rem;margin:0">Confirming shows ${esc(tName(r.claimed_by))} the family's name, email, notes and the Meet link. The family gets an email with the time, the price and a link to their family page. They pay there first, and then the page shows the Meet link and ${esc(tName(r.claimed_by))}'s card.</p>
-        </form></div>`).join("")}</div>` : `<p class="card soft muted" style="margin:14px 0 24px">No tutor picks waiting for you.</p>`}
+          <p class="muted" style="font-size:.88rem;margin:0">Confirming shows ${esc(tName(r.claimed_by))} the student's first name, notes and the Meet link, never the family's email or phone. The family gets an email with the time, the price and a link to their family page. They pay there first, and then the page shows the Meet link and ${esc(tName(r.claimed_by))}'s card.</p>
+        </form></div>`).join("")}</div>` : `<p class="card soft muted" style="margin:14px 0 24px">Nothing waiting for you.</p>`}
 
-    <h3>Open on the board (${open.length})</h3>
+    <h3>Open on the board (${open.length})${unclaimed.length ? ` <span class="pill wait">${unclaimed.length} nobody has claimed</span>` : ""}</h3>
+    ${unclaimed.length ? `<p class="muted" style="font-size:.92rem;margin:6px 0 0">Marked Nobody yet: open for over ${"2 hours"} (30 minutes when it's within 24 hours or homework help). Use Email tutors to nudge them, or reach out to a tutor yourself.</p>` : ""}
     <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Course</th><th>When</th><th>Family</th><th>Posted</th><th></th></tr></thead><tbody>
       ${open.length ? open.map(r => `<tr data-req="${r.id}"><td><strong>${esc(classesOf(r))}</strong><br><span class="muted" style="font-size:.85rem">${esc(r.session_minutes === 30 ? "30 min homework help" : hrsText(r.hours_requested))} · ${esc(r.student_grade || "")}${r.last_minute ? " · within 24 hours" : ""}</span></td>
         <td style="font-size:.9rem">${when(r)}</td><td style="font-size:.9rem">${fam(r)}</td>
-        <td style="font-size:.85rem">${esc(new Date(r.created_at).toLocaleDateString())}</td><td><div class="row"><button class="btn small quiet" data-copy>Copy family link</button><button class="btn small quiet" data-close>Close</button></div></td></tr>`).join("")
+        <td style="font-size:.85rem">${esc(new Date(r.created_at).toLocaleDateString())}${unclaimed.includes(r) ? `<br><span class="pill wait">Nobody yet</span>` : ""}<br><span class="muted">${r.tutors_alerted_at ? "Tutors emailed" : "Tutors not emailed"}</span></td><td><div class="row">${r.tutors_alerted_at ? "" : `<button class="btn small" data-alert>Email tutors</button>`}<button class="btn small quiet" data-copy>Copy family link</button><button class="btn small quiet" data-close>Close</button></div></td></tr>`).join("")
         : `<tr><td colspan="5" class="muted">Nothing open.</td></tr>`}</tbody></table></div>
 
     <h3>Confirmed matches (${matched.length})</h3>
@@ -1759,11 +1836,12 @@ async function renderRequestsAdmin(tutors){
       <p class="muted" style="margin:10px 0 0;font-size:.92rem">For families who reach you by Instagram or email. It goes on the board like a site booking.</p>
       <form class="stack" id="reqAdd" style="margin-top:14px">
         <div class="grid2"><label>Parent or guardian name<input name="parent_name" maxlength="120"></label><label>Email<input type="email" name="email" maxlength="200"></label></div>
+        <label>Phone number <small>Only you see it</small><input type="tel" name="phone" maxlength="40" placeholder="(305) 555-0123"></label>
         <div class="grid2"><label>Student's first name<input name="student_first_name" maxlength="60"></label><label>Grade<select name="student_grade">${GRADES.map(g => `<option>${g}</option>`).join("")}</select></label></div>
         <div class="grid2"><label>Course<input name="course" required maxlength="120" placeholder="AP Biology"></label><label>Language<select name="language"><option>English</option><option>Spanish</option><option>Portuguese</option><option>Haitian Creole</option><option>French</option><option>Other</option></select></label></div>
         <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:.95rem;margin-bottom:6px">Times that work</legend><div class="row">
           ${["Weekday afternoons","Weekday evenings","Saturdays","Sundays"].map(v => `<label class="check"><input type="checkbox" name="avail" value="${v}"> ${v}</label>`).join("")}</div></fieldset>
-        <div class="grid2"><label>Hours per session<select name="hours"><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option></select></label><label>Second class <small>Optional, for a second class in the same session</small><input name="second_course" maxlength="120"></label></div>
+        <div class="grid2"><label>Hours per session<select name="hours"><option value="0.5">30 minutes, homework help</option><option value="1" selected>1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option></select></label><label>Second class <small>Optional, for a second class in the same session</small><input name="second_course" maxlength="120"></label></div>
         <label>Preferred first session <small>Optional</small><input name="preferred_time" maxlength="160" placeholder="Tuesday after 4 PM"></label>
         <label>Notes <small>Only the matched tutor sees these</small><textarea name="needs" maxlength="1200" style="min-height:70px"></textarea></label>
         <label class="check"><input type="checkbox" name="last_minute"> Within the next 24 hours</label>
@@ -1790,6 +1868,8 @@ async function renderRequestsAdmin(tutors){
     cp.forEach(b => b.onclick = async () => { const r = (reqs || []).find(x => x.id === id); if (!r) return;
       const link = "https://thinkr.social/family/#" + r.family_token;
       try { await navigator.clipboard.writeText(link); b.textContent = "Copied"; } catch (_) { prompt("Family page link:", link); } });
+    const al = el.querySelector("[data-alert]");
+    if (al) al.onclick = async () => { al.disabled = true; al.textContent = "Sending…"; ADMIN_FLASH = await emailTutors(id); renderAdmin(); };
     const em = el.querySelector("[data-email]");
     if (em) em.onclick = async () => { em.disabled = true; em.textContent = "Sending…"; ADMIN_FLASH = await emailFamily(id); renderAdmin(); };
     const mp = el.querySelector("[data-markpaid]");
@@ -1826,22 +1906,38 @@ async function renderRequestsAdmin(tutors){
   bindPayouts(box);
   document.getElementById("reqAdd").onsubmit = async e => {
     e.preventDefault(); const f = e.target, d = new FormData(f), m = document.getElementById("reqAddMsg");
-    const id = crypto.randomUUID();
+    const id = crypto.randomUUID(), hw = d.get("hours") === "0.5";
+    const ph = d.get("phone").trim(), phD = ph.replace(/\D/g, "");
+    if (ph && (phD.length < 10 || phD.length > 15)) { m.innerHTML = `<p class="msg bad">Enter the phone number with the area code, or leave it blank.</p>`; return; }
     const { error } = await sb.from("session_requests").insert({id, source:"admin", request_type:"Added by Thinkr", course:d.get("course").trim(),
+      ...(hw ? {tutor_type:"Homework help, any available tutor", session_minutes:30, price_key:"hw"} : {}),
       student_grade:d.get("student_grade"), language:d.get("language"), availability:d.getAll("avail").join(", ") || null,
       preferred_time:d.get("preferred_time").trim() || null, needs:d.get("needs").trim() || null, last_minute:!!d.get("last_minute"),
-      hours_requested:+d.get("hours") || 1, second_course:(+d.get("hours") > 1 && d.get("second_course").trim()) || null});
+      hours_requested:hw ? 1 : (+d.get("hours") || 1), second_course:(+d.get("hours") > 1 && d.get("second_course").trim()) || null});
     if (error) { m.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
     const { error: e2 } = await sb.from("session_request_contacts").insert({request_id:id, parent_name:d.get("parent_name").trim() || null,
-      email:d.get("email").trim() || null, student_first_name:d.get("student_first_name").trim() || null});
+      email:d.get("email").trim() || null, student_first_name:d.get("student_first_name").trim() || null, phone:ph || null});
     if (e2) { m.innerHTML = `<p class="msg bad">The request is on the board, but the family's details didn't save: ${esc(e2.message)}</p>`; return; }
     renderAdmin();
   };
 }
 
+// Every phone on file, for adding people to the Thinkr WhatsApp groups. Only admins can read these.
+async function renderPhonesAdmin(){
+  const box = document.getElementById("phAdm"); if (!box) return;
+  const { data, error } = await sb.rpc("portal_admin_phones");
+  if (error || !Array.isArray(data)) { box.innerHTML = `<p class="msg bad">Phone numbers didn't load${error ? ": " + esc(error.message) : ""}.</p>`; return; }
+  const missing = data.filter(x => !x.phone).length;
+  box.innerHTML = `<details class="card soft" style="margin:6px 0 40px"><summary style="cursor:pointer;font-weight:600">Phone numbers (${data.length - missing} on file${missing ? `, ${missing} missing` : ""})</summary>
+    <p class="muted" style="margin:10px 0 0;font-size:.92rem">For the Thinkr WhatsApp groups. Only admins can see this list. Everyone without a number is asked for one the next time they log in.</p>
+    <div class="scroll" style="margin:10px 0 0"><table class="list"><thead><tr><th>Who</th><th>Name</th><th>Email</th><th>Phone</th></tr></thead><tbody>
+    ${data.length ? data.map(x => `<tr><td>${esc(x.role)}</td><td>${esc(x.name || "")}</td><td style="font-size:.9rem">${esc(x.email || "")}</td><td>${x.phone ? esc(x.phone) : `<span class="muted">Not yet</span>`}</td></tr>`).join("")
+      : `<tr><td colspan="4" class="muted">No one yet.</td></tr>`}</tbody></table></div></details>`;
+}
+
 /* ---------------- admin: family page and payouts ---------------- */
-const PRICE_CENTS = {hs:5000, college:6500, grad:7500, group:3000, class:3000};
-const PRICE_LABELS = {hs:"High school tutor, $50/hr", college:"College tutor, $65/hr", grad:"Graduate tutor, $75/hr", group:"Class, $30/student/hr", class:"Class, $30/student/hr"};
+const PRICE_CENTS = {hs:5000, college:6500, grad:7500, group:3000, class:3000, hw:6000}; // hw: homework help, $30 per 30 minutes
+const PRICE_LABELS = {hs:"High school tutor, $50/hr", college:"College tutor, $65/hr", grad:"Graduate tutor, $75/hr", group:"Class, $30/student/hr", class:"Class, $30/student/hr", hw:"Homework help, $30 per 30 minutes"};
 const dollars = c => "$" + (c / 100).toLocaleString("en-US", {minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2});
 let ADMIN_FLASH = "";
 async function emailFamily(id){
@@ -1852,6 +1948,18 @@ async function emailFamily(id){
     const out = await res.json().catch(() => ({}));
     return res.ok ? `Emailed the family at ${out.to}.` : `The family email didn't send: ${out.error || "error " + res.status}`;
   } catch (e) { return "The family email didn't send. Check your connection and use Email family to try again."; }
+}
+async function emailTutors(id){
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    const res = await fetch("/.netlify/functions/tutor-alert", {method:"POST",
+      headers:{"Content-Type":"application/json", Authorization:"Bearer " + (session ? session.access_token : "")}, body: JSON.stringify({id})});
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) return `The tutor email didn't send: ${out.error || "error " + res.status}`;
+    if (out.already) return "Tutors were already emailed about this booking.";
+    if (out.none) return "No active tutor fits this booking yet, so nobody was emailed.";
+    return `Emailed ${out.sent} tutor${out.sent === 1 ? "" : "s"} about the booking.`;
+  } catch (e) { return "The tutor email didn't send. Check your connection and try again."; }
 }
 const payWeekOf = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
 const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -1926,8 +2034,8 @@ function payoutsHTML(pays, reqs, tName, tips, tutors, tipLink){
     ${prepaid.length ? `<h3>Prepaid package sessions not taught yet</h3>
       <p class="muted" style="font-size:.92rem">These are paid for but not taught yet. Each one moves into the table above, and into what you owe the tutor, once its session has happened.</p>
       <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Tutor</th><th>Class</th><th>Sessions left</th><th>Tutor's pay once taught</th></tr></thead><tbody>
-      ${Object.values(prepaid.reduce((o, p) => { const g = o[p.package_id] = o[p.package_id] || {first:p, n:0, owed:0}; g.n++; g.owed += p.tutor_share_cents; return o; }, {})).map(g =>
-        `<tr data-payout=""><td><strong>${esc(who(g.first.tutor_id))}</strong></td><td style="font-size:.9rem">${esc(course(g.first.request_id))}, ${g.first.package_size}-session package${undoBtn(g.first)}</td><td>${g.n}</td><td>${dollars(g.owed)}</td></tr>`).join("")}
+      ${Object.values(prepaid.reduce((o, p) => { const key = (p.tutor_id ? "" : "credit:") + p.package_id, g = o[key] = o[key] || {first:p, n:0, owed:0}; g.n++; g.owed += p.tutor_share_cents; return o; }, {})).map(g =>
+        `<tr data-payout=""><td><strong>${g.first.tutor_id ? esc(who(g.first.tutor_id)) : "No tutor yet"}</strong>${g.first.tutor_id ? "" : `<br><span class="muted" style="font-size:.85rem">Homework help credits, not used yet</span>`}</td><td style="font-size:.9rem">${esc(course(g.first.request_id))}, ${g.first.package_size}-session package${g.first.tutor_id ? undoBtn(g.first) : ""}</td><td>${g.n}</td><td>${dollars(g.owed)}</td></tr>`).join("")}
       </tbody></table></div>` : ""}
     ${tipsHTML(tips, tName, tutors, tipLink)}
     <h3>${yr} totals</h3>
@@ -2331,7 +2439,7 @@ function draftFromApplication(a, form){
     experience: tidyText(a.profile_experience).slice(0, 400),
     classes: appClasses(a.courses),
     languages: String(a.languages || "").split(/,|\/|\band\b/i).map(s => tidyText(s.trim(), false)).filter(Boolean).slice(0, 8),
-    formats, availability: String(a.availability || "").trim().slice(0, 400), phone: "", from_application: true,
+    formats, availability: String(a.availability || "").trim().slice(0, 400), phone: String(a.phone || a.ambassador_phone || "").trim().slice(0, 30), from_application: true,
     college: college ? tidyText(a.school, false).slice(0, 80) : "", major: "", last_minute: false};
 }
 // Runs right after "Create tutor login". Only fills a profile that is still empty, so it never overwrites a tutor's own work.
@@ -2427,7 +2535,8 @@ async function renderAdmin(){
       <p class="muted" style="margin:0">Puts every tutor whose profile you've approved in Our tutors (the families' portal) and every active ambassador on thinkr.social right away, with their photos. It changes what the pages show without a new site deploy. To hide one person after, untick Show next to them.</p>
       <div class="row"><button class="btn primary small" id="siteUpdBtn">Update website</button></div><div id="siteUpdMsg"></div></div>
     <div id="bkAdm"></div><div id="sbAdm"></div>
-    <div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div>`;
+    <div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div>`;
+  renderPhonesAdmin();
   S.ambReady = renderAmbassadors();
   renderPending();
   renderBackupsAdmin();
@@ -2568,7 +2677,10 @@ async function renderAdmin(){
       try { filled = res && res.user_id ? await prefillProfile(res.user_id, body.email, {first_name: body.first_name.trim(), last_initial: body.last_initial.trim().slice(0, 1).toUpperCase(), level: body.level}) : ""; }
       catch (_) { filled = "Their profile couldn't be filled in from the application, so they'll fill it in themselves."; }
       const link = location.origin + location.pathname;
-      m.innerHTML = `<div class="msg ok">Done. Send ${esc(body.first_name)} this:<div class="code" style="margin-top:8px">Portal: ${esc(link)}<br>Email: ${esc(body.email)}<br>Temporary password: ${esc(body.password)}</div>${filled ? `<p style="margin:10px 0 0">${esc(filled)}</p>` : ""}</div>`;
+      // The thank-you page promises approved tutors an email with their login, so send the "set your password" link now.
+      let mailed = false;
+      try { const r = await sb.functions.invoke("portal-login-help", {body: {email: body.email.trim().toLowerCase(), for: "tutor"}}); mailed = !r.error; } catch (_) {}
+      m.innerHTML = `<div class="msg ok">Done. ${mailed ? `We emailed ${esc(body.first_name)} a link to set their password at ${esc(body.email)}. If it doesn't arrive, send them this:` : `The login email didn't go out, so send ${esc(body.first_name)} this:`}<div class="code" style="margin-top:8px">Portal: ${esc(link)}<br>Email: ${esc(body.email)}<br>Temporary password: ${esc(body.password)}</div>${filled ? `<p style="margin:10px 0 0">${esc(filled)}</p>` : ""}</div>`;
       e.target.reset(); pw.value = genPassword(); document.getElementById("appNote").innerHTML = "";
       setTimeout(renderAdmin, 15000);
     } catch (err) { m.innerHTML = `<p class="msg bad">${esc(err.message)}</p>`; }

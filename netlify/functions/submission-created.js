@@ -19,9 +19,12 @@ function textBody(first) {
     "",
     "Thank you for applying to tutor with Thinkr. We received your application and we read every one.",
     "",
-    "You will hear back from us by email within 3 to 5 business days. If you have not heard from us by then, email us at jointhinkr@gmail.com.",
+    "What happens next:",
+    "- Within 1 to 3 business days, we review your classes and your reference.",
+    "- Many tutors don't need an interview. If we'd like a quick 5 to 10 minute video call, we'll email you a link to pick a time.",
+    "- Once you're approved, you get an email with your Thinkr login. Set your password, check your profile, and you can start taking students.",
     "",
-    "The next step is a short video interview with us on Google Meet. Book your 5 to 10 minute interview at a time that works for you: https://calendly.com/jointhinkr/thinkr-tutor-interview",
+    "If you have not heard from us in 3 business days, email us at jointhinkr@gmail.com.",
     "",
     "If you have a question or concern in the meantime, just reply to this email or write to jointhinkr@gmail.com. You can also follow us on Instagram at @jointhinkr (https://www.instagram.com/jointhinkr/).",
     "",
@@ -35,8 +38,13 @@ function htmlBody(first) {
   return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a">
 <p>${first ? `Hi ${first},` : "Hi,"}</p>
 <p>Thank you for applying to tutor with Thinkr. We received your application and we read every one.</p>
-<p>You will hear back from us by email within 3 to 5 business days. If you have not heard from us by then, email us at <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>.</p>
-<p>The next step is a short video interview with us on Google Meet. <a href="https://calendly.com/jointhinkr/thinkr-tutor-interview">Book your 5 to 10 minute interview</a> at a time that works for you.</p>
+<p><strong>What happens next</strong></p>
+<ul>
+<li>Within 1 to 3 business days, we review your classes and your reference.</li>
+<li>Many tutors don't need an interview. If we'd like a quick 5 to 10 minute video call, we'll email you a link to pick a time.</li>
+<li>Once you're approved, you get an email with your Thinkr login. Set your password, check your profile, and you can start taking students.</li>
+</ul>
+<p>If you have not heard from us in 3 business days, email us at <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>.</p>
 <p>If you have a question or concern in the meantime, just reply to this email or write to <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>. You can also follow us on Instagram at <a href="https://www.instagram.com/jointhinkr/">@jointhinkr</a>.</p>
 <p>Thank you,<br>The Thinkr team<br><a href="https://thinkr.social">thinkr.social</a></p>
 </div>`;
@@ -53,7 +61,7 @@ function clip(v, n) {
 const ABOUT =
   "Thinkr is an online tutoring network where high school and college students tutor other students in courses they recently took and did well in. " +
   "Sessions take place on Google Meet and are recorded, and tutors are paid for every session they teach. " +
-  "Before Thinkr approves a tutor, we check their grades and references, hold a 5 to 10 minute video interview and search the public sex offender registry.";
+  "Before Thinkr approves a tutor, we check their grades and a reference and search the public sex offender registry, and most tutors also have a 5 to 10 minute video interview.";
 
 function summaryRows(data) {
   return [
@@ -85,9 +93,9 @@ function guardianText(gFirst, child, data) {
     ...summaryRows(data).map((r) => `${r[0]}: ${r[1]}`),
     "",
     "What happens next",
-    "- We review the application within 3 to 5 business days.",
-    "- Your teen books a short video interview with us on Google Meet. It takes 5 to 10 minutes.",
-    `- Before the interview, please fill out this short parent consent form. Nothing moves forward for ${c2} without it: ${consentLink(data)}`,
+    "- We review the application within 1 to 3 business days.",
+    "- We may also hold a short 5 to 10 minute video interview with your teen on Google Meet.",
+    `- Please fill out this short parent consent form. Nothing moves forward for ${c2} without it: ${consentLink(data)}`,
     `- If ${c2} is accepted, you sign the tutor agreement together.`,
     "",
     "If you have any questions, or you did not expect this email, reply to this email or write to us at jointhinkr@gmail.com.",
@@ -114,9 +122,9 @@ function guardianHtml(gFirst, child, data) {
 <table style="border-collapse:collapse;font-size:15px">${rows}</table>
 <h2 ${h}>What happens next</h2>
 <ul>
-<li>We review the application within 3 to 5 business days.</li>
-<li>Your teen books a short video interview with us on Google Meet. It takes 5 to 10 minutes.</li>
-<li>Before the interview, please fill out this <a href="${esc(consentLink(data))}">short parent consent form</a>. Nothing moves forward for ${c2} without it.</li>
+<li>We review the application within 1 to 3 business days.</li>
+<li>We may also hold a short 5 to 10 minute video interview with your teen on Google Meet.</li>
+<li>Please fill out this <a href="${esc(consentLink(data))}">short parent consent form</a>. Nothing moves forward for ${c2} without it.</li>
 <li>If ${c2} is accepted, you sign the tutor agreement together.</li>
 </ul>
 <p>If you have any questions, or you did not expect this email, reply to this email or write to us at <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>.</p>
@@ -146,7 +154,7 @@ async function send(key, to, subject, text, html, label) {
 const SUPABASE_URL = "https://annjjvxxpfkxqzznwlcv.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFubmpqdnh4cGZreHF6em53bGN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwNDU1NzMsImV4cCI6MjA5NjYyMTU3M30.UZ_K_WFRf5ceplC1k6CqDJiY2zFpxVwKMbi9G2cTDAM";
 const BOARD_FIELDS = ["request_type", "tutor_type", "student_grade", "course", "curriculum", "needs", "language",
-  "availability", "preferred_time", "last_minute", "hours", "second_course", "parent_name", "email", "student_first_name", "call_with"];
+  "availability", "preferred_time", "last_minute", "hours", "second_course", "parent_name", "email", "student_first_name", "call_with", "phone"];
 
 // Optional "which ambassador told you about us" box on both forms.
 // Saved to ambassador_referrals through submit_referral, which the anon key can
@@ -176,7 +184,7 @@ async function saveReferral(kind, data) {
 // Netlify's link to it still works. The parent or guardian's name and email are kept for
 // applicants under 18, so Admin can copy them onto the tutor's login. References, the
 // grades file and the short answer are not sent.
-const APP_FIELDS = ["email", "name", "level", "school", "grade_year", "age_group", "guardian_name", "guardian_email", "courses", "languages", "classes",
+const APP_FIELDS = ["email", "name", "phone", "level", "school", "grade_year", "age_group", "guardian_name", "guardian_email", "courses", "languages", "classes",
   "availability", "profile_name", "profile_headline", "profile_bio", "profile_experience",
   "wants_ambassador", "ambassador_bio", "ambassador_why", "ambassador_phone", "ambassador_quota_ack", "no_contact"];
 const PHOTO_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif" };
@@ -272,6 +280,21 @@ async function addToBoard(data) {
   }
 }
 
+// New requests: email active tutors so they know to check the board (Dec 4, 2026). Reading the
+// tutor list needs SUPABASE_SERVICE_ROLE_KEY in Netlify. Without it, nothing is sent and Cami can
+// press "Email tutors" on the request in Admin instead.
+async function emailTutors(token) {
+  const service = process.env.SUPABASE_SERVICE_ROLE_KEY, key = process.env.RESEND_API_KEY;
+  if (!token) return;
+  if (!service || !key) { console.log("Tutor alert skipped: SUPABASE_SERVICE_ROLE_KEY or RESEND_API_KEY is not set."); return; }
+  try {
+    const out = await require("../lib/tutor-alert").alertTutors({ token, bearer: service, resendKey: key });
+    console.log("Tutor alert:", JSON.stringify(out));
+  } catch (err) {
+    console.log("Tutor alert failed:", err && err.message);
+  }
+}
+
 // Families who send the booking form get a short note so they know it arrived.
 function familyLink(token) {
   return token ? "https://thinkr.social/family/#" + token : "";
@@ -287,7 +310,7 @@ function familySections(first, student, course, direct, token, email, isNew) {
     hi: first ? `Hi ${first},` : "Hi,",
     open: `Thank you so much for choosing Thinkr! We got your request for ${who} ${course || "class"}, and we're really glad you're here.`,
     next: direct
-      ? "We're matching you with a tutor who is free at the times you gave us. We'll email you to confirm your tutor and the first session."
+      ? "We've sent your request to our tutors. As soon as one of them takes it, we email you the session time and your payment link. Your Google Meet link shows once you've paid."
       : "If you already picked a time for your free 10-minute call, you're all set. Calendly sends you a separate email with the Google Meet link. If you didn't get to pick a time, just reply to this email and we'll set it up.",
     account: `Log in at ${PORTAL} with this email address${email ? ` (${email})` : ""}. That's where you see your sessions, pay and message your tutor.` + (isNew === false ? "" : ` We sent you a separate email with a link to set your password. If that link has expired, tap "Email me the link" on the log-in page and we'll send you a new one.`),
     family: token ? familyLink(token) : "",
@@ -384,6 +407,7 @@ exports.handler = async (event) => {
       await saveReferral("family", payload.data || {});
       const token = await addToBoard(payload.data || {});
       await emailFamily(payload.data || {}, token);
+      await emailTutors(token);
       return { statusCode: 200 };
     }
     if (payload.form_name === "ambassador-application") {
