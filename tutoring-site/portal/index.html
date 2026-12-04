@@ -536,20 +536,28 @@ function privateCardHTML(p){
       ${(p.classes||[]).length ? `<div><p class="eyebrow" style="margin:0 0 6px">Classes</p><div class="chips">${p.classes.map(c => `<span class="chip">${esc(c.course)}${c.grade ? " · " + esc(c.grade) : ""}</span>`).join("")}</div></div>` : ""}
       ${(p.languages||[]).length ? `<div class="chips">${p.languages.map(l => `<span class="chip">${esc(l)}</span>`).join("")}</div>` : ""}
       ${p.availability ? `<div><p class="eyebrow" style="margin:0 0 4px">Usually free</p><p class="muted" style="margin:0;white-space:pre-line">${esc(p.availability)}</p></div>` : ""}
+      ${p.id && p.first_name ? `<div><a class="btn primary small" href="${bookWithHref(p)}">Book with ${esc(p.first_name)}</a></div>` : ""}
     </div></div>`;
+}
+// "Book with [name]" (Dec 4, 2026): opens Book now with this tutor's first name filled in, booked directly.
+// Only the first name, the card's id and the level go in the link, all of which this list already shows.
+function bookWithHref(p){
+  const q = new URLSearchParams({ tutor: String(p.first_name).slice(0, 40), tid: p.id });
+  if (["High school", "College", "Graduate"].includes(p.level)) q.set("lvl", p.level);
+  return "/?" + q.toString() + "#book";
 }
 function tutorCardFromPublic(r){
   let c = r.classes; if (typeof c === "string") { try { c = JSON.parse(c); } catch { c = []; } }
   const classes = (Array.isArray(c) ? c : []).map(x => Array.isArray(x) ? {course:x[0], grade:x[1]}
     : x && typeof x === "object" ? {course:x.course || x.name || x.class || x.subject || "", grade:x.grade || x.score || ""} : {course:String(x || ""), grade:""}).filter(x => x.course);
-  return {first_name:r.first_name, level:r.level, one_line:r.one_line, classes, languages:r.languages || [], availability:r.availability || "", last_minute:r.last_minute === true, title:r.title || ""};
+  return {id:r.id, first_name:r.first_name, level:r.level, one_line:r.one_line, classes, languages:r.languages || [], availability:r.availability || "", last_minute:r.last_minute === true, title:r.title || ""};
 }
 async function renderOurTutors(){
   app.innerHTML = `
     <p class="eyebrow">Our tutors</p><h1>Meet our tutors</h1>
     <p class="lead">Every tutor here was reviewed and approved by Thinkr, and teaches only courses they have shown us a grade or score report for. To keep tutors safe, you see their first name here. Their photo and full profile show on your family page once you've paid for your first session with them.</p>
     <div class="tgrid" id="tg"><p class="muted">Loading…</p></div>
-    <div class="card soft row" style="justify-content:space-between"><span><strong>Like someone here?</strong> <span class="muted">Mention their name when you book and we'll check that they're free.</span></span><a class="btn primary small" href="/#book">Book a tutor</a></div>`;
+    <div class="card soft row" style="justify-content:space-between"><span><strong>Like someone here?</strong> <span class="muted">Tap Book with them and we'll check that they're free.</span></span><a class="btn primary small" href="/#book">Book a tutor</a></div>`;
   // Ranked list: Star, then Trusted, then Rising tutors. Falls back to the plain list if it isn't there.
   let { data, error } = await sb.rpc("public_tutor_cards_ranked");
   if (error) ({ data, error } = await sb.rpc("public_tutor_cards"));

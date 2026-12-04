@@ -264,6 +264,10 @@ async function addToBoard(data) {
   // board and Admin show them without a new column.
   const pkg = String(data.package || "").trim();
   if (/^(3|5|10|20) sessions$/.test(pkg) && p.tutor_type) p.tutor_type = `${p.tutor_type.replace(/ \(\$\d+ \/ hour\)$/, "")}, package of ${pkg}`;
+  // "Book with [name]" from Our tutors: the tutor they asked for goes at the top of the note, so
+  // Admin and the board show it.
+  const asked = String(data.preferred_tutor || "").replace(/[^A-Za-z\u00C0-\u024F' -]/g, "").trim().slice(0, 40);
+  if (asked) p.needs = `Asked for tutor: ${asked}.` + (p.needs ? " " + p.needs : "");
   if (!p.course) return null;
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/portal_submit_request`, {
