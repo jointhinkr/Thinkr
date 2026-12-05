@@ -2401,12 +2401,15 @@ async function renderAmbassadors(){
     const { data } = await sb.storage.from("tutor-applications").createSignedUrl(a.photo, 3600);
     if (data && data.signedUrl) photoUrls[a.photo] = data.signedUrl; }));
   const thumb = path => photoUrls[path] ? `<a href="${esc(photoUrls[path])}" target="_blank" rel="noopener"><img src="${esc(photoUrls[path])}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:12px"></a>` : "";
+  // Lal and Cristian were added by hand with no application photo, so fall back to the photo the public site shows.
+  const siteThumb = p => { const u = !p ? "" : /^\/img\/[\w.-]+$/.test(p) ? p : /^[a-z]+:|\.\./i.test(p) ? "" : photoUrl(p);
+    return u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:12px"></a>` : ""; };
   const tutorEmails = new Set((tutorRows || []).filter(t => t.active).map(t => String(t.email || "").toLowerCase()));
   const portalLink = location.origin + "/portal/?for=ambassador";
   const current = list.filter(a => a.active), removed = list.filter(a => !a.active);
   const ambRow = a => { const d = a.summary || {};
       return `<tr data-amb="${a.id}" data-uid="${a.user_id || ""}">
-      <td><div class="row" style="align-items:center;gap:10px;flex-wrap:nowrap">${thumb(a.photo_path)}<div><strong>${esc(a.full_name)}</strong>${a.active ? "" : ` <span class="pill">Removed</span>`}<br><span class="muted" style="font-size:.85rem">${esc([a.school, a.grade].filter(Boolean).join(", "))}${a.email ? "<br>" + esc(a.email) : ""}${a.phone ? "<br>" + esc(a.phone) : ""}</span>${a.active ? `<br><label class="check" style="font-size:.85rem"><input type="checkbox" data-onsite ${a.on_site ? "checked" : ""}> Show on site</label>` : ""}</div></div></td>
+      <td><div class="row" style="align-items:center;gap:10px;flex-wrap:nowrap">${thumb(a.photo_path) || siteThumb(a.site_photo)}<div><strong>${esc(a.full_name)}</strong>${a.active ? "" : ` <span class="pill">Removed</span>`}<br><span class="muted" style="font-size:.85rem">${esc([a.school, a.grade].filter(Boolean).join(", "))}${a.email ? "<br>" + esc(a.email) : ""}${a.phone ? "<br>" + esc(a.phone) : ""}</span>${a.active ? `<br><label class="check" style="font-size:.85rem"><input type="checkbox" data-onsite ${a.on_site ? "checked" : ""}> Show on site</label>` : ""}</div></div></td>
       <td>${a.tutor ? `<span class="pill go">Tutor login</span>` : a.user_id ? `<span class="pill go">Ambassador login</span>` : `<span class="pill wait">No login yet</span>`}</td>
       <td>${d.family_count || 0} ${d.family_count === 1 ? "family" : "families"}<br>${(d.tutors || []).length} ${(d.tutors || []).length === 1 ? "tutor" : "tutors"}<br><span class="muted" style="font-size:.85rem">${d.to_next || 10} to the next $15${(d.quota && d.quota.months && d.quota.months[0]) ? `<br>This month: ${d.quota.months[0].families} of 3 families, ${d.quota.months[0].tutors} of 3 tutors` : ""}</span></td>
       <td><strong>${dollars(d.total_cents || 0)}</strong><br><span class="muted" style="font-size:.85rem">${dollars(d.family_bonus_cents || 0)} families, ${dollars(d.tutor_bonus_cents || 0)} tutors</span></td>
