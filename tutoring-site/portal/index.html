@@ -2975,7 +2975,7 @@ async function renderNewApps(tutors){
   box.innerHTML = `<div class="card soft" style="margin:0 0 28px;display:grid;gap:10px"><strong id="newapps">New tutor applications</strong>
     <p class="muted" style="margin:0">Approve someone only after they've passed every vetting step. Approving makes their login from the application and puts their temporary password under Tutors waiting to log in. No email goes out, so you send them the login.</p>
     ${error ? `<p class="msg bad">Applications didn't load: ${esc(error.message)}</p>` : apps.length ? `<div class="scroll"><table class="list"><thead><tr><th>Name</th><th>Applied</th><th></th></tr></thead><tbody>
-    ${apps.map(a => `<tr data-appid="${esc(a.id)}"><td><strong>${esc(a.name || "")}</strong><br><span class="muted" style="font-size:.85rem">${esc(a.email)}${a.school ? " · " + esc(a.school) : ""}${a.under_18 ? " · under 18" : ""}</span></td>
+    ${apps.map(a => `<tr data-appid="${esc(a.id)}"><td><strong>${esc(a.name || "")}</strong><br><span class="muted" style="font-size:.85rem">${esc(a.email)}${a.school ? " · " + esc(a.school) : ""}${a.under_18 ? " · under 18" : ""}</span>${a.heard_from ? `<br><span class="muted" style="font-size:.85rem">Heard about Thinkr from: ${esc(a.heard_from === "Other" && a.heard_other ? a.heard_other : a.heard_from)}</span>` : ""}</td>
       <td class="muted" style="font-size:.9rem">${esc(new Date(a.created_at).toLocaleDateString())}</td>
       <td><button type="button" class="btn small primary" data-approveapp="${esc(a.id)}">Approve and create login</button></td></tr>`).join("")}
     </tbody></table></div>` : `<p class="muted" style="margin:0">No new applications.</p>`}<div id="newAppsMsg"></div></div>`;

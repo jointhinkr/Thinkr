@@ -187,7 +187,7 @@ async function saveReferral(kind, data) {
 // grades file and the short answer are not sent.
 const APP_FIELDS = ["email", "name", "phone", "level", "school", "grade_year", "age_group", "guardian_name", "guardian_email", "birthday", "courses", "languages", "classes",
   "availability", "profile_name", "profile_headline", "profile_bio", "profile_experience",
-  "wants_ambassador", "ambassador_bio", "ambassador_why", "ambassador_phone", "ambassador_quota_ack", "no_contact"];
+  "wants_ambassador", "ambassador_bio", "ambassador_why", "ambassador_phone", "ambassador_quota_ack", "no_contact", "heard_from", "heard_other"];
 const PHOTO_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif" };
 
 async function copyPhoto(file) {

@@ -1500,6 +1500,8 @@ body.srch-open{overflow:hidden}
 
       <div class="bkstep" data-step="6" hidden>
         <h3>Last step</h3>
+        <label>How did you hear about Thinkr? (optional)<select name="heard_from" id="ap-heard"><option value="">Choose one</option><option>Instagram</option><option>TikTok</option><option>LinkedIn</option><option>Google</option><option>The Thinkr website</option><option>A Thinkr ambassador</option><option>A friend</option><option>An email from my school or a club</option><option>Other</option></select></label>
+        <label id="ap-heardwrap" hidden>Where did you hear about us?<input name="heard_other" id="ap-heardother" maxlength="80"></label>
         <label>Did a Thinkr ambassador tell you about us? Write their full name (optional).<input name="ambassador" maxlength="120" autocomplete="off" placeholder="First and last name" list="amb-names"></label>
         <label class="check"><input type="checkbox" id="ap-amb"> <span>I'd also like to be a Thinkr ambassador.</span></label>
         <div id="ap-ambinfo" hidden style="display:grid;gap:10px">
@@ -1531,6 +1533,7 @@ body.srch-open{overflow:hidden}
       <p class="note" data-err hidden></p>
       <div class="bknav"><button class="btn" type="button" id="ap-back" hidden>Back</button> <button class="btn primary" type="button" id="ap-next">Next</button> <button class="btn primary" type="submit" id="ap-submit" hidden>Submit application</button></div>
     </form>
+    <script>(function(){var h=document.getElementById("ap-heard"),w=document.getElementById("ap-heardwrap");if(h&&w)h.addEventListener("change",function(){w.hidden=h.value!=="Other";if(w.hidden)document.getElementById("ap-heardother").value="";});})();</script>
     <div class="done" id="applydone" hidden>
       <h3>Thank you for applying to Thinkr.</h3>
       <p class="note">Here's what happens next.</p>
