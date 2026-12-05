@@ -13,7 +13,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const FROM = "Thinkr <hello@thinkr.social>";
 const REPLY_TO = "jointhinkr@gmail.com";
 const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
-const PRICE = { hs: 5000, college: 6500, grad: 7500, group: 3000, class: 3000, hw: 6000 };
+const PRICE = { hs: 5000, college: 6500, grad: 7500, group: 3000, class: 3000, hw: 5000 };
 
 const json = (statusCode, body) => ({ statusCode, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 const esc = (v) => String(v || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -87,11 +87,11 @@ async function sendMatchEmail(id, reader, key) {
 
   const minutes = r.session_minutes || 60;
   const cents = PRICE[r.price_key] ? Math.round((PRICE[r.price_key] * minutes) / 60) : 0;
-  // The family page decides the Thinkr fee (homework help $3, loyal families have it waived) and whether it's paid already.
+  // The family page decides the Thinkr fee (homework help $5, loyal families have it waived on one-hour and longer sessions) and whether it's paid already.
   let fv = {};
   try { const f = await rpc("portal_family_view", { p_token: r.family_token }, SUPABASE_ANON_KEY); if (f.ok) fv = (await f.json()) || {}; } catch (_) {}
   const isClass = r.price_key === "group" || r.price_key === "class";
-  const fee = isClass ? 0 : Number.isFinite(fv.fee_cents) ? fv.fee_cents : r.price_key === "hw" ? 300 : 500;
+  const fee = isClass ? 0 : Number.isFinite(fv.fee_cents) ? fv.fee_cents : 500;
   const prepaid = (fv.sessions_paid || 0) > 0;
   const v = {
     parent: firstName(c.parent_name), student: firstName(c.student_first_name), course: [r.course, r.second_course].filter(Boolean).join(" and ").slice(0, 250),

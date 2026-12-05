@@ -840,15 +840,17 @@ async function renderKindWords(){
 
 /* ---------------- earnings ---------------- */
 // Pay plan (Dec 2, 2026, "Thinkr Pricing and Pay Plan"; replaces 62/38). Same rules as supabase/tutoring/pay_plan.sql.
-// One-on-one, Loyalty Ladder (Dec 3, 2026, replaces 75/25): Thinkr keeps 30% of a tutor's first 3 paid sessions,
-// 20% of sessions 4 to 9 and 10% from session 10 on. Counted per tutor in the order sessions are paid (package sessions count one by one).
+// One-on-one, Loyalty Ladder (Dec 3, 2026; counted in hours since Dec 5): Thinkr keeps 30% of a tutor's first 3 paid hours,
+// 20% of hours 4 to 9 and 10% from hour 10 on. A one-hour session counts 1, half an hour 0.5, two hours 2.
+// 30-minute homework help (Dec 5, 2026): $25 plus a $5 Thinkr fee, a flat 70/30 split ($17.50 to the tutor), no Ladder pay steps,
+// but it counts 0.5 toward the tutor's Ladder hours. Its fee is never waived.
 // Packages (Dec 3, 2026): 5, 10 or 20 sessions at the regular price plus one $5 Thinkr fee per package. Each session follows the ladder.
 // Older packages (3/5/10/20 at 2/4/6/8% off, fee per session or none) are still recognized for past payments.
 // Groups and classes (3 to 30 students, $30 each): the tutor gets $50 for 3 students plus $8 per extra student.
-// Ambassador tutor bonus: 15% of Thinkr's share of a recruited tutor's first paid session.
+// Ambassador tutor bonus (Dec 5, 2026): 10% of a recruited tutor's share of their first paid session, taken out of that tutor's pay.
 // Tips go 100% to the tutor after the card fee. Read-only: amounts come from portal_my_earnings().
-const AMB_PCT = 15, CLASS_BASE = 5000, CLASS_EXTRA = 800;
-// Titles (Dec 3, 2026): Rising, Trusted, Star. 30-minute homework help counts as half a step.
+const AMB_PCT = 10, CLASS_BASE = 5000, CLASS_EXTRA = 800;
+// Titles (Dec 3, 2026): Rising, Trusted, Star. Steps are hours; 30-minute homework help counts as half an hour.
 const LADDER = [{from:1, to:3, pct:70, title:"Rising"}, {from:4, to:9, pct:80, title:"Trusted"}, {from:10, to:null, pct:90, title:"Star"}];
 const ladderTitle = done => (done || 0) >= 9 ? "Star" : (done || 0) >= 3 ? "Trusted" : "Rising";
 const ladderPct = n => (n || 1) <= 3 ? 70 : n <= 9 ? 80 : 90;
@@ -861,6 +863,7 @@ const classPay = n => CLASS_BASE + CLASS_EXTRA * (Math.max(3, n || 3) - 3);
 function tutorCents(key, mins, classN, ord){
   const h = (mins || 60) / 60;
   if (isClassKey(key)) { const n = Math.max(3, classN || 3); return Math.round(classPay(n) / n * h); }
+  if (key === "hw") return Math.round(PRICE_CENTS.hw * h * 0.70); // flat 70/30, never on the Ladder steps
   return PRICE_CENTS[key] ? Math.round(PRICE_CENTS[key] * h * ladderPct(ord) / 100) : null;
 }
 // How many sessions one payment covers: a package, or a whole number of sessions (with or without the $5 fee).
@@ -868,8 +871,8 @@ function sessionsInPayment(key, mins, cents){
   const s = PRICE_CENTS[key] ? PRICE_CENTS[key] * (mins || 60) / 60 : 0;
   if (!s || !(cents > 0)) return 1;
   if (!isClassKey(key)) {
-    const fee = key === "hw" ? 300 : (mins || 60) <= 30 ? 250 : 500; // homework help has a $3 Thinkr fee (older 30-minute bookings $2.50)
-    for (const n of PKGS) if (Math.abs(cents - (s * n + (key === "hw" ? 300 : 500))) <= 1) return n;
+    const fee = key === "hw" ? 500 : (mins || 60) <= 30 ? 250 : 500; // homework help has a $5 Thinkr fee (older 30-minute bookings $2.50)
+    for (const n of PKGS) if (Math.abs(cents - (s * n + 500)) <= 1 || (key === "hw" && Math.abs(cents - (s + fee) * n) <= 1)) return n;
     for (const [n, d] of OLD_PKGS) { const pk = Math.round(s * n * (1 - d / 100)); if (Math.abs(cents - pk) <= 1 || Math.abs(cents - pk - 500 * n) <= 1) return n; }
     const k = Math.round(cents / (s + fee)); if (k >= 1 && Math.abs(cents - k * (s + fee)) <= 1) return k;
   }
@@ -913,7 +916,7 @@ async function renderEarnings(){
     return `<tr><td>${esc(fmtDay(st))}<br><span class="muted" style="font-size:.85rem">${esc(fmtTime(st))} · ${esc(lenText(x.minutes || 60))}</span></td>
       <td>${what(x)}</td>
       <td>${x.price_cents != null ? dollars(x.price_cents) + (x.class_size ? `<br><span class="muted" style="font-size:.85rem">per student</span>` : "") : `<span class="muted">Not set yet</span>`}</td>
-      <td>${x.tutor_cents != null ? `<strong>${dollars(x.tutor_cents)}</strong>` : `<span class="muted">Not set yet</span>`}</td>
+      <td>${x.tutor_cents != null ? `<strong>${dollars(x.tutor_cents)}</strong>${x.amb_cut_cents > 0 ? `<br><span class="muted" style="font-size:.85rem">after ${dollars(x.amb_cut_cents)} to the ambassador who brought you to Thinkr</span>` : ""}` : `<span class="muted">Not set yet</span>`}</td>
       <td>${tipCell(tipsFor[x.request_id + "/" + x.session_no])}</td>
       <td>${status(x)}</td></tr>`; }).join("");
   const otherTips = (tipsFor.other || []).map(t => `<tr><td>${esc(fmtDay(new Date(t.paid_at)))}</td><td><strong>Tip</strong></td><td></td><td></td><td>${tipCell([t])}</td><td>${t.payout_sent_at ? `<span class="pill go">Paid out</span>` : `<span class="pill">On the way</span>`}</td></tr>`).join("");
@@ -937,13 +940,14 @@ function payExplainHTML(){
   const sizes = [3, 4, 5, 10, 20, 30];
   return `<h2 id="how-pay-works">How your pay works</h2>
     <div class="card soft" style="margin:12px 0 18px">
-      <p style="margin:0"><strong>The Loyalty Ladder: the more you teach with Thinkr, the more you keep.</strong> Thinkr's share of each one-on-one session goes down as you teach more paid sessions, and it never goes back up.</p>
+      <p style="margin:0"><strong>The Loyalty Ladder: the more you teach with Thinkr, the more you keep.</strong> Thinkr's share of each one-on-one session goes down as you teach more paid hours, and it never goes back up.</p>
       <div class="ladder">${LADDER.map(l => { const done = S.ladder ? S.ladder.done : null, on = done != null && done + 1 >= l.from && (l.to == null || done + 1 <= l.to);
-        return `<div class="${on ? "on" : ""}"><span class="muted" style="font-size:.85rem">${l.title} · ${l.to ? `sessions ${l.from} to ${l.to}` : `session ${l.from} and on`}</span><strong>You keep ${l.pct}%</strong><span class="muted" style="font-size:.85rem">Thinkr keeps ${100 - l.pct}%${on ? " · you're here" : ""}</span></div>`; }).join("")}</div>
-      <p class="muted" style="margin:0;font-size:.9rem">${S.ladder ? `You've taught ${S.ladder.done} paid one-on-one ${S.ladder.done === 1 ? "session" : "sessions"}, so you're a ${ladderTitle(S.ladder.done)} tutor and your next one pays ${S.ladder.pct}%. ` : ""}On a $50 high school session, that's $35 for your first 3 sessions, $40 for sessions 4 to 9, and $45 from session 10 on. Every paid one-on-one session counts, including each session in a package, and a 30-minute homework help session counts as half a session. Families see your title, and Trusted and Star tutors show first on Our tutors. Families also pay a $5 Thinkr fee on each one-on-one session, and it never comes out of your pay.</p>
+        return `<div class="${on ? "on" : ""}"><span class="muted" style="font-size:.85rem">${l.title} · ${l.to ? `hours ${l.from} to ${l.to}` : `hour ${l.from} and on`}</span><strong>You keep ${l.pct}%</strong><span class="muted" style="font-size:.85rem">Thinkr keeps ${100 - l.pct}%${on ? " · you're here" : ""}</span></div>`; }).join("")}</div>
+      <p class="muted" style="margin:0;font-size:.9rem">${S.ladder ? `You've taught ${S.ladder.done} paid one-on-one ${S.ladder.done === 1 ? "hour" : "hours"}, so you're a ${ladderTitle(S.ladder.done)} tutor and your next hour pays ${S.ladder.pct}%. ` : ""}The Ladder counts hours: a one-hour session counts as 1, a 30-minute session as 0.5 and a two-hour session as 2. On a $50 high school hour, that's $35 for your first 3 hours, $40 for hours 4 to 9, and $45 from hour 10 on. 30-minute homework help is always a flat 70/30 split, so you make ${dollars(tutorCents("hw", 30))} of the $25 every time. Families see your title, and Trusted and Star tutors show first on Our tutors. Families also pay a $5 Thinkr fee on each one-on-one session, and it never comes out of your pay.</p>
+      <p style="margin:10px 0 0"><strong>Every session you teach is paid, including your first one with a new student.</strong> If a student needs a get-to-know session first, someone from the Thinkr team does it, not you, and shares the notes with you.</p>
     </div>
     <h3>One-on-one sessions</h3>
-    <div class="scroll" style="margin:8px 0 24px"><table class="list"><thead><tr><th>One-hour session</th><th>Session price</th><th>Sessions 1 to 3</th><th>Sessions 4 to 9</th><th>Session 10 and on</th></tr></thead><tbody>
+    <div class="scroll" style="margin:8px 0 24px"><table class="list"><thead><tr><th>One-hour session</th><th>Session price</th><th>Hours 1 to 3</th><th>Hours 4 to 9</th><th>Hour 10 and on</th></tr></thead><tbody>
       ${ex.map(([k, l]) => `<tr><td>${l}</td><td>${dollars(PRICE_CENTS[k])}</td>${[1, 4, 10].map(o => `<td><strong>${dollars(tutorCents(k, 60, null, o))}</strong></td>`).join("")}</tr>`).join("")}
     </tbody></table></div>
     <h3>Classes</h3>
@@ -952,12 +956,12 @@ function payExplainHTML(){
       ${sizes.map(n => `<tr><td>${n}</td><td>${dollars(n * PRICE_CENTS.class)}</td><td><strong>${dollars(classPay(n))}</strong></td><td class="muted">${dollars(n * PRICE_CENTS.class - classPay(n))}</td></tr>`).join("")}
     </tbody></table></div>
     <div class="grid2" style="align-items:start;margin-bottom:40px">
-      <div class="prose"><h3 style="margin-top:0">Packages</h3><p>Families can buy 5, 10 or 20 sessions at once. Sessions in a package are full price, and the family pays one $5 Thinkr fee for the whole package instead of one per session, and each session in the package counts as one step on your Loyalty Ladder.</p>
-        <h3>Longer sessions</h3><p>Pay scales with time. A 90-minute session with a high school tutor is $75, so on your first step you make ${dollars(tutorCents("hs", 90, null, 1))}, and ${dollars(tutorCents("hs", 90, null, 10))} from session 10 on.</p>
+      <div class="prose"><h3 style="margin-top:0">Packages</h3><p>Families can buy 5, 10 or 20 sessions at once. Sessions in a package are full price, and the family pays one $5 Thinkr fee for the whole package instead of one per session. Each hour in the package counts toward your Loyalty Ladder.</p>
+        <h3>Longer sessions</h3><p>Pay scales with time. A 90-minute session with a high school tutor is $75, so on your first step you make ${dollars(tutorCents("hs", 90, null, 1))}, and ${dollars(tutorCents("hs", 90, null, 10))} from hour 10 on. It counts as 1.5 hours on your Ladder.</p>
         <h3>Tips</h3><p>Families can tip from their family page after a session. Tips are 100% yours, every single one! Only the card fee comes out (about 2.9% plus 30 cents). A $10 tip comes to about $9.41.</p>
         <h3>Getting paid</h3><p>Once the family's payment comes in, the Thinkr team sends your pay by Zelle, Venmo or PayPal and marks it <strong>Paid out</strong> here. Weekly students pay before each week, so each week is its own session.</p></div>
       <div class="prose">${S.amb ? `<h3 style="margin-top:0">Ambassador bonuses</h3>
-        <p><strong>Tutor bonus:</strong> when a tutor you brought in finishes their first paid session, you get ${AMB_PCT}% of Thinkr's share of it. A tutor's first session is on the first step of the Loyalty Ladder, where Thinkr keeps 30%, so on a $50 session that's ${dollars(Math.round((5000 - tutorCents("hs", 60, null, 1)) * AMB_PCT / 100))}.</p>
+        <p><strong>Tutor bonus:</strong> when a tutor you brought in finishes their first paid session, you get ${AMB_PCT}% of that tutor's share of it. It comes out of their pay for that one session. On a $50 session their share is ${dollars(tutorCents("hs", 60, null, 1))}, so your bonus is ${dollars(Math.round(tutorCents("hs", 60, null, 1) * AMB_PCT / 100))}.</p>
         <p><strong>Family bonus:</strong> $15 for every 10 families you bring in who book.</p>` : `<h3 style="margin-top:0">Where Thinkr's share goes</h3>
         <p>Thinkr's share, and the $5 Thinkr fee families pay on each one-on-one session, pay for checking tutors, finding families and matching them, scheduling, support, card processing, the website and tutor portal, and our student ambassadors. The fee never comes out of your pay. Families can see the same breakdown on the <a href="/#where-money-goes">Pricing page</a>.</p>`}
         <p class="muted">Something look off? Email jointhinkr@gmail.com and the Thinkr team will sort it out.</p></div>
@@ -965,7 +969,7 @@ function payExplainHTML(){
 }
 
 /* ---------------- ambassador ---------------- */
-// Ambassador bonuses (Dec 2, 2026): $15 for every 10 families that book; 15% of Thinkr's share
+// Ambassador bonuses: $15 for every 10 families that book (Dec 2, 2026); 10% of the tutor's share (Dec 5, 2026)
 // of each referred tutor's first paid session. Read-only: numbers come from portal_my_ambassador().
 const FAM_STATUS = {booked:["Booked", ""], matched:["Matched with a tutor", "wait"], first_session:["First session done", "go"]};
 const TUT_STATUS = {applied:["Applied", ""], approved:["Approved, no session yet", "wait"], first_session:["First session done", "go"]};
@@ -1032,7 +1036,7 @@ function ambHowHTML(){
         <h3 style="margin-top:0">Families</h3>
         <p>You get <strong>$15 for every 10 families</strong> who book with Thinkr and write your name when they do. The bar on your home page shows how close you are to the next $15.</p>
         <h3>Tutors</h3>
-        <p>When a tutor you brought in teaches their first paid session, you get <strong>${AMB_PCT}% of Thinkr's share</strong> of that session. A new tutor's first sessions are on the first step of the Loyalty Ladder, where Thinkr keeps 30%, so on a $50 session that's ${dollars(Math.round((5000 - tutorCents("hs", 60, null, 1)) * AMB_PCT / 100))}.</p>
+        <p>When a tutor you brought in teaches their first paid session, you get <strong>${AMB_PCT}% of that tutor's share</strong> of that session. It comes out of their pay for that one session. On a $50 session their share is ${dollars(tutorCents("hs", 60, null, 1))}, so your bonus is ${dollars(Math.round(tutorCents("hs", 60, null, 1) * AMB_PCT / 100))}.</p>
       </div>
       <div class="prose">
         <h3 style="margin-top:0">Getting paid</h3>
@@ -1392,7 +1396,7 @@ function drawBoard(){
 
   app.innerHTML = `
     <p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1>
-    <p class="lead">${t ? "Claim a booking to make it yours. Set the first session time and the family gets their pay link right away. Thinkr makes the Google Meet link and adds it to your board. The first tutor to claim a booking gets it. Free-call requests and classes still go to the Thinkr team first. Family emails and phone numbers stay private."
+    <p class="lead">${t ? "Claim a booking to make it yours. Set the first session time and the family gets their pay link right away. Thinkr makes the Google Meet link and adds it to your board. The first tutor to claim a booking gets it. Every session you teach is paid, including your first one with a new student. If a student needs a get-to-know session first, the Thinkr team does it and shares the notes with you. Free-call requests and classes still go to the Thinkr team first. Family emails and phone numbers stay private."
       : "This is what ready tutors see. Bookings are matched when a tutor claims them. Free-call requests and classes still need you in the Admin tab."}</p>
 
     <div class="row" style="justify-content:space-between">
@@ -2322,8 +2326,8 @@ async function renderReviewsAdmin(keepOpen){
 }
 
 /* ---------------- admin: family page and payouts ---------------- */
-const PRICE_CENTS = {hs:5000, college:6500, grad:7500, group:3000, class:3000, hw:6000}; // hw: homework help, $30 per 30 minutes
-const PRICE_LABELS = {hs:"High school tutor, $50/hr", college:"College tutor, $65/hr", grad:"Graduate tutor, $75/hr", group:"Class, $30/student/hr", class:"Class, $30/student/hr", hw:"Homework help, $30 per 30 minutes"};
+const PRICE_CENTS = {hs:5000, college:6500, grad:7500, group:3000, class:3000, hw:5000}; // hw: homework help, $25 per 30 minutes
+const PRICE_LABELS = {hs:"High school tutor, $50/hr", college:"College tutor, $65/hr", grad:"Graduate tutor, $75/hr", group:"Class, $30/student/hr", class:"Class, $30/student/hr", hw:"Homework help, $25 + $5 fee per 30 minutes"};
 const dollars = c => "$" + (c / 100).toLocaleString("en-US", {minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2});
 let ADMIN_FLASH = "";
 async function emailFamily(id){
@@ -2393,7 +2397,7 @@ function payoutsHTML(pays, reqs, tName, tips, tutors, tipLink){
   const groups = {};
   pays.forEach(p => { const d = dueAt(p), w = dayKey(payWeekOf(d ? new Date(Math.max(new Date(p.paid_at).getTime(), d)) : p.paid_at)), k = (p.tutor_id || "none") + "|" + w;
     (groups[k] = groups[k] || {tutor:p.tutor_id, week:w, items:[]}).items.push(p); });
-  const rows = Object.values(groups).map(g => ({...g, owed: g.items.reduce((a, p) => a + p.tutor_share_cents, 0),
+  const rows = Object.values(groups).map(g => ({...g, owed: g.items.reduce((a, p) => a + (p.tutor_share_cents - (p.amb_cut_cents || 0)), 0),
     paid: g.items.reduce((a, p) => a + p.amount_cents, 0), sent: g.items.every(p => p.payout_sent_at),
     sentAt: g.items.map(p => p.payout_sent_at).filter(Boolean).sort().pop(), method: g.items.map(p => p.payout_method).filter(Boolean)[0]}))
     .sort((a, b) => (a.sent - b.sent) || (a.week < b.week ? 1 : -1));
@@ -2402,12 +2406,12 @@ function payoutsHTML(pays, reqs, tName, tips, tutors, tipLink){
   const yr = new Date().getFullYear();
   const years = {};
   pays.forEach(p => { if (!p.tutor_id) return; const y = years[p.tutor_id] = years[p.tutor_id] || {sent:0, owed:0};
-    if (p.payout_sent_at) { if (new Date(p.payout_sent_at).getFullYear() === yr) y.sent += p.tutor_share_cents; } else y.owed += p.tutor_share_cents; });
+    if (p.payout_sent_at) { if (new Date(p.payout_sent_at).getFullYear() === yr) y.sent += (p.tutor_share_cents - (p.amb_cut_cents || 0)); } else y.owed += (p.tutor_share_cents - (p.amb_cut_cents || 0)); });
   tips.forEach(p => { if (!p.tutor_id) return; const y = years[p.tutor_id] = years[p.tutor_id] || {sent:0, owed:0};
     if (p.payout_sent_at) { if (new Date(p.payout_sent_at).getFullYear() === yr) y.sent += p.tutor_share_cents; } else y.owed += p.tutor_share_cents; });
   const owedTotal = rows.filter(r => !r.sent).reduce((a, r) => a + r.owed, 0) + tips.filter(t => t.tutor_id && !t.payout_sent_at).reduce((a, t) => a + t.tutor_share_cents, 0);
   return `<h2 id="payouts" style="margin-top:34px">Payouts to tutors</h2>
-    <p class="muted">One-on-one sessions follow the Loyalty Ladder: the tutor keeps 70% of the regular session price for their first 3 paid sessions, 80% for sessions 4 to 9 and 90% from session 10 on, before Stripe's fee. Each payment row below already has the right amount for that tutor's step. Packages are 5, 10 or 20 sessions at the regular price with one $5 Thinkr fee per package. Classes pay the tutor $50 for 3 students plus $8 per extra student. Tips are 100% the tutor's and are listed separately below. The $5 Thinkr fee on one-on-one payments goes to Thinkr and is not part of tutor pay. Pay tutors yourself by Zelle, Venmo or PayPal, then mark the week as sent.${owedTotal ? ` <strong>You owe ${dollars(owedTotal)} right now.</strong>` : ""}</p>
+    <p class="muted">One-on-one sessions follow the Loyalty Ladder, counted in hours (a 30-minute session counts as 0.5): the tutor keeps 70% of the regular price for their first 3 paid hours, 80% for hours 4 to 9 and 90% from hour 10 on, before Stripe's fee. 30-minute homework help is a flat 70/30 split ($17.50 of the $25), and Thinkr keeps the $5 fee. If an ambassador brought the tutor in, 10% of the tutor's share of their first paid session goes to the ambassador, and the tutor's pay below already has it taken out. Each payment row below already has the right amount for that tutor's step. Packages are 5, 10 or 20 sessions at the regular price with one $5 Thinkr fee per package. Classes pay the tutor $50 for 3 students plus $8 per extra student. Tips are 100% the tutor's and are listed separately below. The $5 Thinkr fee on one-on-one payments goes to Thinkr and is not part of tutor pay. Pay tutors yourself by Zelle, Venmo or PayPal, then mark the week as sent.${owedTotal ? ` <strong>You owe ${dollars(owedTotal)} right now.</strong>` : ""}</p>
     <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Tutor</th><th>Week of</th><th>Paid sessions</th><th>Families paid</th><th>Tutor's pay</th><th></th></tr></thead><tbody>
     ${rows.length ? rows.map(g => `<tr data-payout="${g.items.map(p => p.id).join(",")}">
       <td><strong>${esc(who(g.tutor))}</strong></td>
@@ -2420,7 +2424,7 @@ function payoutsHTML(pays, reqs, tName, tips, tutors, tipLink){
     ${prepaid.length ? `<h3>Prepaid package sessions not taught yet</h3>
       <p class="muted" style="font-size:.92rem">These are paid for but not taught yet. Each one moves into the table above, and into what you owe the tutor, once its session has happened.</p>
       <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Tutor</th><th>Class</th><th>Sessions left</th><th>Tutor's pay once taught</th></tr></thead><tbody>
-      ${Object.values(prepaid.reduce((o, p) => { const key = (p.tutor_id ? "" : "credit:") + p.package_id, g = o[key] = o[key] || {first:p, n:0, owed:0}; g.n++; g.owed += p.tutor_share_cents; return o; }, {})).map(g =>
+      ${Object.values(prepaid.reduce((o, p) => { const key = (p.tutor_id ? "" : "credit:") + p.package_id, g = o[key] = o[key] || {first:p, n:0, owed:0}; g.n++; g.owed += (p.tutor_share_cents - (p.amb_cut_cents || 0)); return o; }, {})).map(g =>
         `<tr data-payout=""><td><strong>${g.first.tutor_id ? esc(who(g.first.tutor_id)) : "No tutor yet"}</strong>${g.first.tutor_id ? "" : `<br><span class="muted" style="font-size:.85rem">Homework help credits, not used yet</span>`}</td><td style="font-size:.9rem">${esc(course(g.first.request_id))}, ${g.first.package_size}-session package${g.first.tutor_id ? undoBtn(g.first) : ""}</td><td>${g.n}</td><td>${dollars(g.owed)}</td></tr>`).join("")}
       </tbody></table></div>` : ""}
     ${tipsHTML(tips, tName, tutors, tipLink)}
@@ -2485,7 +2489,7 @@ function bindPayouts(box){
 // Names typed in the optional "ambassador" box on the site's two forms.
 // Spellings are grouped loosely: case, accents, extra spaces and punctuation don't matter.
 const ambKey = n => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
-// Ambassador bonuses (Dec 2, 2026): $15 for every 10 families that book; 15% of Thinkr's share
+// Ambassador bonuses: $15 for every 10 families that book (Dec 2, 2026); 10% of the tutor's share (Dec 5, 2026)
 // of each referred tutor's first paid session. Same rules as the tutor's Earnings tab.
 function ambBonus(rows, tutors, pays, reqs){
   const fam = Math.floor(rows.filter(r => r.kind === "family").length / 10) * 1500;
@@ -2494,9 +2498,8 @@ function ambBonus(rows, tutors, pays, reqs){
     const t = tutors.find(x => x.email && x.email.toLowerCase() === r.person_email.toLowerCase()); if (!t) return;
     const p = pays.find(x => x.tutor_id === t.user_id); if (!p) return;
     const q = reqs.find(x => x.id === p.request_id) || {};
-    const price = PRICE_CENTS[q.price_key] ? Math.round(PRICE_CENTS[q.price_key] * (q.session_minutes || 60) / 60) : p.amount_cents;
-    const tc = tutorCents(q.price_key, q.session_minutes, classSize(q, reqs));
-    tut += Math.round((price - (tc != null ? tc : Math.round(price * TUTOR_PCT / 100))) * AMB_PCT / 100);
+    const share = p.tutor_share_cents != null ? p.tutor_share_cents : tutorCents(q.price_key, q.session_minutes, classSize(q, reqs), 1);
+    tut += Math.round((share || 0) * AMB_PCT / 100);
   });
   return {fam, tut, total: fam + tut};
 }
@@ -2555,7 +2558,7 @@ async function renderAmbassadors(){
     </tr>
     <tr data-ambform="${a.id}" hidden><td colspan="6"></td></tr>`; };
   box.innerHTML = `<h2 id="ambassadors" style="margin-top:34px">Ambassadors</h2>
-    <p class="muted">Approved ambassadors see their own Ambassador page in the portal: who named them, where each person is, and what they've earned. Tutors who are ambassadors get it as a tab next to Earnings. Bonuses: $15 for every 10 families that book, and ${AMB_PCT}% of Thinkr's ${THINKR_PCT}% share of each referred tutor's first paid session. Nothing here sends money or messages anyone.</p>
+    <p class="muted">Approved ambassadors see their own Ambassador page in the portal: who named them, where each person is, and what they've earned. Tutors who are ambassadors get it as a tab next to Earnings. Bonuses: $15 for every 10 families that book, and ${AMB_PCT}% of each referred tutor's share of their first paid session, taken out of that tutor's pay. Nothing here sends money or messages anyone.</p>
     ${waiting.length ? `<h3 id="ambapps" style="margin-top:22px">Ambassador applications</h3><div style="display:grid;gap:14px;margin:12px 0 30px">${waiting.map(a => `
       <div class="card" data-ambapp="${a.id}" data-kind="${a.kind}" style="display:grid;gap:8px">
         <div class="row" style="align-items:center;gap:12px">${thumb(a.photo)}<div><strong>${esc(a.name || a.email)}</strong><br><span class="muted" style="font-size:.9rem">${esc([a.school, a.grade].filter(Boolean).join(", "))} · ${a.kind === "tutor" ? "on their tutor application" : "from the Ambassadors page"} · ${esc(new Date(a.at).toLocaleDateString())}</span></div></div>
@@ -2719,7 +2722,7 @@ async function renderTypedNames(box){
   const [{ data, error }, { data: tutorRows }, { data: payRows }, { data: reqRows }] = await Promise.all([
     sb.from("ambassador_referrals").select("*").order("created_at", {ascending:false}),
     sb.from("portal_tutors").select("user_id,email"),
-    sb.from("session_payments").select("tutor_id,request_id,amount_cents,paid_at").order("paid_at"),
+    sb.from("session_payments").select("tutor_id,request_id,amount_cents,tutor_share_cents,paid_at,id").order("paid_at").order("id"),
     sb.from("session_requests").select("id,price_key,session_minutes,claimed_by,session_start,status")]);
   if (error) { box.innerHTML = `<h3 style="margin-top:34px">Names people typed</h3><p class="msg bad">Ambassador referrals didn't load: ${esc(error.message)}</p>`; return; }
   const groups = {};
@@ -2730,7 +2733,7 @@ async function renderTypedNames(box){
     .sort((a, b) => b.rows.length - a.rows.length || a.name.localeCompare(b.name));
   const who = r => `${r.kind === "family" ? "Family" : "Tutor"}: ${esc(r.person || "No name")}${r.detail ? `, ${esc(r.detail)}` : ""}${r.person_email ? `<br><a href="mailto:${esc(r.person_email)}">${esc(r.person_email)}</a>` : ""}<span class="muted" style="font-size:.85rem"> · ${esc(new Date(r.created_at).toLocaleDateString())}</span> <button class="btn small quiet" data-delref="${r.id}">Remove</button>`;
   box.innerHTML = `<h3 style="margin-top:34px">Names people typed</h3>
-    <p class="muted">Every name written in the ambassador box, whether or not that person is an approved ambassador yet. Different spellings of the same name are grouped. Bonuses: $15 for every 10 families that book, and ${AMB_PCT}% of Thinkr's ${THINKR_PCT}% share of each referred tutor's first paid session. A tutor counts once their portal account uses the email they applied with.</p>
+    <p class="muted">Every name written in the ambassador box, whether or not that person is an approved ambassador yet. Different spellings of the same name are grouped. Bonuses: $15 for every 10 families that book, and ${AMB_PCT}% of each referred tutor's share of their first paid session, taken out of that tutor's pay. A tutor counts once their portal account uses the email they applied with.</p>
     <div class="scroll" style="margin:10px 0 40px"><table class="list"><thead><tr><th>Ambassador</th><th>Families</th><th>Tutors</th><th>Bonus earned</th><th>Who they referred</th></tr></thead><tbody>
     ${list.length ? list.map(g => `<tr><td><strong>${esc(g.name)}</strong>${Object.keys(g.names).length > 1 ? `<br><span class="muted" style="font-size:.85rem">Also written as ${Object.keys(g.names).filter(n => n !== g.name).map(esc).join(", ")}</span>` : ""}</td>
       <td>${g.fam}</td><td>${g.tut}</td><td><strong>${dollars(g.bonus.total)}</strong><br><span class="muted" style="font-size:.85rem">${dollars(g.bonus.fam)} families, ${dollars(g.bonus.tut)} tutors</span></td><td style="font-size:.9rem">${g.rows.map(who).join("<br>")}</td></tr>`).join("")
