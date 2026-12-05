@@ -300,6 +300,24 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const h = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content; };
 const photoUrl = p => p ? sb.storage.from("tutor-photos").getPublicUrl(p).data.publicUrl : "";
 function genPassword(){ const a="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789"; const b=new Uint32Array(12); crypto.getRandomValues(b); return Array.from(b,x=>a[x%a.length]).join(""); }
+// Copy buttons for temporary passwords in Admin (Dec 5, Cami's ask). Passwords aren't saved anywhere; each one shows once, when it's made.
+function copyBtn(text, label){ return `<button type="button" class="btn small quiet" data-copy="${esc(text)}">${esc(label || "Copy")}</button>`; }
+// Temporary passwords stay in an admin-only list until that person sets their own; the database deletes each one then.
+async function saveTempPassword(user_id, name, email, password){
+  if (!user_id || !password) return false;
+  const { error } = await sb.from("tutor_temp_passwords").upsert({user_id, name: name || null, email: email || null, password, created_at: new Date().toISOString()});
+  return !error;
+}
+function pwBox(lines, pw, all){ return `<div class="code" style="margin-top:8px">${lines}</div><div class="row" style="margin-top:8px">${copyBtn(pw, "Copy password")}${all ? copyBtn(all, "Copy all") : ""}</div>`; }
+document.addEventListener("click", async e => {
+  const b = e.target.closest && e.target.closest("[data-copy]"); if (!b) return;
+  e.preventDefault(); const old = b.textContent;
+  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; }
+  catch (_) { const c = (b.closest("tr") || b.closest(".row")?.parentElement)?.querySelector(".code");
+    if (c) { const r = document.createRange(); r.selectNodeContents(c); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+    b.textContent = "Selected. Press Ctrl or Cmd + C"; }
+  setTimeout(() => { b.textContent = old; }, 2500);
+});
 
 /* ---------------- auth ---------------- */
 async function boot(){
@@ -1179,7 +1197,7 @@ function renderProfile(){
       <form class="stack" id="pf">
         <div class="row" style="align-items:center;gap:16px">
           <div class="avatar" style="width:72px;height:72px" id="pfAvatar">${p.photo_path ? `<img src="${esc(photoUrl(p.photo_path))}" alt="">` : esc((p.first_name||"?")[0])}</div>
-          <label style="flex:1">Photo <small>Optional. A clear, friendly headshot. JPG or PNG, under 2 MB.</small><input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
+          <label style="flex:1">Photo <small>A clear, friendly headshot. JPG or PNG, under 2 MB. Only families who have paid for a session with you see it, plus the Thinkr team.</small><input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
         </div>
         <div class="grid2"><label>First name<input name="first_name" value="${esc(p.first_name)}" maxlength="30" required></label>
           <label>Last initial<input name="last_initial" value="${esc(p.last_initial)}" maxlength="1" required></label></div>
@@ -2667,7 +2685,8 @@ async function renderAmbassadors(){
     if (pw) pw.onclick = async () => {
       const np = genPassword();
       try { await callAdmin({action:"reset_password", user_id:a.user_id, password:np});
-        msg(`<div class="msg ok">New temporary password for ${esc(a.full_name)}. Send it to them, they'll pick their own when they sign in:<div class="code" style="margin-top:8px">${esc(np)}</div></div>`); }
+        await saveTempPassword(a.user_id, a.full_name, a.email, np);
+        msg(`<div class="msg ok">New temporary password for ${esc(a.full_name)}. Send it to them, they'll pick their own when they sign in. It also stays under Waiting for a first login until they do:${pwBox(esc(np), np)}</div>`); renderWaitingLogin(); }
       catch (err) { bad(err.message); }
     };
     tr.querySelector("[data-ambactive]").onclick = async e => {
@@ -2931,12 +2950,32 @@ async function renderAlertSetting(){
     wrap.insertAdjacentHTML("beforeend", `<p class="msg ok" style="margin:0">Saved. Alerts now go to ${esc(v)}.</p>`);
   };
 }
+// Waiting for a first login (Dec 5, Cami's ask): everyone with a temporary password, with Copy buttons, until they set their own.
+function waitingLoginHTML(tutors, temps){
+  const link = location.origin + location.pathname;
+  const saved = (temps || []).map(r => ({...r, login: `Portal: ${link}\nEmail: ${r.email || ""}\nTemporary password: ${r.password}`}));
+  const unsaved = (tutors || []).filter(t => t.active && t.must_change_password && !saved.some(r => r.user_id === t.user_id));
+  return `<div id="waitLogin" style="margin:0 0 40px"><h2 id="firstlogin">Waiting for a first login</h2>
+    <p class="muted" style="margin:6px 0 14px">Tutors and ambassadors who haven't set their own password yet. Only admins see this list. Each password comes off by itself once they set their own.</p>
+    ${saved.length || unsaved.length ? `<div class="scroll"><table class="list"><thead><tr><th>Name</th><th>Temporary password</th><th></th></tr></thead><tbody>
+    ${saved.map(r => `<tr><td><strong>${esc(r.name || r.email || "")}</strong>${r.email ? `<br><span class="muted" style="font-size:.85rem">${esc(r.email)}</span>` : ""}</td>
+      <td><div class="code" style="display:inline-block">${esc(r.password)}</div></td>
+      <td><div class="row">${copyBtn(r.password, "Copy password")}${copyBtn(r.login, "Copy login")}</div></td></tr>`).join("")}
+    ${unsaved.map(t => `<tr><td><strong>${esc(t.first_name)} ${esc(t.last_initial)}.</strong>${t.email ? `<br><span class="muted" style="font-size:.85rem">${esc(t.email)}</span>` : ""}</td>
+      <td colspan="2" class="muted" style="font-size:.9rem">Made before this list existed, so it wasn't saved. Press New password on their row above to get one to copy.</td></tr>`).join("")}
+    </tbody></table></div>` : `<p class="muted" style="margin:0">Nobody is waiting. When you add an approved tutor, they show up here with their temporary password.</p>`}</div>`;
+}
+async function renderWaitingLogin(){
+  const box = document.getElementById("waitLogin"); if (!box) return;
+  const [{data: tutors}, {data: temps}] = await Promise.all([sb.from("portal_tutors").select("*"), sb.from("tutor_temp_passwords").select("*").order("created_at")]);
+  box.outerHTML = waitingLoginHTML(tutors, temps);
+}
 async function renderAdmin(){
   if (!S.admin) return renderHome();
   app.innerHTML = `<p class="eyebrow">Admin</p><h1>Tutors and sessions</h1><p class="lead">Confirm the students tutors pick, add approved tutors and review their profiles. Nobody appears on the site until you approve them, and every later edit waits for you too.</p>
     <div id="pendAdm"></div>
     <div class="card soft" id="siteUpd" style="display:grid;gap:10px;margin:0 0 28px"><strong>Update website</strong>
-      <p class="muted" style="margin:0">Puts every tutor whose profile you've approved in Our tutors (the families' portal) and every active ambassador on thinkr.social right away, with their photos. It changes what the pages show without a new site deploy. To hide one person after, untick Show next to them.</p>
+      <p class="muted" style="margin:0">Puts every tutor whose profile you've approved in Our tutors (the families' portal) and every active ambassador on thinkr.social right away, with ambassador photos. Tutor photos stay private: only families who have paid for a session with that tutor see them. It changes what the pages show without a new site deploy. To hide one person after, untick Show next to them.</p>
       <div class="row"><button class="btn primary small" id="siteUpdBtn">Update website</button></div><div id="siteUpdMsg"></div></div>
     <div id="alertAdm"></div>
     <div id="bkAdm"></div><div id="sbAdm"></div>
@@ -2950,10 +2989,11 @@ async function renderAdmin(){
     if (box && n) { box.innerHTML = `<div class="card soft row" style="justify-content:space-between;margin:0 0 28px"><span><strong>Study bank:</strong> ${n} ${n === 1 ? "file is" : "files are"} waiting for your review.</span><button class="btn small primary" data-go="studybank">Review</button></div>`;
       box.querySelector("[data-go]").onclick = () => go("studybank"); } });
   document.getElementById("siteUpdBtn").onclick = e => updateWebsite(e.target);
-  const [{data: tutors}, {data: prog}, {data: ambRows}] = await Promise.all([
+  const [{data: tutors}, {data: prog}, {data: ambRows}, {data: temps}] = await Promise.all([
     sb.from("portal_tutors").select("*").order("created_at"),
     sb.from("portal_progress").select("user_id, slug"),
-    sb.rpc("portal_admin_ambassadors")
+    sb.rpc("portal_admin_ambassadors"),
+    sb.from("tutor_temp_passwords").select("*").order("created_at")
   ]);
   const isAmb = t => (ambRows || []).some(a => a.active && (a.user_id === t.user_id || (a.email && String(a.email).toLowerCase() === String(t.email || "").toLowerCase())));
   const trainingSlugs = new Set(S.content.filter(c => c.section === "training").map(c => c.slug));
@@ -2986,6 +3026,7 @@ async function renderAdmin(){
     </tr>`).join("") : `<tr><td colspan="6" class="muted">No tutors yet. Add your first one below.</td></tr>`}
     </tbody></table></div>
     <div id="admMsg"></div>
+    ${waitingLoginHTML(tutors, temps)}
 
     <div class="grid2" style="align-items:start">
     <form class="stack card" id="addForm">
@@ -2999,7 +3040,7 @@ async function renderAdmin(){
       <label class="check"><input type="checkbox" name="is_minor" id="minor"> Under 18</label>
       <div class="grid2" id="parentFields" hidden><label>Parent name<input name="parent_name" maxlength="80"></label><label>Parent email<input type="email" name="parent_email"></label></div>
       <label>Temporary password <small>They'll pick their own the first time they sign in</small>
-        <div class="row" style="flex-wrap:nowrap"><input name="password" id="tmpPw" minlength="10" required><button type="button" class="btn small quiet" id="genPw">New</button></div></label>
+        <div class="row" style="flex-wrap:nowrap"><input name="password" id="tmpPw" minlength="10" required><button type="button" class="btn small quiet" id="genPw">New</button><button type="button" class="btn small quiet" id="copyPw">Copy</button></div></label>
       <div id="addMsg"></div>
       <button class="btn primary" type="submit">Create tutor login</button>
     </form>
@@ -3038,7 +3079,9 @@ async function renderAdmin(){
     tr.querySelector("[data-reset]").onclick = async () => {
       const pw = genPassword();
       try { await callAdmin({action:"reset_password", user_id:uid, password:pw});
-        msg(`<div class="msg ok">New temporary password. Send it to them, they'll pick their own when they sign in:<div class="code" style="margin-top:8px">${esc(pw)}</div></div>`); }
+        const t = (tutors || []).find(x => x.user_id === uid) || {};
+        await saveTempPassword(uid, [t.first_name, t.last_initial ? t.last_initial + "." : ""].filter(Boolean).join(" "), t.email, pw);
+        msg(`<div class="msg ok">New temporary password. Send it to them, they'll pick their own when they sign in. It also stays under Waiting for a first login until they do:${pwBox(esc(pw), pw)}</div>`); renderWaitingLogin(); }
       catch (err) { alertBox(err.message); }
     };
     tr.querySelector("[data-mkamb]").onclick = async e => {
@@ -3055,6 +3098,9 @@ async function renderAdmin(){
   });
   const pw = document.getElementById("tmpPw"); pw.value = genPassword();
   document.getElementById("genPw").onclick = () => pw.value = genPassword();
+  document.getElementById("copyPw").onclick = async e => { const b = e.target;
+    try { await navigator.clipboard.writeText(pw.value); b.textContent = "Copied"; } catch (_) { pw.select(); b.textContent = "Selected"; }
+    setTimeout(() => { b.textContent = "Copy"; }, 2500); };
   document.getElementById("minor").onchange = e => document.getElementById("parentFields").hidden = !e.target.checked;
   const addForm = document.getElementById("addForm");
   addForm.email.onchange = async () => {
@@ -3078,6 +3124,7 @@ async function renderAdmin(){
     btn.disabled = true; m.innerHTML = `<p class="msg info">Creating…</p>`;
     try {
       const res = await callAdmin(body);
+      if (res && res.user_id) await saveTempPassword(res.user_id, `${body.first_name.trim()} ${body.last_initial.trim().slice(0, 1).toUpperCase()}.`, body.email.trim().toLowerCase(), body.password);
       m.innerHTML = `<p class="msg info">Login created. Filling in their profile…</p>`;
       let filled = "";
       try { filled = res && res.user_id ? await prefillProfile(res.user_id, body.email, {first_name: body.first_name.trim(), last_initial: body.last_initial.trim().slice(0, 1).toUpperCase(), level: body.level}) : ""; }
@@ -3086,7 +3133,7 @@ async function renderAdmin(){
       // The thank-you page promises approved tutors an email with their login, so send the "set your password" link now.
       let mailed = false;
       try { const r = await sb.functions.invoke("portal-login-help", {body: {email: body.email.trim().toLowerCase(), for: "tutor"}}); mailed = !r.error; } catch (_) {}
-      m.innerHTML = `<div class="msg ok">Done. ${mailed ? `We emailed ${esc(body.first_name)} a link to set their password at ${esc(body.email)}. If it doesn't arrive, send them this:` : `The login email didn't go out, so send ${esc(body.first_name)} this:`}<div class="code" style="margin-top:8px">Portal: ${esc(link)}<br>Email: ${esc(body.email)}<br>Temporary password: ${esc(body.password)}</div>${filled ? `<p style="margin:10px 0 0">${esc(filled)}</p>` : ""}</div>`;
+      m.innerHTML = `<div class="msg ok">Done. ${mailed ? `We emailed ${esc(body.first_name)} a link to set their password at ${esc(body.email)}. If it doesn't arrive, send them this:` : `The login email didn't go out, so send ${esc(body.first_name)} this:`}${pwBox(`Portal: ${esc(link)}<br>Email: ${esc(body.email)}<br>Temporary password: ${esc(body.password)}`, body.password, `Portal: ${link}\nEmail: ${body.email}\nTemporary password: ${body.password}`)}<p class="muted" style="margin:8px 0 0;font-size:.9rem">It also stays under Waiting for a first login until they set their own password.</p>${filled ? `<p style="margin:10px 0 0">${esc(filled)}</p>` : ""}</div>`;
       e.target.reset(); pw.value = genPassword(); document.getElementById("appNote").innerHTML = "";
       setTimeout(renderAdmin, 15000);
     } catch (err) { m.innerHTML = `<p class="msg bad">${esc(err.message)}</p>`; }

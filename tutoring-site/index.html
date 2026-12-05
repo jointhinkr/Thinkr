@@ -1486,8 +1486,8 @@ body.srch-open{overflow:hidden}
           <label>One line about you <span class="req" aria-hidden="true">*</span><input name="profile_headline" id="ap-headline" placeholder="Senior with a 5 in AP Calculus BC" maxlength="70" required aria-required="true"></label>
         </div>
         <label>Short bio <span class="req" aria-hidden="true">*</span><textarea name="profile_bio" id="ap-bio" maxlength="600" required aria-required="true" placeholder="What you teach, how you explain things, and what a first session with you looks like. Three to five sentences."></textarea></label>
-        <label>Profile photo (optional)<input type="file" name="profile_photo" accept=".png,.jpg,.jpeg,.heic"></label>
-        <p class="hint">A clear photo of your face that you have the right to share, up to 2 MB. No school logos. You can add one later.</p>
+        <label>Profile photo <span class="req" aria-hidden="true">*</span><input type="file" name="profile_photo" accept=".png,.jpg,.jpeg,.heic" required aria-required="true"></label>
+        <p class="hint">A clear photo of your face that you have the right to share, up to 2 MB. No school logos. Your photo is private. Only families who have booked and paid for a session with you see it, plus the Thinkr team. Other tutors and visitors to the site never see it.</p>
         <details class="apmore"><summary>Add tutoring experience (optional)</summary>
           <label>Tutoring experience<textarea name="profile_experience" maxlength="400" placeholder="For example: tutored 6th grade math through my school's peer tutoring program for a year."></textarea></label>
         </details>
@@ -1511,7 +1511,7 @@ body.srch-open{overflow:hidden}
           <label>Two-sentence bio<textarea name="ambassador_bio" id="ap-ambbio" maxlength="500" placeholder="For example: Lal Yolbulan is Thinkr's ambassador for NSU University School. She helps connect local students and families with tutors, and she's joining as a tutor too."></textarea></label>
           <p class="hint" style="margin:0"><button class="linkbtn" type="button" id="ap-ambwrite">Write it for me</button> You can also use AI for this one, as long as it's true.</p>
           <label>Why should you be one of the one or two ambassadors from your school?<textarea name="ambassador_why" maxlength="1500" placeholder="A few sentences is enough."></textarea></label>
-          <p class="hint" style="margin:0">We use your profile photo from step 4, so please add one.</p>
+          <p class="hint" style="margin:0">If you're picked as an ambassador, your profile photo from step 4 also goes on our Ambassadors page.</p>
           <label class="check"><input type="checkbox" name="ambassador_quota_ack" value="yes"> <span>I understand that each month at least 3 families need to book and at least 3 tutors need to apply with my name. They can be from anywhere, including other schools, other states, social media, friends and family. If I don't meet the goal, I may lose my role as an ambassador, and if something comes up, I can talk it through with the Thinkr team.</span></label>
         </div>
         <div class="bkgroup apagree">
@@ -1982,7 +1982,7 @@ body.srch-open{overflow:hidden}
     var box=$("ap-amb"),info=$("ap-ambinfo"),fm=$("ap-ambform"),yes=$("ap-ambyes");
     if(!box) return;
     var form=$("applyform"),need=["ambassador_bio","ambassador_why","ambassador_quota_ack"];
-    function setReq(on){need.forEach(function(n){form.elements[n].required=on});form.elements.profile_photo.required=on;$("ap-wants").value=on?"yes":""}
+    function setReq(on){need.forEach(function(n){form.elements[n].required=on});$("ap-wants").value=on?"yes":""}
     box.addEventListener("change",function(){info.hidden=!box.checked||!fm.hidden;if(!box.checked){fm.hidden=true;setReq(false)}});
     yes.addEventListener("click",function(){info.hidden=true;fm.hidden=false;setReq(true);form.elements.ambassador_bio.focus()});
   })();
@@ -2172,7 +2172,7 @@ body.srch-open{overflow:hidden}
         if(miss!==null)return fail("Please add the grade or score you earned in "+chosen[miss].name+".",$("ap-cchosen").querySelectorAll("input")[miss]);
       }
       box.querySelectorAll("[required]").forEach(function(f){if(bad||f.closest("[hidden]"))return;if(f.type==="checkbox"?!f.checked:!String(f.value).trim())bad=f});
-      if(bad)return fail(bad.type==="checkbox"?"Please tick the box to go on.":bad.type==="file"?"Please add a profile photo. Ambassadors need one.":"Please fill in the required fields.",bad);
+      if(bad)return fail(bad.type==="checkbox"?"Please tick the box to go on.":bad.type==="file"?"Please add a profile photo. Every tutor needs one.":"Please fill in the required fields.",bad);
       var em=null;box.querySelectorAll('input[type="email"]').forEach(function(f){if(!em&&f.value.trim()&&!/^\S+@\S+\.\S+$/.test(f.value.trim()))em=f});
       if(em)return fail("Please check that email address.",em);
       var tel=box.querySelector('input[type="tel"][required]');
