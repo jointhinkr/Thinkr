@@ -1197,7 +1197,7 @@ function renderProfile(){
       <form class="stack" id="pf">
         <div class="row" style="align-items:center;gap:16px">
           <div class="avatar" style="width:72px;height:72px" id="pfAvatar">${p.photo_path ? `<img src="${esc(photoUrl(p.photo_path))}" alt="">` : esc((p.first_name||"?")[0])}</div>
-          <label style="flex:1">Photo <small>A clear, friendly headshot. JPG or PNG, under 2 MB. Only families who have paid for a session with you see it, plus the Thinkr team.</small><input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
+          <label style="flex:1">Photo <small>No one sees it until a family books and pays for a session with you. Then only that family and the Thinkr team see it. A clear, friendly headshot, JPG or PNG, under 2 MB.</small><input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
         </div>
         <div class="grid2"><label>First name<input name="first_name" value="${esc(p.first_name)}" maxlength="30" required></label>
           <label>Last initial<input name="last_initial" value="${esc(p.last_initial)}" maxlength="1" required></label></div>
