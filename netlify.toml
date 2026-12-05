@@ -26,3 +26,7 @@
 # Alert emails to the Thinkr team for new applications, accounts, booking requests and payments (admin-alerts.js).
 [functions."admin-alerts"]
   schedule = "*/5 * * * *"
+
+# Session reminder emails to the tutor and the student or family, about 30 minutes before each paid session (session-reminders.js).
+[functions."session-reminders"]
+  schedule = "*/5 * * * *"
