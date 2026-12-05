@@ -1,5 +1,6 @@
 -- Dec 5, 2026 (Cami): a "Made by Thinkr" label for Thinkr-made study materials, shown instead of the uploader's
 -- first name. Only admins can set it, on upload or later. Tutor uploads keep "Shared by [first name]".
+-- Admins add Thinkr materials by a direct route: straight into a folder, approved, with no rights box.
 alter table public.study_items add column if not exists made_by_thinkr boolean not null default false;
 
 -- New name so the older portal_study_add (8 arguments) stays as it was and nothing is dropped.
@@ -21,8 +22,10 @@ begin
   if char_length(s) < 2 or char_length(c) < 2 or char_length(t) < 2 then raise exception 'Fill in the school, class and title.'; end if;
   why := public.portal_chat_flag(s || ' ' || c || ' ' || t);
   if why is not null then raise exception 'The title can''t include %.', why; end if;
-  insert into public.study_items (uploader, school, class_name, title, kind, file_path, file_name, size_bytes, folder_id, made_by_thinkr)
-  values (auth.uid(), left(s, 120), left(c, 120), left(t, 140), coalesce(nullif(p_kind, ''), 'Notes'), p_path, left(p_name, 200), p_size, p_folder, coalesce(p_thinkr, false))
+  -- Direct route (Cami, Dec 5): a Thinkr-made file from an admin goes straight in, already approved.
+  insert into public.study_items (uploader, school, class_name, title, kind, file_path, file_name, size_bytes, folder_id, made_by_thinkr, status, reviewed_at)
+  values (auth.uid(), left(s, 120), left(c, 120), left(t, 140), coalesce(nullif(p_kind, ''), 'Notes'), p_path, left(p_name, 200), p_size, p_folder, coalesce(p_thinkr, false),
+          case when coalesce(p_thinkr, false) then 'approved' else 'pending' end, case when coalesce(p_thinkr, false) then now() end)
   returning id into nid;
   return nid;
 end $function$;
