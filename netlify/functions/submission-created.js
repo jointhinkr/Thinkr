@@ -61,7 +61,7 @@ function clip(v, n) {
 const ABOUT =
   "Thinkr is an online tutoring network where high school and college students tutor other students in courses they recently took and did well in. " +
   "Sessions take place on Google Meet and are recorded, and tutors are paid for every session they teach. " +
-  "Before Thinkr approves a tutor, we check their grades and search the public sex offender registry, and most tutors also have a 5 to 10 minute video interview.";
+  "Before Thinkr approves a tutor, we check their grades, check their birthday against their legal government ID and search the public sex offender registry, and most tutors also have a 5 to 10 minute video interview.";
 
 function summaryRows(data) {
   return [
@@ -185,7 +185,7 @@ async function saveReferral(kind, data) {
 // Netlify's link to it still works. The parent or guardian's name and email are kept for
 // applicants under 18, so Admin can copy them onto the tutor's login. The
 // grades file and the short answer are not sent.
-const APP_FIELDS = ["email", "name", "phone", "level", "school", "grade_year", "age_group", "guardian_name", "guardian_email", "courses", "languages", "classes",
+const APP_FIELDS = ["email", "name", "phone", "level", "school", "grade_year", "age_group", "guardian_name", "guardian_email", "birthday", "courses", "languages", "classes",
   "availability", "profile_name", "profile_headline", "profile_bio", "profile_experience",
   "wants_ambassador", "ambassador_bio", "ambassador_why", "ambassador_phone", "ambassador_quota_ack", "no_contact"];
 const PHOTO_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif" };

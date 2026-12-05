@@ -746,7 +746,7 @@ body.srch-open{overflow:hidden}
       <details><summary>Do families who keep booking pay less?</summary><p>Yes. After your family's first 5 paid sessions, the Thinkr fee drops off every session after that, for good. It counts every session booked with the same email, and your family page shows the new price automatically.</p></details>
       <details><summary>What grades do you tutor?</summary><p>We tutor students in 5th through 12th grade, along with college students.</p></details>
       <details><summary>Is the first call really free?</summary><p>Yes. The 10-minute call on Google Meet is free, with no commitment. We get to know the student, find out what they need and suggest a tutor. If you already know what you need, you can skip it and book a tutor directly.</p></details>
-      <details><summary>How do you check your tutors?</summary><p>Before anyone tutors, we check their grades with a transcript or score report and search the public sex offender registry. Most tutors also meet us on a short video call where they show ID. Tutors can only teach courses they have shown proof for.</p></details>
+      <details><summary>How do you check your tutors?</summary><p>Before anyone tutors, we check their grades with a transcript or score report and search the public sex offender registry. We also check that the birthday they gave us matches their legal government ID. Most tutors also meet us on a short video call where they show ID. Tutors can only teach courses they have shown proof for.</p></details>
       <details><summary>Where do sessions happen, and can I watch them?</summary><p>Sessions are on Google Meet, using links Thinkr sends. Every tutoring session is recorded with your consent, so you can watch it afterward.</p></details>
       <details><summary>When do I pay, and what if we need to cancel?</summary><p>Once we confirm your tutor and session time, you pay by card through Stripe before the session, and we send the Google Meet link. Let us know at least 24 hours before the session and we will refund it or move it to another time.</p></details>
       <details><summary>What if my tutor gets sick right before a test?</summary><p>Another Thinkr tutor covers that session. They read the notes from your past sessions first, so you pick up where you left off. The time and Google Meet link stay the same, and we tell you in Thinkr chat who is covering.</p></details>
@@ -1191,7 +1191,7 @@ body.srch-open{overflow:hidden}
       <h3>How would you like to start?</h3>
       <div class="bkchoices">
         <button type="button" class="bkchoice" data-choice="Free 10-minute call"><span class="tag">Recommended</span><strong>A free 10-minute call</strong><span>We get to know the student on Google Meet and choose the right tutor together.</span></button>
-        <button type="button" class="bkchoice" data-choice="Book a tutor directly"><span class="tag">Know what you need?</span><strong>Book a tutor directly</strong><span>Tell us the class and when you're free. The first tutor to claim it sets the time, and we email you the link to pay.</span></button>
+        <button type="button" class="bkchoice" data-choice="Book a tutor directly"><span class="tag">Know what you need?</span><strong>Book a tutor directly</strong><span>Pick the class and the exact date and time for one session. A tutor who's free then takes it, and we email you the link to pay.</span></button>
       </div>
       <div class="bknav"><button class="btn" type="button" data-back>Back</button></div>
     </div>
@@ -1259,8 +1259,8 @@ body.srch-open{overflow:hidden}
         <div id="bk-direct" class="bkgroup" hidden>
           <div class="two">
             <label>Type of tutor<select name="tutor_type" id="bk-ttype"><option value="">Choose one</option><option>High school tutor, one-on-one ($50 / hour)</option><option>College tutor, one-on-one ($65 / hour)</option><option>Graduate tutor, one-on-one ($75 / hour)</option><option>Class, 3 to 30 students ($30 / student / hour)</option><option>Any available tutor (the price depends on the tutor who takes it)</option><option>Not sure, match us</option></select></label>
-            <label>Day and time for the first session<input name="preferred_time" id="bk-ptime" placeholder="Tuesday after 4 PM"></label>
           </div>
+          <input type="hidden" name="preferred_time" id="bk-ptime" value="">
           <label id="bk-ptutorl">Tutor you'd like (optional)<input name="preferred_tutor" id="bk-ptutor" maxlength="40" autocomplete="off" placeholder="First name from Our tutors"></label>
           <input type="hidden" name="preferred_tutor_id" id="bk-ptid" value="">
           <p class="hint" id="bk-ptutorhint" hidden></p>
@@ -1270,7 +1270,7 @@ body.srch-open{overflow:hidden}
           <p class="hint" id="bk-anyhint" hidden>Your booking goes to every Thinkr tutor, and the first one to claim it is your tutor. You pay their level's rate plus the $5 Thinkr fee, and your pay link shows the exact price.</p>
         </div>
         <label id="bk-withl">Who will join the free call?<select name="call_with" id="bk-with"><option>Student and parent</option><option>Student on their own</option><option>Parent only</option></select></label>
-        <fieldset>
+        <fieldset id="bk-availf">
           <legend>Times that usually work for sessions</legend>
           <div class="checks" data-for="rq-avail">
             <label><input type="checkbox" value="Weekday afternoons"> Weekday afternoons</label>
@@ -1280,11 +1280,12 @@ body.srch-open{overflow:hidden}
           </div>
         </fieldset>
         <div class="two">
-          <label>Specific date and time you want (optional)<input type="datetime-local" name="wanted_time" id="bk-want"></label>
+          <label><span id="bk-wantt">Specific date and time you want (optional)</span><input type="datetime-local" name="wanted_time" id="bk-want"></label>
           <label>Test or quiz date (optional)<input type="date" name="test_date" id="bk-test"></label>
         </div>
         <input type="hidden" name="wanted_at" id="bk-wantat" value="">
         <p class="hint">Have a test or quiz coming up? Add its date and we'll only book sessions before it.</p>
+        <p class="hint" id="bk-onehint" hidden>This books one session at the time you pick. After it, book your next session any time from your Thinkr account, under My sessions.</p>
       </div>
 
       <div class="bkstep" data-step="4" hidden>
@@ -1429,8 +1430,10 @@ body.srch-open{overflow:hidden}
         </div>
         <div class="two">
           <label>Age <span class="req" aria-hidden="true">*</span><select name="age_group" id="ap-age" required><option value="">Choose one</option><option value="16 or 17">16 or 17</option><option value="18 or older">18 or older</option><option value="Under 16">Under 16</option></select></label>
-          <label>School<input name="school" placeholder="Your current school"></label>
+          <label>Birthday <span class="req" aria-hidden="true">*</span><input name="birthday" id="ap-bday" type="date" min="1926-01-01" required aria-required="true"></label>
         </div>
+        <label>School<input name="school" placeholder="Your current school"></label>
+        <p class="hint">Use the birthday on your legal government ID. Checking it against your ID is one of our vetting steps. Only the Thinkr team sees your birthday, and it never shows on your profile.</p>
         <div class="bkgroup" id="ap-guardian" hidden>
           <p class="hint">Applicants under 18 need a parent or guardian's consent. We email them a short consent form, and they sign the tutor agreement with you.</p>
           <div class="two">
@@ -1518,7 +1521,7 @@ body.srch-open{overflow:hidden}
             <li>I talk with students and families only in Thinkr chat and on Thinkr's Meet links. I never share my phone, email or social media, ask for theirs, or tutor them outside Thinkr. Breaking this rule means I'm removed.</li>
             <li>After each one-on-one session, I set weekly goals with the student, send a midweek check-in and send the family a short progress note in Thinkr chat.</li>
             <li>Every grade and score I listed is accurate, and I'll show the originals when asked.</li>
-            <li>I'll show a photo ID on a video call if Thinkr asks, and I agree to a search of the public sex offender registry and, if I'm 18 or older, a criminal background check.</li>
+            <li>The birthday I gave matches my legal government ID. I'll show that ID to Thinkr when asked, including on a video call, and I agree to a search of the public sex offender registry and, if I'm 18 or older, a criminal background check.</li>
           </ul>
           <label class="check"><input type="checkbox" id="ap-agree" required> <span>I agree to all of Thinkr's tutor rules above.</span></label>
         </div>
@@ -1887,7 +1890,8 @@ body.srch-open{overflow:hidden}
   (function(){var bf=document.getElementById("bookform");if(!bf)return;
     bf.addEventListener("submit",function(){var r=bf.querySelector('input[name="request_type"]:checked'),direct=r&&r.value!=="Free 10-minute call",fn=bf.querySelector('input[name="form-name"]');
       if(fn)fn.value=direct?"tutor-request":"diagnostic-call";bf.setAttribute("name",fn?fn.value:"diagnostic-call");
-      var w=$("bk-want"),d=w&&w.value?new Date(w.value):null;$("bk-wantat").value=d&&!isNaN(d)?d.toISOString():""});
+      var w=$("bk-want"),d=w&&w.value?new Date(w.value):null,ok=d&&!isNaN(d);$("bk-wantat").value=ok?d.toISOString():"";
+      $("bk-ptime").value=direct&&ok?d.toLocaleString("en-US",{weekday:"long",month:"long",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}):""});
   })();
   function wire(formId,doneId,after){
     var form=$(formId);
@@ -1935,8 +1939,19 @@ body.srch-open{overflow:hidden}
     function sync(){var one=/one-on-one/.test(t.value);$("bk-pkghint").hidden=g.value==="Pay per session"||one;}
     g.addEventListener("change",sync);t.addEventListener("change",sync);})();
   function isDirect(){var r=document.querySelector('input[name="request_type"]:checked');return r&&r.value==="Book a tutor directly"}
+  // Booking a tutor directly (Dec 4, 2026): one session at an exact date and time, required. The next one is
+  // booked again from the portal. The free call keeps the usual times and an optional exact time.
+  function bkWhen(){
+    var d=isDirect(),pk=$("bk-pkg")&&$("bk-pkg").value!=="Pay per session";
+    $("bk-want").required=d;$("bk-availf").hidden=d;
+    $("bk-wantt").textContent=d?(pk?"Date and time of your first session":"Date and time of the session"):"Specific date and time you want (optional)";
+    $("bk-onehint").hidden=!d||pk;
+    var now=new Date(Date.now()-new Date().getTimezoneOffset()*6e4);$("bk-want").min=now.toISOString().slice(0,16);
+  }
+  $("bk-pkg").addEventListener("change",bkWhen);
+  bkWhen();
   document.querySelectorAll('input[name="request_type"]').forEach(function(r){r.addEventListener("change",function(){
-    var d=isDirect();$("bk-direct").hidden=!d;$("bk-ttype").required=d&&$("bk-hours").value!=="0.5";$("bk-ptime").required=d;$("bk-withl").hidden=d;
+    var d=isDirect();$("bk-direct").hidden=!d;$("bk-ttype").required=d&&$("bk-hours").value!=="0.5";$("bk-withl").hidden=d;bkWhen();
     $("bk-submit").textContent=d?"Request a tutor":"Book the free call";
   })});
   function syncHours(){
@@ -2137,6 +2152,16 @@ body.srch-open{overflow:hidden}
       var top=$("apflow");if(top&&top.getBoundingClientRect().top<0)top.scrollIntoView();
     }
     function fail(msg,el){var err=form.querySelector("[data-err]");err.textContent=msg;err.hidden=false;if(el)el.focus();return false}
+    // Birthday (Dec 4, 2026): required, private to the Thinkr team, and has to match the age they picked.
+    function bdayMsg(){
+      var v=$("ap-bday").value,m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v);if(!m)return "Please enter your birthday.";
+      var b=new Date(+m[1],+m[2]-1,+m[3]),now=new Date();if(isNaN(b)||b.getMonth()!==+m[2]-1)return "Please enter your birthday.";
+      var age=now.getFullYear()-b.getFullYear()-((now.getMonth()<b.getMonth()||(now.getMonth()===b.getMonth()&&now.getDate()<b.getDate()))?1:0);
+      if(age<13||age>100)return "Please check your birthday.";
+      var g=$("ap-age").value;
+      if((g==="18 or older"&&age<18)||(g==="16 or 17"&&(age<16||age>17))||(g==="Under 16"&&age>=16))return "Your birthday and age don't match. Please check both.";
+      return null;
+    }
     function stepOk(n){
       var box=form.querySelector('.bkstep[data-step="'+n+'"]'),bad=null;
       if(n===2){
@@ -2152,6 +2177,7 @@ body.srch-open{overflow:hidden}
       var tel=box.querySelector('input[type="tel"][required]');
       if(tel&&!PHONE_OK(tel.value))return fail("Please enter your phone number with the area code.",tel);
       if(n===1&&$("ap-age").value==="Under 16")return fail("Tutors need to be at least 16.",$("ap-age"));
+      if(n===1){var bm=bdayMsg();if(bm)return fail(bm,$("ap-bday"))}
       if(n===6){var amb=form.elements.ambassador;if(amb.value.trim()&&amb.value.trim().split(/\s+/).length<2)return fail("Please write the ambassador's first and last name.",amb)}
       if(n===4||n===6){var big=null;box.querySelectorAll('input[type="file"]').forEach(function(f){var mb=f.name==="profile_photo"?2:5;if(!big&&f.files&&f.files[0]&&f.files[0].size>mb*1024*1024)big=[f,mb]});if(big)return fail("That file is larger than "+big[1]+" MB. Please upload a smaller one.",big[0])}
       if(n===2){var gf=$("ap-file");if(gf.files&&gf.files[0]&&gf.files[0].size>5*1024*1024)return fail("That file is larger than 5 MB. Please upload a smaller one.",gf)}

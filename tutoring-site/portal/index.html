@@ -387,6 +387,7 @@ async function loadMe(){
   if (FROM_RESET_LINK && !S.resetDone) return showNewPassword();
   if ((S.tutor && S.tutor.must_change_password) || (!S.tutor && S.amb && S.amb.me.must_change_password)) return showNewPassword();
   if (!(await phoneOnFile())) return showPhone();
+  if (S.tutor && !(await birthdayOnFile())) return showBirthday();
   const [c, p] = await Promise.all([
     sb.from("portal_content").select("*").order("sort"),
     sb.from("portal_progress").select("slug").eq("user_id", uid)
@@ -425,6 +426,35 @@ function showPhone(){
     const { error } = await sb.rpc("portal_set_my_phone", {p_phone:v});
     if (error) { m.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
     S.phoneDone = true;
+    loadMe();
+  };
+}
+
+// Tutors need a birthday on file (Dec 4, 2026). Only the Thinkr team sees it, never families or the profile.
+async function birthdayOnFile(){
+  if (S.bdayDone || (S.tutor && S.tutor.birthday)) return true;
+  const { data, error } = await sb.rpc("portal_birthday_on_file");
+  return !!error || data === true; // if the check fails, don't lock anyone out
+}
+function showBirthday(){
+  tabsEl.hidden = true;
+  app.innerHTML = `
+  <div class="login">
+    <div><p class="eyebrow">One more thing</p><h1>Add your birthday</h1>
+    <p class="muted" style="margin-top:10px">Thinkr needs every tutor's birthday on file. Use the birthday on your legal government ID, since we check it against your ID. Only the Thinkr team sees it. It never shows on your profile, and families never see it.</p></div>
+    <form class="stack card" id="bdForm">
+      <label>Birthday<input type="date" name="birthday" min="1926-01-01" required></label>
+      <div id="bdMsg"></div>
+      <button class="btn primary" type="submit">Save and continue</button>
+    </form>
+  </div>`;
+  document.getElementById("bdForm").onsubmit = async e => {
+    e.preventDefault();
+    const v = String(new FormData(e.target).get("birthday") || ""), m = document.getElementById("bdMsg");
+    if (!/^\d{4}-\d\d-\d\d$/.test(v)) { m.innerHTML = `<p class="msg bad">Please enter your birthday.</p>`; return; }
+    const { error } = await sb.rpc("portal_set_my_birthday", {p_birthday:v});
+    if (error) { m.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
+    S.bdayDone = true;
     loadMe();
   };
 }
@@ -520,6 +550,7 @@ function renderMySessions(){
   app.innerHTML = `
     <p class="eyebrow">My sessions</p><h1>${rows.length ? "Your sessions" : "Welcome to Thinkr."}</h1>
     <p class="lead">${rows.length ? "Pay for each session, get your Google Meet link and see what comes next." : "Once you book with " + who + ", your sessions show up here, with payment and your Google Meet links."}</p>
+    ${rows.length ? bookNextHTML(rows) : ""}
     ${rows.length ? rows.map(r => `<section class="famsec">
         <p class="eyebrow" style="margin:0">${esc(r.course || "Tutoring")}${r.second_course ? " and " + esc(r.second_course) : ""} · booked ${esc(new Date(r.created_at).toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"}))}</p>
         <iframe class="famframe" src="/family/?embed=1#${esc(r.token)}" title="${esc(r.course || "Session")} details" loading="lazy"></iframe>
@@ -530,6 +561,14 @@ function renderMySessions(){
        <p class="muted" style="margin-top:22px;font-size:.95rem">Booked with a different email? Sign out and sign in with that one.</p>`}`;
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
   rows.forEach(r => { const box = app.querySelector(`[data-famextra="${r.token}"]`); if (box) loadFamilyExtras(r, box); });
+}
+// Book your next session (Dec 4, 2026). Each booking is one session, so families book the next one from here:
+// with the tutor from their latest booking if that tutor is on Our tutors, or with anyone.
+function bookNextHTML(rows){
+  const last = rows.find(r => r.tutor_id && r.tutor_first_name);
+  const again = last ? bookWithHref({first_name:last.tutor_first_name, id:last.tutor_id, level:last.tutor_level}) : "";
+  return `<div class="card soft row" style="justify-content:space-between;margin:0 0 22px"><span><strong>Book your next session</strong> <span class="muted">Pick the class and the exact date and time.${last ? " Your booking goes only to " + esc(last.tutor_first_name) + ", or you can book with anyone." : ""}</span></span>
+    <span class="row" style="gap:8px">${last ? `<a class="btn primary small" href="${again}">Book with ${esc(last.tutor_first_name)}</a><a class="btn small" href="/#book">Book with anyone</a>` : `<a class="btn primary small" href="/#book">Book a session</a>`}</span></div>`;
 }
 // Our tutors (Dec 3, 2026): profiles stay private until a family pays. First name, level, classes, why they fit,
 // languages and availability only. Photos and full profiles show on the family page after the first payment.
@@ -1264,7 +1303,7 @@ function meetFor(r, n, meets){
 function timesText(r){
   const parts = [];
   if (r.availability) parts.push(r.availability);
-  if (r.preferred_time) parts.push("First session: " + r.preferred_time);
+  if (r.preferred_time && !r.wanted_at) parts.push("First session: " + r.preferred_time);
   if (r.wanted_at) parts.push("They'd like " + fmtDay(new Date(r.wanted_at)) + ", " + fmtTime(new Date(r.wanted_at)));
   return parts.join(". ") || "Flexible. Thinkr sets the time with the family.";
 }
@@ -1379,7 +1418,7 @@ function reqCard(r){
   const hw = /^homework help/i.test(r.tutor_type || "");
   if (r.status === "open" && S.tutor && r.auto) action = `
     <div data-pickbox hidden style="display:grid;gap:8px">
-      <label>First session <small>Pick a time from the ones the family gave. Your time zone.${r.test_date ? ` It has to be on or before their test, ${esc(testDay(r.test_date))}.` : ""}</small><input type="datetime-local" data-start ${r.test_date ? `max="${testMax(r.test_date)}"` : ""} ${r.wanted_at ? `value="${localInput(r.wanted_at)}"` : ""} required></label>
+      <label>First session <small>${r.wanted_at ? "This is the time the family picked. Keep it unless Thinkr agreed another with them." : "Pick a time from the ones the family gave."} Your time zone.${r.test_date ? ` It has to be on or before their test, ${esc(testDay(r.test_date))}.` : ""}</small><input type="datetime-local" data-start ${r.test_date ? `max="${testMax(r.test_date)}"` : ""} ${r.wanted_at ? `value="${localInput(r.wanted_at)}"` : ""} required></label>
       ${hw ? "" : `<label class="check"><input type="checkbox" data-weekly> <span>Every week at this time</span></label>`}
       <label>Google Meet link <small>Make one at meet.google.com and paste it here.</small><input type="url" data-meet placeholder="https://meet.google.com/abc-defg-hij" required></label>
       <label>Note for the Thinkr team <small>Optional</small><textarea data-note maxlength="400"></textarea></label>
@@ -2184,6 +2223,31 @@ async function renderPhonesAdmin(){
       : `<tr><td colspan="4" class="muted">No one yet.</td></tr>`}</tbody></table></div></details>`;
 }
 
+// Every tutor's birthday (Dec 4, 2026). Only admins can read these. Tutors without one are asked at their next login.
+async function renderBirthdaysAdmin(){
+  const box = document.getElementById("bdAdm"); if (!box) return;
+  const { data, error } = await sb.rpc("portal_admin_birthdays");
+  if (error || !Array.isArray(data)) { box.innerHTML = `<p class="msg bad">Birthdays didn't load${error ? ": " + esc(error.message) : ""}.</p>`; return; }
+  const missing = data.filter(x => !x.birthday).length;
+  const age = d => { const b = new Date(d + "T12:00:00"), n = new Date(); let a = n.getFullYear() - b.getFullYear(); if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) a--; return a; };
+  const day = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"});
+  box.innerHTML = `<details class="card soft" style="margin:0 0 40px"><summary style="cursor:pointer;font-weight:600">Tutor birthdays (${data.length - missing} on file${missing ? `, ${missing} missing` : ""})</summary>
+    <p class="muted" style="margin:10px 0 0;font-size:.92rem">Only admins can see this list. Tutors without a birthday are asked for one the next time they log in.</p>
+    <div class="scroll" style="margin:10px 0 0"><table class="list"><thead><tr><th>Tutor</th><th>Email</th><th>Birthday</th><th>Matches ID</th></tr></thead><tbody>
+    ${data.length ? data.map(x => `<tr><td>${esc(x.name || "")}</td><td style="font-size:.9rem">${esc(x.email || "")}</td><td>${x.birthday ? `${esc(day(x.birthday))} <span class="muted">(${age(x.birthday)})</span>` : `<span class="muted">Not yet</span>`}</td>
+      <td>${x.user_id ? `<label style="display:flex;gap:6px;align-items:center;margin:0;font-weight:400"><input type="checkbox" class="bdIdChk" data-u="${esc(x.user_id)}"${x.id_checked ? " checked" : ""}${x.birthday ? "" : " disabled"}> ${x.id_checked ? "Checked" : "Not yet"}</label>` : ""}</td></tr>`).join("")
+      : `<tr><td colspan="4" class="muted">No tutors yet.</td></tr>`}</tbody></table></div>
+    <p class="muted" style="margin:10px 0 0;font-size:.92rem">Tick Matches ID once you've seen the tutor's legal government ID and the birthday matches. If a tutor changes their birthday, the tick is cleared.</p>
+    <p class="msg" id="bdIdMsg" hidden></p></details>`;
+  const det = box.querySelector("details");
+  box.querySelectorAll(".bdIdChk").forEach(c => c.addEventListener("change", async () => {
+    const on = c.checked, msg = document.getElementById("bdIdMsg"); c.disabled = true;
+    const { error } = await sb.rpc("portal_admin_set_birthday_checked", {p_user: c.dataset.u, p_on: on});
+    if (error) { c.checked = !on; c.disabled = false; msg.hidden = false; msg.className = "msg bad"; msg.textContent = "That didn't save: " + error.message; return; }
+    await renderBirthdaysAdmin(); const d2 = box.querySelector("details"); if (d2 && det && det.open) d2.open = true;
+  }));
+}
+
 /* ---------------- admin: family page and payouts ---------------- */
 const PRICE_CENTS = {hs:5000, college:6500, grad:7500, group:3000, class:3000, hw:6000}; // hw: homework help, $30 per 30 minutes
 const PRICE_LABELS = {hs:"High school tutor, $50/hr", college:"College tutor, $65/hr", grad:"Graduate tutor, $75/hr", group:"Class, $30/student/hr", class:"Class, $30/student/hr", hw:"Homework help, $30 per 30 minutes"};
@@ -2787,8 +2851,8 @@ async function renderAdmin(){
       <p class="muted" style="margin:0">Puts every tutor whose profile you've approved in Our tutors (the families' portal) and every active ambassador on thinkr.social right away, with their photos. It changes what the pages show without a new site deploy. To hide one person after, untick Show next to them.</p>
       <div class="row"><button class="btn primary small" id="siteUpdBtn">Update website</button></div><div id="siteUpdMsg"></div></div>
     <div id="bkAdm"></div><div id="sbAdm"></div>
-    <div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div>`;
-  renderPhonesAdmin();
+    <div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div>`;
+  renderPhonesAdmin(); renderBirthdaysAdmin();
   S.ambReady = renderAmbassadors();
   renderPending();
   renderBackupsAdmin();
