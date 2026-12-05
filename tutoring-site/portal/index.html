@@ -2898,6 +2898,39 @@ async function renderPending(){
     for (let i = 0; i < 50; i++) { const el = document.getElementById(b.dataset.goto); if (el) { el.scrollIntoView({behavior:"smooth", block:"start"}); return; } await new Promise(r => setTimeout(r, 100)); }
   });
 }
+// Alert emails (Dec 5, 2026): new applications, sign-ups, booking requests and payments are emailed to this address
+// every few minutes (netlify/functions/admin-alerts.js). Each email links to #admin/<section>, which scrolls there once.
+async function adminScrollTo(){
+  const id = S.page.admin; if (!id) return;
+  S.page.admin = ""; history.replaceState(null, "", "#admin");
+  for (let i = 0; i < 80; i++) {
+    if (S.tab !== "admin") return;
+    const el = document.getElementById(id);
+    if (el) { const d = el.closest("details"); if (d) d.open = true; el.scrollIntoView({behavior:"smooth", block:"start"}); return; }
+    await new Promise(r => setTimeout(r, 100));
+  }
+}
+async function renderAlertSetting(){
+  const box = document.getElementById("alertAdm"); if (!box) return;
+  const { data } = await sb.from("site_settings").select("value").eq("key", "alert_email").maybeSingle();
+  const cur = (data && data.value) || "jointhinkr@gmail.com";
+  box.innerHTML = `<div class="card soft" style="display:grid;gap:10px;margin:0 0 28px"><strong>Alert emails</strong>
+    <p class="muted" style="margin:0">Every new tutor application, ambassador application, account, booking request and payment is emailed here within a few minutes, with a link to the right part of this page.</p>
+    <label>Send alerts to<input type="email" data-alertemail value="${esc(cur)}" style="max-width:360px"></label>
+    <div class="row"><button class="btn small primary" data-savealert>Save</button></div></div>`;
+  const b = box.querySelector("[data-savealert]"), wrap = box.firstElementChild;
+  b.onclick = async () => {
+    wrap.querySelectorAll(".msg").forEach(m => m.remove());
+    const v = box.querySelector("[data-alertemail]").value.trim();
+    const err = (m) => wrap.insertAdjacentHTML("beforeend", `<p class="msg bad" style="margin:0">${esc(m)}</p>`);
+    if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v)) return err("That doesn't look like an email address.");
+    b.disabled = true;
+    const { error } = await sb.from("site_settings").upsert({key: "alert_email", value: v, updated_at: new Date().toISOString()});
+    b.disabled = false;
+    if (error) return err(error.message);
+    wrap.insertAdjacentHTML("beforeend", `<p class="msg ok" style="margin:0">Saved. Alerts now go to ${esc(v)}.</p>`);
+  };
+}
 async function renderAdmin(){
   if (!S.admin) return renderHome();
   app.innerHTML = `<p class="eyebrow">Admin</p><h1>Tutors and sessions</h1><p class="lead">Confirm the students tutors pick, add approved tutors and review their profiles. Nobody appears on the site until you approve them, and every later edit waits for you too.</p>
@@ -2905,10 +2938,12 @@ async function renderAdmin(){
     <div class="card soft" id="siteUpd" style="display:grid;gap:10px;margin:0 0 28px"><strong>Update website</strong>
       <p class="muted" style="margin:0">Puts every tutor whose profile you've approved in Our tutors (the families' portal) and every active ambassador on thinkr.social right away, with their photos. It changes what the pages show without a new site deploy. To hide one person after, untick Show next to them.</p>
       <div class="row"><button class="btn primary small" id="siteUpdBtn">Update website</button></div><div id="siteUpdMsg"></div></div>
+    <div id="alertAdm"></div>
     <div id="bkAdm"></div><div id="sbAdm"></div>
     <div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="revAdm"></div>`;
-  renderPhonesAdmin(); renderBirthdaysAdmin(); renderReviewsAdmin();
+  renderPhonesAdmin(); renderBirthdaysAdmin(); renderReviewsAdmin(); renderAlertSetting();
   S.ambReady = renderAmbassadors();
+  adminScrollTo();
   renderPending();
   renderBackupsAdmin();
   sb.rpc("portal_study_bank").then(({data}) => { const n = ((data && data.items) || []).filter(i => i.status === "pending").length, box = document.getElementById("sbAdm");

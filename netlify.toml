@@ -22,3 +22,7 @@
 # AI check on Thinkr chat messages and files (chat-moderate.js), every 5 minutes. Off until ANTHROPIC_API_KEY is set.
 [functions."chat-moderate"]
   schedule = "*/5 * * * *"
+
+# Alert emails to the Thinkr team for new applications, accounts, booking requests and payments (admin-alerts.js).
+[functions."admin-alerts"]
+  schedule = "*/5 * * * *"
