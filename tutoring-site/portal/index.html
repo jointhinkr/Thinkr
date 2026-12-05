@@ -158,6 +158,8 @@ iframe.famframe{width:100%;border:1px solid var(--rule);border-radius:var(--r);h
 .avatar img{width:100%;height:100%;object-fit:cover}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font:500 .8rem var(--font-mono);padding:3px 9px;border-radius:6px;background:var(--paper-2);color:var(--ink-2)}
+.kudos{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.kudos li{line-height:1.45}
 .classrow{display:grid;grid-template-columns:minmax(0,1fr) 160px 40px;gap:8px}
 
 /* templates */
@@ -581,6 +583,7 @@ function privateCardHTML(p){
       ${(p.classes||[]).length ? `<div><p class="eyebrow" style="margin:0 0 6px">Classes</p><div class="chips">${p.classes.map(c => `<span class="chip">${esc(c.course)}${c.grade ? " · " + esc(c.grade) : ""}</span>`).join("")}</div></div>` : ""}
       ${(p.languages||[]).length ? `<div class="chips">${p.languages.map(l => `<span class="chip">${esc(l)}</span>`).join("")}</div>` : ""}
       ${p.availability ? `<div><p class="eyebrow" style="margin:0 0 4px">Usually free</p><p class="muted" style="margin:0;white-space:pre-line">${esc(p.availability)}</p></div>` : ""}
+      ${(p.compliments||[]).length ? `<div><p class="eyebrow" style="margin:0 0 6px">From students</p><ul class="kudos">${p.compliments.map(k => `<li>${k.emoji ? `<span aria-hidden="true">${esc(k.emoji)}</span> ` : ""}“${esc(k.text)}”${k.course ? ` <span class="muted">${esc(k.course)} student</span>` : ""}</li>`).join("")}</ul></div>` : ""}
       ${p.id && p.first_name ? `<div><a class="btn primary small" href="${bookWithHref(p)}">Book with ${esc(p.first_name)}</a></div>` : ""}
     </div></div>`;
 }
@@ -604,13 +607,17 @@ async function renderOurTutors(){
     <div class="tgrid" id="tg"><p class="muted">Loading…</p></div>
     <div class="card soft row" style="justify-content:space-between"><span><strong>Like someone here?</strong> <span class="muted">Tap Book with them. Your booking goes only to that tutor, and it works if they're free. If they aren't, we'll suggest someone else, and nothing is booked until you approve them.</span></span><a class="btn primary small" href="/?anyone=1#book">Book with anyone available</a></div>`;
   // Ranked list: Star, then Trusted, then Rising tutors. Falls back to the plain list if it isn't there.
+  // Approved student compliments (Dec 5, 2026) show on the card with the class name only. Star ratings never show here.
+  const revP = sb.rpc("public_tutor_reviews").then(x => x, () => ({}));
   let { data, error } = await sb.rpc("public_tutor_cards_ranked");
   if (error) ({ data, error } = await sb.rpc("public_tutor_cards"));
+  const rev = await revP;
   if (S.tab !== "ourtutors") return;
+  const kudos = new Map((Array.isArray(rev && rev.data) ? rev.data : []).map(x => [x.id, Array.isArray(x.compliments) ? x.compliments.filter(k => k && k.text) : []]));
   const tg = document.getElementById("tg");
   const rows = Array.isArray(data) ? data : [];
   tg.innerHTML = error ? `<p class="msg bad">The tutor list didn't load. Reload the page to try again.</p>`
-    : rows.length ? rows.map(r => privateCardHTML(tutorCardFromPublic(r))).join("")
+    : rows.length ? rows.map(r => privateCardHTML(Object.assign(tutorCardFromPublic(r), {compliments: kudos.get(r.id) || []}))).join("")
     : `<p class="muted">New tutors are being approved now. Check back soon, or book and we'll match you.</p>`;
 }
 
@@ -633,6 +640,7 @@ function agreementHTML(prefillStudent){
       <label class="check"><input type="checkbox" name="liability"> <span data-t="liability"></span></label>
       <label class="check"><input type="checkbox" name="recording"> <span data-t="recording"></span></label>
       <label class="check"><input type="checkbox" name="no_poaching"> <span data-t="no_poaching"></span></label>
+      <label class="check"><input type="checkbox" name="ai_review"> <span data-t="ai_review"></span></label>
       <p class="muted" style="margin:0;font-size:.9rem">Typing your full name and checking these boxes counts as signing. We save the date you signed.</p>
       <p class="msg bad" id="agreeErr" hidden style="margin:0"></p>
       <button class="btn primary" type="submit" style="justify-self:start">Sign the agreement</button>
@@ -644,13 +652,15 @@ const AGREE_TEXT = {
     eligible: "I am the student's parent or legal guardian.",
     liability: "Thinkr tutors are students, and tutoring happens online. I understand Thinkr can't promise grades or test scores, and I release Thinkr and its tutors from claims about my student's tutoring sessions, except where the law doesn't allow it.",
     recording: "Every session is recorded on Google Meet. Thinkr and I can watch the recordings, and Thinkr uses them for safety and to check quality.",
-    no_poaching: "We'll talk to our tutor only through Thinkr. We won't share our phone numbers, emails or social media with the tutor or ask for theirs, and we won't hire a Thinkr tutor outside Thinkr for 12 months after our last session."
+    no_poaching: "We'll talk to our tutor only through Thinkr. We won't share our phone numbers, emails or social media with the tutor or ask for theirs, and we won't hire a Thinkr tutor outside Thinkr for 12 months after our last session.",
+    ai_review: "Optional: Thinkr can use AI to review my student's sessions (the Google Meet transcript, the tutor's notes and our feedback) and send the tutor tips on their teaching. I can turn this off anytime on our family page."
   },
   adult_student: {
     eligible: "I am 18 or older, or I am in college.",
     liability: "Thinkr tutors are students, and tutoring happens online. I understand Thinkr can't promise grades or test scores, and I release Thinkr and its tutors from claims about my tutoring sessions, except where the law doesn't allow it.",
     recording: "Every session is recorded on Google Meet. Thinkr and I can watch the recordings, and Thinkr uses them for safety and to check quality.",
-    no_poaching: "I'll talk to my tutor only through Thinkr. I won't share my phone number, email or social media with the tutor or ask for theirs, and I won't hire a Thinkr tutor outside Thinkr for 12 months after my last session."
+    no_poaching: "I'll talk to my tutor only through Thinkr. I won't share my phone number, email or social media with the tutor or ask for theirs, and I won't hire a Thinkr tutor outside Thinkr for 12 months after my last session.",
+    ai_review: "Optional: Thinkr can use AI to review my sessions (the Google Meet transcript, the tutor's notes and my feedback) and send my tutor tips on their teaching. I can turn this off anytime on my family page."
   }
 };
 function wireAgreement(root, tokenOrNull, onDone){
@@ -668,9 +678,9 @@ function wireAgreement(root, tokenOrNull, onDone){
     const boxes = ["eligible", "liability", "recording", "no_poaching"];
     if (name.length < 2 || !/\s/.test(name)) { err.textContent = "Type your first and last name."; err.hidden = false; return; }
     if (k === "parent" && student.length < 2) { err.textContent = "Type the student's name."; err.hidden = false; return; }
-    if (!boxes.every(b => f[b].checked)) { err.textContent = "Check all four boxes to sign."; err.hidden = false; return; }
+    if (!boxes.every(b => f[b].checked)) { err.textContent = "Check the first four boxes to sign."; err.hidden = false; return; }
     const btn = f.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = "Signing…";
-    const p = {kind:k, signer_name:name, student_name:k === "parent" ? student : "", liability:true, recording:true, no_poaching:true, eligible:true};
+    const p = {kind:k, signer_name:name, student_name:k === "parent" ? student : "", liability:true, recording:true, no_poaching:true, eligible:true, ai_review:!!(f.ai_review && f.ai_review.checked)};
     const { data, error } = await sb.rpc("portal_family_agree", {p_token: tokenOrNull || null, p});
     if (error || data !== true) { btn.disabled = false; btn.textContent = "Sign the agreement"; err.textContent = "That didn't save. Check the boxes and try again, or email jointhinkr@gmail.com."; err.hidden = false; return; }
     onDone();
@@ -808,8 +818,35 @@ function renderHome(){
         <p class="muted" style="margin:0">${done} of ${training.length} modules complete.</p>
         <p class="eyebrow" style="margin:12px 0 0">Need help?</p>
         <p style="margin:0">Message the Thinkr team anytime at jointhinkr@gmail.com or call <a href="tel:+17864809024">(786) 480-9024</a>. If a student is ever in danger, call 911 first.</p>
-      </div></div>` : `<button class="btn primary" data-go="admin">Open Admin</button>`}`;
+      </div></div><div id="kindW"></div>` : `<button class="btn primary" data-go="admin">Open Admin</button>`}`;
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+  if (t) renderKindWords();
+}
+
+// Kind words (Dec 5, 2026): thank-you notes students sent after a session, once the Thinkr team approved them,
+// and the opt-in AI session feedback. Star ratings and longer notes are only for the Thinkr team, so they never show here.
+async function renderKindWords(){
+  const box = document.getElementById("kindW"); if (!box) return;
+  const { data, error } = await sb.rpc("portal_my_reviews");
+  if (S.tab !== "home" || !document.body.contains(box)) return;
+  if (error || !data || typeof data !== "object") { box.innerHTML = ""; return; }
+  const items = Array.isArray(data.items) ? data.items : [];
+  const day = d => { const x = new Date(d); return isNaN(x) ? "" : x.toLocaleDateString("en-US", {month:"short", day:"numeric"}); };
+  box.innerHTML = `<div class="card soft" style="display:grid;gap:12px;margin:22px 0 0">
+    <p class="eyebrow" style="margin:0">Kind words</p>
+    ${items.length ? `<ul class="kudos">${items.slice(0, 12).map(k => `<li>${k.emoji ? `<span aria-hidden="true">${esc(k.emoji)}</span> ` : ""}“${esc(k.compliment || "")}” <span class="muted">${esc(k.course || "")}${k.session_at && day(k.session_at) ? ", " + day(k.session_at) : ""}</span></li>`).join("")}</ul>`
+      : `<p class="muted" style="margin:0">After a session, your student can send you a short thank-you note. Notes show here, and on your card in Our tutors, once the Thinkr team has checked them.</p>`}
+    <label class="check" style="margin:6px 0 0"><input type="checkbox" id="aiFb"${data.ai_feedback ? " checked" : ""}> <span>Email me AI feedback on my sessions</span></label>
+    <p class="muted" style="margin:0;font-size:.9rem">After each session, AI reads your session notes, your student's feedback and, when there is one, the Google Meet transcript. Then it emails you what went well and a few ideas to try next time. It only runs when the family has also said yes, and the email goes only to you. If you're under 18, decide this with a parent or guardian. You can turn it off anytime.</p>
+    <p class="msg" id="aiFbMsg" hidden style="margin:0"></p></div>`;
+  const c = document.getElementById("aiFb");
+  c.addEventListener("change", async () => {
+    const on = c.checked, msg = document.getElementById("aiFbMsg"); c.disabled = true;
+    const { error } = await sb.rpc("portal_set_my_ai_feedback", {p_on: on});
+    c.disabled = false; msg.hidden = false;
+    if (error) { c.checked = !on; msg.className = "msg bad"; msg.textContent = "That didn't save: " + error.message; return; }
+    msg.className = "msg ok"; msg.textContent = on ? "AI feedback is on." : "AI feedback is off.";
+  });
 }
 
 /* ---------------- earnings ---------------- */
@@ -2248,6 +2285,39 @@ async function renderBirthdaysAdmin(){
   }));
 }
 
+// Session ratings (Dec 5, 2026). Stars and longer notes are only for admins. A thank-you note shows on the
+// tutor's card (with the class name only) and in their portal after an admin approves it. Hide removes a review everywhere.
+async function renderReviewsAdmin(keepOpen){
+  const box = document.getElementById("revAdm"); if (!box) return;
+  const [r1, r2] = await Promise.all([sb.rpc("portal_admin_reviews"), sb.rpc("portal_admin_review_summary")]);
+  if (r1.error || !Array.isArray(r1.data)) { box.innerHTML = `<p class="msg bad">Ratings didn't load${r1.error ? ": " + esc(r1.error.message) : ""}.</p>`; return; }
+  const rows = r1.data, sum = Array.isArray(r2.data) ? r2.data : [];
+  const pend = rows.filter(x => x.status === "pending").length;
+  const stars = n => "★".repeat(n || 0) + "☆".repeat(5 - (n || 0));
+  const day = d => { const x = new Date(d); return isNaN(x) ? "" : x.toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"}); };
+  const label = {pending:"Waiting for you", approved:"Approved", hidden:"Hidden"};
+  box.innerHTML = `<details class="card soft" style="margin:0 0 40px"${pend || keepOpen ? " open" : ""}><summary style="cursor:pointer;font-weight:600">Session ratings (${rows.length}${pend ? `, ${pend} note${pend === 1 ? "" : "s"} to check` : ""})</summary>
+    <p class="muted" style="margin:10px 0 0;font-size:.92rem">Only admins see stars and longer notes. Tutors and families never do. A thank-you note shows on the tutor's card and in their portal once you approve it, with the class name and never the student's name.</p>
+    ${sum.length ? `<div class="chips" style="margin:10px 0 0">${sum.map(s => `<span class="chip">${esc(s.tutor || "Tutor")}: ${esc(String(s.rating))} ★ (${s.count})</span>`).join("")}</div>` : ""}
+    <div class="scroll" style="margin:10px 0 0"><table class="list"><thead><tr><th>Date</th><th>Tutor</th><th>Student</th><th>Stars</th><th>Thank-you note</th><th>Longer note</th><th></th></tr></thead><tbody>
+    ${rows.length ? rows.map(x => `<tr><td style="white-space:nowrap">${esc(day(x.created_at))}<br><span class="muted" style="font-size:.85rem">${esc(x.course || "")}${x.session_no ? ", session " + x.session_no : ""}</span></td>
+      <td>${esc(x.tutor || "")}</td><td>${esc(x.student || "")}</td>
+      <td style="white-space:nowrap" title="${x.stars} of 5">${stars(x.stars)}</td>
+      <td>${x.emoji ? esc(x.emoji) + " " : ""}${x.compliment ? esc(x.compliment) : x.emoji ? "" : `<span class="muted">None</span>`}</td>
+      <td style="max-width:320px">${x.note ? esc(x.note) : `<span class="muted">None</span>`}</td>
+      <td style="white-space:nowrap"><span class="muted" style="font-size:.85rem">${label[x.status] || esc(x.status)}</span><br>
+        ${x.status !== "approved" ? `<button class="btn small revSet" data-id="${esc(x.id)}" data-s="approved">Approve</button>` : ""}
+        ${x.status !== "hidden" ? `<button class="btn small quiet revSet" data-id="${esc(x.id)}" data-s="hidden">Hide</button>` : ""}</td></tr>`).join("")
+      : `<tr><td colspan="7" class="muted">No ratings yet. Families see the rating card on their family page after a paid session ends.</td></tr>`}</tbody></table></div>
+    <p class="msg" id="revMsg" hidden></p></details>`;
+  box.querySelectorAll(".revSet").forEach(b => b.addEventListener("click", async () => {
+    b.disabled = true;
+    const { error } = await sb.rpc("portal_admin_set_review", {p_id: b.dataset.id, p_status: b.dataset.s});
+    if (error) { b.disabled = false; const m = document.getElementById("revMsg"); m.hidden = false; m.className = "msg bad"; m.textContent = "That didn't save: " + error.message; return; }
+    renderReviewsAdmin(true);
+  }));
+}
+
 /* ---------------- admin: family page and payouts ---------------- */
 const PRICE_CENTS = {hs:5000, college:6500, grad:7500, group:3000, class:3000, hw:6000}; // hw: homework help, $30 per 30 minutes
 const PRICE_LABELS = {hs:"High school tutor, $50/hr", college:"College tutor, $65/hr", grad:"Graduate tutor, $75/hr", group:"Class, $30/student/hr", class:"Class, $30/student/hr", hw:"Homework help, $30 per 30 minutes"};
@@ -2851,8 +2921,8 @@ async function renderAdmin(){
       <p class="muted" style="margin:0">Puts every tutor whose profile you've approved in Our tutors (the families' portal) and every active ambassador on thinkr.social right away, with their photos. It changes what the pages show without a new site deploy. To hide one person after, untick Show next to them.</p>
       <div class="row"><button class="btn primary small" id="siteUpdBtn">Update website</button></div><div id="siteUpdMsg"></div></div>
     <div id="bkAdm"></div><div id="sbAdm"></div>
-    <div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div>`;
-  renderPhonesAdmin(); renderBirthdaysAdmin();
+    <div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="revAdm"></div>`;
+  renderPhonesAdmin(); renderBirthdaysAdmin(); renderReviewsAdmin();
   S.ambReady = renderAmbassadors();
   renderPending();
   renderBackupsAdmin();

@@ -14,3 +14,7 @@
 [functions]
   # submission-created.js emails tutor applicants a thank-you (needs RESEND_API_KEY).
   directory = "netlify/functions"
+
+# After-session feedback email to tutors (session-feedback.js), checked every hour.
+[functions."session-feedback"]
+  schedule = "@hourly"
