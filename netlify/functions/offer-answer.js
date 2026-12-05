@@ -32,7 +32,7 @@ exports.handler = async (event) => {
     }
     const res = action === "pass"
       ? await M.rpc("portal_pass_request", { p_id: id }, jwt)
-      : await M.rpc("portal_answer_offer", { p_id: id, p_yes: action === "yes", p_meet: action === "yes" ? String(b.meet || "").trim() : null }, jwt);
+      : await M.rpc("portal_answer_offer", { p_id: id, p_yes: action === "yes", p_meet: action === "yes" && b.meet ? String(b.meet).trim() : null }, jwt);
     if (!res.ok) { const e = await res.json().catch(() => ({})); return json(400, { ok: false, error: e.message || "That didn't save. Reload the board." }); }
 
     const key = process.env.RESEND_API_KEY, uid = uidOf(jwt);

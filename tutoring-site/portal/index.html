@@ -1403,7 +1403,7 @@ function drawBoard(){
 
   app.innerHTML = `
     <p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1>
-    <p class="lead">${t ? "Claim a booking to make it yours. Set the first session time and paste your Google Meet link, and the family gets their pay link right away. The first tutor to claim a booking gets it. Free-call requests and classes still go to the Thinkr team first. Family emails and phone numbers stay private."
+    <p class="lead">${t ? "Claim a booking to make it yours. Set the first session time and the family gets their pay link right away. Thinkr makes the Google Meet link and adds it to your board. The first tutor to claim a booking gets it. Free-call requests and classes still go to the Thinkr team first. Family emails and phone numbers stay private."
       : "This is what ready tutors see. Bookings are matched when a tutor claims them. Free-call requests and classes still need you in the Admin tab."}</p>
 
     <div class="row" style="justify-content:space-between">
@@ -1413,7 +1413,7 @@ function drawBoard(){
     <div class="wk">${dayCells}</div>
     <div class="legend"><span><i class="mine"></i>Your confirmed sessions</span><span><i class="wait"></i>Sent to Thinkr, waiting</span><span><i></i>Open requests, by the times the family gave</span></div>
 
-    ${(S.offers || []).length ? `<h2 style="margin-top:44px">Thinkr asked you to take these</h2><p class="muted">Approve with your Meet link if the time works, or tell us you can't. The family approves next, then pays.</p><div class="reqs" style="margin-top:16px">${S.offers.map(offerCardHTML).join("")}</div>` : ""}
+    ${(S.offers || []).length ? `<h2 style="margin-top:44px">Thinkr asked you to take these</h2><p class="muted">Approve if the time works, or tell us you can't. Thinkr makes the Google Meet link. The family approves next, then pays.</p><div class="reqs" style="margin-top:16px">${S.offers.map(offerCardHTML).join("")}</div>` : ""}
     ${(S.backups?.covering || []).length ? `<h2 style="margin-top:44px">Sessions you're covering</h2><div class="reqs" style="margin-top:16px">${S.backups.covering.map(b => backupCardHTML(b, true)).join("")}</div>` : ""}
     ${(S.backups?.open || []).length ? `<h2 style="margin-top:44px">Backup needed</h2><p class="muted">These students' regular tutor can't make one session. Cover it and it's yours for that session only.</p><div class="reqs" style="margin-top:16px">${S.backups.open.map(b => backupCardHTML(b, false)).join("")}</div>` : ""}
     ${matched.length ? `<h2 style="margin-top:44px">Your students</h2><div class="reqs" style="margin-top:16px">${matched.map(reqCard).join("")}</div>` : ""}
@@ -1457,9 +1457,8 @@ function reqCard(r){
     <div data-pickbox hidden style="display:grid;gap:8px">
       <label>First session <small>${r.wanted_at ? "This is the time the family picked. Keep it unless Thinkr agreed another with them." : "Pick a time from the ones the family gave."} Your time zone.${r.test_date ? ` It has to be on or before their test, ${esc(testDay(r.test_date))}.` : ""}</small><input type="datetime-local" data-start ${r.test_date ? `max="${testMax(r.test_date)}"` : ""} ${r.wanted_at ? `value="${localInput(r.wanted_at)}"` : ""} required></label>
       ${hw ? "" : `<label class="check"><input type="checkbox" data-weekly> <span>Every week at this time</span></label>`}
-      <label>Google Meet link <small>Make one at meet.google.com and paste it here.</small><input type="url" data-meet placeholder="https://meet.google.com/abc-defg-hij" required></label>
       <label>Note for the Thinkr team <small>Optional</small><textarea data-note maxlength="400"></textarea></label>
-      <p class="muted" style="margin:0;font-size:.88rem">Claiming emails the family their pay link. They see the Meet link once they pay.</p>
+      <p class="muted" style="margin:0;font-size:.88rem">Claiming emails the family their pay link. Thinkr makes the Google Meet link and adds it here. The family sees it once they pay.</p>
       <div class="row"><button class="btn primary small" data-take>Claim this session</button><button class="btn small quiet" data-cancel>Cancel</button></div>
     </div>
     <div class="row"><button class="btn primary small" data-pick>Claim</button>${r.asked_me ? `<button class="btn small quiet" data-pass>I can't take it</button>` : ""}</div>`;
@@ -1478,7 +1477,7 @@ function reqCard(r){
       ${st && n > 1 ? `<div><dt>Next session</dt><dd>${esc(fmtDay(sessionDate(r, n)))}, ${esc(fmtTime(sessionDate(r, n)))}</dd></div>` : ""}
       ${st ? `<div><dt>First session</dt><dd>${esc(fmtDay(st))}, ${esc(fmtTime(st))}${r.session_minutes ? ` · ${esc(lenText(r.session_minutes))}` : ""}${r.weekly ? "<br>Then every week at this time" : ""}</dd></div>` : ""}
       ${link ? `<div><dt>${n > 1 ? "Meet link for this session" : "Meet link"}</dt><dd><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link.replace(/^https:\/\//, ""))}</a></dd></div>`
-        : r.weekly && n > 1 ? `<div><dt>Meet link</dt><dd class="muted">The Thinkr team adds each week's link before the session.</dd></div>` : ""}
+        : `<div><dt>Meet link</dt><dd class="muted">${r.weekly && n > 1 ? "Thinkr adds each week's link before the session." : "Thinkr makes the Google Meet link and adds it here before the session."}</dd></div>`}
       <div data-contact="${r.id}"><dt>Family</dt><dd class="muted">Loading…</dd></div>
       ${r.needs ? `<div><dt>Family notes</dt><dd>${esc(r.needs)}</dd></div>` : ""}
     </dl>
@@ -1514,14 +1513,13 @@ function wireReqs(){
     if (take) take.onclick = async () => {
       box.querySelectorAll(".msg").forEach(x => x.remove());
       const bad = m => box.insertAdjacentHTML("beforeend", `<p class="msg bad" style="margin:0">${esc(m)}</p>`);
-      const sv = card.querySelector("[data-start]").value, meet = card.querySelector("[data-meet]").value.trim();
+      const sv = card.querySelector("[data-start]").value;
       const at = sv ? new Date(sv) : null;
       if (!at || isNaN(at)) return bad("Pick the date and time of the first session.");
       if (at < new Date(Date.now() - 30 * 6e4)) return bad("That time has already passed.");
-      if (!/^https:\/\/meet\.google\.com\/[A-Za-z0-9-]+(\?\S*)?$/.test(meet)) return bad("Paste your Google Meet link. It starts with https://meet.google.com/");
       take.disabled = true;
       const wk = card.querySelector("[data-weekly]");
-      const { error } = await sb.rpc("portal_claim_and_match", {p_id:id, p_start:at.toISOString(), p_weekly:!!(wk && wk.checked), p_meet:meet,
+      const { error } = await sb.rpc("portal_claim_and_match", {p_id:id, p_start:at.toISOString(), p_weekly:!!(wk && wk.checked), p_meet:null,
         p_note:card.querySelector("[data-note]").value || null});
       if (error) { take.disabled = false; return bad(error.message); }
       await emailFamilyAuto(id);
@@ -1562,7 +1560,6 @@ function offerCardHTML(o){
       ${o.availability ? `<div><dt>Times that work for them</dt><dd>${esc(o.availability)}</dd></div>` : ""}
       ${o.language && o.language !== "English" ? `<div><dt>Language</dt><dd>${esc(o.language)}</dd></div>` : ""}
     </dl>
-    <label>Google Meet link <small>Make one at meet.google.com and paste it here.</small><input type="url" data-ometa placeholder="https://meet.google.com/abc-defg-hij"></label>
     <div class="row"><button class="btn primary small" data-oyes>Approve</button><button class="btn small quiet" data-ono>Can't take it</button></div>
   </article>`;
 }
@@ -1578,10 +1575,8 @@ function wireOffers(){
   app.querySelectorAll("[id^=offer-]").forEach(card => {
     const id = card.id.slice(6), say = m => { card.querySelectorAll(".msg").forEach(x => x.remove()); card.insertAdjacentHTML("beforeend", `<p class="msg bad" style="margin:0">${esc(m)}</p>`); };
     card.querySelector("[data-oyes]").onclick = async e => {
-      const meet = card.querySelector("[data-ometa]").value.trim();
-      if (!/^https:\/\/meet\.google\.com\/[A-Za-z0-9-]+(\?\S*)?$/.test(meet)) return say("Paste your Google Meet link. It starts with https://meet.google.com/");
       e.target.disabled = true;
-      const out = await offerAnswer({id, action:"yes", meet});
+      const out = await offerAnswer({id, action:"yes"});
       if (!out.ok) { e.target.disabled = false; return say(out.error || "That didn't go through. Try again."); }
       renderBoard();
     };
@@ -2009,7 +2004,7 @@ function needsYouHTML(nd, tutors, tName){
       : `<div class="grid2"><label>Tutor<select data-ntutor>${opts(r)}</select></label>
         <label>First session <small>Your time zone${r.test_date ? `. On or before ${esc(testDay(r.test_date))}` : ""}</small><input type="datetime-local" data-nstart ${r.test_date ? `max="${testMax(r.test_date)}"` : ""} ${r.wanted_at ? `value="${localInput(r.wanted_at)}"` : ""}></label></div>
         <div class="row"><button class="btn primary small" data-nask>Ask this tutor</button></div>
-        <p class="muted" style="margin:0;font-size:.88rem">The tutor gets an email and approves on their session board with their Meet link. Then you send it to the family here.</p>`}
+        <p class="muted" style="margin:0;font-size:.88rem">The tutor gets an email and approves on their session board. Then you send it to the family here. Add the Meet link you made under the booking once it's matched.</p>`}
     </div>`;
   const wait = ([r, why]) => `<div class="row" data-need="${r.id}" style="justify-content:space-between;border-top:1px solid var(--rule);padding:10px 0">
       <span><strong>${esc(classesOf(r))}</strong> · ${esc(why)}${r.suggested_start ? `, ${esc(fmtDay(new Date(r.suggested_start)))} ${esc(fmtTime(new Date(r.suggested_start)))}` : ""}</span>
@@ -2106,7 +2101,7 @@ async function renderRequestsAdmin(tutors){
     return `<tr data-meetrow="${r.id}"><td colspan="7" style="border-top:0;padding-top:0"><div class="row" style="gap:10px;align-items:flex-end">
       ${nums.map(n => `<form class="row" data-meet="${n}" style="gap:6px;align-items:flex-end"><label style="font-size:.85rem">Meet link, session ${n}${r.weekly ? ` (${esc(fmtDay(sessionDate(r, n)))})` : ""}${r.weekly && n === c ? " · now" : ""}
         <input name="link" value="${esc(meetFor(r, n, meets))}" placeholder="https://meet.google.com/…" style="min-width:240px"></label><button class="btn small quiet" type="submit">Save</button></form>`).join("")}
-      </div>${r.weekly ? `<p class="muted" style="font-size:.85rem;margin:6px 0 0">Each week's link shows on the family page only after that week is paid.</p>` : ""}</td></tr>`; };
+      ${meetFor(r, c, meets) ? "" : `<span class="pill wait">Needs a Meet link</span>`}</div>${r.weekly ? `<p class="muted" style="font-size:.85rem;margin:6px 0 0">Each week's link shows on the family page only after that week is paid.</p>` : ""}</td></tr>`; };
   const claimed = (reqs || []).filter(r => r.status === "claimed"), open = (reqs || []).filter(r => r.status === "open"),
         matched = (reqs || []).filter(r => r.status === "matched"), closed = (reqs || []).filter(r => r.status === "closed");
   // A booking nobody claimed: open for 2 hours, or 30 minutes when it's short notice or homework help. Free-call requests and classes wait for Cami anyway.
@@ -2117,7 +2112,7 @@ async function renderRequestsAdmin(tutors){
   box.innerHTML = `
     ${needsYouHTML(nd, tutors, tName)}
     <h2 id="requests" style="margin-top:8px">Session requests</h2>
-    <p class="muted">Families who booked on thinkr.social land here and on the tutors' session board. Direct bookings match themselves: the first tutor to claim one sets the time and Meet link, and the family gets their pay link by email. A booking for a level goes only to tutors at that level, and "Any available tutor" and homework help go to every tutor. You only step in for free-call requests, classes, and what shows under Needs you: a named tutor who passed or went quiet, a booking nobody claimed in time, or a test coming up soon. Tutors never see the family's email or phone number.</p>
+    <p class="muted">Families who booked on thinkr.social land here and on the tutors' session board. Direct bookings match themselves: the first tutor to claim one sets the time, and the family gets their pay link by email. Thinkr makes each session's Google Meet link: paste it in the Meet link row under the booking. A booking for a level goes only to tutors at that level, and "Any available tutor" and homework help go to every tutor. You only step in for free-call requests, classes, and what shows under Needs you: a named tutor who passed or went quiet, a booking nobody claimed in time, or a test coming up soon. Tutors never see the family's email or phone number.</p>
     ${claimed.length ? `<h3>Sent to you by a tutor, waiting for you</h3><div style="display:grid;gap:18px;margin:14px 0 30px">${claimed.map(r => `
       <div class="card grid2" data-req="${r.id}" style="align-items:start">
         <div><h3 style="margin:0 0 8px">${esc(classesOf(r))}</h3><dl class="diff">

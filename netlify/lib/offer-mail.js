@@ -66,7 +66,7 @@ function tutorOfferEmail(tutorFirst, r) {
     lines: ["Thinkr would like you to tutor a new student. Only you can see this request."],
     rows: [["Class", course(r)], ["Grade", r.student_grade], ["Length", lengthText(r)], ["First session", whenText(r.suggested_start)],
       ["Language", r.language && r.language !== "English" ? r.language : ""], ["Times that work for them", oneLine(r.availability, 200)]].filter((x) => x[1]),
-    after: ["If that time works, open your session board, paste your Google Meet link and press Approve. If it doesn't, press Can't take it and we'll find someone else. The family sees your first name only, and they pay before the session."],
+    after: ["If that time works, open your session board and press Approve. Thinkr makes the Google Meet link for you. If it doesn't, press Can't take it and we'll find someone else. The family sees your first name only, and they pay before the session."],
     button: { label: "Approve on your session board", url: BOARD },
   });
 }
@@ -89,7 +89,7 @@ function tutorConfirmedEmail(tutorFirst, r) {
     hi: tutorFirst ? `Hi ${tutorFirst},` : "Hi,",
     lines: [`The family approved you for ${course(r)}. The session is on your board now.`],
     rows: [["First session", whenText(r.session_start)], ["Length", lengthText(r)]],
-    after: ["They pay before the session. Your Meet link only shows to them once they have paid."],
+    after: ["They pay before the session. Thinkr makes the Google Meet link and adds it to your board, and the family sees it once they have paid."],
     button: { label: "Open your session board", url: BOARD },
   });
 }
