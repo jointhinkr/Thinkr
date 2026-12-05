@@ -2686,7 +2686,7 @@ async function renderAmbassadors(){
       const np = genPassword();
       try { await callAdmin({action:"reset_password", user_id:a.user_id, password:np});
         await saveTempPassword(a.user_id, a.full_name, a.email, np);
-        msg(`<div class="msg ok">New temporary password for ${esc(a.full_name)}. Send it to them, they'll pick their own when they sign in. It also stays under Waiting for a first login until they do:${pwBox(esc(np), np)}</div>`); renderWaitingLogin(); }
+        msg(`<div class="msg ok">New temporary password for ${esc(a.full_name)}. Send it to them, they'll pick their own when they sign in. It also stays under Tutors waiting to log in until they do:${pwBox(esc(np), np)}</div>`); renderWaitingLogin(); }
       catch (err) { bad(err.message); }
     };
     tr.querySelector("[data-ambactive]").onclick = async e => {
@@ -2888,9 +2888,9 @@ async function renderPending(){
   const row = ([n, label, to, extra, noCount]) => `<button type="button" class="pend" data-goto="${to}">${noCount ? "" : `<span class="pill wait">${n}</span> `}<strong>${esc(label)}</strong>${extra || ""}</button>`;
   const sections = [
     ["Tutors", [
-      [p.tutor_apps, "New tutor applications", "addForm", names(p.tutor_app_names, p.tutor_apps)],
+      [p.tutor_apps, "New tutor applications", "newapps", names(p.tutor_app_names, p.tutor_apps)],
       [p.reviews, "Profiles to review", "reviews", names(p.review_names, p.reviews)],
-      [p.tutor_no_signin, "Haven't logged in yet", "alltutors", names(p.tutor_no_signin_names, p.tutor_no_signin)]]],
+      [p.tutor_no_signin, "Haven't logged in yet", "firstlogin", names(p.tutor_no_signin_names, p.tutor_no_signin)]]],
     ["Ambassadors", [
       [p.amb_apps, "New ambassador applications", "ambapps", names(p.amb_app_names, p.amb_apps)],
       [p.amb_no_login, "Login emails to send", "ambassadors", names(p.amb_no_login_names, p.amb_no_login)],
@@ -2955,15 +2955,58 @@ function waitingLoginHTML(tutors, temps){
   const link = location.origin + location.pathname;
   const saved = (temps || []).map(r => ({...r, login: `Portal: ${link}\nEmail: ${r.email || ""}\nTemporary password: ${r.password}`}));
   const unsaved = (tutors || []).filter(t => t.active && t.must_change_password && !saved.some(r => r.user_id === t.user_id));
-  return `<div id="waitLogin" style="margin:0 0 40px"><h2 id="firstlogin">Waiting for a first login</h2>
-    <p class="muted" style="margin:6px 0 14px">Tutors and ambassadors who haven't set their own password yet. Only admins see this list. Each password comes off by itself once they set their own.</p>
+  return `<div id="waitLogin" class="card soft" style="margin:0 0 28px;display:grid;gap:10px"><strong id="firstlogin">Tutors waiting to log in</strong>
+    <p class="muted" style="margin:0">Tutors and ambassadors who haven't set their own password yet, with their temporary password. Only admins see this list. Each one comes off by itself once they set their own password.</p>
     ${saved.length || unsaved.length ? `<div class="scroll"><table class="list"><thead><tr><th>Name</th><th>Temporary password</th><th></th></tr></thead><tbody>
     ${saved.map(r => `<tr><td><strong>${esc(r.name || r.email || "")}</strong>${r.email ? `<br><span class="muted" style="font-size:.85rem">${esc(r.email)}</span>` : ""}</td>
       <td><div class="code" style="display:inline-block">${esc(r.password)}</div></td>
-      <td><div class="row">${copyBtn(r.password, "Copy password")}${copyBtn(r.login, "Copy login")}</div></td></tr>`).join("")}
+      <td><div class="row">${copyBtn(r.password, "Copy temporary password")}${copyBtn(r.login, "Copy login")}</div></td></tr>`).join("")}
     ${unsaved.map(t => `<tr><td><strong>${esc(t.first_name)} ${esc(t.last_initial)}.</strong>${t.email ? `<br><span class="muted" style="font-size:.85rem">${esc(t.email)}</span>` : ""}</td>
       <td colspan="2" class="muted" style="font-size:.9rem">Made before this list existed, so it wasn't saved. Press New password on their row above to get one to copy.</td></tr>`).join("")}
-    </tbody></table></div>` : `<p class="muted" style="margin:0">Nobody is waiting. When you add an approved tutor, they show up here with their temporary password.</p>`}</div>`;
+    </tbody></table></div>` : `<p class="muted" style="margin:0">No tutors waiting. When you approve a tutor, their temporary password shows here.</p>`}</div>`;
+}
+// New tutor applications (Dec 5, Cami's ask): one tap approves an applicant and makes their login from the application.
+// The temporary password goes straight into Tutors waiting to log in. No email goes out; Cami sends the login herself.
+async function renderNewApps(tutors){
+  const box = document.getElementById("newApps"); if (!box) return;
+  const have = new Set((tutors || []).map(t => String(t.email || "").toLowerCase()));
+  const { data, error } = await sb.from("tutor_applications").select("*").is("used_at", null).order("created_at");
+  const apps = (data || []).filter(a => a.email && !have.has(String(a.email).toLowerCase()));
+  box.innerHTML = `<div class="card soft" style="margin:0 0 28px;display:grid;gap:10px"><strong id="newapps">New tutor applications</strong>
+    <p class="muted" style="margin:0">Approve someone only after they've passed every vetting step. Approving makes their login from the application and puts their temporary password under Tutors waiting to log in. No email goes out, so you send them the login.</p>
+    ${error ? `<p class="msg bad">Applications didn't load: ${esc(error.message)}</p>` : apps.length ? `<div class="scroll"><table class="list"><thead><tr><th>Name</th><th>Applied</th><th></th></tr></thead><tbody>
+    ${apps.map(a => `<tr data-appid="${esc(a.id)}"><td><strong>${esc(a.name || "")}</strong><br><span class="muted" style="font-size:.85rem">${esc(a.email)}${a.school ? " · " + esc(a.school) : ""}${a.under_18 ? " · under 18" : ""}</span></td>
+      <td class="muted" style="font-size:.9rem">${esc(new Date(a.created_at).toLocaleDateString())}</td>
+      <td><button type="button" class="btn small primary" data-approveapp="${esc(a.id)}">Approve and create login</button></td></tr>`).join("")}
+    </tbody></table></div>` : `<p class="muted" style="margin:0">No new applications.</p>`}<div id="newAppsMsg"></div></div>`;
+  box.querySelectorAll("[data-approveapp]").forEach(b => b.onclick = () => approveApplication(apps.find(a => a.id === b.dataset.approveapp), b));
+}
+async function approveApplication(a, btn){
+  if (!a) return;
+  if (!confirm(`Approve ${a.name || a.email} and create their tutor login? Only do this after they've passed every vetting step.`)) return;
+  const m = document.getElementById("newAppsMsg"); btn.disabled = true; m.innerHTML = `<p class="msg info">Creating their login…</p>`;
+  const n = appNameParts(a), level = appLevel(a.level) || "High school", email = String(a.email).trim().toLowerCase(), password = genPassword();
+  const body = {action:"create_tutor", email, first_name: n.first, last_initial: n.initial, full_name: a.name || "", school: a.school || "", level, password,
+    is_minor: a.under_18 === true, parent_name: a.under_18 === true ? (a.guardian_name || "") : "", parent_email: a.under_18 === true ? (a.guardian_email || "") : ""};
+  if (!n.first || !n.initial) { m.innerHTML = `<p class="msg bad">Their name on the application is missing a first name or last initial. Use Add an approved tutor lower on this page instead.</p>`; btn.disabled = false; return; }
+  try {
+    const res = await callAdmin(body);
+    if (!res || !res.user_id) throw new Error("The login wasn't created. Try again, or use Add an approved tutor lower on this page.");
+    await saveTempPassword(res.user_id, `${n.first} ${n.initial}.`, email, password);
+    let filled = "";
+    try { filled = await prefillProfile(res.user_id, email, {first_name: n.first, last_initial: n.initial, level}); } catch (_) {}
+    ADMIN_FLASH = `${n.first} ${n.initial}. is approved. Their temporary password is under Tutors waiting to log in. ${filled}`.trim();
+    renderAdmin();
+  } catch (err) { m.innerHTML = `<p class="msg bad">${esc(err.message)}</p>`; btn.disabled = false; }
+}
+// Logins made outside this page (Dec 5) start with an empty profile, so fill it from the application the first time Admin opens.
+async function catchUpProfiles(tutors){
+  S.prefilled = S.prefilled || new Set();
+  for (const t of (tutors || []).filter(t => t.must_change_password && !t.published && !t.one_line && !(t.draft && Object.keys(t.draft).length) && !S.prefilled.has(t.user_id))) {
+    S.prefilled.add(t.user_id);
+    const a = await findApplication(t.email); if (!a || a.used_at) continue;
+    try { await prefillProfile(t.user_id, t.email, {first_name: t.first_name, last_initial: t.last_initial, level: t.level || appLevel(a.level) || "High school"}); } catch (_) {}
+  }
 }
 async function renderWaitingLogin(){
   const box = document.getElementById("waitLogin"); if (!box) return;
@@ -2978,6 +3021,8 @@ async function renderAdmin(){
       <p class="muted" style="margin:0">Puts every tutor whose profile you've approved in Our tutors (the families' portal) and every active ambassador on thinkr.social right away, with ambassador photos. Tutor photos stay private: only families who have paid for a session with that tutor see them. It changes what the pages show without a new site deploy. To hide one person after, untick Show next to them.</p>
       <div class="row"><button class="btn primary small" id="siteUpdBtn">Update website</button></div><div id="siteUpdMsg"></div></div>
     <div id="alertAdm"></div>
+    <div id="newApps"></div>
+    <div id="waitLogin"></div>
     <div id="bkAdm"></div><div id="sbAdm"></div>
     <div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="revAdm"></div>`;
   renderPhonesAdmin(); renderBirthdaysAdmin(); renderReviewsAdmin(); renderAlertSetting();
@@ -3001,6 +3046,8 @@ async function renderAdmin(){
   const reviews = (tutors||[]).filter(t => t.draft_status === "submitted");
   const adm = document.getElementById("adm");
   renderRequestsAdmin(tutors);
+  const wl = document.getElementById("waitLogin"); if (wl) wl.outerHTML = waitingLoginHTML(tutors, temps);
+  renderNewApps(tutors); catchUpProfiles(tutors);
   if (ADMIN_FLASH) { document.getElementById("reqAdm").insertAdjacentHTML("beforebegin", `<p class="msg ${/didn't|not|missing|wrong|isn't/i.test(ADMIN_FLASH) ? "bad" : "ok"}">${esc(ADMIN_FLASH)}</p>`); ADMIN_FLASH = ""; }
   adm.innerHTML = `
     ${reviews.length ? `<h2 id="reviews" style="margin-top:8px">Profiles waiting for your review</h2><div style="display:grid;gap:18px;margin:16px 0 40px">${reviews.map(t => {
@@ -3026,7 +3073,6 @@ async function renderAdmin(){
     </tr>`).join("") : `<tr><td colspan="6" class="muted">No tutors yet. Add your first one below.</td></tr>`}
     </tbody></table></div>
     <div id="admMsg"></div>
-    ${waitingLoginHTML(tutors, temps)}
 
     <div class="grid2" style="align-items:start">
     <form class="stack card" id="addForm">
@@ -3081,7 +3127,7 @@ async function renderAdmin(){
       try { await callAdmin({action:"reset_password", user_id:uid, password:pw});
         const t = (tutors || []).find(x => x.user_id === uid) || {};
         await saveTempPassword(uid, [t.first_name, t.last_initial ? t.last_initial + "." : ""].filter(Boolean).join(" "), t.email, pw);
-        msg(`<div class="msg ok">New temporary password. Send it to them, they'll pick their own when they sign in. It also stays under Waiting for a first login until they do:${pwBox(esc(pw), pw)}</div>`); renderWaitingLogin(); }
+        msg(`<div class="msg ok">New temporary password. Send it to them, they'll pick their own when they sign in. It also stays under Tutors waiting to log in until they do:${pwBox(esc(pw), pw)}</div>`); renderWaitingLogin(); }
       catch (err) { alertBox(err.message); }
     };
     tr.querySelector("[data-mkamb]").onclick = async e => {
@@ -3133,7 +3179,7 @@ async function renderAdmin(){
       // The thank-you page promises approved tutors an email with their login, so send the "set your password" link now.
       let mailed = false;
       try { const r = await sb.functions.invoke("portal-login-help", {body: {email: body.email.trim().toLowerCase(), for: "tutor"}}); mailed = !r.error; } catch (_) {}
-      m.innerHTML = `<div class="msg ok">Done. ${mailed ? `We emailed ${esc(body.first_name)} a link to set their password at ${esc(body.email)}. If it doesn't arrive, send them this:` : `The login email didn't go out, so send ${esc(body.first_name)} this:`}${pwBox(`Portal: ${esc(link)}<br>Email: ${esc(body.email)}<br>Temporary password: ${esc(body.password)}`, body.password, `Portal: ${link}\nEmail: ${body.email}\nTemporary password: ${body.password}`)}<p class="muted" style="margin:8px 0 0;font-size:.9rem">It also stays under Waiting for a first login until they set their own password.</p>${filled ? `<p style="margin:10px 0 0">${esc(filled)}</p>` : ""}</div>`;
+      m.innerHTML = `<div class="msg ok">Done. ${mailed ? `We emailed ${esc(body.first_name)} a link to set their password at ${esc(body.email)}. If it doesn't arrive, send them this:` : `The login email didn't go out, so send ${esc(body.first_name)} this:`}${pwBox(`Portal: ${esc(link)}<br>Email: ${esc(body.email)}<br>Temporary password: ${esc(body.password)}`, body.password, `Portal: ${link}\nEmail: ${body.email}\nTemporary password: ${body.password}`)}<p class="muted" style="margin:8px 0 0;font-size:.9rem">It also stays under Tutors waiting to log in until they set their own password.</p>${filled ? `<p style="margin:10px 0 0">${esc(filled)}</p>` : ""}</div>`;
       e.target.reset(); pw.value = genPassword(); document.getElementById("appNote").innerHTML = "";
       setTimeout(renderAdmin, 15000);
     } catch (err) { m.innerHTML = `<p class="msg bad">${esc(err.message)}</p>`; }
