@@ -1651,9 +1651,10 @@ function drawStudyBank(){
   const folderSel = (sel, attrs, none) => `<select ${attrs}><option value="">${none}</option>${folders.map(x => `<option value="${esc(x.id)}" ${x.id === sel ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>`;
   const itemHTML = i => `<li class="sbitem" data-sb="${esc(i.id)}">
       <div class="grow"><strong>${esc(i.title)}</strong> <span class="pill">${esc(i.kind)}</span>${i.status === "pending" ? ` <span class="pill wait">Waiting for review</span>` : ""}
-        <br><span class="muted" style="font-size:.88rem">Shared by ${esc(i.by)} · ${esc(new Date(i.created_at).toLocaleDateString([], {month:"short", day:"numeric", year:"numeric"}))}${i.size ? " · " + kb(i.size) : ""}${inFolder(i) && i.school !== "Thinkr materials" ? " · from " + esc(i.school) : ""}</span></div>
+        <br><span class="muted" style="font-size:.88rem">${i.thinkr ? `<span class="pill go">Made by Thinkr</span>` : "Shared by " + esc(i.by)} · ${esc(new Date(i.created_at).toLocaleDateString([], {month:"short", day:"numeric", year:"numeric"}))}${i.size ? " · " + kb(i.size) : ""}${inFolder(i) && i.school !== "Thinkr materials" ? " · from " + esc(i.school) : ""}</span></div>
       <div class="row"><button class="btn small" data-open="${esc(i.path)}">Open</button>
         ${S.admin ? `<label class="sbfold">Folder ${folderSel(i.folder_id || "", "data-setfolder", "No folder (school list)")}</label>` : ""}
+        ${S.admin ? `<label class="check sbthinkr" style="margin:0;font-size:.88rem"><input type="checkbox" data-thinkr${i.thinkr ? " checked" : ""}> <span>Made by Thinkr</span></label>` : ""}
         ${S.admin && i.status === "pending" ? `<button class="btn small primary" data-approve>Approve</button>` : ""}
         ${S.admin || i.mine ? `<button class="btn small quiet" data-remove>Remove</button>` : ""}</div></li>`;
   // Thinkr materials: a folder per class
@@ -1708,6 +1709,7 @@ function drawStudyBank(){
       <div class="grid2"><label>Title<input name="title" maxlength="140" required placeholder="Unit 4 derivatives review"></label>
         <label>Type<select name="kind">${STUDY_KINDS.map(k => `<option>${k}</option>`).join("")}</select></label></div>
       <label>File<input type="file" name="file" required accept=".pdf,.docx,.pptx,.png,.jpg,.jpeg,.webp"></label>
+      ${S.admin ? `<label class="check"><input type="checkbox" name="thinkr" checked> <span>Made by Thinkr. Students see "Made by Thinkr" instead of your name.</span></label>` : ""}
       <label class="check"><input type="checkbox" name="ok" required> <span>These are my own notes or practice problems. No copies of a teacher's real tests, quizzes or answer keys, and no names, emails or phone numbers.</span></label>
       <div id="sbMsg"></div>
       <div><button class="btn primary" type="submit">Send for review</button></div>
@@ -1733,6 +1735,11 @@ function drawStudyBank(){
       renderStudyBank(); };
     const ap = li.querySelector("[data-approve]"); if (ap) ap.onclick = () => act("approve", ap);
     const rm = li.querySelector("[data-remove]"); if (rm) rm.onclick = () => { if (confirm("Remove this file from the study bank?")) act("remove", rm); };
+    // Made by Thinkr (Dec 5, 2026): admins label Thinkr-made files so they don't show who uploaded them.
+    const tk = li.querySelector("[data-thinkr]"); if (tk) tk.onchange = async () => { tk.disabled = true;
+      const { error } = await sb.rpc("portal_study_set_thinkr", {p_id:id, p_on:tk.checked});
+      if (error) { tk.checked = !tk.checked; tk.disabled = false; return fail(error.message); }
+      renderStudyBank(); };
     const fs = li.querySelector("[data-setfolder]"); if (fs) fs.onchange = async () => { fs.disabled = true;
       const { error } = await sb.rpc("portal_study_set_folder", {p_id:id, p_folder:fs.value || null});
       if (error) { fs.disabled = false; return fail(error.message); }
@@ -1767,8 +1774,10 @@ function drawStudyBank(){
       const up = await sb.storage.from("study-bank").upload(path, file, {contentType:file.type || undefined, upsert:false});
       if (up.error) return bad("The upload didn't go through: " + up.error.message);
       const folder = fd.get("folder") || null;
-      const { error } = await sb.rpc("portal_study_add", {p_path:path, p_school:folder ? "" : fd.get("school"), p_class:folder ? "" : fd.get("cls"), p_title:fd.get("title"),
-        p_kind:fd.get("kind"), p_name:file.name.slice(0, 200), p_size:file.size, p_folder:folder});
+      const args = {p_path:path, p_school:folder ? "" : fd.get("school"), p_class:folder ? "" : fd.get("cls"), p_title:fd.get("title"),
+        p_kind:fd.get("kind"), p_name:file.name.slice(0, 200), p_size:file.size, p_folder:folder};
+      const tkBox = form.querySelector('input[name="thinkr"]');
+      const { error } = await sb.rpc("portal_study_add_v2", {...args, p_thinkr: !!(tkBox && tkBox.checked)});
       if (error) { await sb.storage.from("study-bank").remove([path]); return bad(error.message); }
       S.study = null; await renderStudyBank();
       const m2 = document.getElementById("sbMsg");
