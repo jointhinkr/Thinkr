@@ -1,2 +1,5 @@
 /signup  /  302
 /login  /  302
+/sitemap.xml  /.netlify/functions/sitemap  200!
+/study-guides  /.netlify/functions/study-guides  200
+/study-guides/*  /.netlify/functions/study-guides/:splat  200

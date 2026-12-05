@@ -1,0 +1,46 @@
+/* Subject pages and study guide previews (Dec 5, 2026). Same paper, ink and pen colors as the home page. */
+:root{--paper:#FFFFFF;--paper-2:#F3F4F8;--ink:#15161C;--ink-2:#555866;--rule:#E2E4EC;--pen:#2B3FD6;--pen-ink:#FFFFFF;--hl:#FBE46A;--hl-ink:#15161C;
+  --font-display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;--font-body:"Figtree","Helvetica Neue",system-ui,sans-serif;--r:14px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#111218;--paper-2:#1A1C25;--ink:#F1F1F5;--ink-2:#A3A6B5;--rule:#2B2E3B;--pen:#8A98FF;--pen-ink:#0E0F15;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111218;--paper-2:#1A1C25;--ink:#F1F1F5;--ink-2:#A3A6B5;--rule:#2B2E3B;--pen:#8A98FF;--pen-ink:#0E0F15;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--font-body)}
+a{color:var(--pen)}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+header.site{border-bottom:1px solid var(--rule)}
+header.site .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-block:14px}
+.logo{font:700 1.5rem/1 var(--font-display);color:var(--ink);text-decoration:none;margin-right:auto}
+.logo span{color:var(--pen)}
+header nav{display:flex;gap:16px;flex-wrap:wrap;font-size:.95rem}
+header nav a{color:var(--ink-2);text-decoration:none}
+header nav a:hover{color:var(--ink)}
+.btn{display:inline-block;border-radius:999px;padding:11px 20px;font-weight:600;text-decoration:none;border:1.5px solid var(--ink);color:var(--ink)}
+.btn.primary{background:var(--pen);border-color:var(--pen);color:var(--pen-ink)}
+main{padding-block:44px 64px}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:0 0 10px}
+h1{font:700 clamp(2rem,5.5vw,3rem)/1.1 var(--font-display);margin:0 0 14px;text-wrap:balance}
+h2{font:700 1.45rem/1.2 var(--font-display);margin:40px 0 12px;text-wrap:balance}
+.lede{font-size:1.2rem;color:var(--ink-2);margin:0 0 22px;max-width:62ch}
+p,li{max-width:66ch}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+ul.covers{padding-left:1.2em}
+ul.covers li{margin:6px 0}
+.card{background:var(--paper-2);border-radius:var(--r);padding:20px 22px}
+.prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0}
+.prices div{background:var(--paper-2);border-radius:var(--r);padding:16px 18px}
+.prices strong{display:block;font:700 1.5rem/1.2 var(--font-display)}
+.prices span{color:var(--ink-2);font-size:.92rem}
+.muted{color:var(--ink-2)}
+.hl{background:var(--hl);color:var(--hl-ink);padding:0 .2em;border-radius:3px}
+details{border-top:1px solid var(--rule);padding:12px 0}
+details:last-of-type{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;font-weight:600}
+.subjects{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}
+.subjects a{display:inline-block;border:1px solid var(--rule);border-radius:999px;padding:6px 14px;text-decoration:none;color:var(--ink)}
+.subjects a[aria-current="page"]{border-color:var(--pen);color:var(--pen)}
+.guides{display:grid;gap:12px;padding:0;list-style:none}
+.guides a{display:block;background:var(--paper-2);border-radius:var(--r);padding:16px 18px;text-decoration:none;color:var(--ink)}
+.guides a span{display:block;color:var(--ink-2);font-size:.92rem}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;border:1px solid var(--pen);color:var(--pen);border-radius:999px;padding:2px 10px;margin:0 0 12px}
+footer{border-top:1px solid var(--rule);padding-block:28px;color:var(--ink-2);font-size:.92rem}
+footer .wrap{display:flex;gap:10px 20px;flex-wrap:wrap}
