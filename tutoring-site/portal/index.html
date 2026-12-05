@@ -800,7 +800,7 @@ function renderHome(){
      sub: profileState === "live" ? "Your card is live for families." : profileState === "review" ? "The Thinkr team is reviewing it." : profileState === "changes" ? "The Thinkr team asked for a few changes." : "Families see this when they choose a tutor.", go:"profile"},
     {done: readGuidelines, title:"Read the guidelines", sub:"Safety, professionalism, pay and privacy.", go:"guidelines"},
     {done: !!t.agreement_signed_at, title:"Confirm you'll follow the guidelines", sub: t.agreement_signed_at ? "Confirmed " + new Date(t.agreement_signed_at).toLocaleDateString() : "One click at the end of the Guidelines.", go:"guidelines/removal"},
-    {done: done === training.length && training.length > 0, title:`Complete training (${done} of ${training.length})`, sub:"About ten minutes per module.", go:"training"},
+    {done: done === training.length && training.length > 0, title:`Complete training (${done} of ${training.length})`, sub:"Each module takes less than a minute.", go:"training"},
     {done: S.progress.has(TEMPLATES_SLUG), title:"Grab the slideshow templates", sub: S.progress.has(TEMPLATES_SLUG) ? "Downloaded. Make a copy for each student." : "Download at least one and make a copy for each student.", go:"templates", optional:true}
   ] : [];
   app.innerHTML = `
