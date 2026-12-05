@@ -255,6 +255,7 @@ footer{border-top:1px solid var(--rule);padding-block:24px;font-size:.9rem;color
 </div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/chat-ui.js"></script>
 <script>
 const SUPABASE_URL = "https://annjjvxxpfkxqzznwlcv.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFubmpqdnh4cGZreHF6em53bGN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwNDU1NzMsImV4cCI6MjA5NjYyMTU3M30.UZ_K_WFRf5ceplC1k6CqDJiY2zFpxVwKMbi9G2cTDAM";
@@ -557,12 +558,23 @@ function renderMySessions(){
         <p class="eyebrow" style="margin:0">${esc(r.course || "Tutoring")}${r.second_course ? " and " + esc(r.second_course) : ""} · booked ${esc(new Date(r.created_at).toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"}))}</p>
         <iframe class="famframe" src="/family/?embed=1#${esc(r.token)}" title="${esc(r.course || "Session")} details" loading="lazy"></iframe>
         <div class="famextra" data-famextra="${esc(r.token)}"></div>
+        <section class="card famchat" data-famchat="${esc(r.token)}" hidden style="margin-top:16px"><p class="eyebrow" style="margin:0">Thinkr chat</p><h2 style="margin:4px 0 12px" data-famchat-title>Messages with ${esc(r.tutor_first_name || "your tutor")}</h2><div data-famchat-body></div></section>
       </section>`).join("")
     : `<div class="card soft row" style="justify-content:space-between;margin:0 0 22px"><span><strong>Ready to start?</strong> <span class="muted">Book a session or a free 10-minute call.</span></span><a class="btn primary small" href="/#book">Book a tutor</a></div>
        <div class="card row" style="justify-content:space-between"><span><strong>Meet our tutors</strong> <span class="muted">Students who recently took your course and earned a top grade in it.</span></span><button class="btn small" data-go="ourtutors">See tutors</button></div>
        <p class="muted" style="margin-top:22px;font-size:.95rem">Booked with a different email? Sign out and sign in with that one.</p>`}`;
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
   rows.forEach(r => { const box = app.querySelector(`[data-famextra="${r.token}"]`); if (box) loadFamilyExtras(r, box); });
+  // Thinkr chat for each paid session, as the signed-in student or parent (Dec 5, 2026).
+  rows.forEach(r => {
+    const sec = app.querySelector(`[data-famchat="${r.token}"]`); if (!sec) return;
+    ThinkrChat.mount(sec.querySelector("[data-famchat-body]"), {sb, token: r.token, isActive: () => S.tab === "mysessions" && document.body.contains(sec),
+      onClosed: () => { sec.hidden = true; },
+      onData: c => { sec.hidden = false;
+        sec.querySelector("[data-famchat-title]").textContent = c.role === "parent" && !c.can_write
+          ? (c.student_name ? c.student_name + "'s" : "Your student's") + " messages with " + (c.tutor_name || "the tutor")
+          : "Messages with " + (c.tutor_name || "your tutor"); }});
+  });
 }
 // Book your next session (Dec 4, 2026). Each booking is one session, so families book the next one from here:
 // with the tutor from their latest booking if that tutor is on Our tutors, or with anyone.
@@ -686,31 +698,10 @@ function wireAgreement(root, tokenOrNull, onDone){
     onDone();
   };
 }
-// ---- Thinkr chat (Dec 3, 2026). Messages between tutor and family. Phone numbers, emails, links and handles are blocked.
-function chatTime(iso){ const d = new Date(iso); return d.toLocaleDateString("en-US", {month:"short", day:"numeric"}) + ", " + d.toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit"}); }
-function chatThreadHTML(c){
-  const other = c.role === "family" ? (c.tutor_name || "Your tutor") : (c.student_name ? c.student_name + "'s family" : "The family");
-  const name = m => m.mine ? "You" : m.sender === "admin" ? "Thinkr team" : m.sender === "tutor" ? (c.tutor_name || "Tutor") : (c.student_name ? c.student_name + "'s family" : "Family");
-  const msgs = (c.messages || []).map(m => `<div class="cmsg ${m.mine ? "mine" : ""} ${m.blocked ? "blocked" : ""} ${m.sender === "admin" ? "team" : ""}">
-      <div class="cmeta">${esc(name(m))} · ${esc(chatTime(m.at))}</div>
-      <div class="cbody">${esc(m.body)}</div>
-      ${m.blocked ? `<div class="cnote">Not sent: it looked like ${esc(m.reason || "contact info")}. Thinkr chat doesn't allow contact info, links or outside payment apps.</div>` : ""}
-    </div>`).join("");
-  return `<div class="chatlog" aria-live="polite">${msgs || `<p class="muted" style="margin:0">No messages yet. Say hi to ${esc(other)}!</p>`}</div>
-    <form class="chatform" autocomplete="off">
-      <label class="sr" for="chatIn">Message</label>
-      <textarea id="chatIn" name="body" rows="2" maxlength="2000" placeholder="Write a message"></textarea>
-      <button class="btn primary small" type="submit">Send</button>
-    </form>
-    <p class="msg bad chaterr" hidden style="margin:8px 0 0"></p>
-    <p class="muted" style="margin:8px 0 0;font-size:.85rem">Messages stay in Thinkr. Phone numbers, emails, links and social media handles are blocked, and the Thinkr team can read every chat.</p>`;
-}
-
 /* ---------------- messages (Thinkr chat) ---------------- */
 // Tutors talk with their families here. Admin sees every chat, including blocked messages.
-let msgTimer = null, msgSig = "";
 async function renderMessages(){
-  clearTimeout(msgTimer); msgSig = "";
+  if (typeof threadCtl !== "undefined" && threadCtl) { threadCtl.stop(); threadCtl = null; }
   app.innerHTML = `<p class="eyebrow">Messages</p><h1>Thinkr chat</h1><p class="muted">Loading…</p>`;
   if (S.tutor && !S.tutor.chat_rules_at && !S.admin) {
     app.innerHTML = `<p class="eyebrow">Messages</p><h1>Thinkr chat</h1>
@@ -738,53 +729,33 @@ async function renderMessages(){
     };
     return;
   }
-  const { data, error } = await sb.rpc("portal_my_chats");
+  const { data, error } = await sb.rpc("portal_my_chats2");
   if (S.tab !== "messages") return;
   const list = Array.isArray(data) ? data : [];
   if (error) { app.innerHTML = `<p class="eyebrow">Messages</p><h1>Thinkr chat</h1><p class="msg bad">Messages didn't load. Reload the page to try again.</p>`; return; }
   let cur = S.page.messages && list.some(c => c.request_id === S.page.messages) ? S.page.messages : (list[0] && list[0].request_id);
-  const label = c => `${esc(c.student_name || "Student")}${S.admin ? ` and ${esc(c.tutor_name || "tutor")}` : ""}`;
+  const label = c => `${esc((c.student_name || "Student").split(" ")[0])}${S.admin ? ` and ${esc(c.tutor_name || "tutor")}` : ""}`;
+  const flagged = S.admin ? list.filter(c => c.held).length : 0;
   app.innerHTML = `<p class="eyebrow">Messages</p><h1>Thinkr chat</h1>
-    <p class="lead">${S.admin ? "Every chat between tutors and families. Blocked messages are shown with a red dashed border and were never delivered." : "Message your students' families here. Phone numbers, emails, links and handles are blocked."}</p>
+    <p class="lead">${S.admin ? "Every chat between tutors and their students. Chats with messages waiting for you come first." : "Message your students here once their session is paid. Phone numbers, emails, links and handles are blocked."}</p>
+    ${flagged ? `<p class="msg bad" style="margin:0 0 14px">${flagged === 1 ? "1 chat has" : flagged + " chats have"} a message the AI check held for you. Confirm the flag to keep it hidden, or dismiss it to show it.</p>` : ""}
     ${list.length ? `<div class="msgs">
       <div class="chatlist">${list.map(c => `<button data-req="${esc(c.request_id)}" aria-current="${c.request_id === cur}">
-        <span><strong>${label(c)}</strong><br><span class="muted" style="font-size:.85rem">${esc(c.course || "Tutoring")}${c.status === "closed" ? " · closed" : ""}</span></span>
-        <span class="muted" style="font-size:.8rem;text-align:right">${c.count ? c.count + (c.count === 1 ? " message" : " messages") : "No messages"}${S.admin && c.blocked ? `<br><span style="color:var(--bad)">${c.blocked} blocked</span>` : ""}</span></button>`).join("")}</div>
+        <span><strong>${label(c)}</strong><br><span class="muted" style="font-size:.85rem">${esc(c.course || "Tutoring")}${c.status === "closed" ? " · session closed" : ""}${c.state && c.state !== "open" ? " · chat " + esc(c.state) : ""}${c.paid ? "" : " · not paid yet"}</span></span>
+        <span class="muted" style="font-size:.8rem;text-align:right">${c.count ? c.count + (c.count === 1 ? " message" : " messages") : "No messages"}${S.admin && c.held ? `<br><span style="color:var(--warn)">${c.held} held</span>` : ""}${S.admin && c.blocked ? `<br><span style="color:var(--bad)">${c.blocked} blocked</span>` : ""}</span></button>`).join("")}</div>
       <div class="card" id="thread"><p class="muted" style="margin:0">Loading…</p></div>
-    </div>` : `<div class="card soft"><p style="margin:0"><strong>No chats yet.</strong> <span class="muted">${S.admin ? "Chats show up here once a tutor is matched with a family." : "Once you're matched with a student, you can message their family here."}</span></p></div>`}`;
+    </div>` : `<div class="card soft"><p style="margin:0"><strong>No chats yet.</strong> <span class="muted">${S.admin ? "Chats show up here once a tutor is matched with a student." : "Once you're matched with a student and the session is paid, you can message them here."}</span></p></div>`}`;
   app.querySelectorAll(".chatlist [data-req]").forEach(b => b.onclick = () => go("messages/" + b.dataset.req));
   if (cur) loadThread(cur);
 }
-async function loadThread(id){
-  clearTimeout(msgTimer);
+// One chat (chat-ui.js): Meet link pinned at the top, messages and files, and Admin moderation.
+let threadCtl = null;
+function loadThread(id){
+  if (threadCtl) threadCtl.stop();
   const box = document.getElementById("thread"); if (!box || S.tab !== "messages") return;
-  const { data, error } = await sb.rpc("portal_chat_messages", {p_request: id, p_token: null});
-  if (S.tab !== "messages" || !document.getElementById("thread")) return;
-  if (error || !data) { box.innerHTML = `<p class="msg bad" style="margin:0">This chat didn't load.</p>`; return; }
-  const sig = id + JSON.stringify((data.messages || []).map(m => m.id + (m.blocked ? "b" : "")));
-  if (sig !== msgSig) {
-    const old = box.querySelector("textarea"), draft = old ? old.value : "";
-    const focused = document.activeElement && document.activeElement.id === "chatIn";
-    box.innerHTML = `<h2 style="margin:0 0 4px">${esc(data.student_name || "Student")}'s family</h2>
-      <p class="muted" style="margin:0 0 12px;font-size:.92rem">${esc(data.course || "")}${S.admin && data.tutor_name ? " · tutor " + esc(data.tutor_name) : ""}</p>${chatThreadHTML(data)}`;
-    msgSig = sig;
-    const ta = box.querySelector("textarea"); ta.value = draft; if (focused) ta.focus();
-    if (S.admin && data.role === "admin") ta.placeholder = "Write as the Thinkr team";
-    const log = box.querySelector(".chatlog"); log.scrollTop = log.scrollHeight;
-    const f = box.querySelector(".chatform"), err = box.querySelector(".chaterr");
-    f.onsubmit = async ev => {
-      ev.preventDefault(); err.hidden = true;
-      const body = ta.value.trim(); if (!body) return;
-      const btn = f.querySelector("button"); btn.disabled = true;
-      const r = await sb.rpc("portal_chat_send", {p_request: id, p_token: null, p_body: body});
-      btn.disabled = false;
-      if (r.error || !r.data) { err.textContent = "That didn't send. Try again in a minute."; err.hidden = false; return; }
-      if (r.data.error) { err.textContent = r.data.error; err.hidden = false; return; }
-      ta.value = ""; loadThread(id);
-    };
-    ta.addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) f.requestSubmit(); });
-  }
-  msgTimer = setTimeout(() => { if (S.tab === "messages" && !document.hidden) loadThread(id); else if (S.tab === "messages") msgTimer = setTimeout(() => loadThread(id), 15000); }, 15000);
+  threadCtl = ThinkrChat.mount(box, {sb, request: id, admin: !!S.admin, isActive: () => S.tab === "messages",
+    header: c => `<h2 style="margin:0 0 4px">${esc(c.student_name || "Student")}</h2>
+      <p class="muted" style="margin:0 0 12px;font-size:.92rem">${esc(c.course || "")}${c.second_course ? " and " + esc(c.second_course) : ""}${S.admin && c.tutor_name ? " · tutor " + esc(c.tutor_name) : ""}</p>`});
 }
 
 /* ---------------- home ---------------- */
@@ -1476,8 +1447,9 @@ function reqCard(r){
     action = `<dl>
       ${st && n > 1 ? `<div><dt>Next session</dt><dd>${esc(fmtDay(sessionDate(r, n)))}, ${esc(fmtTime(sessionDate(r, n)))}</dd></div>` : ""}
       ${st ? `<div><dt>First session</dt><dd>${esc(fmtDay(st))}, ${esc(fmtTime(st))}${r.session_minutes ? ` · ${esc(lenText(r.session_minutes))}` : ""}${r.weekly ? "<br>Then every week at this time" : ""}</dd></div>` : ""}
-      ${link ? `<div><dt>${n > 1 ? "Meet link for this session" : "Meet link"}</dt><dd><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link.replace(/^https:\/\//, ""))}</a></dd></div>`
-        : `<div><dt>Meet link</dt><dd class="muted">${r.weekly && n > 1 ? "Thinkr adds each week's link before the session." : "Thinkr makes the Google Meet link and adds it here before the session."}</dd></div>`}
+      ${r.paid === false ? `<div><dt>Google Meet</dt><dd class="muted">The Meet link shows here once the family pays.</dd></div>`
+        : link ? `<div><dt>${n > 1 ? "Google Meet for this session" : "Google Meet"}</dt><dd><a class="btn primary small" href="${esc(link)}" target="_blank" rel="noopener">Join Google Meet</a></dd></div>`
+        : `<div><dt>Google Meet</dt><dd class="muted">${r.weekly && n > 1 ? "Thinkr adds each week's link before the session." : "Thinkr makes the Google Meet link and adds it here before the session."}</dd></div>`}
       <div data-contact="${r.id}"><dt>Family</dt><dd class="muted">Loading…</dd></div>
       ${r.needs ? `<div><dt>Family notes</dt><dd>${esc(r.needs)}</dd></div>` : ""}
     </dl>
@@ -1651,7 +1623,7 @@ function drawStudyBank(){
         ${S.admin ? `<label class="sbfold">Folder ${folderSel(i.folder_id || "", "data-setfolder", "No folder (school list)")}</label>` : ""}
         ${S.admin ? `<label class="check sbthinkr" style="margin:0;font-size:.88rem"><input type="checkbox" data-thinkr${i.thinkr ? " checked" : ""}> <span>Made by Thinkr</span></label>` : ""}
         ${S.admin && i.status === "pending" ? `<button class="btn small primary" data-approve>Approve</button>` : ""}
-        ${S.admin || i.mine ? `<button class="btn small quiet" data-remove>Remove</button>` : ""}</div></li>`;
+        ${S.admin || (i.mine && !i.thinkr) ? `<button class="btn small quiet" data-remove>Remove</button>` : ""}</div></li>`;
   // Thinkr materials: a folder per class
   let mat;
   if (f.folder) {

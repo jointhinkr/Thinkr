@@ -253,6 +253,7 @@ html.embed h1{font-size:clamp(1.5rem,4vw,2rem)}
 </div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/chat-ui.js"></script>
 <script>
 const SUPABASE_URL = "https://annjjvxxpfkxqzznwlcv.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFubmpqdnh4cGZreHF6em53bGN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwNDU1NzMsImV4cCI6MjA5NjYyMTU3M30.UZ_K_WFRf5ceplC1k6CqDJiY2zFpxVwKMbi9G2cTDAM";
@@ -411,25 +412,6 @@ function wireAgreement(root, tokenOrNull, onDone){
     if (error || data !== true) { btn.disabled = false; btn.textContent = "Sign the agreement"; err.textContent = "That didn't save. Check the boxes and try again, or email jointhinkr@gmail.com."; err.hidden = false; return; }
     onDone();
   };
-}
-// ---- Thinkr chat (Dec 3, 2026). Messages between tutor and family. Phone numbers, emails, links and handles are blocked.
-function chatTime(iso){ const d = new Date(iso); return d.toLocaleDateString("en-US", {month:"short", day:"numeric"}) + ", " + d.toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit"}); }
-function chatThreadHTML(c){
-  const other = c.role === "family" ? (c.tutor_name || "Your tutor") : (c.student_name ? c.student_name + "'s family" : "The family");
-  const name = m => m.mine ? "You" : m.sender === "admin" ? "Thinkr team" : m.sender === "tutor" ? (c.tutor_name || "Tutor") : (c.student_name ? c.student_name + "'s family" : "Family");
-  const msgs = (c.messages || []).map(m => `<div class="cmsg ${m.mine ? "mine" : ""} ${m.blocked ? "blocked" : ""} ${m.sender === "admin" ? "team" : ""}">
-      <div class="cmeta">${esc(name(m))} · ${esc(chatTime(m.at))}</div>
-      <div class="cbody">${esc(m.body)}</div>
-      ${m.blocked ? `<div class="cnote">Not sent: it looked like ${esc(m.reason || "contact info")}. Thinkr chat doesn't allow contact info, links or outside payment apps.</div>` : ""}
-    </div>`).join("");
-  return `<div class="chatlog" aria-live="polite">${msgs || `<p class="muted" style="margin:0">No messages yet. Say hi to ${esc(other)}!</p>`}</div>
-    <form class="chatform" autocomplete="off">
-      <label class="sr" for="chatIn">Message</label>
-      <textarea id="chatIn" name="body" rows="2" maxlength="2000" placeholder="Write a message"></textarea>
-      <button class="btn primary small" type="submit">Send</button>
-    </form>
-    <p class="msg bad chaterr" hidden style="margin:8px 0 0"></p>
-    <p class="muted" style="margin:8px 0 0;font-size:.85rem">Messages stay in Thinkr. Phone numbers, emails, links and social media handles are blocked, and the Thinkr team can read every chat.</p>`;
 }
 
 function step(n, title, body, state){
@@ -655,42 +637,18 @@ async function loadAi(v){
     msg.textContent = cb.checked ? "Saved. AI feedback is on." : "Saved. AI feedback is off.";
   };
 }
-// Thinkr chat with the tutor, once the family is matched and has signed. Lives outside #app so a page refresh doesn't wipe a draft.
-const chatBox = document.getElementById("chat"), chatBody = document.getElementById("chatBody");
-let chatTimer = null, chatSig = "";
+// Thinkr chat with the tutor (chat-ui.js), once the first session is paid. Lives outside #app so a page refresh doesn't wipe a draft.
+// Dec 5, 2026: files, the Meet link pinned at the top, and read-only for a parent who signs in with the guardian email.
+const chatBox = document.getElementById("chat");
+let chatCtl = null;
 function showChat(v){
-  // Thinkr chat opens once the first session is paid (Dec 4, 2026).
-  const on = !!(v && v.status === "matched" && v.agreed && v.tutor && v.ever_paid);
+  // Inside the portal, the portal shows this chat itself with the signed-in person, so a parent who signs in reads it as the parent.
+  const on = !document.documentElement.classList.contains("embed") && !!(v && v.status === "matched" && v.agreed && v.tutor && v.ever_paid);
   chatBox.hidden = !on;
-  if (!on) return;
+  if (!on) { if (chatCtl) { chatCtl.stop(); chatCtl = null; } return; }
   document.getElementById("chatTitle").textContent = "Messages with " + (v.tutor.first_name || "your tutor");
-  if (!chatBody.dataset.ready) loadChat();
-}
-async function loadChat(){
-  clearTimeout(chatTimer);
-  const { data, error } = await sb.rpc("portal_chat_messages", {p_request: null, p_token: token});
-  if (error || !data) { chatBody.innerHTML = `<p class="muted" style="margin:0">Messages didn't load. Reload the page in a minute.</p>`; return; }
-  const sig = JSON.stringify((data.messages || []).map(m => m.id + (m.blocked ? "b" : "")));
-  if (!chatBody.dataset.ready || sig !== chatSig) {
-    const old = chatBody.querySelector("textarea"), draft = old ? old.value : "";
-    const focused = document.activeElement && document.activeElement.id === "chatIn";
-    chatBody.innerHTML = chatThreadHTML(data); chatBody.dataset.ready = "1"; chatSig = sig;
-    const ta = chatBody.querySelector("textarea"); ta.value = draft; if (focused) ta.focus();
-    const log = chatBody.querySelector(".chatlog"); log.scrollTop = log.scrollHeight;
-    const f = chatBody.querySelector(".chatform"), err = chatBody.querySelector(".chaterr");
-    f.onsubmit = async ev => {
-      ev.preventDefault(); err.hidden = true;
-      const body = ta.value.trim(); if (!body) return;
-      const btn = f.querySelector("button"); btn.disabled = true;
-      const r = await sb.rpc("portal_chat_send", {p_request: null, p_token: token, p_body: body});
-      btn.disabled = false;
-      if (r.error || !r.data) { err.textContent = "That didn't send. Try again in a minute."; err.hidden = false; return; }
-      if (r.data.error) { err.textContent = r.data.error; err.hidden = false; return; }
-      ta.value = ""; loadChat();
-    };
-    ta.addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) f.requestSubmit(); });
-  }
-  chatTimer = setTimeout(() => { if (!document.hidden) loadChat(); else chatTimer = setTimeout(loadChat, 15000); }, 15000);
+  if (!chatCtl) chatCtl = ThinkrChat.mount(document.getElementById("chatBody"), {sb, token, isActive: () => !chatBox.hidden,
+    onData: c => { if (c.role === "parent" && !c.can_write) document.getElementById("chatTitle").textContent = (c.student_name ? c.student_name + "'s" : "Your student's") + " messages with " + (c.tutor_name || "the tutor"); }});
 }
 window.addEventListener("hashchange", () => location.reload());
 // Inside the portal, tell the portal how tall this page is so it fits without a second scrollbar.

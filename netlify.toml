@@ -18,3 +18,7 @@
 # After-session feedback email to tutors (session-feedback.js), checked every hour.
 [functions."session-feedback"]
   schedule = "@hourly"
+
+# AI check on Thinkr chat messages and files (chat-moderate.js), every 5 minutes. Off until ANTHROPIC_API_KEY is set.
+[functions."chat-moderate"]
+  schedule = "*/5 * * * *"
