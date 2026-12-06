@@ -374,6 +374,65 @@ async function emailFamily(data, token) {
   await send(key, to, "Thank you for choosing Thinkr!", familyText(first, student, course, direct, token, to, isNew), familyHtml(first, student, course, direct, token, to, isNew), "Family");
 }
 
+// Students under 18 who book themselves (Dec 6, 2026): the parent or guardian they listed gets a link
+// to agree to recording. Until they do, the student's family page shows no pay button and no Meet link.
+// The link's code is made in the database and read here with the service key, so the student never sees it.
+async function guardianLink(familyToken, env = process.env, fetchFn = fetch) {
+  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key || !/^[0-9a-f]{48}$/.test(familyToken || "")) return null;
+  const h = { apikey: key, Authorization: `Bearer ${key}` };
+  try {
+    const r = await fetchFn(`${SUPABASE_URL}/rest/v1/session_requests?family_token=eq.${familyToken}&select=id`, { headers: h });
+    const id = ((await r.json().catch(() => [])) || [])[0]?.id;
+    if (!id) return null;
+    const c = await fetchFn(`${SUPABASE_URL}/rest/v1/session_request_contacts?request_id=eq.${id}&select=guardian_token,guardian_email,guardian_name,student_first_name,guardian_consent_at`, { headers: h });
+    const row = ((await c.json().catch(() => [])) || [])[0];
+    if (!row || !/^[0-9a-f]{48}$/.test(row.guardian_token || "") || row.guardian_consent_at) return null;
+    return { url: "https://thinkr.social/family/?consent#" + row.guardian_token, email: String(row.guardian_email || "").trim(),
+      name: row.guardian_name, student: row.student_first_name };
+  } catch (err) {
+    console.log("Guardian link not read:", err && err.message);
+    return null;
+  }
+}
+
+function guardianConsentSections(gFirst, student, course, url) {
+  const s = student || "Your student";
+  return {
+    hi: gFirst ? `Hi ${gFirst},` : "Hi,",
+    open: `${s} booked ${course ? course + " " : ""}tutoring with Thinkr and listed you as their parent or guardian. Because ${student || "they"} ${student ? "is" : "are"} under 18, we need your OK before the first session.`,
+    what: "Every Thinkr tutoring session takes place on Google Meet and is recorded. After each session, the tutor adds the recording or transcript to Thinkr, where only the Thinkr team and that tutor can open it, and we share it with your family. We use it to check how sessions go and to confirm a session happened before we pay the tutor.",
+    ask: `Please read the details and agree here: ${url}`,
+    after: `${s} can pay for and join sessions once you agree. You can withdraw your consent at any time by replying to this email.`,
+    url,
+  };
+}
+
+function guardianConsentText(gFirst, student, course, url) {
+  const t = guardianConsentSections(gFirst, student, course, url);
+  return [t.hi, "", t.open, "", t.what, "", t.ask, "", t.after, "", "Thank you,", "The Thinkr team", "https://thinkr.social"].join("\n");
+}
+
+function guardianConsentHtml(gFirst, student, course, url) {
+  const t = guardianConsentSections(esc(gFirst), esc(student), esc(course), url);
+  return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1a1a1a;max-width:560px">` +
+    `<p>${t.hi}</p><p>${t.open}</p><p>${t.what}</p>` +
+    `<p style="margin:22px 0"><a href="${url}" style="display:inline-block;background:#1d2b53;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:bold">Read and agree</a></p>` +
+    `<p>${t.after}</p>` +
+    `<p style="margin-top:24px">Thank you,<br>The Thinkr team<br><a href="https://thinkr.social">thinkr.social</a></p></div>`;
+}
+
+async function emailGuardianConsent(data, familyToken, env = process.env, fetchFn = fetch) {
+  if (String(data.booker_role || "") !== "Student" || String(data.student_age || "") !== "Under 18") return;
+  const key = env.RESEND_API_KEY;
+  if (!key) { console.log("Guardian consent email skipped: RESEND_API_KEY is not set."); return; }
+  const g = await guardianLink(familyToken, env, fetchFn);
+  if (!g || !EMAIL_RE.test(g.email)) { console.log("Guardian consent email skipped: no link."); return; }
+  const gFirst = firstName(g.name), student = firstName(g.student || data.student_first_name), course = clip(data.course, 80);
+  await send(key, g.email, `Please agree to recording for ${student ? student + "'s" : "your student's"} Thinkr sessions`,
+    guardianConsentText(gFirst, student, course, g.url), guardianConsentHtml(gFirst, student, course, g.url), "Guardian consent");
+}
+
 // Ambassador applicants get a short note that we have their application and what happens next.
 function ambassadorText(first) {
   return [
@@ -416,6 +475,7 @@ exports.handler = async (event) => {
       await saveReferral("family", payload.data || {});
       const token = await addToBoard(payload.data || {});
       await emailFamily(payload.data || {}, token);
+      await emailGuardianConsent(payload.data || {}, token);
       await emailTutors(token);
       return { statusCode: 200 };
     }
@@ -454,3 +514,5 @@ exports.handler = async (event) => {
   }
   return { statusCode: 200 };
 };
+
+exports._guardian = { guardianLink, guardianConsentText, guardianConsentHtml, emailGuardianConsent };

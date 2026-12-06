@@ -465,6 +465,7 @@ function render(v){
         <p class="muted" style="margin:0">We'll email you as soon as a tutor claims it. This page will then show the time, a button to pay $30 ($25 plus the $5 Thinkr fee), your Google Meet link and your tutor.${v.hw_left > 0 ? ` You have ${v.hw_left} homework help ${v.hw_left === 1 ? "session" : "sessions"} left on your package, so this one is already covered.` : ""}</p>`
         : `<p>${/^any available/i.test(v.tutor_type || "") ? "Your request went to every Thinkr tutor, and the first one to claim it is your tutor." : "We're finding a tutor who took this class recently and is free at the times you gave us" + (v.availability ? ` (${esc(v.availability)})` : "") + "."}</p>
         ${(CHOICE || {}).requested ? `<p>You asked for ${esc(CHOICE.requested)}, so your booking went only to them. If ${esc(CHOICE.requested)} isn't free, we'll suggest another tutor here, and nothing is booked until you approve.</p>` : ""}
+        ${v.recording_ok === false ? `<p>Because you're under 18, your parent or guardian also has to agree to recording before you can pay. We emailed them a link.</p>` : ""}
         <p class="muted" style="margin:0">${/^any available/i.test(v.tutor_type || "") ? "The price depends on the tutor who takes it: their level's hourly rate plus the $5 Thinkr fee. " : ""}We'll email you as soon as your first session is set. This page will then show the price, a button to pay, your Google Meet link and your tutor.</p>`, "now")}
       </div>${v.agreed ? "" : `<div style="margin-top:22px">${agreementHTML(v.student_first_name)}</div>`}`;
     if (!v.agreed) wireAgreement(app, token, load);
@@ -474,6 +475,16 @@ function render(v){
     app.innerHTML = head + agreementHTML(v.student_first_name) +
       `<p class="muted" style="margin:16px 0 0">Once you sign, this page shows your session time, the button to pay, your Google Meet link and your tutor.</p>`;
     wireAgreement(app, token, load);
+    return;
+  }
+  // Recording consent (Dec 6, 2026): a student under 18 who booked themselves can't pay or join until
+  // the parent or guardian they listed agrees to recording, on the link we emailed them.
+  if (v.recording_ok === false && !v.paid) {
+    app.innerHTML = head + `<div class="fsteps">
+      ${step(1, "Waiting on your parent or guardian", guardianWaitHTML(), "now")}
+      ${step(2, "Pay for the first session", `<p class="muted" style="margin:0">The button to pay shows here once your parent or guardian agrees.</p>`, "later")}
+      ${step(3, "Your Google Meet link", `<p class="muted" style="margin:0">Your Google Meet link shows here once you've paid.</p>`, "later")}
+    </div>`;
     return;
   }
   const pay = PAY[v.price_key];
@@ -513,7 +524,9 @@ function render(v){
       ${pkgHTML(v, "Or prepay several weeks at once and save. A package covers this session and the weeks after it:")}`}
       <p class="muted" style="margin:14px 0 0;font-size:.92rem">Payments go through Stripe, so Thinkr never sees your card number. After you pay, come back to this page. Your Google Meet link shows up here within a minute or two. Cancel at least 24 hours before a session for a full refund.${v.weekly ? " Weekly sessions are paid one at a time or as a package, and nothing is charged automatically." : ""}</p>
       <button class="btn small quiet" id="recheck" style="margin-top:12px">I paid, check again</button>`;
-  const meetBody = v.paid
+  const meetBody = v.paid && v.recording_ok === false
+    ? `<p class="muted" style="margin:0">Your Google Meet link shows here once your parent or guardian agrees to recording, on the link we emailed them.</p>`
+    : v.paid
     ? (v.meet_link ? `<p>Join from a computer or phone a couple of minutes early. Sessions are recorded, and we share the recording with you.</p>
         <a class="btn primary" href="${esc(v.meet_link)}" target="_blank" rel="noopener">Open Google Meet</a>
         <p class="code" style="margin:12px 0 0;font-size:.9rem">${esc(v.meet_link)}</p>`
@@ -538,7 +551,58 @@ function render(v){
   if (rc) rc.onclick = () => { rc.textContent = "Checking…"; load(); };
 }
 let timer = null, TIP = "", CHOICE = null;
+function guardianWaitHTML(){
+  return `<p>Because you're under 18, your parent or guardian has to agree to sessions being recorded before you can pay or join. We emailed them a link to do that.</p>
+    <p class="muted" style="margin:0">Once they agree, this page shows the button to pay. If they didn't get our email, ask them to check their spam folder, or write to us at <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>.</p>`;
+}
+// The parent or guardian's recording consent page (Dec 6, 2026): /family/?consent#<their own link code>.
+// Shows only the student's first name and the course.
+const CONSENT = new URLSearchParams(location.search).has("consent");
+const CONSENT_TEXT = s => `I am ${s}'s parent or legal guardian. I agree that ${s}'s Thinkr tutoring sessions are recorded on Google Meet, and that Thinkr and ${s}'s tutor may keep and use the recordings and transcripts as described above.`;
+async function loadConsent(){
+  if (!/^[0-9a-f]{48}$/.test(token)) return consentMissing();
+  const { data, error } = await sb.rpc("portal_guardian_view", {p_token: token});
+  if (error) { app.innerHTML = `<p class="msg bad">This page didn't load. Reload it, or email us at jointhinkr@gmail.com.</p>`; return; }
+  if (!data) return consentMissing();
+  const s = data.student_first_name ? esc(data.student_first_name) : "your student";
+  const head = `<p class="eyebrow">Parent or guardian</p><h1>Recording consent for ${s}</h1>`;
+  if (data.consented) {
+    app.innerHTML = head + `<p class="msg ok">Thank you. You agreed${data.consented_at ? " on " + esc(new Date(data.consented_at).toLocaleDateString("en-US", {...ET, month:"long", day:"numeric", year:"numeric"})) : ""}. ${s} can now pay for and join their sessions.</p>
+      <p class="muted">To withdraw your consent, email us at <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>. We stop holding sessions for ${s} until it's in place again.</p>`;
+    return;
+  }
+  app.innerHTML = head + `<p class="lead">${s} booked ${data.course ? esc(data.course) + " " : ""}tutoring with Thinkr. Because ${s} is under 18, we need your OK before their first session.</p>
+    <div class="card">
+      <ul style="margin:0 0 16px;padding-left:20px">
+        <li>Every Thinkr tutoring session takes place on Google Meet and is recorded. Meet shows everyone in the session that it's being recorded.</li>
+        <li>After each session, the tutor adds the recording or its transcript to Thinkr. Thinkr keeps it privately. Only the Thinkr team and the tutor who taught that session can open it, and we share it with your family.</li>
+        <li>We use recordings to check how sessions go, to settle any question about a session, and to confirm a session happened before we pay the tutor.</li>
+        <li>You can withdraw your consent at any time by emailing <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>. We don't hold sessions for ${s} without it.</li>
+      </ul>
+      <label class="check" style="align-items:flex-start;font-weight:400"><input type="checkbox" id="gc-ok" style="margin-top:4px"> <span>${CONSENT_TEXT(s)}</span></label>
+      <label style="display:block;margin:14px 0 0"><span style="display:block;font-weight:600;margin:0 0 6px">Your full name</span>
+        <input id="gc-name" type="text" autocomplete="name" maxlength="120" style="width:100%;max-width:360px"></label>
+      <p class="muted" style="margin:6px 0 0;font-size:.9rem">Typing your name here counts as your signature.</p>
+      <button class="btn primary" id="gc-go" style="margin-top:16px">I agree</button>
+      <div id="gc-msg"></div>
+    </div>`;
+  const go = document.getElementById("gc-go"), msg = document.getElementById("gc-msg");
+  go.onclick = async () => {
+    const name = document.getElementById("gc-name").value.trim();
+    if (!document.getElementById("gc-ok").checked) { msg.innerHTML = `<p class="msg bad" style="margin:12px 0 0">Please tick the box to agree.</p>`; return; }
+    if (name.length < 3) { msg.innerHTML = `<p class="msg bad" style="margin:12px 0 0">Please type your full name.</p>`; return; }
+    go.disabled = true;
+    const r = await sb.rpc("portal_guardian_consent", {p_token: token, p_name: name});
+    if (r.error || r.data !== true) { go.disabled = false; msg.innerHTML = `<p class="msg bad" style="margin:12px 0 0">That didn't save. Reload the page and try again.</p>`; return; }
+    loadConsent();
+  };
+}
+function consentMissing(){
+  app.innerHTML = `<p class="eyebrow">Parent or guardian</p><h1>We couldn't find this page</h1>
+    <p class="lead">Check that you opened the whole link from our email. If it still doesn't work, email us at <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a> and we'll send it again.</p>`;
+}
 async function load(){
+  if (CONSENT) return loadConsent();
   if (!/^[0-9a-f]{48}$/.test(token)) return render(null);
   if (!TIP) { const r = await sb.rpc("public_tip_link"); if (typeof r.data === "string" && /^https:\/\/(buy|donate)\.stripe\.com\/[A-Za-z0-9_\/-]+$/.test(r.data)) TIP = r.data; }
   const { data, error } = await sb.rpc("portal_family_view", {p_token: token});

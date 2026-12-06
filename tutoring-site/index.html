@@ -1301,7 +1301,7 @@ body.srch-open{overflow:hidden}
         <h3>Last step</h3>
         <label>Did a Thinkr ambassador tell you about us? Write their full name (optional).<input name="ambassador" maxlength="120" autocomplete="off" placeholder="First and last name" list="amb-names"></label><datalist id="amb-names"><option value="Cristian Veloso"><option value="Lal Yolbulan"></datalist>
         <label class="check"><input type="checkbox" name="confirm" value="yes" required> <span id="bk-confirmt">I am the student's parent or guardian, or I am a student who is 18 or older.</span></label>
-        <label class="check"><input type="checkbox" name="recording_consent" value="yes" required> <span>I understand that tutoring sessions are recorded on Google Meet and the recording is shared with me. The free call is not recorded.</span></label>
+        <label class="check"><input type="checkbox" name="recording_consent" value="yes" required> <span id="bk-rect">I understand that tutoring sessions are recorded on Google Meet and the recording is shared with me. The free call is not recorded.</span></label>
         <p class="hint" style="margin:0">The call is free. Payment is due before each tutoring session, by secure link. Cancel at least 24 hours before a session for a full refund. Later cancellations cannot be refunded.</p>
       </div>
 
@@ -2111,6 +2111,7 @@ body.srch-open{overflow:hidden}
     $("bk-semailt").textContent=stu?"Your email":"Student's email (optional)";$("bk-semail").required=stu;
     if(stu&&!$("bk-semail").value)$("bk-semail").value=BK.email||"";
     $("bk-guard").hidden=!minor;["bk-gname","bk-gemail","bk-gphone"].forEach(function(id){$(id).required=minor});
+    $("bk-rect").textContent=minor?"I understand that tutoring sessions are recorded on Google Meet. Because I'm under 18, my parent or guardian also has to agree. Thinkr emails them a link, and I can pay and join once they do. The free call is not recorded.":"I understand that tutoring sessions are recorded on Google Meet and the recording is shared with me. The free call is not recorded.";
     $("bk-confirmt").textContent=minor?"I'm a student under 18, and my parent or guardian listed above knows I'm booking with Thinkr.":"I am the student's parent or guardian, or I am a student who is 18 or older.";
     bkSyncStudent();
   }

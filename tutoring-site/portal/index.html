@@ -900,12 +900,13 @@ async function renderEarnings(){
     const key = s ? s.request_id + "/" + s.session_no : "other";
     (tipsFor[key] = tipsFor[key] || []).push(t);
   });
-  let sent = 0, coming = 0, waiting = 0;
-  sessions.forEach(x => { const c = x.tutor_cents || 0; if (!x.paid) waiting += c; else if (x.payout_sent_at) sent += c; else coming += c; });
+  let sent = 0, coming = 0, waiting = 0, needRec = 0, nNeed = 0;
+  sessions.forEach(x => { const c = x.tutor_cents || 0; if (!x.paid) waiting += c; else if (x.payout_sent_at) sent += c; else if (recNeeded(x)) { needRec += c; nNeed++; } else coming += c; });
   tips.forEach(t => { if (t.payout_sent_at) sent += t.tutor_cents || 0; else coming += t.tutor_cents || 0; });
   const status = x => !x.paid ? `<span class="pill wait">Waiting on family</span>`
-    : x.payout_sent_at ? `<span class="pill go">Paid out</span><br><span class="muted" style="font-size:.85rem">${esc(new Date(x.payout_sent_at).toLocaleDateString())}</span>`
-    : `<span class="pill">On the way</span>`;
+    : recNeeded(x) ? `<span class="pill wait">Add the recording to get paid</span><br><button class="btn small" data-addrec="${esc(x.record.id)}" style="margin-top:6px">Add recording</button>`
+    : (x.payout_sent_at ? `<span class="pill go">Paid out</span><br><span class="muted" style="font-size:.85rem">${esc(new Date(x.payout_sent_at).toLocaleDateString())}</span>`
+    : `<span class="pill">On the way</span>`) + recViewHTML(x.record);
   const tipCell = list => list && list.length ? list.map(t => `<strong>${dollars(t.tutor_cents || 0)}</strong><br><span class="muted" style="font-size:.85rem">${dollars(t.amount_cents)} tip, ${dollars(t.fee_cents || 0)} card fee${t.payout_sent_at ? " · paid out" : ""}</span>`).join("<br>") : `<span class="muted">None</span>`;
   const what = x => {
     const course = esc(x.course || "Tutoring") + (x.second_course ? " and " + esc(x.second_course) : "");
@@ -929,11 +930,79 @@ async function renderEarnings(){
       <div class="card soft"><p class="eyebrow" style="margin:0">Waiting on families</p><p class="earn-num">${dollars(waiting)}</p><p class="muted" style="margin:0;font-size:.9rem">Finished sessions the family hasn't paid for yet.</p></div>
     </div>
     <h2>Your sessions</h2>
+    ${nNeed ? `<p class="msg" style="margin:10px 0 0"><strong>${nNeed === 1 ? "1 session needs" : nNeed + " sessions need"} the Google Meet recording or transcript.</strong> Add it with the Add recording button, and ${dollars(needRec)} moves to On the way.</p>` : ""}
     ${sessions.length || otherTips ? `<div class="scroll" style="margin:10px 0 34px"><table class="list"><thead><tr><th>When</th><th>Session</th><th>Session price</th><th>You make</th><th>Tip</th><th>Status</th></tr></thead><tbody>${rows}${otherTips}</tbody></table></div>`
       : `<div class="card soft" style="margin:12px 0 34px"><p style="margin:0"><strong>No finished sessions yet.</strong> <span class="muted">Once you teach your first session, it shows up here with what you make.</span></p>${S.ready ? `<button class="btn small primary" style="margin-top:14px" data-go="board">Open the session board</button>` : ""}</div>`}
     ${S.amb ? `<div class="card soft row" style="justify-content:space-between;margin:0 0 34px"><span><strong>Your ambassador bonuses</strong> <span class="muted">are on the Ambassador tab.</span></span><button class="btn small" data-go="amb">Open</button></div>` : ""}
     ${payExplainHTML()}`;
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+  bindRecButtons(app, renderEarnings);
+}
+/* ---------------- session recordings (Dec 6, 2026) ----------------
+   A paid session is complete, and counts in the tutor's pay, once its Google Meet recording or
+   transcript is in. Files go to a private bucket that only the tutor on it and Thinkr admins can open. */
+const recNeeded = x => !!(x && x.paid && x.record && x.record.required && !x.record.done);
+function recViewHTML(rec){
+  if (!rec || !rec.done) return "";
+  if (rec.file) return `<br><button class="btn small quiet" data-viewrec="${esc(rec.id)}" style="margin-top:6px">Recording</button>`;
+  if (rec.link) return `<br><a href="${esc(rec.link)}" target="_blank" rel="noopener" style="font-size:.85rem">Recording</a>`;
+  return "";
+}
+async function recordCall(body){
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    const res = await fetch("/.netlify/functions/session-record", {method:"POST",
+      headers:{"Content-Type":"application/json", Authorization:"Bearer " + (session ? session.access_token : "")}, body:JSON.stringify(body)});
+    const out = await res.json().catch(() => ({}));
+    return res.ok ? out : {ok:false, error: out.error || "That didn't go through (error " + res.status + ")."};
+  } catch (_) { return {ok:false, error:"That didn't go through. Check your connection and try again."}; }
+}
+function recFormHTML(pid){
+  return `<form class="card" data-recform="${esc(pid)}" style="display:grid;gap:10px;margin:6px 0;text-align:left">
+    <strong>Add this session's recording or transcript</strong>
+    <p class="muted" style="margin:0;font-size:.88rem">Upload the Google Meet recording (MP4, up to 50 MB) or the transcript (PDF, Word, TXT or VTT). If the recording is bigger, paste its Google Drive link instead and share it with jointhinkr@gmail.com.</p>
+    <label>Recording or transcript<input type="file" name="file" accept=".mp4,.webm,.mov,.m4a,.mp3,.pdf,.docx,.txt,.vtt"></label>
+    <label>Or its Google Drive link<input type="url" name="link" maxlength="500" placeholder="https://drive.google.com/..."></label>
+    <div class="row"><button class="btn small primary" type="submit">Mark session complete</button><button class="btn small quiet" type="button" data-reccancel>Cancel</button></div>
+    <p class="msg bad" data-recerr style="margin:0" hidden></p>
+  </form>`;
+}
+function bindRecButtons(root, reload){
+  root.querySelectorAll("[data-viewrec]").forEach(b => b.onclick = async () => {
+    const w = window.open("", "_blank"); b.disabled = true;
+    const out = await recordCall({action:"open", payment_id:b.dataset.viewrec}); b.disabled = false;
+    if (out.ok && out.url) { if (w) w.location = out.url; else location.href = out.url; }
+    else { if (w) w.close(); b.textContent = out.error || "Didn't open"; }
+  });
+  root.querySelectorAll("[data-addrec]").forEach(b => b.onclick = () => {
+    const tr = b.closest("tr"), pid = b.dataset.addrec;
+    if (!tr || tr.nextElementSibling && tr.nextElementSibling.dataset.recrow === pid) return;
+    tr.insertAdjacentHTML("afterend", `<tr data-recrow="${esc(pid)}"><td colspan="${tr.children.length}">${recFormHTML(pid)}</td></tr>`);
+    const row = tr.nextElementSibling, form = row.querySelector("form");
+    form.querySelector("[data-reccancel]").onclick = () => row.remove();
+    form.onsubmit = e => { e.preventDefault(); submitRecord(form, pid, reload); };
+  });
+}
+async function submitRecord(form, pid, reload){
+  const err = form.querySelector("[data-recerr]"), btn = form.querySelector("[type=submit]");
+  const f = form.elements.file.files[0], link = form.elements.link.value.trim();
+  const fail = m => { err.textContent = m; err.hidden = false; btn.disabled = false; btn.textContent = "Mark session complete"; };
+  err.hidden = true; btn.disabled = true; btn.textContent = "Saving…";
+  let path = null;
+  if (f) {
+    if (f.size > 50 * 1024 * 1024) return fail("That file is over 50 MB. Paste its Google Drive link instead.");
+    const sg = await recordCall({action:"sign", payment_id:pid, name:f.name});
+    if (!sg.ok) return fail(sg.error || "The upload didn't start. Try again.");
+    btn.textContent = "Uploading…";
+    try {
+      const up = await fetch(sg.upload_url, {method:"PUT", headers:{"Content-Type":sg.kind, "x-upsert":"false"}, body:f});
+      if (!up.ok) return fail("The upload didn't finish. Try again.");
+    } catch (_) { return fail("The upload didn't finish. Check your connection and try again."); }
+    path = sg.path;
+  } else if (!/^https:\/\/(drive|docs)\.google\.com\//i.test(link)) return fail("Choose the recording or transcript file, or paste its Google Drive link.");
+  const { data, error } = await sb.rpc("portal_complete_session", {p_payment:pid, p_path:path, p_link:path ? null : link, p_name:f ? f.name : null});
+  if (error || !data || !data.ok) return fail((data && data.error) || (error && error.message) || "That didn't save. Try again.");
+  reload();
 }
 function payExplainHTML(){
   const ex = Object.entries({hs:"High school tutor", college:"College tutor", grad:"Graduate tutor"});
@@ -945,6 +1014,7 @@ function payExplainHTML(){
         return `<div class="${on ? "on" : ""}"><span class="muted" style="font-size:.85rem">${l.title} · ${l.to ? `hours ${l.from} to ${l.to}` : `hour ${l.from} and on`}</span><strong>You keep ${l.pct}%</strong><span class="muted" style="font-size:.85rem">Thinkr keeps ${100 - l.pct}%${on ? " · you're here" : ""}</span></div>`; }).join("")}</div>
       <p class="muted" style="margin:0;font-size:.9rem">${S.ladder ? `You've taught ${S.ladder.done} paid one-on-one ${S.ladder.done === 1 ? "hour" : "hours"}, so you're a ${ladderTitle(S.ladder.done)} tutor and your next hour pays ${S.ladder.pct}%. ` : ""}The Ladder counts hours: a one-hour session counts as 1, a 30-minute session as 0.5 and a two-hour session as 2. On a $50 high school hour, that's $35 for your first 3 hours, $40 for hours 4 to 9, and $45 from hour 10 on. 30-minute homework help is always a flat 70/30 split, so you make ${dollars(tutorCents("hw", 30))} of the $25 every time. Families see your title, and Trusted and Star tutors show first on Our tutors. Families also pay a $5 Thinkr fee on each one-on-one session, and it never comes out of your pay.</p>
       <p style="margin:10px 0 0"><strong>Every session you teach is paid, including your first one with a new student.</strong> If a student needs a get-to-know session first, someone from the Thinkr team does it, not you, and shares the notes with you.</p>
+      <p style="margin:10px 0 0"><strong>Add the recording after every session.</strong> Upload the Google Meet recording or transcript under Earnings, with the Add recording button. The session counts as complete, and is paid, once it's in.</p>
     </div>
     <h3>One-on-one sessions</h3>
     <div class="scroll" style="margin:8px 0 24px"><table class="list"><thead><tr><th>One-hour session</th><th>Session price</th><th>Hours 1 to 3</th><th>Hours 4 to 9</th><th>Hour 10 and on</th></tr></thead><tbody>
@@ -2393,6 +2463,10 @@ function payoutsHTML(pays, reqs, tName, tips, tutors, tipLink){
   const pkgNo = p => pays.filter(x => x.package_id === p.package_id).indexOf(p) + 1;
   const prepaid = pays.filter(p => !p.payout_sent_at && dueAt(p) > now);
   pays = pays.filter(p => !prepaid.includes(p));
+  const waitRec = pays.filter(p => p.record_required && !p.completed_at && !p.payout_sent_at && p.tutor_id);
+  pays = pays.filter(p => !waitRec.includes(p));
+  const recBtn = p => p.record_path ? ` <button class="btn small quiet" data-viewrec="${esc(p.id)}" style="padding:0 8px">Recording</button>`
+    : p.record_link ? ` <a href="${esc(p.record_link)}" target="_blank" rel="noopener" style="font-size:.85rem">Recording</a>` : "";
   const undoBtn = p => p.source === "admin" ? ` <button class="btn small quiet" data-undopay="${p.package_id ? "pkg:" + p.package_id : p.id}" style="padding:0 8px">Remove</button>` : "";
   const groups = {};
   pays.forEach(p => { const d = dueAt(p), w = dayKey(payWeekOf(d ? new Date(Math.max(new Date(p.paid_at).getTime(), d)) : p.paid_at)), k = (p.tutor_id || "none") + "|" + w;
@@ -2416,11 +2490,16 @@ function payoutsHTML(pays, reqs, tName, tips, tutors, tipLink){
     ${rows.length ? rows.map(g => `<tr data-payout="${g.items.map(p => p.id).join(",")}">
       <td><strong>${esc(who(g.tutor))}</strong></td>
       <td style="font-size:.9rem">${esc(new Date(g.week + "T12:00:00").toLocaleDateString([], {month:"short", day:"numeric", year:"numeric"}))}</td>
-      <td style="font-size:.9rem">${g.items.map(p => `${esc(course(p.request_id))}, ${p.package_size > 1 ? `session ${pkgNo(p)} of a ${p.package_size}-session package, taught ${esc(new Date(dueAt(p)).toLocaleDateString([], {month:"short", day:"numeric"}))}` : esc(new Date(p.paid_at).toLocaleDateString([], {month:"short", day:"numeric"}))}${p.note ? ` <span class="muted">(${esc(p.note)})</span>` : ""}${undoBtn(p)}`).join("<br>")}</td>
+      <td style="font-size:.9rem">${g.items.map(p => `${esc(course(p.request_id))}, ${p.package_size > 1 ? `session ${pkgNo(p)} of a ${p.package_size}-session package, taught ${esc(new Date(dueAt(p)).toLocaleDateString([], {month:"short", day:"numeric"}))}` : esc(new Date(p.paid_at).toLocaleDateString([], {month:"short", day:"numeric"}))}${p.note ? ` <span class="muted">(${esc(p.note)})</span>` : ""}${recBtn(p)}${undoBtn(p)}`).join("<br>")}</td>
       <td>${dollars(g.paid)}</td><td><strong>${dollars(g.owed)}</strong></td>
       <td>${g.sent ? `<span class="pill go">Sent</span> <span style="font-size:.85rem">${esc(new Date(g.sentAt).toLocaleDateString())}${g.method ? " by " + esc(g.method) : ""}</span> <button class="btn small quiet" data-unsend>Undo</button>`
         : `<div class="row" style="flex-wrap:nowrap"><select data-method aria-label="How you paid"><option>Zelle</option><option>Venmo</option><option>PayPal</option><option>Cash</option><option>Other</option></select><button class="btn small primary" data-send>Mark sent</button></div>`}</td></tr>`).join("")
       : `<tr><td colspan="6" class="muted">No paid sessions yet.</td></tr>`}</tbody></table></div>
+    ${waitRec.length ? `<h3>Waiting on the tutor's recording</h3>
+      <p class="muted" style="font-size:.92rem">Tutors are paid for a session once they add its Google Meet recording or transcript. Each one moves into the table above once it's in. If you have the recording yourself, add it here.</p>
+      <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Tutor</th><th>Session</th><th>Tutor's pay once it's in</th><th></th></tr></thead><tbody>
+      ${waitRec.map(p => `<tr data-payout=""><td><strong>${esc(who(p.tutor_id))}</strong></td><td style="font-size:.9rem">${esc(course(p.request_id))}, paid ${esc(new Date(p.paid_at).toLocaleDateString([], {month:"short", day:"numeric"}))}</td><td>${dollars(p.tutor_share_cents - (p.amb_cut_cents || 0))}</td><td><button class="btn small" data-addrec="${esc(p.id)}">Add recording</button></td></tr>`).join("")}
+      </tbody></table></div>` : ""}
     ${prepaid.length ? `<h3>Prepaid package sessions not taught yet</h3>
       <p class="muted" style="font-size:.92rem">These are paid for but not taught yet. Each one moves into the table above, and into what you owe the tutor, once its session has happened.</p>
       <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Tutor</th><th>Class</th><th>Sessions left</th><th>Tutor's pay once taught</th></tr></thead><tbody>
@@ -2437,6 +2516,7 @@ function payoutsHTML(pays, reqs, tName, tips, tutors, tipLink){
 }
 function bindPayouts(box){
   const err = (el, m) => el.insertAdjacentHTML("beforeend", `<p class="msg bad" style="margin:8px 0 0">${esc(m)}</p>`);
+  bindRecButtons(box, renderAdmin);
   box.querySelectorAll("[data-unmatched]").forEach(row => {
     const b = row.querySelector("[data-addmatch]");
     b.onclick = async () => { const fam = row.querySelector("[data-fam]").value; if (!fam) return err(row.lastElementChild, "Pick the family first.");
