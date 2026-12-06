@@ -383,13 +383,13 @@ header.site.scrolled{border-bottom-color:var(--rule);box-shadow:0 6px 24px -18px
 header.site .wrap{flex-wrap:nowrap;gap:16px;padding-block:12px;min-height:72px}
 .logo{font-size:1.6rem}
 nav.links{gap:2px;flex-wrap:nowrap}
-nav.links a{font-size:1rem;font-weight:500;padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;color:var(--ink-2)}
+nav.links a{font-size:1rem;font-weight:500;padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;color:var(--ink-2);white-space:nowrap}
 nav.links a:hover,nav.links a[aria-current="page"]{background:var(--paper-2);color:var(--ink)}
 .navcta{flex:none}
 .menubtn{display:none;flex:none;width:48px;height:48px;border-radius:12px;border:1.5px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;align-items:center;justify-content:center}
 .menubtn svg{width:22px;height:22px}
 .mobilemenu{display:none}
-@media (max-width:1020px){
+@media (max-width:1150px){
   html.js nav.links{display:none}
   html.js .menubtn{display:inline-flex}
   html.js header.site .navcta{margin-left:auto}
@@ -537,7 +537,7 @@ footer .legal{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.14);paddin
 .searchbtn{flex:none;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .searchbtn:hover{border-color:var(--ink-2)}
 .searchbtn svg{width:20px;height:20px}
-@media (max-width:1020px){.searchbtn{width:48px;height:48px}}
+@media (max-width:1150px){.searchbtn{width:48px;height:48px}}
 .srch{position:fixed;inset:0;z-index:40;display:none;background:color-mix(in srgb,var(--ink) 35%,transparent);padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
 .srch.open{display:block}
 .srch .box{max-width:640px;margin:min(10vh,80px) auto 0;background:var(--paper);border:1px solid var(--rule);border-radius:18px;box-shadow:0 24px 60px -20px rgba(20,24,60,.45);overflow:hidden;display:flex;flex-direction:column;max-height:calc(100dvh - 40px - env(safe-area-inset-top,0px))}
@@ -574,7 +574,7 @@ body.srch-open{overflow:hidden}
     <a href="#about">About us</a>
     <a class="loginpill" href="/portal/">Log in</a>
     <a class="ambpill" href="#ambassadors">Ambassadors</a>
-    <a class="tutorpill" href="#tutors">Tutor</a>
+    <a class="tutorpill" href="#tutors">Become a tutor</a>
     <a href="#study" data-feature="study">Study Network</a>
   </nav>
   <a class="btn primary navcta" href="#book"><span class="long">Book now</span><span class="short">Book now</span></a>
@@ -596,7 +596,7 @@ body.srch-open{overflow:hidden}
   <a href="#parents">Parents and safety</a>
   <a href="#about">About us</a>
   <a class="ambpill" href="#ambassadors">Ambassadors</a>
-  <a href="#tutors">Tutor</a>
+  <a href="#tutors">Become a tutor</a>
   <a href="#study" data-feature="study">Study Network</a>
   <a class="btn primary big" href="#book">Book now</a>
   <a class="small" href="#find">Find a tutor</a>
@@ -1693,7 +1693,7 @@ body.srch-open{overflow:hidden}
     menuBtn.addEventListener("click",function(){ var open=!menu.classList.contains("open"); menu.classList.toggle("open",open); document.body.classList.toggle("menu-open",open); menuBtn.setAttribute("aria-expanded",open?"true":"false"); menuBtn.setAttribute("aria-label",open?"Close menu":"Open menu"); });
     menu.addEventListener("click",function(e){ if(e.target.closest("a")) closeMenu(); });
     document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeMenu(); });
-    window.addEventListener("resize",function(){ if(window.innerWidth>1020) closeMenu(); });
+    window.addEventListener("resize",function(){ if(window.innerWidth>1150) closeMenu(); });
   }
   // Header shadow once the page scrolls
   var hdr=document.querySelector("header.site");
