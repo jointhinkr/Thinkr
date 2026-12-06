@@ -4,182 +4,97 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import AuthShell from "@/components/auth-shell";
+
+function ageOn(dob: string): number | null {
+  const d = new Date(`${dob}T00:00:00`);
+  if (isNaN(d.getTime())) return null;
+  const now = new Date();
+  let a = now.getFullYear() - d.getFullYear();
+  if (now.getMonth() < d.getMonth() || (now.getMonth() === d.getMonth() && now.getDate() < d.getDate())) a--;
+  return a;
+}
 
 export default function SignupPage() {
   const router = useRouter();
-  const [form, setForm] = useState({
-    email: "",
-    password: "",
-    username: "",
-    display_name: "",
-  });
+  const [form, setForm] = useState({ email: "", password: "", username: "", display_name: "", birthdate: "" });
+  const [agree, setAgree] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [confirmSent, setConfirmSent] = useState(false);
+  const [tooYoung, setTooYoung] = useState(false);
 
-  function set(k: keyof typeof form) {
-    return (e: React.ChangeEvent<HTMLInputElement>) =>
-      setForm((f) => ({ ...f, [k]: e.target.value }));
-  }
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const age = form.birthdate ? ageOn(form.birthdate) : null;
+  const teen = age !== null && age >= 13 && age < 18;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true);
     setError("");
-
-    const supabase = createClient();
-    const { data, error } = await supabase.auth.signUp({
+    if (age === null || age > 120) return setError("Enter your real date of birth.");
+    if (age < 13) return setTooYoung(true);
+    if (!agree) return setError("Please agree to the Terms to continue.");
+    setLoading(true);
+    const { data, error } = await createClient().auth.signUp({
       email: form.email,
       password: form.password,
       options: {
         data: {
           username: form.username.toLowerCase().replace(/\s+/g, "_"),
           display_name: form.display_name || form.username,
+          birthdate: form.birthdate,
         },
       },
     });
-
+    setLoading(false);
     if (error) {
-      setError(error.message);
-      setLoading(false);
+      setError(/13 and up/i.test(error.message) ? "Thinkr accounts are for readers 13 and up." : /already/i.test(error.message) ? "That email or username is taken." : error.message);
     } else if (data.session) {
-      // Email confirmation disabled — straight into onboarding.
-      router.push("/onboarding");
+      router.push("/books");
       router.refresh();
     } else {
-      // Email confirmation required — prompt the user to confirm.
       setConfirmSent(true);
-      setLoading(false);
     }
+  }
+
+  if (tooYoung) {
+    return (
+      <AuthShell>
+        <h1 style={{ fontSize: 30 }}>Thinkr accounts start at 13</h1>
+        <p className="muted">You can still browse every book, read what people think, and use the free reading links. Ask a parent or teacher about joining when you turn 13.</p>
+        <Link href="/" className="btn stamp" style={{ alignSelf: "flex-start" }}>Browse Thinkr</Link>
+      </AuthShell>
+    );
   }
 
   if (confirmSent) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4" style={{ background: "var(--cream)" }}>
-        <div className="w-full max-w-sm text-center">
-          <div className="text-4xl mb-3" style={{ fontFamily: "'Fraunces', serif", color: "var(--flame)" }}>Thinkr</div>
-          <div className="text-2xl mb-2" style={{ fontFamily: "'Fraunces', serif" }}>Check your email ✦</div>
-          <p className="text-sm opacity-60">
-            We sent a confirmation link to <b>{form.email}</b>. Click it to activate your account, then come back and sign in.
-          </p>
-          <div className="mt-4 mx-auto max-w-xs rounded-xl px-4 py-3 text-sm" style={{ background: "#FFF6EC", border: "1px solid var(--amber)", color: "var(--ink-60)" }}>
-            📩 Don&apos;t see it? <b>Check your spam / junk folder</b> — and mark it &quot;Not spam&quot; so future emails land in your inbox.
-          </div>
-          <Link href="/login" className="inline-block mt-6 px-5 py-2.5 rounded-full text-white text-sm font-semibold" style={{ background: "var(--flame)" }}>
-            Back to sign in
-          </Link>
-        </div>
-      </div>
+      <AuthShell>
+        <h1 style={{ fontSize: 30 }}>Check your email</h1>
+        <p className="muted">We sent a confirmation link to <b>{form.email}</b>. Click it to activate your account, then sign in. If it isn&apos;t there, check your spam folder.</p>
+        <Link href="/login" className="btn stamp" style={{ alignSelf: "flex-start" }}>Go to sign in</Link>
+      </AuthShell>
     );
   }
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center px-4 py-12"
-      style={{ background: "var(--cream)" }}
-    >
-      <div className="w-full max-w-sm">
-        <div className="mb-10 text-center">
-          <div
-            className="text-4xl mb-2"
-            style={{ fontFamily: "'Fraunces', serif", color: "var(--flame)" }}
-          >
-            Thinkr
-          </div>
-          <p className="text-sm opacity-60" style={{ fontFamily: "'Space Mono', monospace" }}>
-            join the conversation
-          </p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-medium mb-1 opacity-60" style={{ fontFamily: "'Space Mono', monospace" }}>
-              DISPLAY NAME
-            </label>
-            <input
-              type="text"
-              value={form.display_name}
-              onChange={set("display_name")}
-              className="w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
-              placeholder="How you'll appear"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium mb-1 opacity-60" style={{ fontFamily: "'Space Mono', monospace" }}>
-              USERNAME
-            </label>
-            <input
-              type="text"
-              value={form.username}
-              onChange={set("username")}
-              required
-              minLength={3}
-              maxLength={30}
-              pattern="[a-zA-Z0-9_]+"
-              className="w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
-              placeholder="letters, numbers, underscores"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium mb-1 opacity-60" style={{ fontFamily: "'Space Mono', monospace" }}>
-              EMAIL
-            </label>
-            <input
-              type="email"
-              value={form.email}
-              onChange={set("email")}
-              required
-              className="w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
-              placeholder="you@example.com"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium mb-1 opacity-60" style={{ fontFamily: "'Space Mono', monospace" }}>
-              PASSWORD
-            </label>
-            <input
-              type="password"
-              value={form.password}
-              onChange={set("password")}
-              required
-              minLength={8}
-              className="w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
-              placeholder="min 8 characters"
-            />
-          </div>
-
-          {error && (
-            <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</p>
-          )}
-
-          <p className="text-xs leading-relaxed" style={{ color: "var(--ink-40)" }}>
-            By creating an account, you confirm you are 18 or older — or an authorized Thinkr beta tester — and you agree
-            to our{" "}
-            <Link href="/terms" className="underline" style={{ color: "var(--flame)" }}>Terms</Link>,{" "}
-            <Link href="/privacy" className="underline" style={{ color: "var(--flame)" }}>Privacy Policy</Link>, and{" "}
-            <Link href="/cookies" className="underline" style={{ color: "var(--flame)" }}>Cookie Policy</Link>.
-          </p>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 rounded-xl text-white font-medium text-sm transition-opacity disabled:opacity-60"
-            style={{ background: "var(--flame)" }}
-          >
-            {loading ? "Creating account…" : "Create account"}
-          </button>
-        </form>
-
-        <p className="text-center text-sm mt-6 opacity-60">
-          Already a thinker?{" "}
-          <Link href="/login" className="underline opacity-100" style={{ color: "var(--flame)" }}>
-            Sign in
-          </Link>
-        </p>
+    <AuthShell>
+      <div>
+        <h1 style={{ fontSize: 34 }}>Join Thinkr</h1>
+        <p className="muted small">A social network for readers, ages 13 and up.</p>
       </div>
-    </div>
+      <form onSubmit={handleSubmit} className="stack" style={{ gap: 14 }}>
+        <label className="field">Name people see<input id="su-name" value={form.display_name} onChange={set("display_name")} maxLength={50} placeholder="First name or a nickname" /></label>
+        <label className="field">Username<input id="su-username" value={form.username} onChange={set("username")} required minLength={3} maxLength={30} pattern="[a-zA-Z0-9_]+" placeholder="letters, numbers, underscores" /></label>
+        <label className="field">Date of birth<input id="su-dob" type="date" value={form.birthdate} onChange={set("birthdate")} required max={new Date().toISOString().slice(0, 10)} /></label>
+        {teen && <p className="tiny muted">Readers under 18 get safer defaults: posts with mature themes stay behind a warning. Please make sure a parent or guardian knows you&apos;re joining.</p>}
+        <label className="field">Email<input id="su-email" type="email" value={form.email} onChange={set("email")} required /></label>
+        <label className="field">Password<input id="su-password" type="password" value={form.password} onChange={set("password")} required minLength={8} placeholder="At least 8 characters" /></label>
+        <label className="check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />I agree to the <Link href="/terms" target="_blank">Terms</Link> and <Link href="/privacy" target="_blank">Privacy Policy</Link></label>
+        {error && <p className="msg err" role="alert">{error}</p>}
+        <button type="submit" className="btn stamp" disabled={loading}>{loading ? "Creating your account…" : "Create account"}</button>
+      </form>
+      <p className="small muted">Already have an account? <Link href="/login">Sign in</Link></p>
+    </AuthShell>
   );
 }

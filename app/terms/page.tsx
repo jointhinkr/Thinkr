@@ -10,7 +10,7 @@ export default function TermsPage() {
   return (
     <LegalShell
       title="Terms of Service"
-      updated="June 11, 2026"
+      updated="October 18, 2026"
       intro={
         <>
           Welcome to Thinkr. These Terms of Service (&ldquo;Terms&rdquo;) are a binding agreement between you and Thinkr
@@ -25,14 +25,14 @@ export default function TermsPage() {
     >
       <LegalCallout title="Your Express Agreement — Please Read">
         <p>
-          By creating an account, checking any acceptance box, entering a beta access code, or otherwise accessing or
+          By creating an account, checking any acceptance box, or otherwise accessing or
           using the Platform, <b>you expressly acknowledge, understand, and agree that:</b>
         </p>
         <LegalList
           items={[
             <>
-              You agree that you are <b>18 years of age or older</b>, or an authorized under-18 beta tester with a valid
-              code, and that the age and date-of-birth information you provide is accurate.
+              You agree that you are <b>13 years of age or older</b>, that the date of birth you provide is accurate,
+              and, if you are under 18, that a parent or guardian knows you are using Thinkr.
             </>,
             <>
               You agree that you have <b>read, understood, and accept</b> these Terms, the{" "}
@@ -43,7 +43,7 @@ export default function TermsPage() {
             <>
               You agree that you use Thinkr <b>entirely at your own risk</b>, and you knowingly and voluntarily{" "}
               <b>assume all risk</b> arising from your interactions with other users and from attending any gathering,
-              meetup, livestream, or event, whether online or in person.
+              book club, meetup, or event, whether online or in person.
             </>,
             <>
               You agree and acknowledge that Thinkr <b>does not vet, supervise, chaperone, or endorse</b> users, content,
@@ -73,56 +73,35 @@ export default function TermsPage() {
 
       <LegalSection n="1" title="Eligibility & Age Requirement">
         <p>
-          Thinkr is intended for individuals who are at least eighteen (18) years of age. By using the Platform you
-          represent and warrant that you are 18 or older, except where you have been expressly approved under the
-          Authorized Beta Tester Exception in Section 2. You are responsible for the accuracy of the age and date-of-birth
-          information you provide. Providing false information to bypass our age controls is a material breach of these
-          Terms and may result in immediate, permanent removal.
+          Anyone may browse Thinkr without an account. To create an account you must be at least thirteen (13) years of
+          age. You are responsible for the accuracy of the date of birth you provide. Providing false information to get
+          around our age requirement is a material breach of these Terms and may result in immediate removal.
         </p>
       </LegalSection>
 
-      <LegalSection n="2" title="Authorized Beta Tester Exception">
+      <LegalSection n="2" title="Readers Under 18">
         <p>
-          Although Thinkr is intended for individuals who are at least eighteen (18) years of age, Thinkr may, at its sole
-          discretion, authorize certain individuals under the age of eighteen (18) to access and use the platform solely
-          for internal testing, quality assurance, feedback, and product development purposes.
-        </p>
-        <p>Eligibility under this exception requires:</p>
-        <LegalList
-          items={[
-            "A valid beta invitation or authorization issued directly by Thinkr.",
-            "Entry of a valid beta access code or other verification method designated by Thinkr.",
-            "Compliance with all other Terms of Service and Community Guidelines.",
-          ]}
-        />
-        <p>
-          Participation as an authorized beta tester does not create a permanent right to use the platform and may be
-          suspended or terminated at any time without notice.
-        </p>
-        <p>
-          Users who falsely represent themselves as authorized beta testers or misuse a beta access code may have their
-          accounts permanently removed.
-        </p>
-        <p>
-          Thinkr reserves the right to modify or discontinue the Authorized Beta Tester Program at any time and for any
-          reason. Authorized beta testers under 18 are only ever matched, and may only communicate, with other users
-          under 18.
+          Readers aged 13 to 17 may use Thinkr with the knowledge of a parent or guardian. Accounts for readers under 18
+          receive safer defaults: posts that discuss mature themes are hidden behind a warning, and Thinkr offers no private
+          messaging between users. A parent or guardian may contact us at any time to ask about or delete a minor&apos;s
+          account.
         </p>
       </LegalSection>
 
       <LegalSection n="3" title="Your Account">
         <p>
           You are responsible for safeguarding your login credentials and for all activity that occurs under your
-          account. Do not share your password or your beta access code. Notify us immediately if you suspect unauthorized
+          account. Do not share your password. Notify us immediately if you suspect unauthorized
           use. You may delete your account and associated data at any time.
         </p>
       </LegalSection>
 
-      <LegalSection n="4" title="Gatherings, Meetups & Live Events">
+      <LegalSection n="4" title="Book Clubs, Meetups & Events">
         <p>
-          Thinkr may surface community gatherings, meetups, and live rooms (including features such as Gather and Ignite).
-          Thinkr does not organize, host, supervise, vet, chaperone, or endorse these events or the people who attend
-          them, whether they take place online or in person.
+          Thinkr lets readers create and join book clubs. Clubs are run by their members, not by Thinkr. Thinkr does not
+          organize, host, supervise, vet, chaperone, or endorse clubs, their meetings, or the people who attend them,
+          whether they take place online or in person. Readers under 18 should attend in-person meetings only with a
+          parent or guardian&apos;s permission.
         </p>
         <p>
           <b>You attend any gathering entirely at your own risk.</b> If you do not want to assume that risk, do not
@@ -135,9 +114,9 @@ export default function TermsPage() {
 
       <LegalSection n="5" title="Community Conduct & Prohibited Content">
         <p>
-          Thinkr is a space for ideas and genuine connection. To keep it safe, the following are strictly prohibited
-          anywhere on the Platform — in posts, comments, messages, profiles, live rooms, or any other Thinkr database or
-          surface:
+          Thinkr is a place to talk about books of every kind, including books with difficult themes. You may discuss
+          those themes thoughtfully. To keep Thinkr safe for readers 13 and up, the following are strictly prohibited
+          anywhere on the Platform, including posts, quotes, profiles, and club pages:
         </p>
         <LegalList
           items={[
@@ -154,7 +133,8 @@ export default function TermsPage() {
               otherwise inappropriate messages, imagery, or concepts may be written, posted, or shared anywhere on Thinkr.
             </>,
             <>
-              <b>Illegal activity</b> or content that infringes the rights of others.
+              <b>Illegal activity</b> or content that infringes the rights of others, including links to pirated books.
+              Quote only short passages from books you discuss.
             </>,
           ]}
         />
@@ -169,21 +149,20 @@ export default function TermsPage() {
         </p>
       </LegalSection>
 
-      <LegalSection n="6" title="Thought Twin Matching Is Optional">
+      <LegalSection n="6" title="Mature Themes, Spoilers & Reporting">
         <p>
-          Thought Twin matching is never forced. If at any time you feel uncomfortable, you may switch your twin, stop
-          matching, restrict access to messaging, block a user, or refrain from using the feature altogether. You control
-          who you connect with, and connection requests require mutual acceptance before messaging begins. Matching never
-          crosses the 18 line: adults are only matched with adults, and under-18 users are only matched with other
-          under-18 users.
+          Mark posts that discuss mature themes or reveal plot points so other readers can choose whether to read them.
+          Thinkr may automatically review posts before they appear and may add a mature-themes label or decline a post that
+          breaks these rules. Any signed-in reader can report a post. Reported posts may be hidden while Thinkr reviews
+          them.
         </p>
       </LegalSection>
 
-      <LegalSection n="7" title="Live Rooms & Reporting">
+      <LegalSection n="7" title="Links to Other Sites">
         <p>
-          Livestreams and live rooms may be reported. Where there is explicit, inappropriate, harmful, or rule-violating
-          behavior, Thinkr may restrict, suspend, or remove access to live features, end a room, or remove a participant,
-          at its discretion and without notice.
+          Book pages link to other websites, such as Open Library, Project Gutenberg, Standard Ebooks, and library
+          catalogs, where books may be read or borrowed. Thinkr does not control those sites and is not responsible for
+          their content or availability. Book details and covers come from Open Library.
         </p>
       </LegalSection>
 
@@ -214,7 +193,7 @@ export default function TermsPage() {
         <p>
           To the fullest extent permitted by law, Thinkr and its founders, operators, and affiliates will not be liable
           for any indirect, incidental, special, consequential, or punitive damages, or for any loss or harm arising out
-          of your use of the Platform, your interactions with other users, or your attendance at any gathering, meetup,
+          of your use of the Platform, your interactions with other users, or your attendance at any book club, meetup,
           or event. Your sole remedy if you are dissatisfied is to stop using the Platform.
         </p>
       </LegalSection>
