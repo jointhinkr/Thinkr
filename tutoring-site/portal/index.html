@@ -3117,12 +3117,18 @@ async function renderAdmin(){
     if (box && n) { box.innerHTML = `<div class="card soft row" style="justify-content:space-between;margin:0 0 28px"><span><strong>Study bank:</strong> ${n} ${n === 1 ? "file is" : "files are"} waiting for your review.</span><button class="btn small primary" data-go="studybank">Review</button></div>`;
       box.querySelector("[data-go]").onclick = () => go("studybank"); } });
   document.getElementById("siteUpdBtn").onclick = e => updateWebsite(e.target);
-  const [{data: tutors}, {data: prog}, {data: ambRows}, {data: temps}] = await Promise.all([
+  const [{data: tutors}, {data: prog}, {data: ambRows}, {data: temps}, {data: phoneRows}] = await Promise.all([
     sb.from("portal_tutors").select("*").order("created_at"),
     sb.from("portal_progress").select("user_id, slug"),
     sb.rpc("portal_admin_ambassadors"),
-    sb.from("tutor_temp_passwords").select("*").order("created_at")
+    sb.from("tutor_temp_passwords").select("*").order("created_at"),
+    sb.rpc("portal_admin_phones")
   ]);
+  // Tutor phones (Dec 7, 2026). portal_admin_phones only answers admins, so only admins ever see these.
+  const tutorPhones = new Map((Array.isArray(phoneRows) ? phoneRows : []).filter(x => x.role === "Tutor" && x.phone).map(x => [String(x.email || "").trim().toLowerCase(), x.phone]));
+  const phoneOf = t => tutorPhones.get(String(t.email || "").trim().toLowerCase()) || String(t.phone || "").trim();
+  const phoneHTML = t => { const ph = phoneOf(t), dg = ph.replace(/[^\d+]/g, "");
+    return ph ? `<a href="tel:${esc(dg)}" style="color:inherit;font-weight:600">${esc(ph)}</a>` : `No phone yet`; };
   const isAmb = t => (ambRows || []).some(a => a.active && (a.user_id === t.user_id || (a.email && String(a.email).toLowerCase() === String(t.email || "").toLowerCase())));
   const trainingSlugs = new Set(S.content.filter(c => c.section === "training").map(c => c.slug));
   const count = uid => (prog||[]).filter(p => p.user_id === uid && trainingSlugs.has(p.slug)).length;
@@ -3147,7 +3153,7 @@ async function renderAdmin(){
     <h2 id="alltutors">All tutors</h2>
     <div class="scroll" style="margin:16px 0 40px"><table class="list"><thead><tr><th>Tutor</th><th>Profile</th><th>Training</th><th>Guidelines</th><th>On site</th><th></th></tr></thead><tbody>
     ${(tutors||[]).length ? tutors.map(t => `<tr data-id="${t.user_id}">
-      <td><strong>${esc(t.first_name)} ${esc(t.last_initial)}.</strong><br><span class="muted" style="font-size:.85rem">${esc(t.full_name || "")}${t.is_minor ? " · under 18" : ""}${isAmb(t) ? " · ambassador" : ""}<br>${esc(t.email || "")}</span></td>
+      <td><strong>${esc(t.first_name)} ${esc(t.last_initial)}.</strong><br><span class="muted" style="font-size:.85rem">${esc(t.full_name || "")}${t.is_minor ? " · under 18" : ""}${isAmb(t) ? " · ambassador" : ""}<br>${esc(t.email || "")}<br>${phoneHTML(t)}</span></td>
       <td>${!t.active ? `<span class="pill">Removed</span>` : t.draft_status === "submitted" ? `<span class="pill wait">In review</span>` : t.published ? `<span class="pill go">Live</span>` : `<span class="pill">Not sent yet</span>`}</td>
       <td>${count(t.user_id)} of ${trainingSlugs.size}</td>
       <td>${t.agreement_signed_at ? "Confirmed" : "Not yet"}</td>
