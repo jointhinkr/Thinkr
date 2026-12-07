@@ -9,7 +9,7 @@ const prices = `<div class="prices">
   <div><strong>$65</strong><span>an hour with a college tutor</span></div>
   <div><strong>$75</strong><span>an hour with a graduate tutor</span></div>
 </div>
-<p class="muted">Plus a $5 Thinkr fee per session. Packages of 5, 10 or 20 sessions pay the fee once, and after 5 paid sessions the fee drops off. Stuck on homework due tomorrow? 30 minutes of homework help is $30 plus a $3 fee. <a href="/#pricing">See all prices</a>.</p>`;
+<p class="muted">Plus a $5 Thinkr fee per session. Packages of 5, 10 or 20 sessions pay the fee once, and after 10 paid hours the fee drops off sessions of an hour or longer. Stuck on homework due tomorrow? 30 minutes of homework help is $30 plus a $3 fee. <a href="/#pricing">See all prices</a>.</p>`;
 
 function subjectPage(s) {
   const description = `${s.name} tutoring online with high school and college students who recently took the course and earned a top grade in it. Based in Miami. From $50 an hour, optional free 10-minute call.`;

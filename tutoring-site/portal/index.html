@@ -1427,7 +1427,7 @@ async function renderBoard(){
   }
   app.innerHTML = `<p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1><p class="muted">Loading…</p>`;
   const { data, error } = await sb.rpc("portal_board_v4");
-  // Loyal families (5+ paid sessions). Tutors see a badge on their own students' cards only.
+  // Loyal families (10+ paid hours). Tutors see a badge on their own students' cards only.
   sb.rpc("portal_loyal_requests").then(({ data: ly }) => { S.loyal = new Set(ly || []); if (S.loyal.size && S.tab === "board") drawBoard(); });
   if (error) { app.innerHTML = `<p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1><p class="msg bad">The board didn't load. Reload the page, or message the Thinkr team at jointhinkr@gmail.com.</p>`; return; }
   S.board = data || [];
