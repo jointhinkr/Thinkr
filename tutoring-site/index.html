@@ -450,7 +450,7 @@ footer .social svg{width:20px;height:20px}
 .proof .item{display:flex;gap:14px;align-items:flex-start;padding:22px 24px;min-width:0}
 .proof .item + .item{border-left:1px solid var(--rule)}
 .proof strong{display:block;font-size:1.02rem;line-height:1.35}
-.proof span{display:block;color:var(--ink-2);font-size:.95rem;line-height:1.45;margin-top:2px}
+.proof .item > div > span{display:block;color:var(--ink-2);font-size:.95rem;line-height:1.45;margin-top:2px}
 @media (max-width:960px){.proof .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.proof .item:nth-child(3){border-left:0}.proof .item:nth-child(n+3){border-top:1px solid var(--rule)}}
 @media (max-width:560px){.proof .wrap{grid-template-columns:1fr}.proof .item + .item{border-left:0;border-top:1px solid var(--rule)}}
 .ico{width:44px;height:44px;border-radius:12px;background:var(--tint);color:var(--pen);display:grid;place-items:center;flex:none}
@@ -612,7 +612,7 @@ body.srch-open{overflow:hidden}
     <div class="copy">
       <p class="eyebrow">Online tutoring for Miami students and families</p>
       <h1>Tutoring you'll <mark>look forward to</mark>.</h1>
-      <p class="lede">Thinkr connects students from 5th grade through college with tutors who recently took the same course and earned a top grade in it. Sessions are online, available in English, Spanish and other languages, and every session is recorded so you can watch it again.</p>
+      <p class="lede">Thinkr connects students from 5th grade through college with tutors who recently took the same course and earned a top grade in it. Sessions are online, available in English, Spanish and other languages, and every session is recorded on Google Meet.</p>
       <div class="ctas">
         <a class="btn primary big" href="#book">Book now</a>
         <a class="textlink" href="#how">See how it works <span aria-hidden="true">→</span></a>
@@ -649,7 +649,7 @@ body.srch-open{overflow:hidden}
 
   <section class="proof" aria-label="Why families choose Thinkr"><div class="wrap">
     <div class="item"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/><path d="M8.5 15l2 2 4-4.5"/></svg></span><div><strong>Grades checked</strong><span>We review a transcript or score report for every course.</span></div></div>
-    <div class="item"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/></svg></span><div><strong>Every session recorded</strong><span>Watch any session afterward, with your consent.</span></div></div>
+    <div class="item"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/></svg></span><div><strong>Every session recorded</strong><span>On Google Meet, with your consent, and kept privately by Thinkr.</span></div></div>
     <div class="item"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11a2 2 0 012 2v6a2 2 0 01-2 2H9l-4 3v-3H4a2 2 0 01-2-2V7a2 2 0 012-2z"/><path d="M19 9h1a2 2 0 012 2v5a2 2 0 01-2 2h-1v3l-4-3h-3"/></svg></span><div><strong>English, Spanish and more</strong><span>Learn in the language you're most comfortable with.</span></div></div>
     <div class="item"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span><div><strong>From $50 an hour</strong><span>Pay per session, or save with a package.</span></div></div>
   </div></section>
@@ -727,7 +727,7 @@ body.srch-open{overflow:hidden}
     <div class="splitcard">
       <p class="eyebrow">For parents</p>
       <h2>You can see every session.</h2>
-      <p class="lede">You approve the tutor and the schedule, and every tutoring session is recorded with your consent so you can watch it afterward.</p>
+      <p class="lede">You approve the tutor and the schedule, and every tutoring session is recorded with your consent.</p>
       <div class="row"><a class="btn" href="#parents">How we keep sessions safe</a></div>
     </div>
     <div class="splitcard">
@@ -747,7 +747,7 @@ body.srch-open{overflow:hidden}
       <details><summary>What grades do you tutor?</summary><p>We tutor students in 5th through 12th grade, along with college students.</p></details>
       <details><summary>Is the first call really free?</summary><p>Yes. The 10-minute call on Google Meet is free, with no commitment. We get to know the student, find out what they need and suggest a tutor. If you already know what you need, you can skip it and book a tutor directly.</p></details>
       <details><summary>How do you check your tutors?</summary><p>Before anyone tutors, we check their grades with a transcript or score report and search the public sex offender registry. We also check that the birthday they gave us matches their legal government ID. Most tutors also meet us on a short video call where they show ID. Tutors can only teach courses they have shown proof for.</p></details>
-      <details><summary>Where do sessions happen, and can I watch them?</summary><p>Sessions are on Google Meet, using links Thinkr sends. Every tutoring session is recorded with your consent, so you can watch it afterward.</p></details>
+      <details><summary>Where do sessions happen, and are they recorded?</summary><p>Sessions are on Google Meet, using links Thinkr sends. Every tutoring session is recorded with your consent. Thinkr keeps the recordings privately, and only the Thinkr team and the session's tutor can open them.</p></details>
       <details><summary>When do I pay, and what if we need to cancel?</summary><p>Once we confirm your tutor and session time, you pay by card through Stripe before the session, and we send the Google Meet link. Let us know at least 24 hours before the session and we will refund it or move it to another time.</p></details>
       <details><summary>What if my tutor gets sick right before a test?</summary><p>Another Thinkr tutor covers that session. They read the notes from your past sessions first, so you pick up where you left off. The time and Google Meet link stay the same, and we tell you in Thinkr chat who is covering.</p></details>
       <details><summary>Do I get notes after each session?</summary><p>Yes. Your tutor writes down what you covered, what to work on next and any tests coming up. The notes are in My sessions in your Thinkr account, and they stay with you if you ever switch tutors.</p></details>
@@ -991,11 +991,12 @@ body.srch-open{overflow:hidden}
     </div>
     <div id="pay" style="margin-top:40px;border:1px solid var(--rule);border-radius:var(--r);padding:28px;display:grid;gap:16px">
       <div><p class="eyebrow">Pay for a session</p><h2 style="margin:6px 0 0">Pay after we confirm your session</h2></div>
-      <p class="note" style="margin:0">Please pay only once we have confirmed your tutor and session time by email. Choose the type of session we confirmed. For a session longer than one hour, change the number of hours on the session line at checkout. One-on-one payments include the $5 Thinkr fee per session. For 30-minute homework help, or once your family's Thinkr fee is waived, pay from your family page so the price is right. For a class, pay once for each student.</p>
+      <p class="note" style="margin:0">Please pay only once we have confirmed your tutor and session time by email. Choose the type of session we confirmed. For a session longer than one hour, change the number of hours on the session line at checkout. One-on-one payments include the $5 Thinkr fee per session, and 30-minute homework help is $30 in all. Once your family's Thinkr fee is waived, pay from your family page so the price is right. For a class, pay once for each student.</p>
       <ul class="paylist">
         <li><span>High school tutor, one-on-one</span><span class="amtsm">$50 / hour<small class="fee">+ $5 Thinkr fee</small></span><a class="btn" href="https://buy.stripe.com/eVq28r2bHapyfnebCl2cg0k" target="_blank" rel="noopener">Pay</a></li>
         <li><span>College tutor, one-on-one</span><span class="amtsm">$65 / hour<small class="fee">+ $5 Thinkr fee</small></span><a class="btn" href="https://buy.stripe.com/8x23cv8A5fJSejaeOx2cg0l" target="_blank" rel="noopener">Pay</a></li>
         <li><span>Graduate tutor, one-on-one</span><span class="amtsm">$75 / hour<small class="fee">+ $5 Thinkr fee</small></span><a class="btn" href="https://buy.stripe.com/fZu8wP03zeFO3Ew0XH2cg0m" target="_blank" rel="noopener">Pay</a></li>
+        <li><span>30-minute homework help</span><span class="amtsm">$25<small class="fee">+ $5 Thinkr fee</small></span><a class="btn" href="https://buy.stripe.com/28EfZh2bH55e1wogWF2cg0V" target="_blank" rel="noopener">Pay</a></li>
         <li><span>Class, per student</span><span class="amtsm">$30 / hour</span><a class="btn" href="https://buy.stripe.com/3cI5kDeYt69ia2U5dX2cg05" target="_blank" rel="noopener">Pay</a></li>
         <li class="tiprow" hidden><span>Tip your tutor<br><small class="hint" style="font-size:.9rem">Optional. Choose any amount and add your tutor's name. 100% goes to the tutor after card fees.</small></span><span class="amtsm">Any amount</span><a class="btn" href="#pay" target="_blank" rel="noopener">Tip</a></li>
       </ul>
@@ -1022,7 +1023,7 @@ body.srch-open{overflow:hidden}
       <details><summary>What grades do you tutor?</summary><p>We tutor students in 5th through 12th grade, along with college students.</p></details>
       <details><summary>Is the first call really free?</summary><p>Yes. The 10-minute call on Google Meet is free, with no commitment. We get to know the student, find out what they need and suggest a tutor. If you already know what you need, you can skip it and book a tutor directly.</p></details>
       <details><summary>How do you check your tutors?</summary><p>Before anyone tutors, we check their grades with a transcript or score report and search the public sex offender registry. Most tutors also meet us on a short video call where they show ID. Tutors can only teach courses they have shown proof for.</p></details>
-      <details><summary>Where do sessions happen, and can I watch them?</summary><p>Sessions are on Google Meet, using links Thinkr sends. Every tutoring session is recorded with your consent, so you can watch it afterward.</p></details>
+      <details><summary>Where do sessions happen, and are they recorded?</summary><p>Sessions are on Google Meet, using links Thinkr sends. Every tutoring session is recorded with your consent. Thinkr keeps the recordings privately, and only the Thinkr team and the session's tutor can open them.</p></details>
       <details><summary>When do I pay, and what if we need to cancel?</summary><p>Once we confirm your tutor and session time, you pay by card through Stripe before the session, and we send the Google Meet link. Let us know at least 24 hours before the session and we will refund it or move it to another time.</p></details>
     </div>
   </div></section>
@@ -1052,7 +1053,7 @@ body.srch-open{overflow:hidden}
       <li><div><h3>Find the unit</h3><p>Search by course and unit, or ask us to open a class for a unit you need.</p></div></li>
       <li><div><h3>Sign up</h3><p>A parent signs the student up and gives consent for recording. If fewer than three students sign up, the class does not run and we let you know.</p></div></li>
       <li><div><h3>Attend live</h3><p>The lecturer teaches the unit and works through practice problems. Students can ask questions in the chat or out loud.</p></div></li>
-      <li><div><h3>Review afterward</h3><p>Students can watch the recording afterward to go over the material again before the test.</p></div></li>
+      <li><div><h3>Recorded</h3><p>Every class is recorded on Google Meet, and Thinkr keeps the recording privately.</p></div></li>
     </ol>
   </div></section>
 
@@ -1060,7 +1061,7 @@ body.srch-open{overflow:hidden}
     <div class="head" style="margin:0">
       <p class="eyebrow">Safety</p>
       <h2>The same standards as tutoring.</h2>
-      <p class="lede">Parents sign students up, every class is recorded, and a moderator attends each class. You can watch the recording at any time.</p>
+      <p class="lede">Parents sign students up, every class is recorded, and a moderator attends each class.</p>
       <div class="row"><a class="btn" href="#parents">How we keep sessions safe</a></div>
     </div>
     <div class="price"><span class="eyebrow">Price</span><div class="amt">$30<small> / student / hour</small></div><p>Classes cost less per student than private tutoring.</p></div>
@@ -1343,6 +1344,16 @@ body.srch-open{overflow:hidden}
       <p class="hint">Founder, Thinkr</p>
     </div>
     </div>
+    <div class="aboutblock" id="today">
+      <div class="head">
+        <p class="eyebrow">Thinkr today</p>
+        <h2>Who teaches on Thinkr</h2>
+      </div>
+      <div class="safe">
+        <div><h3>5 student tutors</h3><p>High school students from Carrollton, Doral Academy, NSU University School and Millburn High School.</p></div>
+        <div><h3>English and Spanish</h3><p>Each tutor lists the languages they teach in.</p></div>
+      </div>
+    </div>
     <div class="aboutblock" id="how-chosen">
       <div class="head">
         <p class="eyebrow">Our tutors</p>
@@ -1528,7 +1539,7 @@ body.srch-open{overflow:hidden}
         <div class="bkgroup apagree">
           <p style="margin:0;font-weight:600">Thinkr's tutor rules</p>
           <ul class="aprules">
-            <li>Every session is recorded, and parents and Thinkr can watch the recordings.</li>
+            <li>Every session is recorded, and Thinkr keeps the recordings privately.</li>
             <li>I meet students only on the Google Meet links Thinkr sends.</li>
             <li>I talk with students and families only in Thinkr chat and on Thinkr's Meet links. I never share my phone, email or social media, ask for theirs, or tutor them outside Thinkr. Breaking this rule means I'm removed.</li>
             <li>After each one-on-one session, I set weekly goals with the student, send a midweek check-in and send the family a short progress note in Thinkr chat.</li>
