@@ -1,3 +1,35 @@
+# One address per page (Dec 7, 2026), for Search Console's duplicate page warning.
+# The Netlify address sends visitors to thinkr.social. Only page paths are listed, so /.netlify/ functions keep working there.
+https://cozy-faloodeh-d968df.netlify.app/  https://thinkr.social/  301!
+https://cozy-faloodeh-d968df.netlify.app/terms/*  https://thinkr.social/terms/:splat  301!
+https://cozy-faloodeh-d968df.netlify.app/tutoring/*  https://thinkr.social/tutoring/:splat  301!
+https://cozy-faloodeh-d968df.netlify.app/study-guides/*  https://thinkr.social/study-guides/:splat  301!
+https://cozy-faloodeh-d968df.netlify.app/family/*  https://thinkr.social/family/:splat  301!
+https://cozy-faloodeh-d968df.netlify.app/portal/*  https://thinkr.social/portal/:splat  301!
+https://cozy-faloodeh-d968df.netlify.app/parent-consent/*  https://thinkr.social/parent-consent/:splat  301!
+https://cozy-faloodeh-d968df.netlify.app/email/*  https://thinkr.social/email/:splat  301!
+https://cozy-faloodeh-d968df.netlify.app/img/*  https://thinkr.social/img/:splat  301!
+https://cozy-faloodeh-d968df.netlify.app/fonts/*  https://thinkr.social/fonts/:splat  301!
+# index.html copies go to the clean address with the slash. Query strings, like /family/?review, carry over.
+/index.html  /  301!
+/family/index.html  /family/  301!
+/parent-consent/index.html  /parent-consent/  301!
+/portal/index.html  /portal/  301!
+/terms/index.html  /terms/  301!
+/tutoring/index.html  /tutoring/  301!
+/tutoring/algebra-1/index.html  /tutoring/algebra-1/  301!
+/tutoring/algebra-2/index.html  /tutoring/algebra-2/  301!
+/tutoring/ap-calculus/index.html  /tutoring/ap-calculus/  301!
+/tutoring/ap-english-language/index.html  /tutoring/ap-english-language/  301!
+/tutoring/ap-statistics/index.html  /tutoring/ap-statistics/  301!
+/tutoring/ap-us-history/index.html  /tutoring/ap-us-history/  301!
+/tutoring/ap-world-history/index.html  /tutoring/ap-world-history/  301!
+/tutoring/biology/index.html  /tutoring/biology/  301!
+/tutoring/chemistry/index.html  /tutoring/chemistry/  301!
+/tutoring/geometry/index.html  /tutoring/geometry/  301!
+/tutoring/precalculus/index.html  /tutoring/precalculus/  301!
+/tutoring/sat/index.html  /tutoring/sat/  301!
+/tutoring/spanish/index.html  /tutoring/spanish/  301!
 /signup  /  302
 /login  /  302
 /sitemap.xml  /.netlify/functions/sitemap  200!
