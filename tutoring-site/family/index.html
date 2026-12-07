@@ -601,8 +601,35 @@ function consentMissing(){
   app.innerHTML = `<p class="eyebrow">Parent or guardian</p><h1>We couldn't find this page</h1>
     <p class="lead">Check that you opened the whole link from our email. If it still doesn't work, email us at <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a> and we'll send it again.</p>`;
 }
+// The session review page (Dec 7, 2026): /family/?review#<review link code>, from the email that goes out
+// about an hour after each paid session. It only shows the rating box, never the Meet link, chat or payments.
+const REVIEW = new URLSearchParams(location.search).has("review");
+async function loadReview(){
+  if (rateBox.dataset.state === "typing" || rateBox.dataset.state === "done") return;
+  document.title = "Rate your session | Thinkr";
+  const badge = document.querySelector("header .badge"); if (badge) badge.textContent = "Session rating";
+  if (!/^[0-9a-f]{48}$/.test(token)) return reviewMissing();
+  const { data, error } = await sb.rpc("portal_review_view", {p_token: token});
+  if (error) { app.innerHTML = `<p class="msg bad">This page didn't load. Reload it, or email us at jointhinkr@gmail.com.</p>`; return; }
+  if (!data) return reviewMissing();
+  if (!data.session_no) {
+    rateBox.hidden = true;
+    app.innerHTML = `<p class="eyebrow">Session rating</p><h1>Thank you!</h1>
+      <p class="lead">There's no session to rate right now. If you already sent a rating, we got it.</p>`;
+    return;
+  }
+  app.innerHTML = "";
+  if (RATE && RATE.session_no === data.session_no && !rateBox.hidden) return;
+  RATE = data; renderRate();
+}
+function reviewMissing(){
+  rateBox.hidden = true;
+  app.innerHTML = `<p class="eyebrow">Session rating</p><h1>We couldn't find this page</h1>
+    <p class="lead">Check that you opened the whole link from our email. If it still doesn't work, email us at <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>.</p>`;
+}
 async function load(){
   if (CONSENT) return loadConsent();
+  if (REVIEW) return loadReview();
   if (!/^[0-9a-f]{48}$/.test(token)) return render(null);
   if (!TIP) { const r = await sb.rpc("public_tip_link"); if (typeof r.data === "string" && /^https:\/\/(buy|donate)\.stripe\.com\/[A-Za-z0-9_\/-]+$/.test(r.data)) TIP = r.data; }
   const { data, error } = await sb.rpc("portal_family_view", {p_token: token});
@@ -652,9 +679,10 @@ function renderRate(){
       <button type="button" class="linkbtn" id="rateMore">Want to say more?</button>
       <label id="rateMoreBox" hidden>Anything else about the session? <small>(optional, only the Thinkr team sees this)</small><textarea name="note" rows="3" maxlength="1000"></textarea></label>
       <p class="msg bad" id="rateErr" hidden style="margin:0"></p>
-      <div class="row"><button class="btn primary" type="submit">Send</button><button class="btn quiet" type="button" id="rateLater">Not now</button></div>
+      <div class="row"><button class="btn primary" type="submit">Send</button>${REVIEW ? "" : `<button class="btn quiet" type="button" id="rateLater">Not now</button>`}</div>
     </form>`;
   rateBox.hidden = false; rateBox.dataset.state = "";
+  if (REVIEW) rateBox.style.marginTop = "0";
   const f = rateBox.querySelector("#rateForm"), err = rateBox.querySelector("#rateErr");
   const cIn = f.querySelector('[name="compliment"]'), nIn = f.querySelector('[name="note"]');
   let stars = 0, emoji = "";
@@ -669,13 +697,14 @@ function renderRate(){
   });
   cIn.oninput = typing; nIn.oninput = typing;
   rateBox.querySelector("#rateMore").onclick = ev => { ev.target.hidden = true; rateBox.querySelector("#rateMoreBox").hidden = false; nIn.focus(); };
-  rateBox.querySelector("#rateLater").onclick = () => { try { sessionStorage.setItem(rateKey(RATE.session_no), "1"); } catch (_) {} rateBox.hidden = true; rateBox.dataset.state = ""; };
+  const later = rateBox.querySelector("#rateLater");
+  if (later) later.onclick = () => { try { sessionStorage.setItem(rateKey(RATE.session_no), "1"); } catch (_) {} rateBox.hidden = true; rateBox.dataset.state = ""; };
   f.onsubmit = async ev => {
     ev.preventDefault(); err.hidden = true;
     if (!stars) { err.textContent = "Tap 1 to 5 stars first."; err.hidden = false; return; }
     const btn = f.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = "Sending…";
     const compliment = cIn.value.replace(/\s+/g, " ").trim().slice(0, 120), note = nIn.value.trim().slice(0, 1000);
-    const { error } = await sb.rpc("portal_family_review", {p_token: token, p_session_no: RATE.session_no, p_stars: stars,
+    const { error } = await sb.rpc(REVIEW ? "portal_review_submit" : "portal_family_review", {p_token: token, p_session_no: RATE.session_no, p_stars: stars,
       p_emoji: emoji || null, p_compliment: compliment || null, p_note: note || null});
     if (error) { btn.disabled = false; btn.textContent = "Send"; err.textContent = "That didn't send. Reload the page and try again."; err.hidden = false; return; }
     rateBox.dataset.state = "done";
