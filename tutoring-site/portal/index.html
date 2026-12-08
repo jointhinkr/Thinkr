@@ -151,6 +151,9 @@ iframe.famframe{width:100%;border:1px solid var(--rule);border-radius:var(--r);h
 
 /* tutor card preview */
 .tcard{border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;box-shadow:0 18px 50px -28px rgba(20,24,60,.35)}
+.privbox{background:var(--paper-2);border:1px dashed var(--rule);border-radius:10px;padding:12px 14px}
+.atkv{display:grid;gap:6px;margin:0}.atkv>div{display:grid;grid-template-columns:88px 1fr;gap:10px}.atkv dt{font:500 .74rem var(--font-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);padding-top:2px}.atkv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.atgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
 .tcard.mine{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok),0 18px 50px -28px rgba(20,24,60,.35)}
 .tcard .top{display:flex;justify-content:space-between;padding:10px 16px;background:var(--paper-2);border-bottom:1px solid var(--rule);font:500 .72rem var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
 .tcard .body{padding:18px;display:grid;gap:12px}
@@ -535,7 +538,7 @@ function buildTabs(){
   if (S.amb) tabs.push(["amb","Ambassador"],["ourtutors","Our tutors"]);
   if (S.tutor) tabs.push(["profile","My profile"]);
   tabs.push(["guide","Guide"],["guidelines","Guidelines"],["training","Training"],["templates","Templates"]);
-  if (S.admin) tabs.push(["admin","Admin"]);
+  if (S.admin) tabs.push(["admintutors","Tutors"],["admin","Admin"]);
   tabs.push(...mine, ["signout","Sign out"]);
   setTabs(tabs, "Tutor portal");
 }
@@ -551,8 +554,9 @@ function go(tab){
   if (!AMB_ONLY() && t === "ambhow") return go("amb");
   if (t === "amb" && !S.amb) return go("home");
   if (t === "messages" && !S.tutor && !S.admin) return go("home");
+  if (t === "admintutors" && !S.admin) return go("home");
   ({amb:renderAmbassador, ambhow:renderAmbHow, home:renderHome, board:renderBoard, profile:renderProfile, guide:renderReading, guidelines:renderReading, training:renderReading,
-    templates:renderTemplates, admin:renderAdmin, earnings:renderEarnings, messages:renderMessages, mysessions:renderMySessions, ourtutors:renderOurTutors, studybank:renderStudyBank, notes:renderNotes}[t] || renderHome)();
+    templates:renderTemplates, admin:renderAdmin, earnings:renderEarnings, messages:renderMessages, mysessions:renderMySessions, ourtutors:renderOurTutors, admintutors:renderAdminTutors, studybank:renderStudyBank, notes:renderNotes}[t] || renderHome)();
 }
 window.addEventListener("hashchange", () => { if (S.user && (S.content.length || FAM_ONLY())) { const t = location.hash.slice(1); if (t && t !== S.tab + (S.page[S.tab] ? "/" + S.page[S.tab] : "")) go(t); } });
 
@@ -683,6 +687,86 @@ async function renderAmbTutors(){
         return mine ? html.replace('<div class="tcard">', '<div class="tcard mine">').replace('<div class="body">', '<div class="body"><span class="pill go" style="justify-self:start">You brought them in</span>') : html;
       }).join("")
     : `<p class="muted">New tutors are being approved now. Check back soon.</p>`;
+}
+
+// Tutors tab for admins (Dec 8, 2026, Cami: "add a separate tab where i see their profiles").
+// Every tutor's full profile, including the private fields (phone, email, birthday, parent contact),
+// which only admins can read. portal_tutors and portal_admin_phones answer admins only.
+async function renderAdminTutors(){
+  if (!S.admin) return go("home");
+  app.innerHTML = `
+    <p class="eyebrow">Tutors</p><h1>Every tutor's profile</h1>
+    <p class="lead">The full profile for each tutor, with the private details only admins see.</p>
+    <div class="row" style="gap:10px;margin:0 0 18px">
+      <input id="atQ" type="search" placeholder="Search by name, class or school" aria-label="Search tutors" style="flex:1 1 240px;min-width:0">
+      <select id="atF" aria-label="Show"><option value="all">All tutors</option><option value="live">Live on Our tutors</option><option value="review">Waiting for review</option><option value="notlive">Not live yet</option><option value="removed">Removed</option></select>
+    </div>
+    <p class="muted" id="atN" style="margin:0 0 12px"></p>
+    <div class="tgrid atgrid" id="atG"><p class="muted">Loading…</p></div>`;
+  const [{data: tutors, error}, {data: phoneRows}, {data: ambRows}] = await Promise.all([
+    sb.from("portal_tutors").select("*").order("first_name"),
+    sb.rpc("portal_admin_phones").then(x => x, () => ({})),
+    sb.rpc("portal_admin_ambassadors").then(x => x, () => ({}))
+  ]);
+  if (S.tab !== "admintutors") return;
+  const g = document.getElementById("atG");
+  if (error) { g.innerHTML = `<p class="msg bad">The tutor list didn't load. Reload the page to try again.</p>`; return; }
+  const low = s => String(s || "").trim().toLowerCase();
+  const phones = new Map((Array.isArray(phoneRows) ? phoneRows : []).filter(x => x.role === "Tutor" && x.phone).map(x => [low(x.email), x.phone]));
+  const isAmb = t => (Array.isArray(ambRows) ? ambRows : []).some(a => a.active && (a.user_id === t.user_id || (a.email && low(a.email) === low(t.email))));
+  const day = x => x ? esc(new Date(String(x).length === 10 ? x + "T12:00:00" : x).toLocaleDateString(undefined, {month:"short", day:"numeric", year:"numeric"})) : "";
+  const age = b => { if (!b) return ""; const d = new Date(b + "T12:00:00"), n = new Date(); let a = n.getFullYear() - d.getFullYear();
+    if (n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) a--; return isFinite(a) ? a : ""; };
+  const state = t => !t.active ? "removed" : t.draft_status === "submitted" ? "review" : t.published ? "live" : "notlive";
+  const statePill = t => ({removed:`<span class="pill">Removed</span>`, review:`<span class="pill wait">In review</span>`, live:`<span class="pill go">Live</span>`, notlive:`<span class="pill">Not live yet</span>`})[state(t)];
+  const row = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : "";
+  const list = (Array.isArray(tutors) ? tutors : []).map(t => {
+    const c = tutorCardFromPublic(t).classes, ph = phones.get(low(t.email)) || String(t.phone || "").trim();
+    const search = low([t.full_name, t.first_name, t.last_initial, t.email, t.school, t.college, t.major, t.level, ...c.map(x => x.course)].join(" "));
+    return {t, c, ph, search};
+  });
+  const card = ({t, c, ph}) => {
+    const img = photoUrl(t.photo_path), a = age(t.birthday), dg = ph.replace(/[^\d+]/g, "");
+    const school = [t.school, t.college, t.major].filter(Boolean).map(esc).join(" · ");
+    return `<div class="tcard atcard"><div class="top"><span>${esc(t.level || "Tutor")}${t.year ? " · " + esc(t.year) : ""}</span>${statePill(t)}</div>
+    <div class="body">
+      <div class="who"><div class="avatar">${img ? `<img src="${esc(img)}" alt="">` : esc((t.first_name || "?")[0])}</div>
+        <div><strong style="font-size:1.1rem">${esc(t.full_name || ((t.first_name || "") + " " + (t.last_initial || "")))}</strong><br>
+        <span class="muted" style="font-size:.9rem">Families see: ${esc(t.first_name || "")} ${esc(t.last_initial || "")}.</span>
+        ${isAmb(t) || t.last_minute || t.is_minor ? `<div class="chips" style="margin-top:6px">${isAmb(t) ? `<span class="chip">Ambassador</span>` : ""}${t.last_minute ? `<span class="chip">Last-minute OK</span>` : ""}${t.is_minor ? `<span class="chip">Under 18</span>` : ""}</div>` : ""}</div></div>
+      <div class="privbox"><p class="eyebrow" style="margin:0 0 8px">Only admins see this</p><dl class="atkv">
+        ${row("Email", t.email ? `<a href="mailto:${esc(t.email)}">${esc(t.email)}</a>` : `<span class="muted">None</span>`)}
+        ${row("Phone", ph ? `<a href="tel:${esc(dg)}">${esc(ph)}</a>` : `<span class="muted">None yet</span>`)}
+        ${row("Birthday", t.birthday ? day(t.birthday) + (a !== "" ? ` <span class="muted">(${a})</span>` : "") + (t.birthday_id_checked_at ? ` <span class="pill go">ID checked</span>` : "") : `<span class="muted">Not given</span>`)}
+        ${t.is_minor ? row("Parent", esc(t.parent_name || "") + (t.parent_email ? `<br><a href="mailto:${esc(t.parent_email)}">${esc(t.parent_email)}</a>` : "") || `<span class="muted">Not given</span>`) : ""}
+        ${row("School", school)}
+      </dl></div>
+      ${t.one_line ? `<div><p class="eyebrow" style="margin:0 0 4px">Why they're a good fit</p><p style="margin:0;font-weight:600">${esc(t.one_line)}</p></div>` : ""}
+      ${t.bio ? `<div><p class="eyebrow" style="margin:0 0 4px">Bio</p><p style="margin:0;white-space:pre-line">${esc(t.bio)}</p></div>` : ""}
+      ${t.experience ? `<div><p class="eyebrow" style="margin:0 0 4px">Experience</p><p class="muted" style="margin:0;white-space:pre-line">${esc(t.experience)}</p></div>` : ""}
+      ${c.length ? `<div><p class="eyebrow" style="margin:0 0 6px">Classes</p><div class="chips">${c.map(x => `<span class="chip">${esc(x.course)}${x.grade ? " · " + esc(x.grade) : ""}</span>`).join("")}</div></div>` : ""}
+      ${(t.languages || []).length ? `<div><p class="eyebrow" style="margin:0 0 6px">Languages</p><div class="chips">${t.languages.map(l => `<span class="chip">${esc(l)}</span>`).join("")}</div></div>` : ""}
+      ${(t.formats || []).length ? `<div><p class="eyebrow" style="margin:0 0 4px">Formats</p><p class="muted" style="margin:0">${esc(t.formats.join(" · "))}</p></div>` : ""}
+      ${t.availability ? `<div><p class="eyebrow" style="margin:0 0 4px">Usually free</p><p class="muted" style="margin:0;white-space:pre-line">${esc(t.availability)}</p></div>` : ""}
+      <dl class="atkv muted" style="font-size:.88rem">
+        ${row("Guidelines", t.agreement_signed_at ? "Confirmed " + day(t.agreement_signed_at) : "Not yet")}
+        ${row("Live since", t.published && t.published_at ? day(t.published_at) : "")}
+        ${row("Joined", day(t.created_at))}
+      </dl>
+      ${t.draft_status === "submitted" ? `<p class="msg info" style="margin:0">They sent profile changes. <button class="btn small quiet" data-go-review>Review in Admin</button></p>`
+        : t.draft_status === "changes_requested" ? `<p class="msg bad" style="margin:0">You asked for changes${t.review_note ? ": " + esc(t.review_note) : "."}</p>` : ""}
+    </div></div>`;
+  };
+  const q = document.getElementById("atQ"), f = document.getElementById("atF"), n = document.getElementById("atN");
+  const draw = () => {
+    const words = low(q.value).split(/\s+/).filter(Boolean);
+    const shown = list.filter(x => (f.value === "all" || state(x.t) === f.value) && words.every(w => x.search.includes(w)));
+    n.textContent = list.length ? `Showing ${shown.length} of ${list.length} ${list.length === 1 ? "tutor" : "tutors"}.` : "";
+    g.innerHTML = !list.length ? `<p class="muted">No tutors yet. Add one in Admin.</p>`
+      : shown.length ? shown.map(card).join("") : `<p class="muted">No tutors match that.</p>`;
+    g.querySelectorAll("[data-go-review]").forEach(b => b.onclick = () => go("admin"));
+  };
+  q.oninput = draw; f.onchange = draw; draw();
 }
 
 // ---- Family agreement (Dec 3, 2026). Parents sign for a student under 18; students 18+ or in college sign for themselves.
