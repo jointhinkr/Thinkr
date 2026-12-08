@@ -1222,7 +1222,7 @@ body.srch-open{overflow:hidden}
     </div>
 
     <!-- Registers the "tutor-request" form with Netlify. Direct bookings from the form below are sent under this name; free-call requests stay under "diagnostic-call". -->
-    <form name="tutor-request" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true"><input type="hidden" name="bot-field"><input type="hidden" name="suggested_match"><input type="hidden" name="availability"><input type="hidden" name="email"><input type="hidden" name="account_status"><input type="hidden" name="request_type"><input type="hidden" name="parent_name"><input type="hidden" name="student_first_name"><input type="hidden" name="student_grade"><input type="hidden" name="phone"><input type="hidden" name="course"><input type="hidden" name="curriculum"><input type="hidden" name="needs"><input type="hidden" name="hours"><input type="hidden" name="language"><input type="hidden" name="extra_use"><input type="hidden" name="second_course"><input type="hidden" name="tutor_type"><input type="hidden" name="preferred_time"><input type="hidden" name="package"><input type="hidden" name="last_minute"><input type="hidden" name="call_with"><input type="hidden" name="ambassador"><input type="hidden" name="confirm"><input type="hidden" name="recording_consent"><input type="hidden" name="preferred_tutor"><input type="hidden" name="preferred_tutor_id"><input type="hidden" name="wanted_time"><input type="hidden" name="wanted_at"><input type="hidden" name="test_date"><input type="hidden" name="booker_role"><input type="hidden" name="student_age"><input type="hidden" name="student_email"><input type="hidden" name="guardian_name"><input type="hidden" name="guardian_email"><input type="hidden" name="guardian_phone"><input type="hidden" name="heard_from"><input type="hidden" name="heard_other"></form>
+    <form name="tutor-request" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true"><input type="hidden" name="bot-field"><input type="hidden" name="suggested_match"><input type="hidden" name="availability"><input type="hidden" name="email"><input type="hidden" name="account_status"><input type="hidden" name="request_type"><input type="hidden" name="parent_name"><input type="hidden" name="student_first_name"><input type="hidden" name="student_grade"><input type="hidden" name="phone"><input type="hidden" name="course"><input type="hidden" name="curriculum"><input type="hidden" name="needs"><input type="hidden" name="hours"><input type="hidden" name="language"><input type="hidden" name="extra_use"><input type="hidden" name="second_course"><input type="hidden" name="tutor_type"><input type="hidden" name="preferred_time"><input type="hidden" name="package"><input type="hidden" name="last_minute"><input type="hidden" name="call_with"><input type="hidden" name="ambassador"><input type="hidden" name="confirm"><input type="hidden" name="recording_consent"><input type="hidden" name="preferred_tutor"><input type="hidden" name="preferred_tutor_id"><input type="hidden" name="wanted_time"><input type="hidden" name="wanted_at"><input type="hidden" name="test_date"><input type="hidden" name="booker_role"><input type="hidden" name="student_age"><input type="hidden" name="student_email"><input type="hidden" name="guardian_name"><input type="hidden" name="guardian_email"><input type="hidden" name="guardian_phone"><input type="hidden" name="heard_from"><input type="hidden" name="heard_other"><input type="hidden" name="nickname"><input type="hidden" name="pronouns"><input type="hidden" name="pronouns_other"></form>
     <form id="bookform" class="formgrid" name="diagnostic-call" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate hidden>
       <input type="hidden" name="form-name" value="diagnostic-call">
       <input type="hidden" name="suggested_match" id="rq-match" value="">
@@ -1247,6 +1247,11 @@ body.srch-open{overflow:hidden}
           <label id="bk-studentl">Student's first name<input name="student_first_name" id="bk-student" required></label>
         </div>
         <label>Grade<select name="student_grade" id="bk-grade" required><option value="">Choose one</option><option>5th to 8th grade</option><option>9th grade</option><option>10th grade</option><option>11th grade</option><option>12th grade</option><option>College</option></select></label>
+        <div class="two">
+          <label>Student's nickname (optional)<input name="nickname" id="bk-nick" maxlength="40" autocomplete="off" placeholder="What they like to be called"></label>
+          <label>Student's pronouns (optional)<select name="pronouns" id="bk-pron" data-pron="bk-pronwrap"><option value="">Choose one</option><option>She/her</option><option>He/him</option><option>They/them</option><option>Other</option></select></label>
+        </div>
+        <label id="bk-pronwrap" hidden>Which pronouns?<input name="pronouns_other" id="bk-pronother" maxlength="60"></label>
         <div class="two">
           <label><span id="bk-semailt">Student's email</span><input name="student_email" id="bk-semail" type="email" maxlength="200" autocomplete="off"></label>
           <label>Your phone number<input name="phone" id="bk-phone" type="tel" maxlength="40" autocomplete="tel" required></label>
@@ -1469,6 +1474,11 @@ body.srch-open{overflow:hidden}
           <label>Age <span class="req" aria-hidden="true">*</span><select name="age_group" id="ap-age" required><option value="">Choose one</option><option value="16 or 17">16 or 17</option><option value="18 or older">18 or older</option><option value="Under 16">Under 16</option></select></label>
           <label>Birthday <span class="req" aria-hidden="true">*</span><input name="birthday" id="ap-bday" type="date" min="1926-01-01" required aria-required="true"></label>
         </div>
+        <div class="two">
+          <label>Nickname (optional)<input name="nickname" id="ap-nick" maxlength="40" autocomplete="off" placeholder="What you like to be called"></label>
+          <label>Pronouns (optional)<select name="pronouns" id="ap-pron" data-pron="ap-pronwrap"><option value="">Choose one</option><option>She/her</option><option>He/him</option><option>They/them</option><option>Other</option></select></label>
+        </div>
+        <label id="ap-pronwrap" hidden>Which pronouns?<input name="pronouns_other" id="ap-pronother" maxlength="60"></label>
         <label>School<input name="school" placeholder="Your current school"></label>
         <p class="hint">Use the birthday on your legal government ID. Checking it against your ID is one of our vetting steps. Only the Thinkr team sees your birthday, and it never shows on your profile.</p>
         <div class="bkgroup" id="ap-guardian" hidden>
@@ -1569,6 +1579,7 @@ body.srch-open{overflow:hidden}
       <p class="note" data-err hidden></p>
       <div class="bknav"><button class="btn" type="button" id="ap-back" hidden>Back</button> <button class="btn primary" type="button" id="ap-next">Next</button> <button class="btn primary" type="submit" id="ap-submit" hidden>Submit application</button></div>
     </form>
+    <script>(function(){document.querySelectorAll("select[data-pron]").forEach(function(sel){var w=document.getElementById(sel.getAttribute("data-pron"));if(!w)return;sel.addEventListener("change",function(){w.hidden=sel.value!=="Other";if(w.hidden)w.querySelector("input").value="";});});})();</script>
     <script>(function(){var h=document.getElementById("bk-heard"),w=document.getElementById("bk-heardwrap");if(h&&w)h.addEventListener("change",function(){w.hidden=h.value!=="Other";if(w.hidden)document.getElementById("bk-heardother").value="";});})();</script>
     <script>(function(){var h=document.getElementById("ap-heard"),w=document.getElementById("ap-heardwrap");if(h&&w)h.addEventListener("change",function(){w.hidden=h.value!=="Other";if(w.hidden)document.getElementById("ap-heardother").value="";});})();</script>
     <div class="done" id="applydone" hidden>

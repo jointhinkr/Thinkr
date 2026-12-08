@@ -224,6 +224,7 @@ async function saveApplication(data) {
     const p = {};
     for (const k of APP_FIELDS) if (data[k] != null && typeof data[k] !== "object") p[k] = String(data[k]);
     if (!p.email) return;
+    addDetails(p, data);
     const photo = await copyPhoto(data.profile_photo);
     if (photo) p.photo_path = photo;
     const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_tutor_application`, {
@@ -269,6 +270,26 @@ function heardFrom(data) {
   return other ? `Other: ${other}` : "Other";
 }
 
+// Pronouns and nickname (Dec 8, 2026): optional on the booking form and the tutor
+// application, seen only by the Thinkr team. "Other" keeps what they typed, cut short.
+const PRONOUN_OPTIONS = ["She/her", "He/him", "They/them", "Other"];
+function cleanText(v, n) {
+  return String(v || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n);
+}
+function pronounsFrom(data) {
+  const v = String(data.pronouns || "").trim();
+  if (!PRONOUN_OPTIONS.includes(v)) return "";
+  if (v !== "Other") return v;
+  const other = cleanText(data.pronouns_other, 60);
+  return other ? `Other: ${other}` : "Other";
+}
+function addDetails(p, data) {
+  const pron = pronounsFrom(data);
+  if (pron) p.pronouns = pron; else delete p.pronouns;
+  const nick = cleanText(data.nickname, 40);
+  if (nick) p.nickname = nick; else delete p.nickname;
+}
+
 async function addToBoard(data) {
   const p = {};
   for (const k of BOARD_FIELDS) if (data[k] != null && String(data[k]).trim() !== "") p[k] = String(data[k]).trim();
@@ -285,6 +306,7 @@ async function addToBoard(data) {
   if (asked && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tid)) p.preferred_tutor_id = tid;
   const heard = heardFrom(data);
   if (heard) p.heard_from = heard;
+  addDetails(p, data);
   if (!p.course) return null;
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/portal_submit_request`, {

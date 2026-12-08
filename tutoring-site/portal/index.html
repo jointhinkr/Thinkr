@@ -738,6 +738,8 @@ async function renderAdminTutors(){
         ${row("Email", t.email ? `<a href="mailto:${esc(t.email)}">${esc(t.email)}</a>` : `<span class="muted">None</span>`)}
         ${row("Phone", ph ? `<a href="tel:${esc(dg)}">${esc(ph)}</a>` : `<span class="muted">None yet</span>`)}
         ${row("Birthday", t.birthday ? day(t.birthday) + (a !== "" ? ` <span class="muted">(${a})</span>` : "") + (t.birthday_id_checked_at ? ` <span class="pill go">ID checked</span>` : "") : `<span class="muted">Not given</span>`)}
+        ${t.nickname ? row("Nickname", esc(t.nickname)) : ""}
+        ${t.pronouns ? row("Pronouns", esc(t.pronouns)) : ""}
         ${t.is_minor ? row("Parent", esc(t.parent_name || "") + (t.parent_email ? `<br><a href="mailto:${esc(t.parent_email)}">${esc(t.parent_email)}</a>` : "") || `<span class="muted">Not given</span>`) : ""}
         ${row("School", school)}
       </dl></div>
@@ -1374,6 +1376,42 @@ function cardHTML(p){
       ${(p.formats||[]).length ? `<p class="muted" style="margin:0;font-size:.9rem">${esc(p.formats.join(" · "))}</p>` : ""}
     </div></div>`;
 }
+// Nickname and pronouns (Dec 8, 2026): optional, saved straight to the tutor's own row (no review),
+// and seen only by the tutor and the Thinkr team. They never go on the public card.
+const PRONOUNS = ["She/her","He/him","They/them","Other"];
+function splitPronouns(v){
+  v = String(v || "");
+  if (!v) return {pick:"", other:""};
+  if (PRONOUNS.includes(v)) return {pick:v, other:""};
+  return {pick:"Other", other:v.replace(/^Other:?\s*/, "")};
+}
+function myDetailsHTML(t){
+  const pr = splitPronouns(t.pronouns);
+  return `<form class="card soft stack" id="myDetails" style="margin-top:28px;max-width:640px">
+      <strong>Nickname and pronouns</strong>
+      <p class="muted" style="margin:0">Both are optional. Only the Thinkr team sees them, and they're not on your card.</p>
+      <div class="grid2"><label>Nickname (optional)<input name="nickname" maxlength="40" value="${esc(t.nickname || "")}" placeholder="What you like to be called"></label>
+        <label>Pronouns (optional)<select name="pronouns" id="mdPron"><option value="">Choose one</option>${PRONOUNS.map(o => `<option ${pr.pick===o?"selected":""}>${o}</option>`).join("")}</select></label></div>
+      <label id="mdPronWrap" ${pr.pick === "Other" ? "" : "hidden"}>Which pronouns?<input name="pronouns_other" maxlength="60" value="${esc(pr.other)}"></label>
+      <div class="row"><button class="btn quiet" type="submit">Save</button></div><div id="mdMsg"></div>
+    </form>`;
+}
+function wireMyDetails(){
+  const f = document.getElementById("myDetails"); if (!f) return;
+  const sel = document.getElementById("mdPron"), wrap = document.getElementById("mdPronWrap");
+  sel.onchange = () => { wrap.hidden = sel.value !== "Other"; if (wrap.hidden) wrap.querySelector("input").value = ""; };
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const d = new FormData(f), pick = d.get("pronouns") || "", other = String(d.get("pronouns_other") || "").trim();
+    const pronouns = pick === "Other" ? (other ? `Other: ${other}` : "Other") : pick;
+    const m = document.getElementById("mdMsg");
+    const { error } = await sb.rpc("portal_set_my_details", {p_nickname: String(d.get("nickname") || "").trim(), p_pronouns: pronouns});
+    if (error) { m.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
+    const { data: fresh } = await sb.from("portal_tutors").select("*").eq("user_id", S.user.id).single();
+    if (fresh) S.tutor = fresh;
+    m.innerHTML = `<p class="msg ok">Saved.</p>`;
+  };
+}
 function renderProfile(){
   const t = S.tutor; if (!t) return renderHome();
   const p = profileData();
@@ -1414,7 +1452,8 @@ function renderProfile(){
           <button class="btn quiet" type="submit" data-submit="0">Save draft</button></div>
       </form>
       <div style="position:sticky;top:90px;display:grid;gap:10px"><p class="eyebrow" style="margin:0">What families will see</p><div id="preview">${cardHTML(p)}</div></div>
-    </div>`;
+    </div>
+    ${myDetailsHTML(t)}`;
   let photoPath = p.photo_path || "";
   const classesEl = document.getElementById("classes");
   const addRow = (c={}) => { classesEl.appendChild(h(`<div class="classrow"><input placeholder="Course, e.g. AP Chemistry" value="${esc(c.course||"")}" maxlength="60" aria-label="Course"><input placeholder="Grade or score" value="${esc(c.grade||"")}" maxlength="10" aria-label="Grade or score"><button type="button" class="btn small quiet" aria-label="Remove">×</button></div>`)); };
@@ -1447,6 +1486,7 @@ function renderProfile(){
     photoPath = path; m.innerHTML = `<p class="msg ok">Photo added. It goes live after your profile is approved.</p>`;
     document.getElementById("pfAvatar").innerHTML = `<img src="${esc(photoUrl(path))}" alt="">`; update();
   };
+  wireMyDetails();
   form.onsubmit = async e => {
     e.preventDefault();
     const submit = e.submitter?.dataset.submit === "1", m = document.getElementById("pfMsg"), data = collect();
@@ -2284,7 +2324,8 @@ async function renderRequestsAdmin(tutors){
     const se = c.student_email && (c.student_email || "").toLowerCase() !== (c.email || "").toLowerCase() ? `<br>Student's email: ${mail(c.student_email)}` : "";
     const g = c.guardian_name || c.guardian_email || c.guardian_phone
       ? `<br>Parent or guardian: ${esc(c.guardian_name || "No name")}${c.guardian_email ? `, ${mail(c.guardian_email)}` : ""}${c.guardian_phone ? `, ${esc(c.guardian_phone)}` : ""}` : "";
-    return `${esc(c.parent_name || "No name")}${who}<br>${c.email ? mail(c.email) : ""}${c.phone ? `<br>${esc(c.phone)}` : ""}${se}${g}${r.heard_from ? `<br><span class="muted" style="font-size:.85rem">Heard about us: ${esc(r.heard_from)}</span>` : ""}`; };
+    const det = [c.nickname ? `goes by ${esc(c.nickname)}` : "", c.pronouns ? esc(c.pronouns) : ""].filter(Boolean).join(", ");
+    return `${esc(c.parent_name || "No name")}${who}${det ? `<br><span class="muted" style="font-size:.85rem">Student: ${det}</span>` : ""}<br>${c.email ? mail(c.email) : ""}${c.phone ? `<br>${esc(c.phone)}` : ""}${se}${g}${r.heard_from ? `<br><span class="muted" style="font-size:.85rem">Heard about us: ${esc(r.heard_from)}</span>` : ""}`; };
   // "How did you hear about Thinkr?" answers on family bookings (Dec 8, 2026), most common first.
   const heardCounts = (() => { const m = {}; (reqs || []).forEach(r => { if (r.heard_from) { const k = /^Other: /.test(r.heard_from) ? "Other" : r.heard_from; m[k] = (m[k] || 0) + 1; } });
     return Object.entries(m).sort((a, b) => b[1] - a[1]); })();
@@ -3099,6 +3140,7 @@ async function prefillProfile(uid, email, form){
   const photo = await copyApplicationPhoto(a, uid); draft.photo_path = photo.path;
   const { error } = await sb.from("portal_tutors").update({draft, updated_at: new Date().toISOString()}).eq("user_id", uid);
   if (error) return "Their profile couldn't be filled in from the application, so they'll fill it in themselves.";
+  if (a.pronouns || a.nickname) await sb.from("portal_tutors").update({pronouns: a.pronouns || null, nickname: a.nickname || null}).eq("user_id", uid);
   await sb.from("tutor_applications").update({used_at: new Date().toISOString()}).eq("id", a.id);
   return "Their profile is filled in from their application, with small spelling and punctuation fixes. They can change anything, then send it to you for review." + (photo.note ? " " + photo.note : "");
 }
@@ -3232,7 +3274,7 @@ async function renderNewApps(tutors){
   box.innerHTML = `<div class="card soft" style="margin:0 0 28px;display:grid;gap:10px"><strong id="newapps">New tutor applications</strong>
     <p class="muted" style="margin:0">Approve someone only after they've passed every vetting step. Approving makes their login from the application and puts their temporary password under Tutors waiting to log in. No email goes out, so you send them the login.</p>
     ${error ? `<p class="msg bad">Applications didn't load: ${esc(error.message)}</p>` : apps.length ? `<div class="scroll"><table class="list"><thead><tr><th>Name</th><th>Applied</th><th></th></tr></thead><tbody>
-    ${apps.map(a => `<tr data-appid="${esc(a.id)}"><td><strong>${esc(a.name || "")}</strong><br><span class="muted" style="font-size:.85rem">${esc(a.email)}${a.school ? " · " + esc(a.school) : ""}${a.under_18 ? " · under 18" : ""}</span>${a.heard_from ? `<br><span class="muted" style="font-size:.85rem">Heard about Thinkr from: ${esc(a.heard_from === "Other" && a.heard_other ? a.heard_other : a.heard_from)}</span>` : ""}</td>
+    ${apps.map(a => `<tr data-appid="${esc(a.id)}"><td><strong>${esc(a.name || "")}</strong><br><span class="muted" style="font-size:.85rem">${esc(a.email)}${a.school ? " · " + esc(a.school) : ""}${a.under_18 ? " · under 18" : ""}${a.nickname ? " · goes by " + esc(a.nickname) : ""}${a.pronouns ? " · " + esc(a.pronouns) : ""}</span>${a.heard_from ? `<br><span class="muted" style="font-size:.85rem">Heard about Thinkr from: ${esc(a.heard_from === "Other" && a.heard_other ? a.heard_other : a.heard_from)}</span>` : ""}</td>
       <td class="muted" style="font-size:.9rem">${esc(new Date(a.created_at).toLocaleDateString())}</td>
       <td><button type="button" class="btn small primary" data-approveapp="${esc(a.id)}">Approve and create login</button></td></tr>`).join("")}
     </tbody></table></div>` : `<p class="muted" style="margin:0">No new applications.</p>`}<div id="newAppsMsg"></div></div>`;
