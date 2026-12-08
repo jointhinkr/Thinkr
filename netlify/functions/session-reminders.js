@@ -30,7 +30,8 @@ function tutorReminder(s) {
     hi: s.tutor_first_name ? `Hi ${firstName(s.tutor_first_name)},` : "Hi,",
     lines: [`Your Thinkr session${student ? ` with ${student}` : ""} starts in about 30 minutes, at ${timeText(s.session_at)}.`],
     rows: [["Class", oneLine(s.course, 200)], ["When", `${dayText(s.session_at)} at ${timeText(s.session_at)}`], ["Google Meet", link || "on your session board"]],
-    after: [link ? "Join a couple of minutes early so you're ready when your student arrives." : "The Meet link isn't set yet. Open your session board, and reply to this email if it's still missing."],
+    after: [link ? "Join a couple of minutes early so you're ready when your student arrives." : "The Meet link isn't set yet. Open your session board, and reply to this email if it's still missing.",
+      "Record every session. Once you're in Meet, check for the red recording dot at the top. If it isn't there, start it yourself: on a computer, click Activities (or Meeting tools) at the bottom right, then Recording, then Start recording. If you can't find it, call or text Thinkr at (786) 828-4283 before you start teaching."],
     button: link ? { label: "Join Google Meet", url: link } : { label: "Open your session board", url: BOARD },
   });
 }

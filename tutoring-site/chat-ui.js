@@ -14,6 +14,7 @@
 .tc-pin strong{display:block}
 .tc-when{font-size:.88rem;color:var(--ink-2)}
 .tc-note{font-size:.92rem;padding:10px 12px;border-radius:12px;background:var(--paper-2);border:1px solid var(--rule);margin:0 0 12px}
+.tc-rec{border-color:var(--warn,#c2410c)}
 .tc-state{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;font-size:.92rem}
 .cmsg.held{border-style:dashed;border-color:var(--warn)}
 .cmsg.hid{opacity:.72;border-style:dashed}
@@ -70,7 +71,14 @@
     </div>`;
   }
 
+  // Tutors always see a reminder to record (Dec 7, 2026, Cami: "always in the chat ... to record the session").
+  const RECORD_TIP = `<div class="tc-note tc-rec"><strong>Record every session.</strong> Once you're in Meet, check for the red recording dot at the top. If it isn't there, start it yourself: on a computer, click Activities (or Meeting tools) at the bottom right, then Recording, then Start recording. If you can't find it, call or text Thinkr at (786) 828-4283 before you start teaching.</div>`;
+
   function pinHTML(c) {
+    return (c.side === "tutor" ? RECORD_TIP : "") + pinOnly(c);
+  }
+
+  function pinOnly(c) {
     const future = c.session_start && new Date(c.session_start) > new Date(Date.now() - 3 * 3600000);
     if (c.meet_link) return `<div class="tc-pin"><div><strong>Google Meet for your session</strong>${future ? `<span class="tc-when">${esc(sessionWhen(c.session_start))}</span>` : `<span class="tc-when">Same link for this session</span>`}</div>
       <a class="btn primary small" href="${esc(c.meet_link)}" target="_blank" rel="noopener">Join Google Meet</a></div>`;
