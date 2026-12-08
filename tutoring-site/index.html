@@ -61,8 +61,17 @@ mark{background:linear-gradient(transparent 12%,var(--hl) 12%,var(--hl) 88%,tran
 .preview .wrap{padding-block:8px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;text-align:center}
 
 /* nav */
-.callbar{background:var(--ink);color:var(--paper);font-size:.92rem;line-height:1.4;text-align:center;padding-block:7px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.callbar p{margin:0}.callbar a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+/* Phone number beside Book now (Dec 8, 2026, Cami picked "Option 2" over the dark top bar).
+   Wide screens: icon and number. Laptops 1200-1399px: icon only. Menu sizes: icon and number, icon only on phones. */
+header.site .wrap{max-width:1320px}
+.callnum{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;color:var(--ink-2);font-weight:600;font-size:.92rem;white-space:nowrap;min-height:44px;padding:0 6px;border-radius:12px}
+.callnum:hover{color:var(--ink);background:var(--paper-2)}.callnum svg{width:17px;height:17px;color:var(--pen);flex:none}
+@media (min-width:1200px) and (max-width:1399px){.callnum{width:44px;padding:0;border:1.5px solid var(--rule)}.callnum .num{display:none}header.site .wrap{gap:16px}}
+@media (max-width:1199px){html.js header.site .callnum{margin-left:auto}html.js header.site .callnum + .navcta{margin-left:0}}
+@media (max-width:640px){.callnum{width:44px;padding:0;border:1.5px solid var(--rule);background:var(--card)}.callnum .num{display:none}.callnum svg{width:19px;height:19px}
+  header.site .wrap{gap:8px}.menubtn,.searchbtn{width:44px!important;height:44px!important}}
+@media (max-width:374px){header.site .wrap{gap:6px}.callnum,.menubtn,.searchbtn{width:40px!important;height:40px!important;min-height:0}.logo{font-size:1.3rem}}
+.mobilemenu a.callline{color:var(--ink);font-weight:600}.mobilemenu a.callline svg{width:18px;height:18px;color:var(--pen);margin-right:8px}
 header.site{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
 header.site .wrap{display:flex;align-items:center;gap:20px;padding-block:14px;flex-wrap:wrap}
 .logo{font-family:var(--font-display);font-weight:800;font-size:1.5rem;text-decoration:none;letter-spacing:-.03em;display:flex;align-items:center;gap:6px}
@@ -391,7 +400,7 @@ nav.links a:hover,nav.links a[aria-current="page"]{background:var(--paper-2);col
 .menubtn{display:none;flex:none;width:48px;height:48px;border-radius:12px;border:1.5px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;align-items:center;justify-content:center}
 .menubtn svg{width:22px;height:22px}
 .mobilemenu{display:none}
-@media (max-width:1150px){
+@media (max-width:1199px){
   html.js nav.links{display:none}
   html.js .menubtn{display:inline-flex}
   html.js header.site .navcta{margin-left:auto}
@@ -539,7 +548,7 @@ footer .legal{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.14);paddin
 .searchbtn{flex:none;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .searchbtn:hover{border-color:var(--ink-2)}
 .searchbtn svg{width:20px;height:20px}
-@media (max-width:1150px){.searchbtn{width:48px;height:48px}}
+@media (max-width:1199px){.searchbtn{width:48px;height:48px}}
 .srch{position:fixed;inset:0;z-index:40;display:none;background:color-mix(in srgb,var(--ink) 35%,transparent);padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
 .srch.open{display:block}
 .srch .box{max-width:640px;margin:min(10vh,80px) auto 0;background:var(--paper);border:1px solid var(--rule);border-radius:18px;box-shadow:0 24px 60px -20px rgba(20,24,60,.45);overflow:hidden;display:flex;flex-direction:column;max-height:calc(100dvh - 40px - env(safe-area-inset-top,0px))}
@@ -566,7 +575,6 @@ body.srch-open{overflow:hidden}
 
 
 
-<div class="callbar"><p>Questions? Call or text <a href="tel:+17868284283">(786) 828-4283</a>.</p></div>
 <header class="site"><div class="wrap">
   <a class="logo" href="#home" aria-label="Thinkr home">thinkr<span aria-hidden="true">✦</span></a>
   <nav class="links" aria-label="Main">
@@ -580,6 +588,7 @@ body.srch-open{overflow:hidden}
     <a class="tutorpill" href="#tutors">Become a tutor</a>
     <a href="#study" data-feature="study">Study Network</a>
   </nav>
+  <a class="callnum" href="tel:+17868284283" aria-label="Call or text (786) 828-4283" title="Call or text (786) 828-4283"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span class="num">(786) 828-4283</span></a>
   <a class="btn primary navcta" href="#book"><span class="long">Book now</span><span class="short">Book now</span></a>
   <button class="searchbtn" type="button" aria-label="Search the site" aria-haspopup="dialog" aria-controls="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
   <button class="menubtn" type="button" aria-expanded="false" aria-controls="mobilemenu" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -606,6 +615,7 @@ body.srch-open{overflow:hidden}
   <a class="small" href="/portal/">Log in</a>
   <a class="small" href="/portal/?for=tutor">Tutor login</a>
   <a class="small" href="/portal/?for=ambassador">Ambassador login</a>
+  <a class="small callline" href="tel:+17868284283"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Call or text (786) 828-4283</a>
 </nav>
 <main>
 
@@ -1707,7 +1717,7 @@ body.srch-open{overflow:hidden}
     menuBtn.addEventListener("click",function(){ var open=!menu.classList.contains("open"); menu.classList.toggle("open",open); document.body.classList.toggle("menu-open",open); menuBtn.setAttribute("aria-expanded",open?"true":"false"); menuBtn.setAttribute("aria-label",open?"Close menu":"Open menu"); });
     menu.addEventListener("click",function(e){ if(e.target.closest("a")) closeMenu(); });
     document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeMenu(); });
-    window.addEventListener("resize",function(){ if(window.innerWidth>1150) closeMenu(); });
+    window.addEventListener("resize",function(){ if(window.innerWidth>1199) closeMenu(); });
   }
   // Header shadow once the page scrolls
   var hdr=document.querySelector("header.site");

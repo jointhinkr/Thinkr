@@ -151,6 +151,7 @@ iframe.famframe{width:100%;border:1px solid var(--rule);border-radius:var(--r);h
 
 /* tutor card preview */
 .tcard{border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;box-shadow:0 18px 50px -28px rgba(20,24,60,.35)}
+.tcard.mine{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok),0 18px 50px -28px rgba(20,24,60,.35)}
 .tcard .top{display:flex;justify-content:space-between;padding:10px 16px;background:var(--paper-2);border-bottom:1px solid var(--rule);font:500 .72rem var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
 .tcard .body{padding:18px;display:grid;gap:12px}
 .who{display:flex;gap:14px;align-items:center}
@@ -527,11 +528,11 @@ function setTabs(tabs, badge){
 function buildTabs(){
   const mine = S.family.length ? [["mysessions","My sessions"]] : [];
   if (FAM_ONLY()) return setTabs([["mysessions","My sessions"],["ourtutors","Our tutors"],["studybank","Study bank"],["book","Book a tutor"],["signout","Sign out"]], "Students and families");
-  if (AMB_ONLY()) return setTabs([["amb","Home"],["ambhow","How it works"], ...mine, ["studybank","Study bank"], ["signout","Sign out"]], "Ambassador portal");
+  if (AMB_ONLY()) return setTabs([["amb","Home"],["ambhow","How it works"],["ourtutors","Our tutors"], ...mine, ["studybank","Study bank"], ["signout","Sign out"]], "Ambassador portal");
   const tabs = [["home","Home"], ["board","Session board"], ["studybank","Study bank"]];
   if (S.tutor || S.admin) tabs.push(["messages","Messages"]);
   if (S.tutor) tabs.push(["earnings","Earnings"]);
-  if (S.amb) tabs.push(["amb","Ambassador"]);
+  if (S.amb) tabs.push(["amb","Ambassador"],["ourtutors","Our tutors"]);
   if (S.tutor) tabs.push(["profile","My profile"]);
   tabs.push(["guide","Guide"],["guidelines","Guidelines"],["training","Training"],["templates","Templates"]);
   if (S.admin) tabs.push(["admin","Admin"]);
@@ -616,7 +617,7 @@ function privateCardHTML(p){
       ${(p.languages||[]).length ? `<div class="chips">${p.languages.map(l => `<span class="chip">${esc(l)}</span>`).join("")}</div>` : ""}
       ${p.availability ? `<div><p class="eyebrow" style="margin:0 0 4px">Usually free</p><p class="muted" style="margin:0;white-space:pre-line">${esc(p.availability)}</p></div>` : ""}
       ${(p.compliments||[]).length ? `<div><p class="eyebrow" style="margin:0 0 6px">From students</p><ul class="kudos">${p.compliments.map(k => `<li>${k.emoji ? `<span aria-hidden="true">${esc(k.emoji)}</span> ` : ""}“${esc(k.text)}”${k.course ? ` <span class="muted">${esc(k.course)} student</span>` : ""}</li>`).join("")}</ul></div>` : ""}
-      ${p.id && p.first_name ? `<div><a class="btn primary small" href="${bookWithHref(p)}">Book with ${esc(p.first_name)}</a></div>` : ""}
+      ${p.id && p.first_name && !p.noBook ? `<div><a class="btn primary small" href="${bookWithHref(p)}">Book with ${esc(p.first_name)}</a></div>` : ""}
     </div></div>`;
 }
 // "Book with [name]" (Dec 4, 2026): opens Book now with this tutor's first name filled in, booked directly.
@@ -632,7 +633,10 @@ function tutorCardFromPublic(r){
     : x && typeof x === "object" ? {course:x.course || x.name || x.class || x.subject || "", grade:x.grade || x.score || ""} : {course:String(x || ""), grade:""}).filter(x => x.course);
   return {id:r.id, first_name:r.first_name, level:r.level, one_line:r.one_line, classes, languages:r.languages || [], availability:r.availability || "", last_minute:r.last_minute === true, title:r.title || ""};
 }
+// Ambassadors see the same list (Dec 8, 2026, Cami: "make it so thay ambassadors see the tutors as well").
+// Only the public card fields: first name, level, classes, languages, availability. No phones, emails or photos.
 async function renderOurTutors(){
+  if (S.amb && !FAM_ONLY()) return renderAmbTutors();
   app.innerHTML = `
     <p class="eyebrow">Our tutors</p><h1>Meet our tutors</h1>
     <p class="lead">Every tutor here was reviewed and approved by Thinkr, and teaches only courses they have shown us a grade or score report for. To keep tutors safe, you see their first name here. Their photo and full profile show on your family page once you've paid for your first session with them.</p>
@@ -651,6 +655,34 @@ async function renderOurTutors(){
   tg.innerHTML = error ? `<p class="msg bad">The tutor list didn't load. Reload the page to try again.</p>`
     : rows.length ? rows.map(r => privateCardHTML(Object.assign(tutorCardFromPublic(r), {compliments: kudos.get(r.id) || []}))).join("")
     : `<p class="muted">New tutors are being approved now. Check back soon, or book and we'll match you.</p>`;
+}
+
+async function renderAmbTutors(){
+  app.innerHTML = `
+    <p class="eyebrow">Our tutors</p><h1>Thinkr's tutors</h1>
+    <p class="lead">Every tutor Thinkr has approved, shown the way families see them. Tutors you brought in are marked.</p>
+    <div class="tgrid" id="tg"><p class="muted">Loading…</p></div>
+    <div class="card soft" style="margin-bottom:40px"><p style="margin:0"><strong>Know a family who needs help?</strong> <span class="muted">Send them to thinkr.social and ask them to write your full name in the ambassador box when they book.</span></p></div>`;
+  const revP = sb.rpc("public_tutor_reviews").then(x => x, () => ({}));
+  const ambP = sb.rpc("portal_my_ambassador").then(x => x, () => ({}));
+  let { data, error } = await sb.rpc("public_tutor_cards_ranked");
+  if (error) ({ data, error } = await sb.rpc("public_tutor_cards"));
+  const [rev, amb] = await Promise.all([revP, ambP]);
+  if (S.tab !== "ourtutors") return;
+  const kudos = new Map((Array.isArray(rev && rev.data) ? rev.data : []).map(x => [x.id, Array.isArray(x.compliments) ? x.compliments.filter(k => k && k.text) : []]));
+  const rows = Array.isArray(data) ? data : [];
+  // Mark a card as one of yours only when its first name matches one of your tutors and no other card shares it.
+  const first = n => String(n || "").trim().split(/\s+/)[0].toLowerCase();
+  const count = {}; rows.forEach(r => { const k = first(r.first_name); count[k] = (count[k] || 0) + 1; });
+  const yours = new Set(((amb && amb.data && amb.data.tutors) || []).map(t => first(t.name)).filter(Boolean));
+  const tg = document.getElementById("tg");
+  tg.innerHTML = error ? `<p class="msg bad">The tutor list didn't load. Reload the page to try again.</p>`
+    : rows.length ? rows.map(r => {
+        const k = first(r.first_name), mine = yours.has(k) && count[k] === 1;
+        const html = privateCardHTML(Object.assign(tutorCardFromPublic(r), {compliments: kudos.get(r.id) || [], noBook: true}));
+        return mine ? html.replace('<div class="tcard">', '<div class="tcard mine">').replace('<div class="body">', '<div class="body"><span class="pill go" style="justify-self:start">You brought them in</span>') : html;
+      }).join("")
+    : `<p class="muted">New tutors are being approved now. Check back soon.</p>`;
 }
 
 // ---- Family agreement (Dec 3, 2026). Parents sign for a student under 18; students 18+ or in college sign for themselves.
