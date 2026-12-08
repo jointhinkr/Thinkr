@@ -546,11 +546,43 @@ function render(v){
     ${step(2, later ? "This week's Google Meet link" : "Your Google Meet link", meetBody, v.paid ? "now" : "later")}
     ${step(3, t ? `Meet ${esc(t.first_name)}, your tutor` : "Your tutor", tutorBody, "now")}
     ${ended && TIP ? step(4, "Tip your tutor", tipBody, "now") : ""}
+    ${v.ever_paid ? step(ended && TIP ? 5 : 4, "Your session recordings", recsHTML(), RECS.length ? "now" : "later") : ""}
   </div>`;
   const rc = document.getElementById("recheck");
   if (rc) rc.onclick = () => { rc.textContent = "Checking…"; load(); };
+  app.querySelectorAll("[data-rec]").forEach(btn => btn.onclick = () => openRec(btn));
 }
-let timer = null, TIP = "", CHOICE = null;
+// Session recordings (Dec 7, 2026). Each session's recording or transcript shows here once the tutor adds it.
+function recsHTML(){
+  if (!RECS.length) return `<p class="muted" style="margin:0">Each session's recording shows up here once your tutor adds it after the session.</p>`;
+  return `<ul style="margin:0;padding-left:0;list-style:none;display:grid;gap:8px">${RECS.map(r => {
+    const day = r.at ? new Date(r.at).toLocaleDateString("en-US", {...ET, month:"short", day:"numeric"}) : "";
+    const label = r.file ? (r.video ? "Watch the recording" : "Read the transcript") : "Open in Google Drive";
+    const act = r.file ? `<button class="btn small" data-rec="${esc(r.id)}">${label}</button>`
+      : (/^https:\/\/(drive|docs)\.google\.com\//i.test(r.link || "") ? `<a class="btn small" href="${esc(r.link)}" target="_blank" rel="noopener">${label}</a>` : "");
+    return `<li style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center"><span>Session ${esc(String(r.n))}${day ? ", " + esc(day) : ""}</span>${act}</li>`;
+  }).join("")}</ul>
+    <p class="muted" style="margin:10px 0 0;font-size:.9rem">Recordings are private to your family, your tutor and the Thinkr team.</p>`;
+}
+async function openRec(btn){
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = "Opening…";
+  const w = window.open("", "_blank");
+  try {
+    const res = await fetch("/.netlify/functions/session-record", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({action:"family_open", token, payment_id: btn.dataset.rec})});
+    const j = await res.json().catch(() => null);
+    if (!j || !j.ok || !/^https:\/\/annjjvxxpfkxqzznwlcv\.supabase\.co\/storage\/v1\//.test(j.url || "")) throw new Error((j && j.error) || "That file didn't open. Try again.");
+    if (w) w.location = j.url; else location.href = j.url;
+    btn.textContent = label;
+  } catch (e) {
+    if (w) w.close();
+    btn.textContent = label;
+    btn.insertAdjacentHTML("afterend", `<span class="muted" style="font-size:.9rem">${esc(e.message)}</span>`);
+  }
+  btn.disabled = false;
+}
+let timer = null, TIP = "", CHOICE = null, RECS = [];
 function guardianWaitHTML(){
   return `<p>Because you're under 18, your parent or guardian has to agree to sessions being recorded before you can pay or join. We emailed them a link to do that.</p>
     <p class="muted" style="margin:0">Once they agree, this page shows the button to pay. If they didn't get our email, ask them to check their spam folder, or write to us at <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>.</p>`;
@@ -575,7 +607,7 @@ async function loadConsent(){
     <div class="card">
       <ul style="margin:0 0 16px;padding-left:20px">
         <li>Every Thinkr tutoring session takes place on Google Meet and is recorded. Meet shows everyone in the session that it's being recorded.</li>
-        <li>After each session, the tutor adds the recording or its transcript to Thinkr. Thinkr keeps it privately. Only the Thinkr team and the tutor who taught that session can open it.</li>
+        <li>After each session, the recording goes on ${s}'s family page, where your family can watch it. Only your family, the tutor who taught that session and the Thinkr team can open it.</li>
         <li>We use recordings to check how sessions go, to settle any question about a session, and to confirm a session happened before we pay the tutor.</li>
         <li>You can withdraw your consent at any time by emailing <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>. We don't hold sessions for ${s} without it.</li>
       </ul>
@@ -636,6 +668,7 @@ async function load(){
   CHOICE = null;
   if (data && data.status !== "matched") { const c = await sb.rpc("family_tutor_choice", {p_token: token}); CHOICE = c.data || null; }
   if (error) { app.innerHTML = `<p class="msg bad">This page didn't load. Reload it, or email us at jointhinkr@gmail.com.</p>`; return; }
+  if (data && data.ever_paid) { const r = await sb.rpc("portal_family_records", {p_token: token}); RECS = Array.isArray(r.data) ? r.data : []; }
   render(data);
   showChat(data);
   loadRate(data);

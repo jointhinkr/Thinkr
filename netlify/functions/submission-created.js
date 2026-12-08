@@ -401,7 +401,7 @@ function guardianConsentSections(gFirst, student, course, url) {
   return {
     hi: gFirst ? `Hi ${gFirst},` : "Hi,",
     open: `${s} booked ${course ? course + " " : ""}tutoring with Thinkr and listed you as their parent or guardian. Because ${student || "they"} ${student ? "is" : "are"} under 18, we need your OK before the first session.`,
-    what: "Every Thinkr tutoring session takes place on Google Meet and is recorded. After each session, the tutor adds the recording or transcript to Thinkr, where only the Thinkr team and that tutor can open it, and we share it with your family. We use it to check how sessions go and to confirm a session happened before we pay the tutor.",
+    what: "Every Thinkr tutoring session takes place on Google Meet and is recorded. After each session, the recording goes on the student's family page, where your family can watch it. Only your family, that tutor and the Thinkr team can open it. We use it to check how sessions go and to confirm a session happened before we pay the tutor.",
     ask: `Please read the details and agree here: ${url}`,
     after: `${s} can pay for and join sessions once you agree. You can withdraw your consent at any time by replying to this email.`,
     url,

@@ -5,6 +5,8 @@
 //     one-time upload link into the private session-records bucket (files up to 50 MB go straight to storage).
 //   { action: "open", payment_id } returns a link to the file that works for 5 minutes, for the tutor on that
 //     session or an admin.
+//   { action: "family_open", token, payment_id } (no sign-in) does the same for the family of that booking,
+//     using their family page link code.
 // After uploading, the page calls portal_complete_session, which checks the file is there.
 // Needs SUPABASE_SERVICE_ROLE_KEY.
 const crypto = require("crypto");
@@ -27,12 +29,34 @@ async function rpc(name, body, jwt, fetchFn) {
   return res.json();
 }
 
+// A link to one stored file that works for 5 minutes.
+async function signed(path, key, fetchFn) {
+  if (typeof path !== "string" || !path) return reply(404, { ok: false, error: "That file isn't available." });
+  const res = await fetchFn(`${SUPABASE_URL}/storage/v1/object/sign/session-records/${encPath(path)}`, {
+    method: "POST", headers: svcHeaders(key, { "Content-Type": "application/json" }), body: JSON.stringify({ expiresIn: 300 }) });
+  const j = res.ok ? await res.json() : null;
+  const u = j && (j.signedURL || j.signedUrl);
+  if (!u) return reply(502, { ok: false, error: "That file didn't open. Try again." });
+  return reply(200, { ok: true, url: `${SUPABASE_URL}/storage/v1${u}` });
+}
+
 async function handler(event, { env = process.env, fetchFn = fetch } = {}) {
   if (event.httpMethod !== "POST") return reply(405, { ok: false });
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) return reply(500, { ok: false, error: "Uploads aren't set up yet. Try again later." });
   let b;
   try { b = JSON.parse(event.body || "{}"); } catch (_) { return reply(400, { ok: false, error: "Bad request." }); }
+
+  // Families watch their own session recordings from their family page (Dec 7, 2026). The family
+  // page's own 48-character link code stands in for a sign-in, and only opens that booking's files.
+  if (b.action === "family_open") {
+    const tok = typeof b.token === "string" && /^[0-9a-f]{48}$/.test(b.token) ? b.token : null;
+    const fpid = typeof b.payment_id === "string" && UUID_RE.test(b.payment_id) ? b.payment_id : null;
+    if (!tok || !fpid) return reply(400, { ok: false, error: "Bad request." });
+    const path = await rpc("portal_family_record_path", { p_token: tok, p_payment: fpid }, SUPABASE_ANON_KEY, fetchFn);
+    return signed(path, key, fetchFn);
+  }
+
   const h = event.headers || {};
   const auth = String(h.authorization || h.Authorization || "");
   if (!/^Bearer [A-Za-z0-9._-]{20,}$/.test(auth)) return reply(401, { ok: false, error: "Log in again, then try once more." });
@@ -42,13 +66,7 @@ async function handler(event, { env = process.env, fetchFn = fetch } = {}) {
 
   if (b.action === "open") {
     const path = await rpc("portal_record_path", { p_payment: pid }, jwt, fetchFn);
-    if (typeof path !== "string" || !path) return reply(404, { ok: false, error: "That file isn't available." });
-    const res = await fetchFn(`${SUPABASE_URL}/storage/v1/object/sign/session-records/${encPath(path)}`, {
-      method: "POST", headers: svcHeaders(key, { "Content-Type": "application/json" }), body: JSON.stringify({ expiresIn: 300 }) });
-    const j = res.ok ? await res.json() : null;
-    const signed = j && (j.signedURL || j.signedUrl);
-    if (!signed) return reply(502, { ok: false, error: "That file didn't open. Try again." });
-    return reply(200, { ok: true, url: `${SUPABASE_URL}/storage/v1${signed}` });
+    return signed(path, key, fetchFn);
   }
 
   if (b.action !== "sign") return reply(400, { ok: false, error: "Bad request." });

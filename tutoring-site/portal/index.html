@@ -940,7 +940,8 @@ async function renderEarnings(){
 }
 /* ---------------- session recordings (Dec 6, 2026) ----------------
    A paid session is complete, and counts in the tutor's pay, once its Google Meet recording or
-   transcript is in. Files go to a private bucket that only the tutor on it and Thinkr admins can open. */
+   transcript is in. Files go to a private bucket that only the tutor on it, Thinkr admins and that
+   booking's family (from their family page) can open. */
 const recNeeded = x => !!(x && x.paid && x.record && x.record.required && !x.record.done);
 function recViewHTML(rec){
   if (!rec || !rec.done) return "";
