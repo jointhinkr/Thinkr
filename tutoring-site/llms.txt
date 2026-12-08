@@ -1,0 +1,21 @@
+# Thinkr
+
+> Thinkr (thinkr.social) is an online tutoring service based in Miami, Florida. Families book one-on-one tutoring with high school, college and graduate students who recently took the same course and earned a top grade in it. Thinkr tutors students from 5th through 12th grade and college students, in English or Spanish, over Google Meet.
+
+## Key facts
+- Name: Thinkr (also written Thinkr Tutoring). Website: https://thinkr.social/
+- Based in Miami, Florida. Serves families across Miami-Dade, including Coral Gables, Pinecrest, South Miami, Kendall, Doral, Brickell, Coconut Grove, Key Biscayne, Palmetto Bay, Miami Beach and Aventura. All sessions are online, so students anywhere can book.
+- Phone, call or text: (786) 828-4283. Email: jointhinkr@gmail.com
+- Price: one-on-one sessions start at $50 an hour with a high school tutor ($65 college tutor, $75 graduate tutor). 30-minute homework help is $25. Packages of 5, 10 or 20 sessions save money.
+- First step: an optional free 10-minute call on Google Meet to match the student with a tutor, or book a tutor directly.
+- Tutor checks: every tutor's grade is checked against a transcript or score report, tutors are searched on the public sex offender registry, and their ID is checked. Tutors only teach courses they have shown proof for.
+- After each session the tutor writes notes on what was covered and what to work on next.
+
+## Subjects
+- [Tutoring subjects](https://thinkr.social/tutoring/): Algebra 1, Algebra 2, Geometry, Precalculus, AP Calculus, AP Statistics, Biology, Chemistry, Spanish, AP English Language, AP US History, AP World History and SAT prep
+- [SAT tutoring in Miami](https://thinkr.social/tutoring/sat/)
+- [Free study guide previews](https://thinkr.social/study-guides/)
+
+## Booking
+- [Book a tutor or a free call](https://thinkr.social/#book)
+- [Terms and privacy](https://thinkr.social/terms/)

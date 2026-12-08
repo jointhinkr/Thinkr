@@ -7,7 +7,7 @@ function subjectLinks(current) {
   return `<ul class="subjects">${SUBJECTS.map((s) => `<li><a href="/tutoring/${s.slug}/"${s.slug === current ? ' aria-current="page"' : ""}>${esc(s.name)}</a></li>`).join("")}</ul>`;
 }
 
-function page({ title, description, path, body, noindex }) {
+function page({ title, description, path, body, noindex, jsonld }) {
   const url = "https://thinkr.social" + path;
   return `<!doctype html>
 <html lang="en">
@@ -25,8 +25,9 @@ ${noindex ? '<meta name="robots" content="noindex">\n' : ""}<link rel="canonical
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="/seo.css?v=1">
-</head>
+<link rel="stylesheet" href="/seo.css?v=2">
+${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>
+` : ""}</head>
 <body>
 <header class="site"><div class="wrap">
   <a class="logo" href="/" aria-label="Thinkr home">thinkr<span aria-hidden="true">✦</span></a>
@@ -36,7 +37,7 @@ ${noindex ? '<meta name="robots" content="noindex">\n' : ""}<link rel="canonical
 <main><div class="wrap">
 ${body}
 </div></main>
-<footer><div class="wrap"><span>Thinkr · Online tutoring from high school and college students. Based in Miami.</span><a href="/tutoring/">Subjects</a><a href="/study-guides/">Study guides</a><a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a><a href="/terms/">Terms and privacy</a></div></footer>
+<footer><div class="wrap"><span>Thinkr · Online tutoring from high school and college students. Based in Miami.</span><span class="areas">Online tutoring for families across Miami-Dade, including Coral Gables, Pinecrest, South Miami, Kendall, Doral, Brickell, Coconut Grove, Key Biscayne and Miami Beach.</span><a href="/tutoring/">Subjects</a><a href="/study-guides/">Study guides</a><a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a><a href="/terms/">Terms and privacy</a></div></footer>
 </body>
 </html>
 `;
