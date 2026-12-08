@@ -2284,7 +2284,10 @@ async function renderRequestsAdmin(tutors){
     const se = c.student_email && (c.student_email || "").toLowerCase() !== (c.email || "").toLowerCase() ? `<br>Student's email: ${mail(c.student_email)}` : "";
     const g = c.guardian_name || c.guardian_email || c.guardian_phone
       ? `<br>Parent or guardian: ${esc(c.guardian_name || "No name")}${c.guardian_email ? `, ${mail(c.guardian_email)}` : ""}${c.guardian_phone ? `, ${esc(c.guardian_phone)}` : ""}` : "";
-    return `${esc(c.parent_name || "No name")}${who}<br>${c.email ? mail(c.email) : ""}${c.phone ? `<br>${esc(c.phone)}` : ""}${se}${g}`; };
+    return `${esc(c.parent_name || "No name")}${who}<br>${c.email ? mail(c.email) : ""}${c.phone ? `<br>${esc(c.phone)}` : ""}${se}${g}${r.heard_from ? `<br><span class="muted" style="font-size:.85rem">Heard about us: ${esc(r.heard_from)}</span>` : ""}`; };
+  // "How did you hear about Thinkr?" answers on family bookings (Dec 8, 2026), most common first.
+  const heardCounts = (() => { const m = {}; (reqs || []).forEach(r => { if (r.heard_from) { const k = /^Other: /.test(r.heard_from) ? "Other" : r.heard_from; m[k] = (m[k] || 0) + 1; } });
+    return Object.entries(m).sort((a, b) => b[1] - a[1]); })();
   const when = r => esc(timesText(r));
   const pays = payments || [];
   const paysOf = id => pays.filter(p => p.request_id === id);
@@ -2319,6 +2322,7 @@ async function renderRequestsAdmin(tutors){
   box.innerHTML = `
     ${needsYouHTML(nd, tutors, tName)}
     <h2 id="requests" style="margin-top:8px">Session requests</h2>
+    ${heardCounts.length ? `<p class="muted" style="font-size:.92rem" data-heard>How families heard about Thinkr: ${heardCounts.map(([k, n]) => `${esc(k)} ${n}`).join(", ")}</p>` : ""}
     <p class="muted">Families who booked on thinkr.social land here and on the tutors' session board. Direct bookings match themselves: the first tutor to claim one sets the time, and the family gets their pay link by email. Thinkr makes each session's Google Meet link: paste it in the Meet link row under the booking. A booking for a level goes only to tutors at that level, and "Any available tutor" and homework help go to every tutor. You only step in for free-call requests, classes, and what shows under Needs you: a named tutor who passed or went quiet, a booking nobody claimed in time, or a test coming up soon. Tutors never see the family's email or phone number.</p>
     ${claimed.length ? `<h3>Sent to you by a tutor, waiting for you</h3><div style="display:grid;gap:18px;margin:14px 0 30px">${claimed.map(r => `
       <div class="card grid2" data-req="${r.id}" style="align-items:start">

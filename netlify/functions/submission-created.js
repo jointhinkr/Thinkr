@@ -258,6 +258,17 @@ async function saveAmbassadorApplication(data) {
   }
 }
 
+// "How did you hear about Thinkr?" on family bookings (Dec 8, 2026). Only the listed answers
+// are kept; "Other" keeps what they typed, cut short.
+const HEARD_OPTIONS = ["A Facebook group", "Instagram", "TikTok", "Google", "A friend or family member", "My school", "A Thinkr ambassador", "Other"];
+function heardFrom(data) {
+  const v = String(data.heard_from || "").trim();
+  if (!HEARD_OPTIONS.includes(v)) return "";
+  if (v !== "Other") return v;
+  const other = String(data.heard_other || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 80);
+  return other ? `Other: ${other}` : "Other";
+}
+
 async function addToBoard(data) {
   const p = {};
   for (const k of BOARD_FIELDS) if (data[k] != null && String(data[k]).trim() !== "") p[k] = String(data[k]).trim();
@@ -272,6 +283,8 @@ async function addToBoard(data) {
   // The tutor's id from a "Book with [name]" button, so the booking goes only to them.
   const tid = String(data.preferred_tutor_id || "").trim();
   if (asked && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tid)) p.preferred_tutor_id = tid;
+  const heard = heardFrom(data);
+  if (heard) p.heard_from = heard;
   if (!p.course) return null;
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/portal_submit_request`, {
