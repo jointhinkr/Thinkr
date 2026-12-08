@@ -198,12 +198,14 @@ table.list th{font:500 .75rem var(--font-mono);text-transform:uppercase;letter-s
 .slot.mine small{color:inherit;opacity:.85}
 .slot.wait{background:color-mix(in srgb,var(--hl) 45%,transparent);border-color:transparent;color:var(--hl-ink)}
 .slot.wait small{color:inherit}
+.slot.other{background:var(--paper);border:1.5px solid var(--pen);cursor:default}
 .wk .none{font-size:.78rem;color:var(--ink-2)}
 @media (max-width:820px){.wk{grid-template-columns:1fr}.wk .day{min-height:0}}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.85rem;color:var(--ink-2);margin-top:10px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px;border:1px solid var(--rule);background:var(--paper-2)}
 .legend i.mine{background:var(--pen);border-color:var(--pen)}
 .legend i.wait{background:color-mix(in srgb,var(--hl) 45%,transparent);border-color:transparent}
+.legend i.other{background:var(--paper);border:1.5px solid var(--pen)}
 .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:26px 0 14px}
 .filters label{font-size:.85rem}
 .filters select{width:auto;padding:7px 10px}
@@ -1436,6 +1438,18 @@ async function renderBoard(){
   S.meets = meets || [];
   S.backups = bk || {open:[], covering:[], asked:[]};
   if (S.tutor) { const { data: of } = await sb.rpc("portal_offers_for_me"); S.offers = of || []; } else S.offers = [];
+  // Admins see every confirmed session in the week, with the tutor's name (Dec 7, 2026, Cami: "on session board i dont see
+  // the books"). Tutors still see only their own. Admin-only reads: other tutors' bookings never reach a tutor's board.
+  S.allMatched = null;
+  if (S.admin) {
+    const [{ data: am }, { data: tl }, { data: pp }] = await Promise.all([
+      sb.from("session_requests").select("id,course,second_course,session_start,session_minutes,weekly,status,claimed_by").eq("status", "matched"),
+      sb.from("portal_tutors").select("user_id,first_name,last_initial"),
+      sb.from("session_payments").select("request_id")]);
+    const nm = {}; (tl || []).forEach(x => nm[x.user_id] = `${x.first_name || "Tutor"}${x.last_initial ? " " + x.last_initial + "." : ""}`);
+    const paidIds = new Set((pp || []).map(x => x.request_id));
+    S.allMatched = (am || []).filter(r => r.status === "matched").map(r => ({...r, paid: paidIds.has(r.id), tutor_label: nm[r.claimed_by] || "A tutor"}));
+  }
   drawBoard();
 }
 
@@ -1453,16 +1467,19 @@ function drawBoard(){
   const weekLabel = S.week === 0 ? "This week" : S.week === 1 ? "Next week" : S.week === -1 ? "Last week" :
     `Week of ${ws.toLocaleDateString([], {month:"short", day:"numeric"})}`;
   const dayCells = days.map((d, i) => {
+    const mineIds = new Set(matched.map(r => r.id));
     const sess = matched.map(r => [r, sessionsOn(r, d)]).filter(x => x[1]).sort((a, b) => a[1] - b[1]);
+    const others = (S.allMatched || []).filter(r => !mineIds.has(r.id)).map(r => [r, sessionsOn(r, d)]).filter(x => x[1]).sort((a, b) => a[1] - b[1]);
     const wait = waiting.filter(r => daysFor(r).some(x => x[0] === i));
     const opn = open.map(r => [r, daysFor(r).find(x => x[0] === i)]).filter(x => x[1]);
     const shown = opn.slice(0, 5);
     return `<div class="day${sameDay(d, today) ? " today" : ""}"><div class="dh"><span>${d.toLocaleDateString([], {weekday:"short"})}</span><b>${d.getDate()}</b></div>
       ${sess.map(([r, at]) => `<button class="slot mine" data-jump="${r.id}">${esc(fmtTime(at))} ${esc(classesOf(r))}<small>Your student${r.session_minutes ? " · " + esc(lenText(r.session_minutes)) : ""}</small></button>`).join("")}
+      ${others.map(([r, at]) => `<div class="slot other">${esc(fmtTime(at))} ${esc(classesOf(r))}<small>${esc(r.tutor_label)}${r.session_minutes ? " · " + esc(lenText(r.session_minutes)) : ""}${r.paid === false ? " · not paid yet" : ""}</small></div>`).join("")}
       ${wait.map(r => `<button class="slot wait" data-jump="${r.id}">${esc(r.course)}<small>Waiting for Thinkr</small></button>`).join("")}
       ${shown.map(([r, x]) => `<button class="slot" data-jump="${r.id}">${esc(r.course)}<small>${esc(x[1])}${r.student_grade ? " · " + esc(r.student_grade) : ""}</small></button>`).join("")}
       ${opn.length > shown.length ? `<span class="none">+${opn.length - shown.length} more below</span>` : ""}
-      ${!sess.length && !wait.length && !opn.length ? `<span class="none">Nothing yet</span>` : ""}</div>`;
+      ${!sess.length && !others.length && !wait.length && !opn.length ? `<span class="none">Nothing yet</span>` : ""}</div>`;
   }).join("");
 
   app.innerHTML = `
@@ -1475,7 +1492,7 @@ function drawBoard(){
       <div class="row"><button class="btn small quiet" data-wk="-1" aria-label="Previous week">←</button><button class="btn small quiet" data-wk="0">This week</button><button class="btn small quiet" data-wk="1" aria-label="Next week">→</button></div>
     </div>
     <div class="wk">${dayCells}</div>
-    <div class="legend"><span><i class="mine"></i>Your confirmed sessions</span><span><i class="wait"></i>Sent to Thinkr, waiting</span><span><i></i>Open requests, by the times the family gave</span></div>
+    <div class="legend"><span><i class="mine"></i>Your confirmed sessions</span>${S.allMatched ? `<span><i class="other"></i>Other tutors' confirmed sessions (only admins see these)</span>` : ""}<span><i class="wait"></i>Sent to Thinkr, waiting</span><span><i></i>Open requests, by the times the family gave</span></div>
 
     ${(S.offers || []).length ? `<h2 style="margin-top:44px">Thinkr asked you to take these</h2><p class="muted">Approve if the time works, or tell us you can't. Thinkr makes the Google Meet link. The family approves next, then pays.</p><div class="reqs" style="margin-top:16px">${S.offers.map(offerCardHTML).join("")}</div>` : ""}
     ${(S.backups?.covering || []).length ? `<h2 style="margin-top:44px">Sessions you're covering</h2><div class="reqs" style="margin-top:16px">${S.backups.covering.map(b => backupCardHTML(b, true)).join("")}</div>` : ""}
@@ -2453,9 +2470,43 @@ function unmatchedHTML(list, matched, cOf){
       <td><div class="row" style="flex-wrap:nowrap"><select data-fam aria-label="Family"><option value="">Pick the family</option>${opts}</select><button class="btn small primary" data-addmatch>Add</button></div></td></tr>`).join("")}
     </tbody></table></div>`;
 }
+// Money in (Dec 7, 2026, Cami: "put the amount thinkr makes too and total so we track it and know our roi").
+// Each payment row is one session: amount_cents is what the family paid for it (a package's one $5 fee is already
+// spread across its rows), tutor_share_cents is the tutor's Ladder pay before the ambassador bonus, and the bonus
+// comes out of the tutor's share. So Thinkr keeps amount minus tutor share. Prepaid package sessions count once paid.
+// Stripe's card fee is an estimate (2.9% plus 30 cents per charge, one charge per Stripe payment, as for tips).
+const stripeFee = c => Math.round(c * 0.029) + 30;
+function moneyIn(pays, tips, yr){
+  const inYr = x => yr == null || new Date(x.paid_at).getFullYear() === yr;
+  const ps = pays.filter(inYr), ts = tips.filter(inYr), charges = {};
+  const m = {n: ps.length, paid: 0, tutors: 0, amb: 0, thinkr: 0, card: 0, tips: 0};
+  ps.forEach(p => { const a = p.amount_cents || 0, t = p.tutor_share_cents || 0, b = p.amb_cut_cents || 0;
+    m.paid += a; m.tutors += t - b; m.amb += b; m.thinkr += a - t;
+    if (p.source === "stripe") { const k = p.package_id || p.stripe_ref || p.id; charges[k] = (charges[k] || 0) + a; } });
+  Object.values(charges).forEach(c => m.card += stripeFee(c));
+  ts.forEach(t => m.tips += t.amount_cents || 0);
+  m.net = m.thinkr - m.card;
+  return m;
+}
+function moneyHTML(pays, tips, yr){
+  const y = moneyIn(pays, tips, yr), all = moneyIn(pays, tips, null), cols = y.n !== all.n || y.tips !== all.tips;
+  const row = (label, k, note) => `<tr><td>${label}${note ? `<br><span class="muted" style="font-size:.85rem">${note}</span>` : ""}</td><td>${k === "net" ? "<strong>" + dollars(y[k]) + "</strong>" : dollars(y[k])}</td>${cols ? `<td>${dollars(all[k])}</td>` : ""}</tr>`;
+  return `<p style="margin:0"><strong>What Thinkr makes</strong></p>
+    <p class="muted" style="font-size:.92rem;margin-top:4px">Every session payment, prepaid package sessions included. Thinkr keeps what's left after the tutor's Loyalty Ladder pay, which includes the $5 fees. Ambassador bonuses come out of the tutor's pay, so they don't lower Thinkr's share. Stripe's card fee is an estimate at 2.9% plus 30 cents per charge. Tips go to tutors and aren't counted in what families paid.</p>
+    <div class="scroll" style="margin:10px 0 24px"><table class="list" id="moneyIn"><thead><tr><th></th><th>${yr}</th>${cols ? "<th>All time</th>" : ""}</tr></thead><tbody>
+    ${y.n || all.n ? [
+      row(`Families paid for sessions`, "paid", `${y.n} paid ${y.n === 1 ? "session" : "sessions"}${cols ? ` this year, ${all.n} in all` : ""}`),
+      row("Tutors' pay", "tutors"),
+      all.amb ? row("Ambassador bonuses", "amb", "Taken out of the tutor's share") : "",
+      row("Thinkr keeps", "thinkr", "Its share of each session plus the $5 fees"),
+      row("Stripe card fees (estimate)", "card"),
+      row("Thinkr keeps after card fees", "net"),
+      all.tips ? row("Tips, all to tutors", "tips") : ""].join("")
+      : `<tr><td colspan="${cols ? 3 : 2}" class="muted">No paid sessions yet.</td></tr>`}</tbody></table></div>`;
+}
 function payoutsHTML(pays, reqs, tName, tips, tutors, tipLink){
   // A package is one row per session. A package session counts toward the tutor's pay once it has been taught.
-  const now = Date.now(), byReq = {};
+  const now = Date.now(), byReq = {}, allPays = pays.slice();
   pays.forEach(p => (byReq[p.request_id] = byReq[p.request_id] || []).push(p));
   const dueAt = p => { if (!(p.package_size > 1)) return null;
     const r = reqs.find(x => x.id === p.request_id), k = byReq[p.request_id].indexOf(p) + 1;
@@ -2509,6 +2560,8 @@ function payoutsHTML(pays, reqs, tName, tips, tutors, tipLink){
       </tbody></table></div>` : ""}
     ${tipsHTML(tips, tName, tutors, tipLink)}
     <h3>${yr} totals</h3>
+    ${moneyHTML(allPays, tips, yr)}
+    <p style="margin:0"><strong>Tutor pay</strong></p>
     <div class="scroll" style="margin:10px 0 8px"><table class="list"><thead><tr><th>Tutor</th><th>Sent this year</th><th>Not sent yet</th><th></th></tr></thead><tbody>
     ${Object.keys(years).length ? Object.entries(years).map(([uid, y]) => `<tr><td><strong>${esc(who(uid))}</strong></td><td>${dollars(y.sent)}</td><td>${dollars(y.owed)}</td>
       <td style="font-size:.88rem">${y.sent >= 60000 ? `<span class="pill wait">$600 or more</span> You may need to send this tutor a 1099-NEC for ${yr}.` : y.sent + y.owed >= 60000 ? `<span class="pill">Close to $600</span> Once you send it, this tutor passes $600 for ${yr}.` : ""}</td></tr>`).join("")
