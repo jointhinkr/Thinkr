@@ -270,9 +270,10 @@ function heardFrom(data) {
   return other ? `Other: ${other}` : "Other";
 }
 
-// Pronouns and nickname (Dec 8, 2026): optional on the booking form and the tutor
-// application, seen only by the Thinkr team. "Other" keeps what they typed, cut short.
-const PRONOUN_OPTIONS = ["She/her", "He/him", "They/them", "Other"];
+// Pronouns and nickname (Dec 8, 2026): pronouns are required on the booking form and the tutor
+// application; a tutor's show on their card and a student's show to their matched tutor. The nickname
+// is optional and only the Thinkr team sees it. "Other" keeps what they typed, cut short.
+const PRONOUN_OPTIONS = ["She/her", "He/him", "They/them", "Other", "Prefer not to say"];
 function cleanText(v, n) {
   return String(v || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n);
 }

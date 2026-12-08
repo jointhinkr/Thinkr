@@ -615,7 +615,7 @@ function privateCardHTML(p){
   return `<div class="tcard"><div class="top"><span>${p.title ? esc(p.title) + " tutor" : "Thinkr tutor"}</span>${p.last_minute ? `<span class="pill go">Last-minute OK</span>` : `<span>${esc(p.level || "")}</span>`}</div>
     <div class="body">
       <div class="who"><div class="avatar">${esc((p.first_name||"?")[0])}</div>
-        <div><strong style="font-size:1.1rem">${esc(p.first_name || "Tutor")}</strong><br><span class="muted" style="font-size:.92rem">${esc(p.level ? p.level + " tutor" : "Thinkr tutor")}</span></div></div>
+        <div><strong style="font-size:1.1rem">${esc(p.first_name || "Tutor")}</strong>${p.pronouns ? ` <span class="muted" style="font-size:.9rem">(${esc(p.pronouns)})</span>` : ""}<br><span class="muted" style="font-size:.92rem">${esc(p.level ? p.level + " tutor" : "Thinkr tutor")}</span></div></div>
       ${p.one_line ? `<div><p class="eyebrow" style="margin:0 0 4px">Why they're a good fit</p><p style="margin:0;font-weight:600">${esc(p.one_line)}</p></div>` : ""}
       ${(p.classes||[]).length ? `<div><p class="eyebrow" style="margin:0 0 6px">Classes</p><div class="chips">${p.classes.map(c => `<span class="chip">${esc(c.course)}${c.grade ? " · " + esc(c.grade) : ""}</span>`).join("")}</div></div>` : ""}
       ${(p.languages||[]).length ? `<div class="chips">${p.languages.map(l => `<span class="chip">${esc(l)}</span>`).join("")}</div>` : ""}
@@ -648,16 +648,16 @@ async function renderOurTutors(){
     <div class="card soft row" style="justify-content:space-between"><span><strong>Like someone here?</strong> <span class="muted">Tap Book with them. Your booking goes only to that tutor, and it works if they're free. If they aren't, we'll suggest someone else, and nothing is booked until you approve them.</span></span><a class="btn primary small" href="/?anyone=1#book">Book with anyone available</a></div>`;
   // Ranked list: Star, then Trusted, then Rising tutors. Falls back to the plain list if it isn't there.
   // Approved student compliments (Dec 5, 2026) show on the card with the class name only. Star ratings never show here.
-  const revP = sb.rpc("public_tutor_reviews").then(x => x, () => ({}));
+  const revP = sb.rpc("public_tutor_reviews").then(x => x, () => ({})), pronP = loadTutorPronouns();
   let { data, error } = await sb.rpc("public_tutor_cards_ranked");
   if (error) ({ data, error } = await sb.rpc("public_tutor_cards"));
-  const rev = await revP;
+  const rev = await revP, pron = await pronP;
   if (S.tab !== "ourtutors") return;
   const kudos = new Map((Array.isArray(rev && rev.data) ? rev.data : []).map(x => [x.id, Array.isArray(x.compliments) ? x.compliments.filter(k => k && k.text) : []]));
   const tg = document.getElementById("tg");
   const rows = Array.isArray(data) ? data : [];
   tg.innerHTML = error ? `<p class="msg bad">The tutor list didn't load. Reload the page to try again.</p>`
-    : rows.length ? rows.map(r => privateCardHTML(Object.assign(tutorCardFromPublic(r), {compliments: kudos.get(r.id) || []}))).join("")
+    : rows.length ? rows.map(r => privateCardHTML(Object.assign(tutorCardFromPublic(r), {compliments: kudos.get(r.id) || [], pronouns: pron.get(r.id) || ""}))).join("")
     : `<p class="muted">New tutors are being approved now. Check back soon, or book and we'll match you.</p>`;
 }
 
@@ -668,10 +668,10 @@ async function renderAmbTutors(){
     <div class="tgrid" id="tg"><p class="muted">Loading…</p></div>
     <div class="card soft" style="margin-bottom:40px"><p style="margin:0"><strong>Know a family who needs help?</strong> <span class="muted">Send them to thinkr.social and ask them to write your full name in the ambassador box when they book.</span></p></div>`;
   const revP = sb.rpc("public_tutor_reviews").then(x => x, () => ({}));
-  const ambP = sb.rpc("portal_my_ambassador").then(x => x, () => ({}));
+  const ambP = sb.rpc("portal_my_ambassador").then(x => x, () => ({})), pronP = loadTutorPronouns();
   let { data, error } = await sb.rpc("public_tutor_cards_ranked");
   if (error) ({ data, error } = await sb.rpc("public_tutor_cards"));
-  const [rev, amb] = await Promise.all([revP, ambP]);
+  const [rev, amb, pron] = await Promise.all([revP, ambP, pronP]);
   if (S.tab !== "ourtutors") return;
   const kudos = new Map((Array.isArray(rev && rev.data) ? rev.data : []).map(x => [x.id, Array.isArray(x.compliments) ? x.compliments.filter(k => k && k.text) : []]));
   const rows = Array.isArray(data) ? data : [];
@@ -683,7 +683,7 @@ async function renderAmbTutors(){
   tg.innerHTML = error ? `<p class="msg bad">The tutor list didn't load. Reload the page to try again.</p>`
     : rows.length ? rows.map(r => {
         const k = first(r.first_name), mine = yours.has(k) && count[k] === 1;
-        const html = privateCardHTML(Object.assign(tutorCardFromPublic(r), {compliments: kudos.get(r.id) || [], noBook: true}));
+        const html = privateCardHTML(Object.assign(tutorCardFromPublic(r), {compliments: kudos.get(r.id) || [], noBook: true, pronouns: pron.get(r.id) || ""}));
         return mine ? html.replace('<div class="tcard">', '<div class="tcard mine">').replace('<div class="body">', '<div class="body"><span class="pill go" style="justify-self:start">You brought them in</span>') : html;
       }).join("")
     : `<p class="muted">New tutors are being approved now. Check back soon.</p>`;
@@ -867,12 +867,13 @@ async function renderMessages(){
     };
     return;
   }
-  const { data, error } = await sb.rpc("portal_my_chats2");
+  const [{ data, error }] = await Promise.all([sb.rpc("portal_my_chats2"), loadStudentPronouns()]);
   if (S.tab !== "messages") return;
   const list = Array.isArray(data) ? data : [];
   if (error) { app.innerHTML = `<p class="eyebrow">Messages</p><h1>Thinkr chat</h1><p class="msg bad">Messages didn't load. Reload the page to try again.</p>`; return; }
   let cur = S.page.messages && list.some(c => c.request_id === S.page.messages) ? S.page.messages : (list[0] && list[0].request_id);
-  const label = c => `${esc((c.student_name || "Student").split(" ")[0])}${S.admin ? ` and ${esc(c.tutor_name || "tutor")}` : ""}`;
+  const sp = c => S.studentPron && S.studentPron.get(c.request_id) ? ` <span class="muted" style="font-weight:400;font-size:.85rem">(${esc(S.studentPron.get(c.request_id))})</span>` : "";
+  const label = c => `${esc((c.student_name || "Student").split(" ")[0])}${sp(c)}${S.admin ? ` and ${esc(c.tutor_name || "tutor")}` : ""}`;
   const flagged = S.admin ? list.filter(c => c.held).length : 0;
   app.innerHTML = `<p class="eyebrow">Messages</p><h1>Thinkr chat</h1>
     <p class="lead">${S.admin ? "Every chat between tutors and their students. Chats with messages waiting for you come first." : "Message your students here once their session is paid. Phone numbers, emails, links and handles are blocked."}</p>
@@ -892,7 +893,7 @@ function loadThread(id){
   if (threadCtl) threadCtl.stop();
   const box = document.getElementById("thread"); if (!box || S.tab !== "messages") return;
   threadCtl = ThinkrChat.mount(box, {sb, request: id, admin: !!S.admin, isActive: () => S.tab === "messages",
-    header: c => `<h2 style="margin:0 0 4px">${esc(c.student_name || "Student")}</h2>
+    header: c => `<h2 style="margin:0 0 4px">${esc(c.student_name || "Student")}${S.studentPron && S.studentPron.get(c.request_id) ? ` <span class="muted" style="font-weight:400;font-size:1rem">(${esc(S.studentPron.get(c.request_id))})</span>` : ""}</h2>
       <p class="muted" style="margin:0 0 12px;font-size:.92rem">${esc(c.course || "")}${c.second_course ? " and " + esc(c.second_course) : ""}${S.admin && c.tutor_name ? " · tutor " + esc(c.tutor_name) : ""}</p>`});
 }
 
@@ -1368,7 +1369,7 @@ function cardHTML(p){
   return `<div class="tcard"><div class="top"><span>Thinkr tutor</span>${p.last_minute ? `<span class="pill go">Last-minute OK</span>` : `<span>${esc(p.level || "")}</span>`}</div>
     <div class="body">
       <div class="who"><div class="avatar">${img ? `<img src="${esc(img)}" alt="">` : esc((p.first_name||"?")[0])}</div>
-        <div><strong style="font-size:1.1rem">${esc(p.first_name || "First name")} ${esc(p.last_initial || "L")}.</strong><br><span class="muted" style="font-size:.92rem">${esc(line1)}</span>${line2 ? `<br><span class="muted" style="font-size:.92rem">${esc(line2)}</span>` : ""}</div></div>
+        <div><strong style="font-size:1.1rem">${esc(p.first_name || "First name")} ${esc(p.last_initial || "L")}.</strong>${p.pronouns ? ` <span class="muted" style="font-size:.9rem">(${esc(p.pronouns)})</span>` : ""}<br><span class="muted" style="font-size:.92rem">${esc(line1)}</span>${line2 ? `<br><span class="muted" style="font-size:.92rem">${esc(line2)}</span>` : ""}</div></div>
       ${p.one_line ? `<p style="margin:0;font-weight:600">${esc(p.one_line)}</p>` : ""}
       ${p.bio ? `<p class="muted" style="margin:0">${esc(p.bio)}</p>` : ""}
       ${(p.classes||[]).length ? `<div><p class="eyebrow" style="margin:0 0 6px">Classes</p><div class="chips">${p.classes.map(c => `<span class="chip">${esc(c.course)}${c.grade ? " · " + esc(c.grade) : ""}</span>`).join("")}</div></div>` : ""}
@@ -1376,9 +1377,24 @@ function cardHTML(p){
       ${(p.formats||[]).length ? `<p class="muted" style="margin:0;font-size:.9rem">${esc(p.formats.join(" · "))}</p>` : ""}
     </div></div>`;
 }
-// Nickname and pronouns (Dec 8, 2026): optional, saved straight to the tutor's own row (no review),
-// and seen only by the tutor and the Thinkr team. They never go on the public card.
-const PRONOUNS = ["She/her","He/him","They/them","Other"];
+// Nickname and pronouns (Dec 8, 2026): saved straight to the tutor's own row (no review).
+// Cami: pronouns show on tutor cards, and a student's pronouns show to their matched tutor.
+// The nickname is only for the Thinkr team. "Prefer not to say" and a bare "Other" show nothing.
+const PRONOUNS = ["She/her","He/him","They/them","Other","Prefer not to say"];
+function publicPron(v){
+  v = String(v || "").trim();
+  if (["She/her","He/him","They/them"].includes(v)) return v;
+  return /^Other: /.test(v) ? v.slice(7).trim() : "";
+}
+async function loadStudentPronouns(){
+  try { const { data } = await sb.rpc("portal_my_student_pronouns"); S.studentPron = new Map((Array.isArray(data) ? data : []).map(x => [x.request_id, x.pronouns])); }
+  catch (_) { S.studentPron = new Map(); }
+  return S.studentPron;
+}
+async function loadTutorPronouns(){
+  try { const { data } = await sb.rpc("public_tutor_pronouns"); return new Map((Array.isArray(data) ? data : []).map(x => [x.id, x.pronouns])); }
+  catch (_) { return new Map(); }
+}
 function splitPronouns(v){
   v = String(v || "");
   if (!v) return {pick:"", other:""};
@@ -1389,9 +1405,9 @@ function myDetailsHTML(t){
   const pr = splitPronouns(t.pronouns);
   return `<form class="card soft stack" id="myDetails" style="margin-top:28px;max-width:640px">
       <strong>Nickname and pronouns</strong>
-      <p class="muted" style="margin:0">Both are optional. Only the Thinkr team sees them, and they're not on your card.</p>
+      <p class="muted" style="margin:0">Your pronouns show on your tutor card. Pick Prefer not to say to leave them off. Only the Thinkr team sees your nickname.</p>
       <div class="grid2"><label>Nickname (optional)<input name="nickname" maxlength="40" value="${esc(t.nickname || "")}" placeholder="What you like to be called"></label>
-        <label>Pronouns (optional)<select name="pronouns" id="mdPron"><option value="">Choose one</option>${PRONOUNS.map(o => `<option ${pr.pick===o?"selected":""}>${o}</option>`).join("")}</select></label></div>
+        <label>Pronouns<select name="pronouns" id="mdPron"><option value="">Choose one</option>${PRONOUNS.map(o => `<option ${pr.pick===o?"selected":""}>${o}</option>`).join("")}</select></label></div>
       <label id="mdPronWrap" ${pr.pick === "Other" ? "" : "hidden"}>Which pronouns?<input name="pronouns_other" maxlength="60" value="${esc(pr.other)}"></label>
       <div class="row"><button class="btn quiet" type="submit">Save</button></div><div id="mdMsg"></div>
     </form>`;
@@ -1409,6 +1425,7 @@ function wireMyDetails(){
     if (error) { m.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
     const { data: fresh } = await sb.from("portal_tutors").select("*").eq("user_id", S.user.id).single();
     if (fresh) S.tutor = fresh;
+    if (typeof wireMyDetails.redraw === "function") wireMyDetails.redraw();
     m.innerHTML = `<p class="msg ok">Saved.</p>`;
   };
 }
@@ -1451,7 +1468,7 @@ function renderProfile(){
         <div class="row"><button class="btn primary" type="submit" data-submit="1">Send for review</button>
           <button class="btn quiet" type="submit" data-submit="0">Save draft</button></div>
       </form>
-      <div style="position:sticky;top:90px;display:grid;gap:10px"><p class="eyebrow" style="margin:0">What families will see</p><div id="preview">${cardHTML(p)}</div></div>
+      <div style="position:sticky;top:90px;display:grid;gap:10px"><p class="eyebrow" style="margin:0">What families will see</p><div id="preview">${cardHTML({...p, pronouns: publicPron(t.pronouns)})}</div></div>
     </div>
     ${myDetailsHTML(t)}`;
   let photoPath = p.photo_path || "";
@@ -1470,7 +1487,8 @@ function renderProfile(){
       availability:f.get("availability").trim(), phone:f.get("phone").trim(), photo_path:photoPath,
       college:college ? (f.get("college") || "").trim() : "", major:college ? (f.get("major") || "").trim() : "", last_minute:f.get("last_minute") === "on"};
   };
-  const update = () => { const d = collect(); document.getElementById("collegeFields").hidden = !(d.level === "College" || d.level === "Graduate"); document.getElementById("preview").innerHTML = cardHTML(d); };
+  const update = () => { const d = collect(); document.getElementById("collegeFields").hidden = !(d.level === "College" || d.level === "Graduate"); document.getElementById("preview").innerHTML = cardHTML({...d, pronouns: publicPron(S.tutor && S.tutor.pronouns)}); };
+  wireMyDetails.redraw = update;
   form.level.addEventListener("change", () => { const y = document.getElementById("pfYear"), was = y.value; y.innerHTML = yearOptionsHTML(form.level.value, (YEAR_OPTIONS[form.level.value] || []).some(([v]) => v === was) ? was : ""); });
   form.addEventListener("change", update);
   form.addEventListener("input", update);
@@ -1590,7 +1608,7 @@ async function renderBoard(){
   sb.rpc("portal_loyal_requests").then(({ data: ly }) => { S.loyal = new Set(ly || []); if (S.loyal.size && S.tab === "board") drawBoard(); });
   if (error) { app.innerHTML = `<p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1><p class="msg bad">The board didn't load. Reload the page, or message the Thinkr team at jointhinkr@gmail.com.</p>`; return; }
   S.board = data || [];
-  const [{ data: meets }, { data: bk }] = await Promise.all([sb.from("session_meets").select("*"), sb.rpc("portal_backup_board")]);
+  const [{ data: meets }, { data: bk }] = await Promise.all([sb.from("session_meets").select("*"), sb.rpc("portal_backup_board"), loadStudentPronouns()]);
   S.meets = meets || [];
   S.backups = bk || {open:[], covering:[], asked:[]};
   if (S.tutor) { const { data: of } = await sb.rpc("portal_offers_for_me"); S.offers = of || []; } else S.offers = [];
@@ -1717,6 +1735,7 @@ function reqCard(r){
         : link ? `<div><dt>${n > 1 ? "Google Meet for this session" : "Google Meet"}</dt><dd><a class="btn primary small" href="${esc(link)}" target="_blank" rel="noopener">Join Google Meet</a></dd></div>`
         : `<div><dt>Google Meet</dt><dd class="muted">${r.weekly && n > 1 ? "Thinkr adds each week's link before the session." : "Thinkr makes the Google Meet link and adds it here before the session."}</dd></div>`}
       <div data-contact="${r.id}"><dt>Family</dt><dd class="muted">Loading…</dd></div>
+      ${S.studentPron && S.studentPron.get(r.id) ? `<div><dt>Student's pronouns</dt><dd>${esc(S.studentPron.get(r.id))}</dd></div>` : ""}
       ${r.needs ? `<div><dt>Family notes</dt><dd>${esc(r.needs)}</dd></div>` : ""}
     </dl>
     <div class="row"><button class="btn small" data-notes="${esc(r.id)}">Session notes</button></div>

@@ -330,7 +330,7 @@ function cardHTML(p){
   return `<div class="tcard"><div class="top"><span>${p.title ? esc(p.title) + " tutor" : "Thinkr tutor"}</span>${p.last_minute ? `<span class="pill go">Last-minute OK</span>` : `<span>${esc(p.level || "")}</span>`}</div>
     <div class="body">
       <div class="who"><div class="avatar">${img ? `<img src="${esc(img)}" alt="">` : esc((p.first_name||"?")[0])}</div>
-        <div><strong style="font-size:1.1rem">${esc(p.first_name || "First name")}</strong><br><span class="muted" style="font-size:.92rem">${esc(line1)}</span>${line2 ? `<br><span class="muted" style="font-size:.92rem">${esc(line2)}</span>` : ""}</div></div>
+        <div><strong style="font-size:1.1rem">${esc(p.first_name || "First name")}</strong>${p.pronouns ? ` <span class="muted" style="font-size:.9rem">(${esc(p.pronouns)})</span>` : ""}<br><span class="muted" style="font-size:.92rem">${esc(line1)}</span>${line2 ? `<br><span class="muted" style="font-size:.92rem">${esc(line2)}</span>` : ""}</div></div>
       ${p.one_line ? `<p style="margin:0;font-weight:600">${esc(p.one_line)}</p>` : ""}
       ${p.bio ? `<p class="muted" style="margin:0">${esc(p.bio)}</p>` : ""}
       ${(p.classes||[]).length ? `<div><p class="eyebrow" style="margin:0 0 6px">Classes</p><div class="chips">${p.classes.map(c => `<span class="chip">${esc(c.course)}${c.grade ? " · " + esc(c.grade) : ""}</span>`).join("")}</div></div>` : ""}
@@ -344,7 +344,7 @@ function privateCardHTML(p){
   return `<div class="tcard"><div class="top"><span>${p.title ? esc(p.title) + " tutor" : "Thinkr tutor"}</span><span>${esc(p.level || "")}</span></div>
     <div class="body">
       <div class="who"><div class="avatar">${esc((p.first_name||"?")[0])}</div>
-        <div><strong style="font-size:1.1rem">${esc(p.first_name || "Your tutor")}</strong><br><span class="muted" style="font-size:.92rem">${esc(p.level ? p.level + " tutor" : "Thinkr tutor")}</span></div></div>
+        <div><strong style="font-size:1.1rem">${esc(p.first_name || "Your tutor")}</strong>${p.pronouns ? ` <span class="muted" style="font-size:.9rem">(${esc(p.pronouns)})</span>` : ""}<br><span class="muted" style="font-size:.92rem">${esc(p.level ? p.level + " tutor" : "Thinkr tutor")}</span></div></div>
       ${p.one_line ? `<div><p class="eyebrow" style="margin:0 0 4px">Why they're a good fit</p><p style="margin:0;font-weight:600">${esc(p.one_line)}</p></div>` : ""}
       ${(p.classes||[]).length ? `<div><p class="eyebrow" style="margin:0 0 6px">Classes</p><div class="chips">${p.classes.map(c => `<span class="chip">${esc(c.course)}${c.grade ? " · " + esc(c.grade) : ""}</span>`).join("")}</div></div>` : ""}
       ${(p.languages||[]).length ? `<div class="chips">${p.languages.map(l => `<span class="chip">${esc(l)}</span>`).join("")}</div>` : ""}

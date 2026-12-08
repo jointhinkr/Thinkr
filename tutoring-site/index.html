@@ -1249,9 +1249,10 @@ body.srch-open{overflow:hidden}
         <label>Grade<select name="student_grade" id="bk-grade" required><option value="">Choose one</option><option>5th to 8th grade</option><option>9th grade</option><option>10th grade</option><option>11th grade</option><option>12th grade</option><option>College</option></select></label>
         <div class="two">
           <label>Student's nickname (optional)<input name="nickname" id="bk-nick" maxlength="40" autocomplete="off" placeholder="What they like to be called"></label>
-          <label>Student's pronouns (optional)<select name="pronouns" id="bk-pron" data-pron="bk-pronwrap"><option value="">Choose one</option><option>She/her</option><option>He/him</option><option>They/them</option><option>Other</option></select></label>
+          <label>Student's pronouns<select name="pronouns" id="bk-pron" data-pron="bk-pronwrap" required><option value="">Choose one</option><option>She/her</option><option>He/him</option><option>They/them</option><option>Other</option><option>Prefer not to say</option></select></label>
         </div>
         <label id="bk-pronwrap" hidden>Which pronouns?<input name="pronouns_other" id="bk-pronother" maxlength="60"></label>
+        <p class="hint">The student's tutor sees their pronouns. Only the Thinkr team sees the nickname.</p>
         <div class="two">
           <label><span id="bk-semailt">Student's email</span><input name="student_email" id="bk-semail" type="email" maxlength="200" autocomplete="off"></label>
           <label>Your phone number<input name="phone" id="bk-phone" type="tel" maxlength="40" autocomplete="tel" required></label>
@@ -1476,9 +1477,10 @@ body.srch-open{overflow:hidden}
         </div>
         <div class="two">
           <label>Nickname (optional)<input name="nickname" id="ap-nick" maxlength="40" autocomplete="off" placeholder="What you like to be called"></label>
-          <label>Pronouns (optional)<select name="pronouns" id="ap-pron" data-pron="ap-pronwrap"><option value="">Choose one</option><option>She/her</option><option>He/him</option><option>They/them</option><option>Other</option></select></label>
+          <label>Pronouns<select name="pronouns" id="ap-pron" data-pron="ap-pronwrap" required><option value="">Choose one</option><option>She/her</option><option>He/him</option><option>They/them</option><option>Other</option><option>Prefer not to say</option></select></label>
         </div>
         <label id="ap-pronwrap" hidden>Which pronouns?<input name="pronouns_other" id="ap-pronother" maxlength="60"></label>
+        <p class="hint">Your pronouns show on your tutor card once you're approved. Pick Prefer not to say to leave them off. Only the Thinkr team sees your nickname.</p>
         <label>School<input name="school" placeholder="Your current school"></label>
         <p class="hint">Use the birthday on your legal government ID. Checking it against your ID is one of our vetting steps. Only the Thinkr team sees your birthday, and it never shows on your profile.</p>
         <div class="bkgroup" id="ap-guardian" hidden>
@@ -1579,7 +1581,7 @@ body.srch-open{overflow:hidden}
       <p class="note" data-err hidden></p>
       <div class="bknav"><button class="btn" type="button" id="ap-back" hidden>Back</button> <button class="btn primary" type="button" id="ap-next">Next</button> <button class="btn primary" type="submit" id="ap-submit" hidden>Submit application</button></div>
     </form>
-    <script>(function(){document.querySelectorAll("select[data-pron]").forEach(function(sel){var w=document.getElementById(sel.getAttribute("data-pron"));if(!w)return;sel.addEventListener("change",function(){w.hidden=sel.value!=="Other";if(w.hidden)w.querySelector("input").value="";});});})();</script>
+    <script>(function(){document.querySelectorAll("select[data-pron]").forEach(function(sel){var w=document.getElementById(sel.getAttribute("data-pron"));if(!w)return;sel.addEventListener("change",function(){var i=w.querySelector("input");w.hidden=sel.value!=="Other";i.required=!w.hidden;if(w.hidden)i.value="";});});})();</script>
     <script>(function(){var h=document.getElementById("bk-heard"),w=document.getElementById("bk-heardwrap");if(h&&w)h.addEventListener("change",function(){w.hidden=h.value!=="Other";if(w.hidden)document.getElementById("bk-heardother").value="";});})();</script>
     <script>(function(){var h=document.getElementById("ap-heard"),w=document.getElementById("ap-heardwrap");if(h&&w)h.addEventListener("change",function(){w.hidden=h.value!=="Other";if(w.hidden)document.getElementById("ap-heardother").value="";});})();</script>
     <div class="done" id="applydone" hidden>
