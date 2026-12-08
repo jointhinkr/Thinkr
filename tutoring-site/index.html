@@ -1363,7 +1363,7 @@ body.srch-open{overflow:hidden}
         <h2>Who teaches on Thinkr</h2>
       </div>
       <div class="safe">
-        <div><h3>5 student tutors</h3><p>High school students in Florida and New Jersey.</p></div>
+        <div><h3 id="tutorCountN">Student tutors</h3><p id="tutorCountL">High school and college students.</p></div>
         <div><h3>English and Spanish</h3><p>Each tutor lists the languages they teach in.</p></div>
       </div>
     </div>
@@ -1800,6 +1800,18 @@ body.srch-open{overflow:hidden}
       .then(function(n){
         var el=document.getElementById("taughtLine");if(!el||typeof n!=="number"||!isFinite(n)||n<25)return;
         document.getElementById("taughtN").textContent=Math.floor(n).toLocaleString("en-US")+"+ sessions taught";el.hidden=false;
+      }).catch(function(){});
+    // Live tutor count (Dec 8, 2026): About us counts the tutors on Our tutors, so it goes up each time a tutor is approved.
+    fetch(SB_URL+"/rest/v1/rpc/public_tutor_count",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:"{}"})
+      .then(function(r){return r.ok?r.json():null})
+      .then(function(c){
+        var h=document.getElementById("tutorCountN"),p=document.getElementById("tutorCountL");
+        if(!h||!p||!c||typeof c.total!=="number"||!isFinite(c.total)||c.total<1)return;
+        var n=Math.floor(c.total);h.textContent=n+" student "+(n===1?"tutor":"tutors");
+        var kinds=[];if(c.high_school>0)kinds.push("high school");if(c.college>0)kinds.push("college");if(c.graduate>0)kinds.push("graduate");
+        if(!kinds.length)return;
+        var line=kinds.length===1?kinds[0]:kinds.slice(0,-1).join(", ")+" and "+kinds[kinds.length-1];
+        p.textContent=line.charAt(0).toUpperCase()+line.slice(1)+" "+(n===1?"student.":"students.");
       }).catch(function(){});
     // The "Tip your tutor" link is pasted in the portal's Admin page, so it can change without a deploy.
     fetch(SB_URL+"/rest/v1/rpc/public_tip_link",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:"{}"})
