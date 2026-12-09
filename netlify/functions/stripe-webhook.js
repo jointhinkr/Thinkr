@@ -53,18 +53,34 @@ exports.handler = async (event) => {
   const byEmail = !isTip && !/^[0-9a-f]{48}$/.test(token);
   const email = String((s.customer_details && s.customer_details.email) || s.customer_email || "").slice(0, 200);
 
+  // Promo codes: Thinkr absorbs the discount. A session is recorded at its full list price (Stripe's amount_subtotal,
+  // before any code), so session counts, the Loyalty Ladder and tutor pay don't change; the discount is recorded
+  // beside it and comes out of Thinkr's share. Tips are recorded as paid.
+  const ref_ = String(s.id || evt.id);
+  const discount = isTip ? 0 : Math.max(0, Number(s.total_details && s.total_details.amount_discount) || 0);
+  const listCents = Number(s.amount_subtotal) || 0;
+  const amount = isTip ? Number(s.amount_total) || 0 : discount > 0 && listCents > 0 ? listCents : Number(s.amount_total) || 0;
   const rpc = isTip ? "portal_record_stripe_tip" : byEmail ? "portal_record_stripe_payment_email" : "portal_record_stripe_payment";
-  const args = byEmail ? { p_email: email, p_ref: String(s.id || evt.id), p_amount: Number(s.amount_total) || 0 }
-    : { p_token: /^[0-9a-f]{48}$/.test(token) ? token : null, p_ref: String(s.id || evt.id), p_amount: Number(s.amount_total) || 0 };
+  const args = byEmail ? { p_email: email, p_ref: ref_, p_amount: amount }
+    : { p_token: /^[0-9a-f]{48}$/.test(token) ? token : null, p_ref: ref_, p_amount: amount };
   if (isTip) args.p_name = nameField && nameField.text ? String(nameField.text.value || "").slice(0, 120) : null;
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${rpc}`, {
+  const call = (name, body) => fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
     method: "POST",
     headers: { apikey: service, Authorization: `Bearer ${service}`, "Content-Type": "application/json" },
-    body: JSON.stringify(args),
+    body: JSON.stringify(body),
   });
+  const res = await call(rpc, args);
   if (!res.ok) {
     console.log("Stripe webhook: payment not recorded. Status:", res.status);
     return { statusCode: 500, body: "Not recorded" };
+  }
+  if (discount > 0) {
+    const d = await call("portal_apply_stripe_discount", { p_ref: ref_, p_discount: discount });
+    if (!d.ok) {
+      // Stripe retries the event; the payment itself is already recorded once, and the discount is set, not added.
+      console.log("Stripe webhook: discount not recorded. Status:", d.status);
+      return { statusCode: 500, body: "Discount not recorded" };
+    }
   }
   return { statusCode: 200, body: "Recorded" };
 };

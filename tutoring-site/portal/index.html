@@ -2504,7 +2504,7 @@ async function renderRequestsAdmin(tutors){
   // Tutor's pay for a payment marked by hand: per-session pay times the sessions it covers (packages included).
   const adminShare = (r, cents, all) => { const t = tutorCents(r.price_key, r.session_minutes, classSize(r, all));
     return t != null ? t * sessionsInPayment(r.price_key, r.session_minutes, cents) : Math.round(cents * TUTOR_PCT / 100); }; // estimate at the first ladder step
-  const paidCell = r => { const ps = paysOf(r.id), tot = ps.reduce((a, p) => a + p.amount_cents, 0);
+  const paidCell = r => { const ps = paysOf(r.id), tot = ps.reduce((a, p) => a + p.amount_cents - (p.discount_cents || 0), 0);
     const pk = ps.filter(p => p.package_size > 1), pkN = [...new Set(pk.map(p => p.package_size))];
     return ps.length ? `<span class="pill go">Paid</span><br><span style="font-size:.85rem">${dollars(tot)}${pk.length ? `, ${ps.length} sessions paid (${pkN.map(n => n + "-session package").join(", ")})` : ps.length > 1 ? `, ${ps.length} payments` : ""}<br>Last ${esc(new Date(ps[ps.length - 1].paid_at).toLocaleDateString())}${ps[ps.length - 1].source === "stripe" ? " by Stripe" : ""}</span>`
       : `<span class="pill wait">Not paid</span>`; };
@@ -2790,7 +2790,7 @@ function unmatchedHTML(list, matched, cOf){
   return `<h3 style="margin-top:26px">Payments to match</h3>
     <p class="muted" style="font-size:.92rem">Someone paid from a link on the site, and their email didn't match exactly one family with a confirmed tutor. Pick the family and add it. A package adds one paid session per week.</p>
     <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Paid</th><th>Email on Stripe</th><th>Amount</th><th>Family</th></tr></thead><tbody>
-    ${list.map(u => `<tr data-unmatched="${u.id}"><td style="font-size:.9rem">${esc(new Date(u.created_at).toLocaleDateString())}</td><td>${esc(u.email || "None given")}</td><td>${dollars(u.amount_cents)}</td>
+    ${list.map(u => `<tr data-unmatched="${u.id}"><td style="font-size:.9rem">${esc(new Date(u.created_at).toLocaleDateString())}</td><td>${esc(u.email || "None given")}</td><td>${dollars(u.amount_cents - (u.discount_cents || 0))}${u.discount_cents ? `<br><span class="muted" style="font-size:.85rem">Promo code, ${dollars(u.discount_cents)} off</span>` : ""}</td>
       <td><div class="row" style="flex-wrap:nowrap"><select data-fam aria-label="Family"><option value="">Pick the family</option>${opts}</select><button class="btn small primary" data-addmatch>Add</button></div></td></tr>`).join("")}
     </tbody></table></div>`;
 }
@@ -2799,13 +2799,15 @@ function unmatchedHTML(list, matched, cOf){
 // spread across its rows), tutor_share_cents is the tutor's Ladder pay before the ambassador bonus, and the bonus
 // comes out of the tutor's share. So Thinkr keeps amount minus tutor share. Prepaid package sessions count once paid.
 // Stripe's card fee is an estimate (2.9% plus 30 cents per charge, one charge per Stripe payment, as for tips).
+// Promo codes (Dec 9): amount_cents stays the full list price so tutor pay is unchanged; discount_cents is what the
+// code took off. Thinkr absorbs it, so it comes out of what families paid and out of Thinkr's share only.
 const stripeFee = c => Math.round(c * 0.029) + 30;
 function moneyIn(pays, tips, yr){
   const inYr = x => yr == null || new Date(x.paid_at).getFullYear() === yr;
   const ps = pays.filter(inYr), ts = tips.filter(inYr), charges = {};
-  const m = {n: ps.length, paid: 0, tutors: 0, amb: 0, thinkr: 0, card: 0, tips: 0};
-  ps.forEach(p => { const a = p.amount_cents || 0, t = p.tutor_share_cents || 0, b = p.amb_cut_cents || 0;
-    m.paid += a; m.tutors += t - b; m.amb += b; m.thinkr += a - t;
+  const m = {n: ps.length, paid: 0, tutors: 0, amb: 0, thinkr: 0, card: 0, tips: 0, disc: 0};
+  ps.forEach(p => { const d = p.discount_cents || 0, a = (p.amount_cents || 0) - d, t = p.tutor_share_cents || 0, b = p.amb_cut_cents || 0;
+    m.paid += a; m.tutors += t - b; m.amb += b; m.thinkr += a - t; m.disc += d;
     if (p.source === "stripe") { const k = p.package_id || p.stripe_ref || p.id; charges[k] = (charges[k] || 0) + a; } });
   Object.values(charges).forEach(c => m.card += stripeFee(c));
   ts.forEach(t => m.tips += t.amount_cents || 0);
@@ -2822,6 +2824,7 @@ function moneyHTML(pays, tips, yr){
       row(`Families paid for sessions`, "paid", `${y.n} paid ${y.n === 1 ? "session" : "sessions"}${cols ? ` this year, ${all.n} in all` : ""}`),
       row("Tutors' pay", "tutors"),
       all.amb ? row("Ambassador bonuses", "amb", "Taken out of the tutor's share") : "",
+      all.disc ? row("Promo code discounts", "disc", "Thinkr covers these, so tutors still get their full pay") : "",
       row("Thinkr keeps", "thinkr", "Its share of each session plus the $5 fees"),
       row("Stripe card fees (estimate)", "card"),
       row("Thinkr keeps after card fees", "net"),
@@ -2848,7 +2851,7 @@ function payoutsHTML(pays, reqs, tName, tips, tutors, tipLink){
   pays.forEach(p => { const d = dueAt(p), w = dayKey(payWeekOf(d ? new Date(Math.max(new Date(p.paid_at).getTime(), d)) : p.paid_at)), k = (p.tutor_id || "none") + "|" + w;
     (groups[k] = groups[k] || {tutor:p.tutor_id, week:w, items:[]}).items.push(p); });
   const rows = Object.values(groups).map(g => ({...g, owed: g.items.reduce((a, p) => a + (p.tutor_share_cents - (p.amb_cut_cents || 0)), 0),
-    paid: g.items.reduce((a, p) => a + p.amount_cents, 0), sent: g.items.every(p => p.payout_sent_at),
+    paid: g.items.reduce((a, p) => a + p.amount_cents - (p.discount_cents || 0), 0), sent: g.items.every(p => p.payout_sent_at),
     sentAt: g.items.map(p => p.payout_sent_at).filter(Boolean).sort().pop(), method: g.items.map(p => p.payout_method).filter(Boolean)[0]}))
     .sort((a, b) => (a.sent - b.sent) || (a.week < b.week ? 1 : -1));
   const course = id => { const r = reqs.find(x => x.id === id); return r ? r.course : "A session"; };
