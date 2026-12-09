@@ -246,6 +246,7 @@ async function saveAmbassadorApplication(data) {
     const p = {};
     for (const k of AMB_FIELDS) if (data[k] != null && typeof data[k] !== "object") p[k] = String(data[k]);
     if (!p.email || !p.name) return;
+    addLocation(p, data);
     const photo = await copyPhoto(data.photo);
     if (photo) p.photo_path = photo;
     const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_ambassador_application`, {
@@ -284,7 +285,17 @@ function pronounsFrom(data) {
   const other = cleanText(data.pronouns_other, 60);
   return other ? `Other: ${other}` : "Other";
 }
+// State and city (Dec 8, 2026): required on the booking form and both applications, so Thinkr knows
+// everyone's time zone. Only admins see them.
+const STATES = ["Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "District of Columbia", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Puerto Rico", "Rhode Island", "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming", "Outside the US"];
+function addLocation(p, data) {
+  const st = String(data.state || "").trim();
+  if (STATES.includes(st)) p.state = st; else delete p.state;
+  const city = cleanText(data.city, 60).replace(/[{}\[\]\\"]/g, "").trim();
+  if (city) p.city = city; else delete p.city;
+}
 function addDetails(p, data) {
+  addLocation(p, data);
   const pron = pronounsFrom(data);
   if (pron) p.pronouns = pron; else delete p.pronouns;
   const nick = cleanText(data.nickname, 40);

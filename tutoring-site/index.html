@@ -677,11 +677,12 @@ body.srch-open{overflow:hidden}
   </div></section>
 
   <!-- Student reviews (Dec 8, 2026, Cami: "can it show up on tutor portal and main site too"). Only reviews Cami approved
-       in Admin, with the student's first name only. Stays hidden until there is at least one. -->
+       in Admin. The student stays anonymous (class and grade only, Cami Dec 8: "Yes, switch it") and the tutor's first
+       name shows. Stays hidden until there is at least one. -->
   <section id="reviewsSec" hidden aria-label="Reviews from students"><div class="wrap">
     <div class="head"><p class="eyebrow">From students</p><h2>What students say after a session.</h2></div>
     <div class="revgrid" id="revGrid"></div>
-    <p class="hint" style="margin:14px 0 0">Notes students sent after a paid Thinkr session. We share first names only.</p>
+    <p class="hint" style="margin:14px 0 0">Notes students sent after a paid Thinkr session. We never share a student's name.</p>
   </div></section>
 
   <section><div class="wrap">
@@ -1237,7 +1238,7 @@ body.srch-open{overflow:hidden}
     </div>
 
     <!-- Registers the "tutor-request" form with Netlify. Direct bookings from the form below are sent under this name; free-call requests stay under "diagnostic-call". -->
-    <form name="tutor-request" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true"><input type="hidden" name="bot-field"><input type="hidden" name="suggested_match"><input type="hidden" name="availability"><input type="hidden" name="email"><input type="hidden" name="account_status"><input type="hidden" name="request_type"><input type="hidden" name="parent_name"><input type="hidden" name="student_first_name"><input type="hidden" name="student_grade"><input type="hidden" name="phone"><input type="hidden" name="course"><input type="hidden" name="curriculum"><input type="hidden" name="needs"><input type="hidden" name="hours"><input type="hidden" name="language"><input type="hidden" name="extra_use"><input type="hidden" name="second_course"><input type="hidden" name="tutor_type"><input type="hidden" name="preferred_time"><input type="hidden" name="package"><input type="hidden" name="last_minute"><input type="hidden" name="call_with"><input type="hidden" name="ambassador"><input type="hidden" name="confirm"><input type="hidden" name="recording_consent"><input type="hidden" name="preferred_tutor"><input type="hidden" name="preferred_tutor_id"><input type="hidden" name="wanted_time"><input type="hidden" name="wanted_at"><input type="hidden" name="test_date"><input type="hidden" name="booker_role"><input type="hidden" name="student_age"><input type="hidden" name="student_email"><input type="hidden" name="guardian_name"><input type="hidden" name="guardian_email"><input type="hidden" name="guardian_phone"><input type="hidden" name="heard_from"><input type="hidden" name="heard_other"><input type="hidden" name="nickname"><input type="hidden" name="pronouns"><input type="hidden" name="pronouns_other"></form>
+    <form name="tutor-request" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true"><input type="hidden" name="bot-field"><input type="hidden" name="suggested_match"><input type="hidden" name="availability"><input type="hidden" name="email"><input type="hidden" name="account_status"><input type="hidden" name="request_type"><input type="hidden" name="parent_name"><input type="hidden" name="student_first_name"><input type="hidden" name="student_grade"><input type="hidden" name="phone"><input type="hidden" name="course"><input type="hidden" name="curriculum"><input type="hidden" name="needs"><input type="hidden" name="hours"><input type="hidden" name="language"><input type="hidden" name="extra_use"><input type="hidden" name="second_course"><input type="hidden" name="tutor_type"><input type="hidden" name="preferred_time"><input type="hidden" name="package"><input type="hidden" name="last_minute"><input type="hidden" name="call_with"><input type="hidden" name="ambassador"><input type="hidden" name="confirm"><input type="hidden" name="recording_consent"><input type="hidden" name="preferred_tutor"><input type="hidden" name="preferred_tutor_id"><input type="hidden" name="wanted_time"><input type="hidden" name="wanted_at"><input type="hidden" name="test_date"><input type="hidden" name="booker_role"><input type="hidden" name="student_age"><input type="hidden" name="student_email"><input type="hidden" name="guardian_name"><input type="hidden" name="guardian_email"><input type="hidden" name="guardian_phone"><input type="hidden" name="heard_from"><input type="hidden" name="heard_other"><input type="hidden" name="nickname"><input type="hidden" name="pronouns"><input type="hidden" name="pronouns_other"><input type="hidden" name="state"><input type="hidden" name="city"></form>
     <form id="bookform" class="formgrid" name="diagnostic-call" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate hidden>
       <input type="hidden" name="form-name" value="diagnostic-call">
       <input type="hidden" name="suggested_match" id="rq-match" value="">
@@ -1268,6 +1269,11 @@ body.srch-open{overflow:hidden}
         </div>
         <label id="bk-pronwrap" hidden>Which pronouns?<input name="pronouns_other" id="bk-pronother" maxlength="60"></label>
         <p class="hint">The student's tutor sees their pronouns. Only the Thinkr team sees the nickname.</p>
+        <div class="two">
+          <label>State you live in<select name="state" id="bk-state" required><option value="">Choose one</option><option>Alabama</option><option>Alaska</option><option>Arizona</option><option>Arkansas</option><option>California</option><option>Colorado</option><option>Connecticut</option><option>Delaware</option><option>District of Columbia</option><option>Florida</option><option>Georgia</option><option>Hawaii</option><option>Idaho</option><option>Illinois</option><option>Indiana</option><option>Iowa</option><option>Kansas</option><option>Kentucky</option><option>Louisiana</option><option>Maine</option><option>Maryland</option><option>Massachusetts</option><option>Michigan</option><option>Minnesota</option><option>Mississippi</option><option>Missouri</option><option>Montana</option><option>Nebraska</option><option>Nevada</option><option>New Hampshire</option><option>New Jersey</option><option>New Mexico</option><option>New York</option><option>North Carolina</option><option>North Dakota</option><option>Ohio</option><option>Oklahoma</option><option>Oregon</option><option>Pennsylvania</option><option>Puerto Rico</option><option>Rhode Island</option><option>South Carolina</option><option>South Dakota</option><option>Tennessee</option><option>Texas</option><option>Utah</option><option>Vermont</option><option>Virginia</option><option>Washington</option><option>West Virginia</option><option>Wisconsin</option><option>Wyoming</option><option>Outside the US</option></select></label>
+          <label>City<input name="city" id="bk-city" maxlength="60" autocomplete="address-level2" required placeholder="Miami"></label>
+        </div>
+        <p class="hint">So we know your time zone. Only the Thinkr team sees where you live.</p>
         <div class="two">
           <label><span id="bk-semailt">Student's email</span><input name="student_email" id="bk-semail" type="email" maxlength="200" autocomplete="off"></label>
           <label>Your phone number<input name="phone" id="bk-phone" type="tel" maxlength="40" autocomplete="tel" required></label>
@@ -1496,6 +1502,11 @@ body.srch-open{overflow:hidden}
         </div>
         <label id="ap-pronwrap" hidden>Which pronouns?<input name="pronouns_other" id="ap-pronother" maxlength="60"></label>
         <p class="hint">Your pronouns show on your tutor card once you're approved. Pick Prefer not to say to leave them off. Only the Thinkr team sees your nickname.</p>
+        <div class="two">
+          <label>State you live in <span class="req" aria-hidden="true">*</span><select name="state" id="ap-state" required aria-required="true"><option value="">Choose one</option><option>Alabama</option><option>Alaska</option><option>Arizona</option><option>Arkansas</option><option>California</option><option>Colorado</option><option>Connecticut</option><option>Delaware</option><option>District of Columbia</option><option>Florida</option><option>Georgia</option><option>Hawaii</option><option>Idaho</option><option>Illinois</option><option>Indiana</option><option>Iowa</option><option>Kansas</option><option>Kentucky</option><option>Louisiana</option><option>Maine</option><option>Maryland</option><option>Massachusetts</option><option>Michigan</option><option>Minnesota</option><option>Mississippi</option><option>Missouri</option><option>Montana</option><option>Nebraska</option><option>Nevada</option><option>New Hampshire</option><option>New Jersey</option><option>New Mexico</option><option>New York</option><option>North Carolina</option><option>North Dakota</option><option>Ohio</option><option>Oklahoma</option><option>Oregon</option><option>Pennsylvania</option><option>Puerto Rico</option><option>Rhode Island</option><option>South Carolina</option><option>South Dakota</option><option>Tennessee</option><option>Texas</option><option>Utah</option><option>Vermont</option><option>Virginia</option><option>Washington</option><option>West Virginia</option><option>Wisconsin</option><option>Wyoming</option><option>Outside the US</option></select></label>
+          <label>City <span class="req" aria-hidden="true">*</span><input name="city" id="ap-city" maxlength="60" autocomplete="address-level2" required aria-required="true" placeholder="Miami"></label>
+        </div>
+        <p class="hint">So we know your time zone. Only the Thinkr team sees where you live.</p>
         <label>School<input name="school" placeholder="Your current school"></label>
         <p class="hint">Use the birthday on your legal government ID. Checking it against your ID is one of our vetting steps. Only the Thinkr team sees your birthday, and it never shows on your profile.</p>
         <div class="bkgroup" id="ap-guardian" hidden>
@@ -1683,6 +1694,11 @@ body.srch-open{overflow:hidden}
           <label>Grade<input name="grade" maxlength="60" placeholder="11th grade" required></label>
         </div>
         <label>Phone number<input name="phone" type="tel" maxlength="40" autocomplete="tel" required></label>
+        <div class="two">
+          <label>State you live in<select name="state" id="am-state" required><option value="">Choose one</option><option>Alabama</option><option>Alaska</option><option>Arizona</option><option>Arkansas</option><option>California</option><option>Colorado</option><option>Connecticut</option><option>Delaware</option><option>District of Columbia</option><option>Florida</option><option>Georgia</option><option>Hawaii</option><option>Idaho</option><option>Illinois</option><option>Indiana</option><option>Iowa</option><option>Kansas</option><option>Kentucky</option><option>Louisiana</option><option>Maine</option><option>Maryland</option><option>Massachusetts</option><option>Michigan</option><option>Minnesota</option><option>Mississippi</option><option>Missouri</option><option>Montana</option><option>Nebraska</option><option>Nevada</option><option>New Hampshire</option><option>New Jersey</option><option>New Mexico</option><option>New York</option><option>North Carolina</option><option>North Dakota</option><option>Ohio</option><option>Oklahoma</option><option>Oregon</option><option>Pennsylvania</option><option>Puerto Rico</option><option>Rhode Island</option><option>South Carolina</option><option>South Dakota</option><option>Tennessee</option><option>Texas</option><option>Utah</option><option>Vermont</option><option>Virginia</option><option>Washington</option><option>West Virginia</option><option>Wisconsin</option><option>Wyoming</option><option>Outside the US</option></select></label>
+          <label>City<input name="city" id="am-city" maxlength="60" autocomplete="address-level2" required placeholder="Miami"></label>
+        </div>
+        <p class="hint">Only the Thinkr team sees your phone number and where you live.</p>
         <p class="hint">Only the Thinkr team sees your phone number. It never shows on the site.</p>
         <label>A photo of you<input type="file" name="photo" accept=".png,.jpg,.jpeg,.heic" required></label>
         <p class="hint">A clear photo of your face, up to 5 MB. If you're picked, it may go on our site next to your bio.</p>
@@ -1833,7 +1849,8 @@ body.srch-open{overflow:hidden}
         var el=document.getElementById("taughtLine");if(!el||typeof n!=="number"||!isFinite(n)||n<25)return;
         document.getElementById("taughtN").textContent=Math.floor(n).toLocaleString("en-US")+"+ sessions taught";el.hidden=false;
       }).catch(function(){});
-    // Approved student reviews (Dec 8, 2026). public_site_reviews() returns only reviews approved in Admin, first names only.
+    // Approved student reviews (Dec 8, 2026). public_site_reviews() returns only reviews approved in Admin: the class, the
+    // student's grade and the tutor's first name, never the student's name.
     fetch(SB_URL+"/rest/v1/rpc/public_site_reviews",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:"{}"})
       .then(function(r){return r.ok?r.json():null})
       .then(function(list){
@@ -1848,8 +1865,10 @@ body.srch-open{overflow:hidden}
           if(n){var st=document.createElement("div");st.className="stars";st.setAttribute("role","img");st.setAttribute("aria-label",n+" out of 5 stars");st.textContent="\u2605".repeat(n)+"\u2606".repeat(5-n);fig.appendChild(st);}
           var q=document.createElement("blockquote");q.textContent=(x.emoji?x.emoji+" ":"")+"\u201C"+x.text.trim()+"\u201D";fig.appendChild(q);
           var cap=document.createElement("figcaption");
-          if(x.student){var b=document.createElement("strong");b.textContent=x.student;cap.appendChild(b);}
-          if(x.course)cap.appendChild(document.createTextNode((x.student?", ":"")+x.course+" student"));
+          var gr=typeof x.grade==="string"?x.grade.trim():"",co=typeof x.course==="string"?x.course.trim():"";
+          var who=co?co+" student"+(gr?(/^college$/i.test(gr)?" in college":", "+gr):""):(gr?(/^college$/i.test(gr)?"College student":gr+" student"):"");
+          if(who)cap.appendChild(document.createTextNode(who));
+          if(typeof x.tutor==="string"&&x.tutor.trim()){if(who)cap.appendChild(document.createElement("br"));cap.appendChild(document.createTextNode("Tutor: "));var b=document.createElement("strong");b.textContent=x.tutor.trim();cap.appendChild(b);}
           if(cap.childNodes.length)fig.appendChild(cap);
           g.appendChild(fig);
         });

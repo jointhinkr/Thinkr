@@ -411,6 +411,7 @@ async function loadMe(){
   if (FAM_ONLY()) {
     if (FROM_RESET_LINK && !S.resetDone) return showNewPassword();
     if (!(await phoneOnFile())) return showPhone();
+    if (!(await locationOnFile())) return showLocation();
     const ag = await sb.rpc("portal_family_agreement_status");
     S.famAgreed = ag.data === true;
     buildTabs();
@@ -421,6 +422,7 @@ async function loadMe(){
   if ((S.tutor && S.tutor.must_change_password) || (!S.tutor && S.amb && S.amb.me.must_change_password)) return showNewPassword();
   if (!(await phoneOnFile())) return showPhone();
   if (S.tutor && !(await birthdayOnFile())) return showBirthday();
+  if (!(await locationOnFile())) return showLocation();
   const [c, p] = await Promise.all([
     sb.from("portal_content").select("*").order("sort"),
     sb.from("portal_progress").select("slug").eq("user_id", uid)
@@ -488,6 +490,32 @@ function showBirthday(){
     const { error } = await sb.rpc("portal_set_my_birthday", {p_birthday:v});
     if (error) { m.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
     S.bdayDone = true;
+    loadMe();
+  };
+}
+
+// Every login needs a state and city on file (Dec 8, 2026). Only the Thinkr team sees them.
+async function locationOnFile(){
+  if (S.locDone) return true;
+  const { data, error } = await sb.rpc("portal_location_on_file");
+  return !!error || data === true; // if the check fails, don't lock anyone out
+}
+function showLocation(){
+  tabsEl.hidden = true;
+  app.innerHTML = `
+  <div class="login">
+    <div><p class="eyebrow">One more thing</p><h1>Where do you live?</h1>
+    <p class="muted" style="margin-top:10px">Thinkr asks everyone for their state and city, so we know your time zone when we set up sessions. Only the Thinkr team sees it.</p></div>
+    <form class="stack card" id="locForm">
+      ${locFieldsHTML("", "")}
+      <div id="locMsg"></div>
+      <button class="btn primary" type="submit">Save and continue</button>
+    </form>
+  </div>`;
+  document.getElementById("locForm").onsubmit = async e => {
+    e.preventDefault();
+    if (!(await saveLocation(e.target, document.getElementById("locMsg")))) return;
+    S.locDone = true;
     loadMe();
   };
 }
@@ -617,12 +645,19 @@ function bookNextHTML(rows){
 }
 // Our tutors (Dec 3, 2026): profiles stay private until a family pays. First name, level, classes, why they fit,
 // languages and availability only. Photos and full profiles show on the family page after the first payment.
-// Approved reviews show their stars and the student's first name (Dec 8, 2026, Cami: "can it show up on tutor portal and main site too").
+// Approved reviews show their stars (Dec 8, 2026, Cami: "can it show up on tutor portal and main site too"). On Our tutors
+// and thinkr.social the student stays anonymous: the class and grade only (Cami: "Yes, switch it"). Only the tutor's own
+// Kind words name the student, by first name.
 function kudosStars(n){ n = Math.max(0, Math.min(5, Math.round(Number(n) || 0)));
   return n ? `<span class="kstars" role="img" aria-label="${n} out of 5 stars">${"★".repeat(n)}${"☆".repeat(5 - n)}</span><br>` : ""; }
 function kudosWho(student, course, extra){
   const s = [student ? `<strong style="font-weight:600">${esc(student)}</strong>` : "", course ? esc(course) + " student" : ""].filter(Boolean).join(", ");
   return s || extra ? ` <span class="muted">${s}${extra ? (s ? ", " : "") + esc(extra) : ""}</span>` : ""; }
+function kudosAnon(course, grade){
+  grade = String(grade || "").trim(); course = String(course || "").trim();
+  const g = /^college$/i.test(grade) ? "in college" : grade;
+  const s = course ? course + " student" + (g ? (g === "in college" ? " " : ", ") + g : "") : g ? (g === "in college" ? "College" : g) + " student" : "";
+  return s ? ` <span class="muted">${esc(s)}</span>` : ""; }
 function privateCardHTML(p){
   return `<div class="tcard"><div class="top"><span>${p.title ? esc(p.title) + " tutor" : "Thinkr tutor"}</span>${p.last_minute ? `<span class="pill go">Last-minute OK</span>` : `<span>${esc(p.level || "")}</span>`}</div>
     <div class="body">
@@ -632,7 +667,7 @@ function privateCardHTML(p){
       ${(p.classes||[]).length ? `<div><p class="eyebrow" style="margin:0 0 6px">Classes</p><div class="chips">${p.classes.map(c => `<span class="chip">${esc(c.course)}${c.grade ? " · " + esc(c.grade) : ""}</span>`).join("")}</div></div>` : ""}
       ${(p.languages||[]).length ? `<div class="chips">${p.languages.map(l => `<span class="chip">${esc(l)}</span>`).join("")}</div>` : ""}
       ${p.availability ? `<div><p class="eyebrow" style="margin:0 0 4px">Usually free</p><p class="muted" style="margin:0;white-space:pre-line">${esc(p.availability)}</p></div>` : ""}
-      ${(p.compliments||[]).length ? `<div><p class="eyebrow" style="margin:0 0 6px">From students</p><ul class="kudos">${p.compliments.map(k => `<li>${kudosStars(k.stars)}${k.emoji ? `<span aria-hidden="true">${esc(k.emoji)}</span> ` : ""}“${esc(k.text)}”${kudosWho(k.student, k.course)}</li>`).join("")}</ul></div>` : ""}
+      ${(p.compliments||[]).length ? `<div><p class="eyebrow" style="margin:0 0 6px">From students</p><ul class="kudos">${p.compliments.map(k => `<li>${kudosStars(k.stars)}${k.emoji ? `<span aria-hidden="true">${esc(k.emoji)}</span> ` : ""}“${esc(k.text)}”${kudosAnon(k.course, k.grade)}</li>`).join("")}</ul></div>` : ""}
       ${p.id && p.first_name && !p.noBook ? `<div><a class="btn primary small" href="${bookWithHref(p)}">Book with ${esc(p.first_name)}</a></div>` : ""}
     </div></div>`;
 }
@@ -659,7 +694,7 @@ async function renderOurTutors(){
     <div class="tgrid" id="tg"><p class="muted">Loading…</p></div>
     <div class="card soft row" style="justify-content:space-between"><span><strong>Like someone here?</strong> <span class="muted">Tap Book with them. Your booking goes only to that tutor, and it works if they're free. If they aren't, we'll suggest someone else, and nothing is booked until you approve them.</span></span><a class="btn primary small" href="/?anyone=1#book">Book with anyone available</a></div>`;
   // Ranked list: Star, then Trusted, then Rising tutors. Falls back to the plain list if it isn't there.
-  // Approved student reviews show on the card with their stars, the student's first name and the class (Dec 8, 2026).
+  // Approved student reviews show on the card with their stars, the class and the student's grade, never their name (Dec 8, 2026).
   const revP = sb.rpc("public_tutor_reviews").then(x => x, () => ({})), pronP = loadTutorPronouns();
   let { data, error } = await sb.rpc("public_tutor_cards_ranked");
   if (error) ({ data, error } = await sb.rpc("public_tutor_cards"));
@@ -738,6 +773,7 @@ async function renderAdminTutors(){
     sb.rpc("portal_admin_phones").then(x => x, () => ({})),
     sb.rpc("portal_admin_ambassadors").then(x => x, () => ({}))
   ]);
+  const locs = await adminLocations();
   if (S.tab !== "admintutors") return;
   const g = document.getElementById("atG");
   if (error) { g.innerHTML = `<p class="msg bad">The tutor list didn't load. Reload the page to try again.</p>`; return; }
@@ -752,7 +788,7 @@ async function renderAdminTutors(){
   const row = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : "";
   const list = (Array.isArray(tutors) ? tutors : []).map(t => {
     const c = tutorCardFromPublic(t).classes, ph = phones.get(low(t.email)) || String(t.phone || "").trim();
-    const search = low([t.full_name, t.first_name, t.last_initial, t.nickname, t.pronouns, t.email, ph, ph.replace(/\D/g, ""), t.school, t.college, t.major, t.level, ...c.map(x => x.course)].join(" "));
+    const search = low([t.full_name, t.first_name, t.last_initial, t.nickname, t.pronouns, t.state, t.city, t.email, ph, ph.replace(/\D/g, ""), t.school, t.college, t.major, t.level, ...c.map(x => x.course)].join(" "));
     return {t, c, ph, search};
   });
   const card = ({t, c, ph}) => {
@@ -770,6 +806,7 @@ async function renderAdminTutors(){
         ${row("Birthday", t.birthday ? day(t.birthday) + (a !== "" ? ` <span class="muted">(${a})</span>` : "") + (t.birthday_id_checked_at ? ` <span class="pill go">ID checked</span>` : "") : `<span class="muted">Not given</span>`)}
         ${t.nickname ? row("Nickname", esc(t.nickname)) : ""}
         ${t.pronouns ? row("Pronouns", esc(t.pronouns)) : ""}
+        ${row("Lives in", whereText(t.state || (locs.byUser.get(t.user_id) || {}).state, t.city || (locs.byUser.get(t.user_id) || {}).city) || `<span class="muted">Not given yet</span>`)}
         ${t.is_minor ? row("Parent", esc(t.parent_name || "") + (t.parent_email ? `<br><a href="mailto:${esc(t.parent_email)}">${esc(t.parent_email)}</a>` : "") || `<span class="muted">Not given</span>`) : ""}
         ${row("School", school)}
       </dl></div>
@@ -976,7 +1013,7 @@ async function renderKindWords(){
   box.innerHTML = `<div class="card soft" style="display:grid;gap:12px;margin:22px 0 0">
     <p class="eyebrow" style="margin:0">Kind words</p>
     ${items.length ? `<ul class="kudos">${items.slice(0, 12).map(k => `<li>${kudosStars(k.stars)}${k.emoji ? `<span aria-hidden="true">${esc(k.emoji)}</span> ` : ""}“${esc(k.compliment || "")}”${kudosWho(k.student, k.course, k.session_at ? day(k.session_at) : "")}</li>`).join("")}</ul>`
-      : `<p class="muted" style="margin:0">After a session, your student can send you a short thank-you note. Notes show here, on your card in Our tutors and on thinkr.social once the Thinkr team has checked them, with their stars and your student's first name.</p>`}
+      : `<p class="muted" style="margin:0">After a session, your student can send you a short thank-you note. Notes show here, on your card in Our tutors and on thinkr.social once the Thinkr team has checked them, with their stars, the class and your student's grade. Only you see your student's first name.</p>`}
     <label class="check" style="margin:6px 0 0"><input type="checkbox" id="aiFb"${data.ai_feedback ? " checked" : ""}> <span>Email me AI feedback on my sessions</span></label>
     <p class="muted" style="margin:0;font-size:.9rem">After each session, AI reads your session notes, your student's feedback and, when there is one, the Google Meet transcript. Then it emails you what went well and a few ideas to try next time. It only runs when the family has also said yes, and the email goes only to you. If you're under 18, decide this with a parent or guardian. You can turn it off anytime.</p>
     <p class="msg" id="aiFbMsg" hidden style="margin:0"></p></div>`;
@@ -1408,6 +1445,51 @@ function cardHTML(p){
       ${(p.formats||[]).length ? `<p class="muted" style="margin:0;font-size:.9rem">${esc(p.formats.join(" · "))}</p>` : ""}
     </div></div>`;
 }
+// State and city (Dec 8, 2026). Cami: "make state and city mandatory in all appkliacitons for poral famili student
+// tutor ambassador etc". Asked on every form that makes an account, and once at login for anyone without one.
+// Only admins see them. The time zone is the state's main one, so Cami knows when to schedule.
+const US_STATES = ["Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","District of Columbia","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Puerto Rico","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming","Outside the US"];
+const STATE_TZ = (() => { const z = {};
+  const set = (tz, list) => list.forEach(x => z[x] = tz);
+  set("Eastern", ["Connecticut","Delaware","District of Columbia","Florida","Georgia","Indiana","Kentucky","Maine","Maryland","Massachusetts","Michigan","New Hampshire","New Jersey","New York","North Carolina","Ohio","Pennsylvania","Rhode Island","South Carolina","Tennessee","Vermont","Virginia","West Virginia"]);
+  set("Central", ["Alabama","Arkansas","Illinois","Iowa","Kansas","Louisiana","Minnesota","Mississippi","Missouri","Nebraska","North Dakota","Oklahoma","South Dakota","Texas","Wisconsin"]);
+  set("Mountain", ["Arizona","Colorado","Idaho","Montana","New Mexico","Utah","Wyoming"]);
+  set("Pacific", ["California","Nevada","Oregon","Washington"]);
+  set("Alaska", ["Alaska"]); set("Hawaii", ["Hawaii"]); set("Atlantic", ["Puerto Rico"]);
+  return z; })();
+// Florida's panhandle, west Tennessee, west Kentucky and a few more run an hour off their state's main zone.
+const SPLIT_TZ = new Set(["Florida","Tennessee","Kentucky","Indiana","Michigan","Texas","Kansas","Nebraska","North Dakota","South Dakota","Idaho","Oregon"]);
+function whereText(state, city){
+  state = String(state || "").trim(); city = String(city || "").trim();
+  if (!state && !city) return "";
+  const tz = STATE_TZ[state];
+  return esc([city, state].filter(Boolean).join(", ")) + (tz ? ` <span class="muted">· ${tz} time${SPLIT_TZ.has(state) ? " for most of the state" : ""}</span>` : "");
+}
+function stateOptions(pick){
+  return `<option value="">Choose one</option>` + US_STATES.map(o => `<option ${pick === o ? "selected" : ""}>${o}</option>`).join("");
+}
+function locFieldsHTML(st, ci){
+  return `<div class="grid2"><label>State you live in<select name="state" required>${stateOptions(st || "")}</select></label>
+        <label>City<input name="city" maxlength="60" autocomplete="address-level2" placeholder="Miami" value="${esc(ci || "")}" required></label></div>`;
+}
+async function saveLocation(f, m){
+  const d = new FormData(f), st = String(d.get("state") || ""), ci = String(d.get("city") || "").trim();
+  if (!US_STATES.includes(st)) { m.innerHTML = `<p class="msg bad">Please pick your state.</p>`; return false; }
+  if (!ci) { m.innerHTML = `<p class="msg bad">Please type your city.</p>`; return false; }
+  const { error } = await sb.rpc("portal_set_my_location", {p_state: st, p_city: ci});
+  if (error) { m.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return false; }
+  return true;
+}
+// Admins: every login's state and city, by user id and by email.
+async function adminLocations(){
+  if (!S.admin) return {byUser: new Map(), byEmail: new Map()};
+  if (!S.locs) S.locs = sb.rpc("portal_admin_locations").then(({data}) => {
+    const rows = Array.isArray(data) ? data : [];
+    return {byUser: new Map(rows.map(r => [r.user_id, r])), byEmail: new Map(rows.map(r => [String(r.email || "").toLowerCase(), r]))};
+  }, () => ({byUser: new Map(), byEmail: new Map()}));
+  return S.locs;
+}
+
 // Nickname and pronouns (Dec 8, 2026): saved straight to the tutor's own row (no review).
 // Cami: pronouns show on tutor cards, and a student's pronouns show to their matched tutor.
 // The nickname is only for the Thinkr team. "Prefer not to say" and a bare "Other" show nothing.
@@ -1441,9 +1523,24 @@ function myDetailsHTML(t){
         <label>Pronouns<select name="pronouns" id="mdPron"><option value="">Choose one</option>${PRONOUNS.map(o => `<option ${pr.pick===o?"selected":""}>${o}</option>`).join("")}</select></label></div>
       <label id="mdPronWrap" ${pr.pick === "Other" ? "" : "hidden"}>Which pronouns?<input name="pronouns_other" maxlength="60" value="${esc(pr.other)}"></label>
       <div class="row"><button class="btn quiet" type="submit">Save</button></div><div id="mdMsg"></div>
+    </form>
+    <form class="card soft stack" id="myLoc" style="margin-top:18px;max-width:640px">
+      <strong>Where you live</strong>
+      <p class="muted" style="margin:0">So we know your time zone. Only the Thinkr team sees it. It never shows on your card.</p>
+      ${locFieldsHTML(t.state, t.city)}
+      <div class="row"><button class="btn quiet" type="submit">Save</button></div><div id="mlMsg"></div>
     </form>`;
 }
 function wireMyDetails(){
+  const lf = document.getElementById("myLoc");
+  if (lf) lf.onsubmit = async e => {
+    e.preventDefault();
+    const m = document.getElementById("mlMsg");
+    if (!(await saveLocation(lf, m))) return;
+    const { data: fresh } = await sb.from("portal_tutors").select("*").eq("user_id", S.user.id).single();
+    if (fresh) S.tutor = fresh;
+    m.innerHTML = `<p class="msg ok">Saved.</p>`;
+  };
   const f = document.getElementById("myDetails"); if (!f) return;
   const sel = document.getElementById("mdPron"), wrap = document.getElementById("mdPronWrap");
   sel.onchange = () => { wrap.hidden = sel.value !== "Other"; if (wrap.hidden) wrap.querySelector("input").value = ""; };
@@ -2375,7 +2472,8 @@ async function renderRequestsAdmin(tutors){
     const g = c.guardian_name || c.guardian_email || c.guardian_phone
       ? `<br>Parent or guardian: ${esc(c.guardian_name || "No name")}${c.guardian_email ? `, ${mail(c.guardian_email)}` : ""}${c.guardian_phone ? `, ${esc(c.guardian_phone)}` : ""}` : "";
     const det = [c.nickname ? `goes by ${esc(c.nickname)}` : "", c.pronouns ? esc(c.pronouns) : ""].filter(Boolean).join(", ");
-    return `${esc(c.parent_name || "No name")}${who}${det ? `<br><span class="muted" style="font-size:.85rem">Student: ${det}</span>` : ""}<br>${c.email ? mail(c.email) : ""}${c.phone ? `<br>${esc(c.phone)}` : ""}${se}${g}${r.heard_from ? `<br><span class="muted" style="font-size:.85rem">Heard about us: ${esc(r.heard_from)}</span>` : ""}`; };
+    const lives = whereText(c.state, c.city);
+    return `${esc(c.parent_name || "No name")}${who}${det ? `<br><span class="muted" style="font-size:.85rem">Student: ${det}</span>` : ""}${lives ? `<br><span style="font-size:.85rem">Lives in ${lives}</span>` : ""}<br>${c.email ? mail(c.email) : ""}${c.phone ? `<br>${esc(c.phone)}` : ""}${se}${g}${r.heard_from ? `<br><span class="muted" style="font-size:.85rem">Heard about us: ${esc(r.heard_from)}</span>` : ""}`; };
   // "How did you hear about Thinkr?" answers on family bookings (Dec 8, 2026), most common first.
   const heardCounts = (() => { const m = {}; (reqs || []).forEach(r => { if (r.heard_from) { const k = /^Other: /.test(r.heard_from) ? "Other" : r.heard_from; m[k] = (m[k] || 0) + 1; } });
     return Object.entries(m).sort((a, b) => b[1] - a[1]); })();
@@ -2558,12 +2656,13 @@ async function renderPhonesAdmin(){
   const box = document.getElementById("phAdm"); if (!box) return;
   const { data, error } = await sb.rpc("portal_admin_phones");
   if (error || !Array.isArray(data)) { box.innerHTML = `<p class="msg bad">Phone numbers didn't load${error ? ": " + esc(error.message) : ""}.</p>`; return; }
-  const missing = data.filter(x => !x.phone).length;
-  box.innerHTML = `<details class="card soft" style="margin:6px 0 40px"><summary style="cursor:pointer;font-weight:600">Phone numbers (${data.length - missing} on file${missing ? `, ${missing} missing` : ""})</summary>
-    <p class="muted" style="margin:10px 0 0;font-size:.92rem">For the Thinkr WhatsApp groups. Only admins can see this list. Everyone without a number is asked for one the next time they log in.</p>
-    <div class="scroll" style="margin:10px 0 0"><table class="list"><thead><tr><th>Who</th><th>Name</th><th>Email</th><th>Phone</th></tr></thead><tbody>
-    ${data.length ? data.map(x => `<tr><td>${esc(x.role)}</td><td>${esc(x.name || "")}</td><td style="font-size:.9rem">${esc(x.email || "")}</td><td>${x.phone ? esc(x.phone) : `<span class="muted">Not yet</span>`}</td></tr>`).join("")
-      : `<tr><td colspan="4" class="muted">No one yet.</td></tr>`}</tbody></table></div></details>`;
+  const missing = data.filter(x => !x.phone).length, locs = await adminLocations();
+  const lives = x => { const l = locs.byEmail.get(String(x.email || "").toLowerCase()); return l ? whereText(l.state, l.city) : ""; };
+  box.innerHTML = `<details class="card soft" style="margin:6px 0 40px"><summary style="cursor:pointer;font-weight:600">Phone numbers and where people live (${data.length - missing} ${data.length - missing === 1 ? "phone" : "phones"} on file${missing ? `, ${missing} missing` : ""})</summary>
+    <p class="muted" style="margin:10px 0 0;font-size:.92rem">For the Thinkr WhatsApp groups and time zones. Only admins can see this list. Everyone without a number, or a state and city, is asked the next time they log in.</p>
+    <div class="scroll" style="margin:10px 0 0"><table class="list"><thead><tr><th>Who</th><th>Name</th><th>Email</th><th>Phone</th><th>Lives in</th></tr></thead><tbody>
+    ${data.length ? data.map(x => `<tr><td>${esc(x.role)}</td><td>${esc(x.name || "")}</td><td style="font-size:.9rem">${esc(x.email || "")}</td><td>${x.phone ? esc(x.phone) : `<span class="muted">Not yet</span>`}</td><td style="font-size:.9rem">${lives(x) || `<span class="muted">Not yet</span>`}</td></tr>`).join("")
+      : `<tr><td colspan="5" class="muted">No one yet.</td></tr>`}</tbody></table></div></details>`;
 }
 
 // Every tutor's birthday (Dec 4, 2026). Only admins can read these. Tutors without one are asked at their next login.
@@ -2592,7 +2691,8 @@ async function renderBirthdaysAdmin(){
 }
 
 // Session ratings (Dec 5, 2026). Longer notes are only for admins. Since Dec 8, 2026 an approved review shows its thank-you note,
-// stars, the student's first name and the class on the tutor's card, in their portal and on thinkr.social. Hide removes it everywhere.
+// stars, the class and the student's grade on the tutor's card and on thinkr.social (thinkr.social also names the tutor). Only the
+// tutor's own portal shows the student's first name. Hide removes it everywhere.
 async function renderReviewsAdmin(keepOpen){
   const box = document.getElementById("revAdm"); if (!box) return;
   const [r1, r2] = await Promise.all([sb.rpc("portal_admin_reviews"), sb.rpc("portal_admin_review_summary")]);
@@ -2603,7 +2703,7 @@ async function renderReviewsAdmin(keepOpen){
   const day = d => { const x = new Date(d); return isNaN(x) ? "" : x.toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"}); };
   const label = {pending:"Waiting for you", approved:"Approved", hidden:"Hidden"};
   box.innerHTML = `<details class="card soft" style="margin:0 0 40px"${pend || keepOpen ? " open" : ""}><summary style="cursor:pointer;font-weight:600">Session ratings (${rows.length}${pend ? `, ${pend} note${pend === 1 ? "" : "s"} to check` : ""})</summary>
-    <p class="muted" style="margin:10px 0 0;font-size:.92rem">Approve puts the review on the tutor's card in Our tutors, in their portal and on thinkr.social: the thank-you note, the stars, the student's first name and the class. Never their last name, school or email. Longer notes stay with admins. Hide takes a review down everywhere. Ratings with no thank-you note never show.</p>
+    <p class="muted" style="margin:10px 0 0;font-size:.92rem">Approve puts the review on the tutor's card in Our tutors, in their portal and on thinkr.social: the thank-you note, the stars, the class and the student's grade, with the tutor's first name on thinkr.social. The student's name never shows publicly. Only their tutor sees their first name. Longer notes stay with admins. Hide takes a review down everywhere. Ratings with no thank-you note never show.</p>
     ${sum.length ? `<div class="chips" style="margin:10px 0 0">${sum.map(s => `<span class="chip">${esc(s.tutor || "Tutor")}: ${esc(String(s.rating))} ★ (${s.count})</span>`).join("")}</div>` : ""}
     <div class="scroll" style="margin:10px 0 0"><table class="list"><thead><tr><th>Date</th><th>Tutor</th><th>Student</th><th>Stars</th><th>Thank-you note</th><th>Longer note</th><th></th></tr></thead><tbody>
     ${rows.length ? rows.map(x => `<tr><td style="white-space:nowrap">${esc(day(x.created_at))}<br><span class="muted" style="font-size:.85rem">${esc(x.course || "")}${x.session_no ? ", session " + x.session_no : ""}</span></td>
@@ -2872,14 +2972,14 @@ async function renderAmbassadors(){
   const box = document.getElementById("ambAdm"); if (!box) return;
   const [{ data: ambs, error }, { data: apps }, { data: signups }, { data: tutorRows }] = await Promise.all([
     sb.rpc("portal_admin_ambassadors"),
-    sb.from("tutor_applications").select("id,name,email,school,grade_year,ambassador_bio,ambassador_why,ambassador_phone,ambassador_quota_ack,photo_path,created_at").eq("wants_ambassador", true).is("ambassador_decided_at", null).order("created_at"),
+    sb.from("tutor_applications").select("id,name,email,school,grade_year,ambassador_bio,ambassador_why,ambassador_phone,ambassador_quota_ack,photo_path,created_at,state,city").eq("wants_ambassador", true).is("ambassador_decided_at", null).order("created_at"),
     sb.from("ambassador_applications").select("*").is("decided_at", null).order("created_at"),
     sb.from("portal_tutors").select("user_id,email,active")]);
   if (error) { box.innerHTML = `<h2 id="ambassadors" style="margin-top:34px">Ambassadors</h2><p class="msg bad">Ambassadors didn't load: ${esc(error.message)}</p><div id="typedNames"></div>`; return renderTypedNames(document.getElementById("typedNames")); }
   const list = ambs || [];
   // Both kinds of application in one list: from the Ambassadors page, and the ambassador part of a tutor application.
-  const waiting = [...(signups || []).map(a => ({kind:"signup", id:a.id, name:a.name, email:a.email, school:a.school, grade:a.grade, bio:a.bio, why:a.why, phone:a.phone, photo:a.photo_path, ack:a.quota_ack, at:a.created_at})),
-    ...(apps || []).map(a => ({kind:"tutor", id:a.id, name:a.name, email:a.email, school:a.school, grade:a.grade_year, bio:a.ambassador_bio, why:a.ambassador_why, phone:a.ambassador_phone, photo:a.photo_path, ack:a.ambassador_quota_ack, at:a.created_at}))]
+  const waiting = [...(signups || []).map(a => ({kind:"signup", id:a.id, name:a.name, email:a.email, school:a.school, grade:a.grade, bio:a.bio, why:a.why, phone:a.phone, photo:a.photo_path, ack:a.quota_ack, at:a.created_at, state:a.state, city:a.city})),
+    ...(apps || []).map(a => ({kind:"tutor", id:a.id, name:a.name, email:a.email, school:a.school, grade:a.grade_year, bio:a.ambassador_bio, why:a.ambassador_why, phone:a.ambassador_phone, photo:a.photo_path, ack:a.ambassador_quota_ack, at:a.created_at, state:a.state, city:a.city}))]
     .sort((x, y) => new Date(x.at) - new Date(y.at));
   const photoUrls = {};
   await Promise.all(waiting.concat(list.map(a => ({photo:a.photo_path}))).filter(a => a.photo && !photoUrls[a.photo]).map(async a => {
@@ -3193,6 +3293,7 @@ async function prefillProfile(uid, email, form){
   const { error } = await sb.from("portal_tutors").update({draft, updated_at: new Date().toISOString()}).eq("user_id", uid);
   if (error) return "Their profile couldn't be filled in from the application, so they'll fill it in themselves.";
   if (a.pronouns || a.nickname) await sb.from("portal_tutors").update({pronouns: a.pronouns || null, nickname: a.nickname || null}).eq("user_id", uid);
+  if (a.state && a.city) await sb.from("portal_tutors").update({state: a.state, city: a.city}).eq("user_id", uid);
   await sb.from("tutor_applications").update({used_at: new Date().toISOString()}).eq("id", a.id);
   return "Their profile is filled in from their application, with small spelling and punctuation fixes. They can change anything, then send it to you for review." + (photo.note ? " " + photo.note : "");
 }
@@ -3360,7 +3461,7 @@ async function renderNewApps(tutors){
   box.innerHTML = `<div class="card soft" style="margin:0 0 28px;display:grid;gap:10px"><strong id="newapps">New tutor applications</strong>
     <p class="muted" style="margin:0">Approve someone only after they've passed every vetting step. Approving makes their login from the application and puts their temporary password under Tutors waiting to log in. No email goes out, so you send them the login.</p>
     ${error ? `<p class="msg bad">Applications didn't load: ${esc(error.message)}</p>` : apps.length ? `<div class="scroll"><table class="list"><thead><tr><th>Name</th><th>Applied</th><th></th></tr></thead><tbody>
-    ${apps.map(a => `<tr data-appid="${esc(a.id)}"><td><strong>${esc(a.name || "")}</strong><br><span class="muted" style="font-size:.85rem">${esc(a.email)}${a.school ? " · " + esc(a.school) : ""}${a.under_18 ? " · under 18" : ""}${a.nickname ? " · goes by " + esc(a.nickname) : ""}${a.pronouns ? " · " + esc(a.pronouns) : ""}</span>${a.heard_from ? `<br><span class="muted" style="font-size:.85rem">Heard about Thinkr from: ${esc(a.heard_from === "Other" && a.heard_other ? a.heard_other : a.heard_from)}</span>` : ""}</td>
+    ${apps.map(a => `<tr data-appid="${esc(a.id)}"><td><strong>${esc(a.name || "")}</strong><br><span class="muted" style="font-size:.85rem">${esc(a.email)}${a.school ? " · " + esc(a.school) : ""}${a.under_18 ? " · under 18" : ""}${a.nickname ? " · goes by " + esc(a.nickname) : ""}${a.pronouns ? " · " + esc(a.pronouns) : ""}</span>${a.state || a.city ? `<br><span style="font-size:.85rem">Lives in ${whereText(a.state, a.city)}</span>` : ""}${a.heard_from ? `<br><span class="muted" style="font-size:.85rem">Heard about Thinkr from: ${esc(a.heard_from === "Other" && a.heard_other ? a.heard_other : a.heard_from)}</span>` : ""}</td>
       <td class="muted" style="font-size:.9rem">${esc(new Date(a.created_at).toLocaleDateString())}</td>
       <td><button type="button" class="btn small primary" data-approveapp="${esc(a.id)}">Approve and create login</button></td></tr>`).join("")}
     </tbody></table></div>` : `<p class="muted" style="margin:0">No new applications.</p>`}<div id="newAppsMsg"></div></div>`;
