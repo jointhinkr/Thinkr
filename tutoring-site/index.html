@@ -575,118 +575,113 @@ footer .legal{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.14);paddin
 .srch input::-webkit-search-cancel-button{display:none}
 body.srch-open{overflow:hidden}
 
-/* Dec 9 (Cami): Why Thinkr pillars. Wide screens: seven notebook columns, the open one widens. Phone and tablet: an accordion. */
+/* Dec 9 (Cami, picked option 3): Why Thinkr as a scroll story. Five reasons best first: the list stays on the left (wide screens),
+   each reason slides up as a big card as you scroll, and a number bar sticks to the top on phone. */
 .whysec .wrap{max-width:1360px}
-.pillars{display:flex;gap:10px;height:560px;margin-top:8px}
-.pil{position:relative;flex:0 0 76px;min-width:0;display:flex;border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;
-  background:var(--paper-2) repeating-linear-gradient(to bottom,transparent 0 31px,var(--rule) 31px 32px);
-  transition:flex-basis .55s var(--ease,cubic-bezier(.2,.7,.2,1)),background-color .3s}
-.pil.on{flex:1 1 auto;background:var(--paper) repeating-linear-gradient(to bottom,transparent 0 31px,color-mix(in srgb,var(--rule) 55%,transparent) 31px 32px);border-color:var(--ink)}
-.pil::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--pen);transform:scaleY(0);transform-origin:top;transition:transform .5s}
-.pil.on::before{transform:scaleY(1)}
-.pil-tab{all:unset;box-sizing:border-box;cursor:pointer;flex:0 0 76px;display:flex;flex-direction:column;align-items:center;gap:16px;padding:22px 0;color:var(--ink)}
-.pil-tab:focus-visible{outline:3px solid var(--pen);outline-offset:-3px;border-radius:var(--r)}
-.pil-n{font-family:var(--font-mono);font-size:.85rem;color:var(--pen);font-weight:600}
-.pil-name{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--font-display);font-weight:700;font-size:1.25rem;letter-spacing:-.01em;white-space:nowrap}
-.pil:not(.on):hover{background-color:var(--paper)}
-.pil-body{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;padding:36px 36px 36px 8px;opacity:0;visibility:hidden;transition:opacity .3s}
-.pil.on .pil-body{opacity:1;visibility:visible;transition:opacity .45s .2s}
-.pil.on .pil-tab .pil-name{color:var(--ink-2)}
-.pil-copy{display:grid;gap:14px;align-content:start;min-width:0}
-.pil-copy h2{font-size:clamp(1.6rem,2.6vw,2.3rem)}
-.pil-copy p{color:var(--ink-2)}
-.pil-copy .textlink{font-weight:600;color:var(--pen);text-decoration:none}
-.pil-vis{min-width:0;justify-self:center;width:100%;max-width:360px}
-/* 01 files */
-.vis-files{display:grid;gap:18px;justify-items:center}
-.vf-stack{position:relative;width:200px;height:230px}
-.vf-sheet{position:absolute;inset:0;border:1px solid var(--rule);border-radius:10px;background:var(--paper);box-shadow:0 8px 24px rgba(20,22,40,.08);transition:transform .6s var(--ease,ease)}
-.vf-sheet.s3{transform:rotate(-8deg) translate(-14px,6px)}
-.vf-sheet.s2{transform:rotate(5deg) translate(12px,2px)}
-.pil.on .vf-sheet.s3{transform:rotate(-12deg) translate(-30px,10px)}
-.pil.on .vf-sheet.s2{transform:rotate(9deg) translate(28px,4px)}
-.vf-sheet.s1{display:flex;flex-direction:column;gap:10px;padding:18px}
-.vf-sheet b{align-self:flex-start;font:600 .72rem var(--font-mono);text-transform:uppercase;letter-spacing:.06em;background:var(--hl);color:var(--hl-ink);padding:3px 8px;border-radius:5px}
-.vf-sheet i{display:block;height:8px;border-radius:4px;background:var(--rule)}.vf-sheet i.short{width:60%}
-.vf-sheet em{margin-top:auto;font:600 .95rem var(--font-display);font-style:normal}
-.vf-lock{display:flex;align-items:center;gap:10px;font:500 .85rem var(--font-mono);color:var(--ink-2)}
-.vf-lock svg{width:26px;height:26px;color:var(--ok);flex:none}
-.vf-lock .shackle{transition:transform .5s .5s;transform-origin:16px 11px}
-.pil.on .vf-lock .shackle{transform:translateY(-3px) rotate(18deg)}
-/* 02 cost */
-.vis-cost{display:grid;gap:14px;background:var(--paper);border:1px solid var(--rule);border-radius:var(--r);padding:22px}
-.vc-lab{font-weight:600}
-.vis-cost input[type=range]{width:100%;accent-color:var(--pen);min-height:32px}
-.vc-bars{display:grid;gap:12px}
-.vc-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;font-size:.9rem}
-.vc-row span{grid-column:1/-1;color:var(--ink-2)}
-.vc-bar{height:14px;background:var(--paper-2);border-radius:99px;overflow:hidden}
-.vc-bar i{display:block;height:100%;border-radius:99px;transition:width .4s var(--ease,ease)}
-.vc-bar i.them{background:var(--ink-2)}.vc-bar i.us{background:var(--pen)}
-.vc-row strong{font-family:var(--font-mono);font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
-.vc-save{font-size:1.05rem}.vc-save strong{background:var(--hl);color:var(--hl-ink);padding:0 .25em;border-radius:4px}
-.vc-src{font-size:.78rem;color:var(--ink-2)}
-/* 03 grade */
-.vg-card{position:relative;border:1px solid var(--rule);border-radius:var(--r);background:var(--paper);overflow:hidden}
-.vg-top{display:flex;justify-content:space-between;padding:12px 16px;background:var(--paper-2);border-bottom:1px solid var(--rule);font:500 .72rem var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
-.vg-ok{color:var(--ok)}
-.vg-row{display:flex;justify-content:space-between;padding:14px 16px;border-bottom:1px dashed var(--rule)}
-.vg-row b{font-family:var(--font-mono)}
-.vg-stamp{position:absolute;right:14px;bottom:-6px;font:800 1.3rem var(--font-display);text-transform:uppercase;color:var(--ok);border:3px solid var(--ok);border-radius:8px;padding:2px 10px;transform:rotate(-12deg) scale(1.6);opacity:0;transition:transform .35s .55s cubic-bezier(.3,1.6,.5,1),opacity .2s .55s;background:var(--paper)}
-.pil.on .vg-stamp{opacity:1;transform:rotate(-12deg) scale(1)}
-/* 04 week */
-.vis-week{display:grid;gap:14px;justify-items:center}
-.vw-grid{display:grid;grid-template-columns:auto repeat(7,1fr);gap:6px;width:100%;font:500 .7rem var(--font-mono);color:var(--ink-2);text-align:center}
-.vw-grid .c{aspect-ratio:1;border-radius:6px;background:var(--paper-2);border:1px solid var(--rule);transition:background-color .3s,transform .3s}
-.vw-grid .c.lit{background:var(--pen);border-color:var(--pen);transform:scale(.92)}
-.vw-grid .rl{text-align:right;padding-right:4px;align-self:center}
-.vw-badge{font:600 .78rem var(--font-mono);text-transform:uppercase;letter-spacing:.05em;background:var(--hl);color:var(--hl-ink);padding:5px 12px;border-radius:99px}
-/* 05 recorded */
-.vis-rec{display:grid;gap:14px}
-.vr-screen{position:relative;aspect-ratio:16/10;border-radius:var(--r);background:var(--ink);color:var(--paper);padding:14px;display:flex;justify-content:space-between;align-items:flex-start}
-.vr-dot{display:inline-flex;align-items:center;gap:6px;font:600 .72rem var(--font-mono)}
-.vr-dot::before{content:"";width:9px;height:9px;border-radius:50%;background:#E5484D}
-.pil.on .vr-dot::before{animation:recblink 1.4s infinite}
-@keyframes recblink{50%{opacity:.2}}
-.vr-time{font:500 .72rem var(--font-mono);opacity:.75}
-.vr-bar{position:absolute;left:14px;right:14px;bottom:14px;height:5px;border-radius:9px;background:color-mix(in srgb,var(--paper) 25%,transparent)}
-.vr-bar i{display:block;height:100%;width:0;border-radius:9px;background:var(--hl);transition:width 2.4s .3s linear}
-.pil.on .vr-bar i{width:72%}
-.vr-note{display:grid;gap:2px;border:1px solid var(--rule);border-radius:var(--r);padding:12px 16px;background:var(--paper)}
-.vr-stars{color:var(--amb);letter-spacing:2px}
-.vr-note small{font:500 .72rem var(--font-mono);color:var(--ok);text-transform:uppercase;letter-spacing:.05em}
-/* 06 safe */
-.vis-safe ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.vis-safe li{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);font-weight:600;opacity:.35;transform:translateX(12px);transition:opacity .4s,transform .4s}
-.vis-safe li span{width:22px;height:22px;border-radius:50%;background:var(--ok);flex:none;position:relative}
-.vis-safe li span::after{content:"";position:absolute;left:7px;top:4px;width:6px;height:11px;border:solid var(--paper);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
-.pil.on .vis-safe li{opacity:1;transform:none}
-.pil.on .vis-safe li:nth-child(2){transition-delay:.12s}.pil.on .vis-safe li:nth-child(3){transition-delay:.24s}.pil.on .vis-safe li:nth-child(4){transition-delay:.36s}
-/* 07 loyal */
-.vis-loyal{display:grid;gap:10px}
-.vl-track{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
-.vl-track i{height:44px;border-radius:7px;background:var(--paper-2);border:1px solid var(--rule);transition:background-color .25s}
-.vl-track i.f{background:var(--pen);border-color:var(--pen)}
-.vl-labels{display:flex;justify-content:space-between;font:500 .72rem var(--font-mono);color:var(--ink-2)}
-.vl-fee{display:flex;gap:14px;align-items:center;justify-content:center;margin-top:8px;font-family:var(--font-mono)}
-.vl-fee s{color:var(--ink-2);opacity:1;transition:opacity .3s}
-.vl-fee b{background:var(--hl);color:var(--hl-ink);padding:4px 12px;border-radius:99px;opacity:0;transform:scale(.7);transition:opacity .3s,transform .3s cubic-bezier(.3,1.6,.5,1)}
-.vis-loyal.done .vl-fee s{opacity:.4}.vis-loyal.done .vl-fee b{opacity:1;transform:none}
-@media (max-width:1239px){
-  .pillars{flex-direction:column;height:auto;gap:8px}
-  .pil{flex:none;flex-direction:column}
-  .pil.on{flex:none}
-  .pil::before{width:auto;height:4px;right:0;bottom:auto;transform:scaleX(0);transform-origin:left}
-  .pil.on::before{transform:scaleX(1)}
-  .pil-tab{flex:none;flex-direction:row;padding:18px 18px;gap:14px;width:100%}
-  .pil-name{writing-mode:horizontal-tb;transform:none;white-space:normal;font-size:1.15rem}
-  .pil-tab::after{content:"+";margin-left:auto;font:400 1.5rem var(--font-body);color:var(--ink-2);transition:transform .3s}
-  .pil.on .pil-tab::after{transform:rotate(45deg)}
-  .pil-body{display:none;padding:0 18px 24px;grid-template-columns:1fr}
-  .pil.on .pil-body{display:grid}
-  .pil-vis{max-width:420px;justify-self:start}
+.ws{--ws-ease:cubic-bezier(.2,.7,.2,1);display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.6fr);gap:56px;align-items:start;margin-top:8px}
+.ws-nav{position:sticky;top:calc(env(safe-area-inset-top,0px) + 96px);display:grid;gap:4px;list-style:none;margin:0;padding:0}
+.ws-nav button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:2px 14px;padding:14px 14px 14px 16px;border-radius:12px;position:relative;transition:background-color .3s}
+.ws-nav button:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.ws-nav button::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--rule)}
+.ws-nav button i{position:absolute;left:0;top:12px;width:3px;height:0;border-radius:3px;background:var(--pen)}
+.ws-nav .n{font:600 .85rem var(--font-mono);color:var(--ink-2);grid-row:span 2;padding-top:3px}
+.ws-nav b{font:700 1.15rem/1.15 var(--font-display);color:var(--ink-2);transition:color .3s}
+.ws-nav button>span:last-child{font-size:.9rem;color:var(--ink-2);line-height:1.4;opacity:.75}
+.ws-nav .is-on{background:var(--paper-2)}
+.ws-nav .is-on b{color:var(--ink)}.ws-nav .is-on .n{color:var(--pen)}.ws-nav .is-on>span:last-child{opacity:1}
+.ws-panels{display:grid;gap:28px;min-width:0}
+.ws-p{min-height:min(76vh,640px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;padding:36px;border:1px solid var(--rule);border-radius:20px;background:var(--paper);
+  transition:transform .7s var(--ws-ease),opacity .7s var(--ws-ease),border-color .4s;scroll-margin-top:110px}
+.ws-p.is-off{opacity:.3;transform:scale(.94)}
+.ws-p.is-on{border-color:var(--ink)}
+.ws-copy{display:grid;gap:14px;align-content:start;min-width:0}
+.ws-copy h2{font-size:clamp(1.45rem,2.4vw,2.05rem);line-height:1.08}
+.ws-copy p{color:var(--ink-2)}
+.ws-copy .textlink{font-weight:600;color:var(--pen);text-decoration:none}
+.ws-big{font:800 6rem/.8 var(--font-display);color:var(--hl);-webkit-text-stroke:1.5px var(--ink);paint-order:stroke;margin-bottom:6px}
+.ws-vis{min-width:0;width:100%;max-width:360px;justify-self:center}
+.ws-pills{display:none}
+/* grade card */
+.ws .vg-card{position:relative;border:1px solid var(--rule);border-radius:var(--r);background:var(--paper);overflow:hidden}
+.ws .vg-top{display:flex;justify-content:space-between;padding:12px 16px;background:var(--paper-2);border-bottom:1px solid var(--rule);font:500 .72rem var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
+.ws .vg-ok{color:var(--ok)}
+.ws .vg-row{display:flex;justify-content:space-between;padding:14px 16px;border-bottom:1px dashed var(--rule)}
+.ws .vg-row b{font-family:var(--font-mono)}
+.ws .vg-stamp{position:absolute;right:14px;bottom:-6px;font:800 1.3rem var(--font-display);text-transform:uppercase;color:var(--ok);border:3px solid var(--ok);border-radius:8px;padding:2px 10px;transform:rotate(-12deg) scale(1.6);opacity:0;transition:transform .35s .55s cubic-bezier(.3,1.6,.5,1),opacity .2s .55s;background:var(--paper)}
+.ws .is-on .vg-stamp{opacity:1;transform:rotate(-12deg) scale(1)}
+.ws .vg-tot{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ws .vg-tot span{font:500 .75rem var(--font-mono);padding:4px 10px;border-radius:99px;border:1px solid var(--rule);background:var(--paper-2);color:var(--ink-2)}
+.ws .vg-tot b{color:var(--ink)}
+/* cost */
+.ws .vis-cost{display:grid;gap:14px;background:var(--paper);border:1px solid var(--rule);border-radius:var(--r);padding:20px}
+.ws .vc-lab{font-weight:600}
+.ws .vis-cost input[type=range]{width:100%;accent-color:var(--pen);min-height:32px}
+.ws .vc-bars{display:grid;gap:12px}
+.ws .vc-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;font-size:.9rem}
+.ws .vc-row span{grid-column:1/-1;color:var(--ink-2)}
+.ws .vc-bar{height:14px;background:var(--paper-2);border-radius:99px;overflow:hidden}
+.ws .vc-bar i{display:block;height:100%;border-radius:99px;transition:width .5s var(--ws-ease)}
+.ws .vc-bar i.them{background:var(--ink-2)}.ws .vc-bar i.us{background:var(--pen)}
+.ws .is-off .vc-bar i{width:0!important}
+.ws .vc-row strong{font-family:var(--font-mono);font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+.ws .vc-save{font-size:1.02rem}.ws .vc-save strong{background:var(--hl);color:var(--hl-ink);padding:0 .25em;border-radius:4px}
+.ws .vc-fee{display:flex;align-items:center;gap:10px;font:500 .8rem var(--font-mono);color:var(--ink-2)}
+.ws .vc-fee s{opacity:.7}.ws .vc-fee b{background:var(--ok);color:var(--paper);padding:2px 8px;border-radius:99px;font-weight:600}
+.ws .vc-src{font-size:.75rem;color:var(--ink-2)}
+/* safe and recorded */
+.ws .vis-safe{display:grid;gap:12px}
+.ws .vr-screen{position:relative;aspect-ratio:16/8;border-radius:var(--r);background:#15161C;color:#F1F1F5;padding:14px;display:flex;justify-content:space-between;align-items:flex-start}
+.ws .vr-dot{display:inline-flex;align-items:center;gap:6px;font:600 .72rem var(--font-mono)}
+.ws .vr-dot::before{content:"";width:9px;height:9px;border-radius:50%;background:#E5484D}
+.ws .is-on .vr-dot::before{animation:wsblink 1.4s infinite}
+@keyframes wsblink{50%{opacity:.2}}
+.ws .vr-time{font:500 .72rem var(--font-mono);opacity:.75}
+.ws .vr-bar{position:absolute;left:14px;right:14px;bottom:14px;height:5px;border-radius:9px;background:rgba(255,255,255,.25)}
+.ws .vr-bar i{display:block;height:100%;width:0;border-radius:9px;background:#FBE46A;transition:width 2.4s .3s linear}
+.ws .is-on .vr-bar i{width:72%}
+.ws .vis-safe ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ws .vis-safe li{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);font-weight:600;font-size:.93rem;opacity:.35;transform:translateX(12px);transition:opacity .4s,transform .4s}
+.ws .vis-safe li span{width:20px;height:20px;border-radius:50%;background:var(--ok);flex:none;position:relative}
+.ws .vis-safe li span::after{content:"";position:absolute;left:7px;top:4px;width:5px;height:10px;border:solid var(--paper);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.ws .is-on .vis-safe li{opacity:1;transform:none}
+.ws .is-on .vis-safe li:nth-child(2){transition-delay:.12s}.ws .is-on .vis-safe li:nth-child(3){transition-delay:.24s}.ws .is-on .vis-safe li:nth-child(4){transition-delay:.36s}
+/* files */
+.ws .vis-files{display:grid;gap:18px;justify-items:center}
+.ws .vf-stack{position:relative;width:190px;height:220px}
+.ws .vf-sheet{position:absolute;inset:0;border:1px solid var(--rule);border-radius:10px;background:var(--paper);box-shadow:0 8px 24px rgba(20,22,40,.10);transition:transform .6s var(--ws-ease)}
+.ws .vf-sheet.s3{transform:rotate(-6deg) translate(-10px,6px)}
+.ws .vf-sheet.s2{transform:rotate(4deg) translate(10px,2px)}
+.ws .is-on .vf-sheet.s3{transform:rotate(-12deg) translate(-30px,10px)}
+.ws .is-on .vf-sheet.s2{transform:rotate(9deg) translate(28px,4px)}
+.ws .vf-sheet.s1{display:flex;flex-direction:column;gap:10px;padding:18px}
+.ws .vf-sheet b{align-self:flex-start;font:600 .7rem var(--font-mono);text-transform:uppercase;letter-spacing:.06em;background:var(--hl);color:var(--hl-ink);padding:3px 8px;border-radius:5px}
+.ws .vf-sheet i{display:block;height:8px;border-radius:4px;background:var(--rule)}.ws .vf-sheet i.short{width:60%}
+.ws .vf-sheet em{margin-top:auto;font:600 .95rem var(--font-display);font-style:normal}
+.ws .vf-lock{display:flex;align-items:center;gap:10px;font:500 .82rem var(--font-mono);color:var(--ink-2)}
+.ws .vf-lock svg{width:24px;height:24px;color:var(--ok);flex:none}
+.ws .vf-lock .shackle{transition:transform .5s .5s;transform-origin:16px 11px}
+.ws .is-on .vf-lock .shackle{transform:translateY(-3px) rotate(18deg)}
+/* week */
+.ws .vis-week{display:grid;gap:14px;justify-items:center}
+.ws .vw-grid{display:grid;grid-template-columns:auto repeat(7,1fr);gap:6px;width:100%;font:500 .68rem var(--font-mono);color:var(--ink-2);text-align:center}
+.ws .vw-grid .c{aspect-ratio:1;border-radius:6px;background:var(--paper-2);border:1px solid var(--rule);transition:background-color .3s,transform .3s}
+.ws .vw-grid .c.lit{background:var(--pen);border-color:var(--pen);transform:scale(.9)}
+.ws .vw-grid .rl{text-align:right;padding-right:4px;align-self:center;white-space:nowrap}
+.ws .vw-badge{font:600 .76rem var(--font-mono);text-transform:uppercase;letter-spacing:.05em;background:var(--hl);color:var(--hl-ink);padding:5px 12px;border-radius:99px}
+@media (max-width:900px){
+  .ws{grid-template-columns:1fr;gap:20px}
+  .ws-nav{position:static}
+  .ws-nav button{padding:10px 12px 10px 14px}
+  .ws-nav b{font-size:1.02rem}.ws-nav button>span:last-child{font-size:.85rem}
+  .ws-pills{display:flex;position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px);z-index:4;gap:6px;padding:8px;border-radius:99px;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(8px);border:1px solid var(--rule);justify-self:center;max-width:100%}
+  .ws-pills button{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 .8rem var(--font-mono);color:var(--ink-2);transition:background-color .3s,color .3s;white-space:nowrap}
+  .ws-pills button.is-on{background:var(--ink);color:var(--paper);width:auto;padding:0 14px;border-radius:99px}
+  .ws-pills button.is-on::after{content:attr(data-name);margin-left:8px;font-family:var(--font-body)}
+  .ws-p{grid-template-columns:1fr;min-height:auto;padding:26px 20px;gap:22px;scroll-margin-top:140px}
+  .ws-big{font-size:4rem}
+  .ws-vis{justify-self:start}
 }
-@media (prefers-reduced-motion:reduce){.pil,.pil *,.pil::before{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.ws,.ws *,.ws *::before,.ws *::after{transition:none!important;animation:none!important}.ws-p.is-off{transform:none}}
 
 /* Dec 9 (Cami): Become a tutor, three big reasons near the top */
 .tw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
@@ -1010,129 +1005,91 @@ body.srch-open{overflow:hidden}
   <section class="whysec"><div class="wrap">
     <div class="head">
       <p class="eyebrow">Why Thinkr</p>
-      <h1>Seven reasons to <mark>pick Thinkr</mark>.</h1>
-      <p class="lede">What you get with a Thinkr tutor that's hard to find anywhere else. Tap a reason to open it.</p>
+      <h1>Five reasons to <mark>pick Thinkr</mark>.</h1>
+      <p class="lede">What you get with a Thinkr tutor that's hard to find anywhere else, best first. Scroll through them, or tap one to jump to it.</p>
     </div>
-    <div class="pillars" id="pillars">
-      <article class="pil on" data-pil="0">
-        <button class="pil-tab" type="button" aria-expanded="true" aria-controls="pil-b0" id="pil-t0"><span class="pil-n">01</span><span class="pil-name">Made by Thinkr</span></button>
-        <div class="pil-body" id="pil-b0" role="region" aria-labelledby="pil-t0">
-          <div class="pil-copy">
-            <h2>Study materials made by Thinkr tutors.</h2>
-            <p>Thinkr tutors write study guides, notes, practice problems and slides for the classes they teach, and the Thinkr team checks every file before students see it. They're sorted into folders by class in the Thinkr study bank.</p>
-            <p>The study bank opens in your Thinkr portal as soon as your first session is paid, along with Thinkr chat and your session notes.</p>
-            <a class="textlink" href="/study-guides/">See the study guides <span aria-hidden="true">→</span></a>
+    <div class="ws" id="whyStory">
+      <ol class="ws-nav" id="wsNav">
+        <li><button type="button" data-i="0"><i></i><span class="n">01</span><b>They aced your class</b><span>Every tutor took the exact class they teach, recently, and earned a top grade in it.</span></button></li>
+        <li><button type="button" data-i="1"><i></i><span class="n">02</span><b>Costs less</b><span>From $50 an hour, and the $5 fee drops off after 10 paid hours.</span></button></li>
+        <li><button type="button" data-i="2"><i></i><span class="n">03</span><b>Parents see everything</b><span>Parent approval, moderated chat and every session recorded.</span></button></li>
+        <li><button type="button" data-i="3"><i></i><span class="n">04</span><b>Made by Thinkr</b><span>Study guides, notes and practice problems written by tutors and checked by Thinkr.</span></button></li>
+        <li><button type="button" data-i="4"><i></i><span class="n">05</span><b>Book any time</b><span>Tutors in several time zones, same-day sessions and 30-minute homework help.</span></button></li>
+      </ol>
+      <div class="ws-panels">
+        <div class="ws-pills" id="wsPills" aria-hidden="true"><button type="button" tabindex="-1" data-i="0" data-name="They aced your class">1</button><button type="button" tabindex="-1" data-i="1" data-name="Costs less">2</button><button type="button" tabindex="-1" data-i="2" data-name="Parents see everything">3</button><button type="button" tabindex="-1" data-i="3" data-name="Made by Thinkr">4</button><button type="button" tabindex="-1" data-i="4" data-name="Book any time">5</button></div>
+        <article class="ws-p is-off" id="ws-1" aria-labelledby="ws-h1">
+          <div class="ws-copy">
+            <div class="ws-big" aria-hidden="true">01</div>
+            <h2 id="ws-h1">Your tutor took this exact class and aced it.</h2>
+            <p>Every tutor earned a top grade in the class they teach, and we check it against their report card or score report before they can teach it.</p>
+            <p>They took it recently, so they know which units trip people up, how it's tested today and the study habits that got them their grade.</p>
+            <a class="textlink" href="#find">Meet the tutors <span aria-hidden="true">→</span></a>
           </div>
-          <div class="pil-vis vis-files" aria-hidden="true">
-            <div class="vf-stack"><span class="vf-sheet s3"></span><span class="vf-sheet s2"></span><span class="vf-sheet s1"><b>Made by Thinkr</b><i></i><i></i><i class="short"></i><em>Practice problems, Unit 4</em></span></div>
-            <div class="vf-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path class="shackle" d="M8 11V7a4 4 0 0 1 8 0"/></svg><span>Opens after your first paid session</span></div>
+          <div class="ws-vis" aria-hidden="true">
+            <div class="vg-card"><div class="vg-top"><span>Sample transcript</span><span class="vg-ok">✓ Verified</span></div><div class="vg-row"><span>AP Calculus BC</span><b>5</b></div><div class="vg-row"><span>IB Physics HL</span><b>7</b></div><div class="vg-row"><span>SAT</span><b>1520</b></div><span class="vg-stamp">Checked</span></div>
+            <div class="vg-tot" id="wsTot" hidden></div>
           </div>
-        </div>
-      </article>
-      <article class="pil" data-pil="1">
-        <button class="pil-tab" type="button" aria-expanded="false" aria-controls="pil-b1" id="pil-t1"><span class="pil-n">02</span><span class="pil-name">Costs less</span></button>
-        <div class="pil-body" id="pil-b1" role="region" aria-labelledby="pil-t1">
-          <div class="pil-copy">
-            <h2>Sessions start at $50 an hour.</h2>
-            <p>Private SAT and test prep tutoring in Miami can run $200 or more an hour. Thinkr sessions are $50 an hour with a high school tutor, $65 with a college tutor and $75 with a graduate tutor, plus a $5 Thinkr fee per session.</p>
-            <p>Student tutors cost less, and every one of them earned a top grade in the class they teach.</p>
+        </article>
+        <article class="ws-p is-off" id="ws-2" aria-labelledby="ws-h2">
+          <div class="ws-copy">
+            <div class="ws-big" aria-hidden="true">02</div>
+            <h2 id="ws-h2">Sessions start at $50 an hour, and get cheaper the more you book.</h2>
+            <p>Private SAT and test prep tutoring in Miami can run $200 or more an hour. Thinkr is $50 an hour with a high school tutor, $65 with a college tutor and $75 with a graduate tutor, plus a $5 Thinkr fee.</p>
+            <p>Once your family has paid for 10 hours, the $5 fee drops off for good. Packages of 5, 10 or 20 sessions pay one fee for the whole package.</p>
             <a class="textlink" href="#pricing">See all prices <span aria-hidden="true">→</span></a>
           </div>
-          <div class="pil-vis vis-cost">
-            <label class="vc-lab" for="vcHours">Hours of tutoring a month: <strong id="vcH">4</strong></label>
-            <input type="range" id="vcHours" min="1" max="12" value="4" step="1">
-            <div class="vc-bars">
-              <div class="vc-row"><span>Typical private test prep in Miami</span><div class="vc-bar"><i class="them" style="width:100%"></i></div><strong id="vcThem">$800</strong></div>
-              <div class="vc-row"><span>Thinkr, high school tutor</span><div class="vc-bar"><i class="us" style="width:27.5%"></i></div><strong id="vcUs">$220</strong></div>
-            </div>
-            <p class="vc-save">That's <strong id="vcSave">$580</strong> less a month.</p>
-            <p class="vc-src">Miami rate from Private Prep's 2026 SAT prep cost survey. Thinkr price includes the $5 fee per session.</p>
-          </div>
-        </div>
-      </article>
-      <article class="pil" data-pil="2">
-        <button class="pil-tab" type="button" aria-expanded="false" aria-controls="pil-b2" id="pil-t2"><span class="pil-n">03</span><span class="pil-name">They took the class</span></button>
-        <div class="pil-body" id="pil-b2" role="region" aria-labelledby="pil-t2">
-          <div class="pil-copy">
-            <h2>Your tutor took this exact class and aced it.</h2>
-            <p>Every tutor earned a top grade in the class they teach, and we check it against their report card or score report before they can teach it. That's proof of what they know that most tutors can't show you.</p>
-            <p>They took it recently, so they know which units trip people up, how it's tested today and the study habits that got them their grade. You get the material and real tips on how to study for it.</p>
-          </div>
-          <div class="pil-vis vis-grade" aria-hidden="true">
-            <div class="vg-card">
-              <div class="vg-top"><span>Sample transcript</span><span class="vg-ok">✓ Verified</span></div>
-              <div class="vg-row"><span>AP Calculus BC</span><b>5</b></div>
-              <div class="vg-row"><span>IB Physics HL</span><b>7</b></div>
-              <div class="vg-row"><span>SAT</span><b>1520</b></div>
-              <span class="vg-stamp">Checked</span>
+          <div class="ws-vis">
+            <div class="vis-cost">
+              <label class="vc-lab" for="vcHours">Hours of tutoring a month: <strong id="vcH">4</strong></label>
+              <input type="range" id="vcHours" min="1" max="12" value="4" step="1">
+              <div class="vc-bars">
+                <div class="vc-row"><span>Typical private test prep in Miami</span><div class="vc-bar"><i class="them" style="width:100%"></i></div><strong id="vcThem">$800</strong></div>
+                <div class="vc-row"><span>Thinkr, high school tutor</span><div class="vc-bar"><i class="us" style="width:27.5%"></i></div><strong id="vcUs">$220</strong></div>
+              </div>
+              <p class="vc-save">That's <strong id="vcSave">$580</strong> less a month.</p>
+              <p class="vc-fee"><s>+ $5 fee</s><b>Gone after 10 hours</b></p>
+              <p class="vc-src">Miami rate from Private Prep's 2026 SAT prep cost survey. Thinkr price includes the $5 fee per session.</p>
             </div>
           </div>
-        </div>
-      </article>
-      <article class="pil" data-pil="3">
-        <button class="pil-tab" type="button" aria-expanded="false" aria-controls="pil-b3" id="pil-t3"><span class="pil-n">04</span><span class="pil-name">Book any time</span></button>
-        <div class="pil-body" id="pil-b3" role="region" aria-labelledby="pil-t3">
-          <div class="pil-copy">
-            <h2>Book when it works for you, even last minute.</h2>
-            <p>Thinkr has tutors in several states and time zones, and each one sets their own weekly hours. More tutors means more open times: after practice, late on a weeknight or on a Sunday.</p>
-            <p>Many tutors also take same-day sessions. Look for the Last-minute OK badge on their profile, or book 30-minute homework help and the first tutor who's free takes it.</p>
-            <a class="textlink" href="#find">Find a tutor <span aria-hidden="true">→</span></a>
-          </div>
-          <div class="pil-vis vis-week" aria-hidden="true">
-            <div class="vw-grid" id="vwGrid"></div>
-            <span class="vw-badge">Last-minute OK</span>
-          </div>
-        </div>
-      </article>
-      <article class="pil" data-pil="4">
-        <button class="pil-tab" type="button" aria-expanded="false" aria-controls="pil-b4" id="pil-t4"><span class="pil-n">05</span><span class="pil-name">Recorded</span></button>
-        <div class="pil-body" id="pil-b4" role="region" aria-labelledby="pil-t4">
-          <div class="pil-copy">
-            <h2>Every session is recorded, and tutors get feedback after each one.</h2>
-            <p>Sessions are recorded on Google Meet with your consent, and the recording goes on your family page so you can watch it back before a test.</p>
-            <p>After each session, the student rates it and can leave the tutor a quick note. Then the tutor gets AI feedback by email, written from their session notes and the student's input: what went well and one thing to try next time. That way they keep getting better for you. AI feedback is part of every session, and star ratings stay private with the Thinkr team.</p>
-          </div>
-          <div class="pil-vis vis-rec" aria-hidden="true">
-            <div class="vr-screen"><span class="vr-dot">REC</span><span class="vr-time">47:12</span><div class="vr-bar"><i></i></div></div>
-            <div class="vr-note"><span class="vr-stars">★★★★★</span><span>"The practice test helped a lot"</span><small>AI feedback sent to your tutor</small></div>
-          </div>
-        </div>
-      </article>
-      <article class="pil" data-pil="5">
-        <button class="pil-tab" type="button" aria-expanded="false" aria-controls="pil-b5" id="pil-t5"><span class="pil-n">06</span><span class="pil-name">Safe</span></button>
-        <div class="pil-body" id="pil-b5" role="region" aria-labelledby="pil-t5">
-          <div class="pil-copy">
-            <h2>Parents can see everything.</h2>
-            <p>For students under 18, a parent approves the tutor and the schedule. Every message goes through Thinkr chat, which blocks phone numbers, emails and links, and the Thinkr team can read all of it.</p>
-            <p>Before anyone tutors, we check their grades and search the public sex offender registry.</p>
+        </article>
+        <article class="ws-p is-off" id="ws-3" aria-labelledby="ws-h3">
+          <div class="ws-copy">
+            <div class="ws-big" aria-hidden="true">03</div>
+            <h2 id="ws-h3">Safe, recorded and checked after every session.</h2>
+            <p>For students under 18, a parent approves the tutor and the schedule. Every message goes through Thinkr chat, which blocks phone numbers, emails and links. Before anyone tutors, we check their grades and search the public sex offender registry.</p>
+            <p>Every session is recorded on Google Meet and goes on your family page. After each one, the student rates it and the tutor gets AI feedback by email on what went well and what to try next.</p>
             <a class="textlink" href="#safety">How we keep sessions safe <span aria-hidden="true">→</span></a>
           </div>
-          <div class="pil-vis vis-safe" aria-hidden="true">
-            <ul>
-              <li><span></span>Parent approves the tutor</li>
-              <li><span></span>Moderated Thinkr chat</li>
-              <li><span></span>Grades and registry checked</li>
-              <li><span></span>Every session recorded</li>
-            </ul>
+          <div class="ws-vis" aria-hidden="true">
+            <div class="vis-safe"><div class="vr-screen"><span class="vr-dot">REC</span><span class="vr-time">47:12</span><div class="vr-bar"><i></i></div></div><ul><li><span></span>Parent approves the tutor</li><li><span></span>Moderated Thinkr chat</li><li><span></span>Grades and registry checked</li><li><span></span>Feedback after every session</li></ul></div>
           </div>
-        </div>
-      </article>
-      <article class="pil" data-pil="6">
-        <button class="pil-tab" type="button" aria-expanded="false" aria-controls="pil-b6" id="pil-t6"><span class="pil-n">07</span><span class="pil-name">Loyal families</span></button>
-        <div class="pil-body" id="pil-b6" role="region" aria-labelledby="pil-t6">
-          <div class="pil-copy">
-            <h2>The more you book, the less you pay.</h2>
-            <p>Once your family has paid for 10 hours of sessions, the $5 Thinkr fee drops off every one-hour or longer session, for good. There's nothing to sign up for. Your family page shows the new price on its own.</p>
-            <p>Packages of 5, 10 or 20 sessions pay one $5 fee for the whole package, so you save the fee on every session after the first.</p>
-            <a class="textlink" href="#pricing">See packages <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="ws-p is-off" id="ws-4" aria-labelledby="ws-h4">
+          <div class="ws-copy">
+            <div class="ws-big" aria-hidden="true">04</div>
+            <h2 id="ws-h4">Study materials made by Thinkr tutors.</h2>
+            <p>Thinkr tutors write study guides, notes, practice problems and slides for the classes they teach, and the Thinkr team checks every file before students see it.</p>
+            <p>The study bank opens in your Thinkr portal once your first session is paid, along with Thinkr chat and your session notes.</p>
+            <a class="textlink" href="/study-guides/">See the study guides <span aria-hidden="true">→</span></a>
           </div>
-          <div class="pil-vis vis-loyal" aria-hidden="true">
-            <div class="vl-track" id="vlTrack"></div>
-            <div class="vl-labels"><span>Hour 1</span><span>Hour 10</span></div>
-            <div class="vl-fee"><s>+ $5 fee</s><b>Fee gone</b></div>
+          <div class="ws-vis" aria-hidden="true">
+            <div class="vis-files"><div class="vf-stack"><span class="vf-sheet s3"></span><span class="vf-sheet s2"></span><span class="vf-sheet s1"><b>Made by Thinkr</b><i></i><i></i><i class="short"></i><em>Practice problems, Unit 4</em></span></div><div class="vf-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path class="shackle" d="M8 11V7a4 4 0 0 1 8 0"/></svg><span>Opens after your first paid session</span></div></div>
           </div>
-        </div>
-      </article>
+        </article>
+        <article class="ws-p is-off" id="ws-5" aria-labelledby="ws-h5">
+          <div class="ws-copy">
+            <div class="ws-big" aria-hidden="true">05</div>
+            <h2 id="ws-h5">Book when it works for you, even last minute.</h2>
+            <p>Thinkr has tutors in several states and time zones, and each one sets their own weekly hours. More tutors means more open times: after practice, late on a weeknight or on a Sunday.</p>
+            <p>Many tutors take same-day sessions. Look for the Last-minute OK badge, or book 30-minute homework help and the first tutor who's free takes it.</p>
+            <a class="textlink" href="#find">Find a tutor <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="ws-vis" aria-hidden="true">
+            <div class="vis-week"><div class="vw-grid" id="vwGrid"></div><span class="vw-badge">Last-minute OK</span></div>
+          </div>
+        </article>
+      </div>
     </div>
     <div class="row" style="margin-top:40px"><a class="btn primary" href="#book">Book now</a><a class="textlink" href="#how">See how it works <span aria-hidden="true">→</span></a></div>
   </div></section>
@@ -2761,21 +2718,13 @@ body.srch-open{overflow:hidden}
       sel.addEventListener("change",function(){sync();if(sel.value==="__other")input.focus()});
     }
   })();
-  // ---- Dec 9 (Cami): Why Thinkr pillars ----
+  // ---- Dec 9 (Cami picked option 3): Why Thinkr scroll story ----
   (function(){
-    var root=document.getElementById("pillars"); if(!root) return;
-    var pils=[].slice.call(root.querySelectorAll(".pil"));
+    var root=document.getElementById("whyStory"); if(!root) return;
+    var ps=[].slice.call(root.querySelectorAll(".ws-p")), nb=[].slice.call(root.querySelectorAll(".ws-nav button")), pb=[].slice.call(root.querySelectorAll(".ws-pills button"));
     var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var narrow=function(){return window.matchMedia("(max-width:1239px)").matches};
-    var timers=[];
-    function clearT(){timers.forEach(function(t){clearTimeout(t);clearInterval(t)});timers=[]}
-    function open(i,toggle){
-      var was=pils[i].classList.contains("on");
-      if(toggle&&was&&narrow()){pils[i].classList.remove("on");pils[i].querySelector(".pil-tab").setAttribute("aria-expanded","false");clearT();return}
-      pils.forEach(function(p,j){var on=j===i;p.classList.toggle("on",on);p.querySelector(".pil-tab").setAttribute("aria-expanded",on?"true":"false")});
-      if(!was) play(i);
-    }
-    // little animations inside the open pillar
+    var bars=nb.map(function(b){return b.querySelector("i")}), cur=-1, weekT=null;
+    // week grid lights up while reason 5 is on screen
     var grid=document.getElementById("vwGrid"), cells=[];
     if(grid){
       var days=["M","T","W","T","F","S","S"], rows=["4 PM","6 PM","8 PM","10 PM"];
@@ -2784,29 +2733,29 @@ body.srch-open{overflow:hidden}
       grid.innerHTML=h; cells=[].slice.call(grid.querySelectorAll(".c"));
     }
     function lightWeek(){cells.forEach(function(c){c.classList.toggle("lit",Math.random()<.42)})}
-    var track=document.getElementById("vlTrack"), bars=[];
-    if(track){for(var k=0;k<10;k++)track.appendChild(document.createElement("i"));bars=[].slice.call(track.children)}
-    function play(i){
-      clearT();
-      var p=pils[i];
-      if(p.querySelector(".vis-week")){lightWeek(); if(!reduce) timers.push(setInterval(lightWeek,1400));}
-      var vl=p.querySelector(".vis-loyal");
-      if(vl){
-        vl.classList.remove("done"); bars.forEach(function(b){b.classList.remove("f")});
-        if(reduce){bars.forEach(function(b){b.classList.add("f")});vl.classList.add("done");}
-        else{bars.forEach(function(b,n){timers.push(setTimeout(function(){b.classList.add("f"); if(n===9) vl.classList.add("done")},250+n*140))})}
-      }
+    function act(i){
+      if(i===cur) return; cur=i;
+      ps.forEach(function(p,j){p.classList.toggle("is-on",j===i);p.classList.toggle("is-off",j!==i)});
+      [nb,pb].forEach(function(L){L.forEach(function(b,j){b.classList.toggle("is-on",j===i);if(j===i)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current")})});
+      clearInterval(weekT); weekT=null;
+      if(ps[i]&&ps[i].contains(grid)){lightWeek(); if(!reduce) weekT=setInterval(lightWeek,1400);}
     }
-    pils.forEach(function(p,i){
-      var tab=p.querySelector(".pil-tab"), hov=null;
-      tab.addEventListener("click",function(){open(i,true)});
-      p.addEventListener("pointerenter",function(e){if(e.pointerType!=="mouse"||narrow())return;hov=setTimeout(function(){open(i)},140)});
-      p.addEventListener("pointerleave",function(){clearTimeout(hov)});
-      tab.addEventListener("keydown",function(e){
-        var n=e.key==="ArrowRight"||e.key==="ArrowDown"?1:e.key==="ArrowLeft"||e.key==="ArrowUp"?-1:0; if(!n) return;
-        e.preventDefault(); var j=(i+n+pils.length)%pils.length; pils[j].querySelector(".pil-tab").focus(); open(j);
+    function go(i){ps[i].scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"}); act(i);}
+    nb.concat(pb).forEach(function(b){b.addEventListener("click",function(){go(+b.dataset.i)})});
+    function onScroll(){
+      if(!root.offsetParent) return; // Why Thinkr tab not showing
+      var mid=window.innerHeight*.5, best=-1, bd=1e9;
+      ps.forEach(function(p,j){
+        var r=p.getBoundingClientRect(), d=Math.abs(r.top+r.height/2-mid);
+        if(r.bottom>0&&r.top<window.innerHeight&&d<bd){bd=d;best=j}
+        var f=Math.min(1,Math.max(0,(mid-r.top)/(r.height||1)));
+        if(bars[j]) bars[j].style.height=(f*Math.max(0,nb[j].offsetHeight-24))+"px";
       });
-    });
+      if(best>=0) act(best);
+    }
+    window.addEventListener("scroll",onScroll,{passive:true}); window.addEventListener("resize",onScroll);
+    window.addEventListener("hashchange",function(){setTimeout(onScroll,60)});
+    onScroll(); if(cur<0) act(0);
     // cost slider
     var r=document.getElementById("vcHours");
     if(r){
@@ -2819,8 +2768,19 @@ body.srch-open{overflow:hidden}
         root.querySelector(".vc-bar i.us").style.width=(us/them*100).toFixed(1)+"%";};
       r.addEventListener("input",upd); upd();
     }
-    // open pillar 1 on first view so it animates in
-    window.addEventListener("hashchange",function(){if(location.hash==="#why") play(pils.findIndex(function(p){return p.classList.contains("on")}))});
+    // live grade totals under the sample transcript, same numbers as the counter under the maps (totals only, no names)
+    var tot=document.getElementById("wsTot");
+    if(tot&&window.fetch){
+      fetch(SB_URL+"/rest/v1/rpc/public_tutor_honors",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:"{}"})
+        .then(function(x){if(!x.ok) throw 0; return x.json()})
+        .then(function(d){
+          if(!d||typeof d!=="object") return;
+          var L=[["ap5","AP 5s"],["a","A's"],["sat_math","SAT Math 750+"],["sat_rw","SAT Reading and Writing 750+"],["sat1500","SAT 1500+"],["act35","ACT 35+"]];
+          L.forEach(function(k){var n=Math.max(0,Math.floor(+d[k[0]]||0)); if(!n) return;
+            var s=document.createElement("span"), b=document.createElement("b"); b.textContent=n; s.appendChild(b); s.appendChild(document.createTextNode(" "+k[1])); tot.appendChild(s);});
+          if(tot.children.length) tot.hidden=false;
+        }).catch(function(){});
+    }
   })();
   // ---- Site search: finds pages, sections and FAQ answers on this site ----
   (function(){
