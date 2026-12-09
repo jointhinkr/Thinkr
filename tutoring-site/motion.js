@@ -502,18 +502,26 @@
       dots(world,cm,DOTS.w.s,.26*(1-sm(.45,.85,t))*flat,col);
       dots(us,cm,DOTS.u.s,.3*sm(.55,.95,t)*flat,col);
       if(G>.001) globe(col);
-      var k=W/cm.span;
+      var k=W/cm.span, eg=sm(0,.6,G);
       PLACES.forEach(function(p){
-        var sx=W/2+(p.lon-cm.lon)*k, sy=H/2-(p.lat-cm.lat)*Y*k, fx=sx/W;
+        var sx=W/2+(p.lon-cm.lon)*k, sy=H/2-(p.lat-cm.lat)*Y*k, back=false;
+        // Dec 9 (Cami): the tutor dots stay on the globe and spin with it; dots on the far side hide.
+        if(eg>0){ var g=gproj(p.lon,p.lat); sx+=(g.x-sx)*eg; sy+=(g.y-sy)*eg; back=g.z<0&&G>.3; }
+        var fx=sx/W;
         p.el.style.left=(fx*100).toFixed(2)+"%"; p.el.style.top=(sy/H*100).toFixed(2)+"%";
-        p.el.className="pin "+(fx>.72?"s-t":(fx<.55&&fx>.2)?"s-l":"s-r")+(p.el.classList.contains("on")?" on":"");
+        p.el.className="pin "+(fx>.72?"s-t":(fx<.55&&fx>.2)?"s-l":"s-r")+(p.el.classList.contains("on")?" on":"")+(back?" back":"");
         p.el.style.visibility=(sx<-20||sx>W+20||sy<-20||sy>H+20)?"hidden":"";
       });
     }
-    // Dec 9 (Cami): on the home map, hover (or tap on a phone) turns the flat map into a spinning globe; the tutor dots step aside while it spins.
+    // Dec 9 (Cami): on the home map, hover (or tap on a phone) turns the flat map into a spinning globe; the tutor dots ride along as plain dots.
     var G=0, Gto=0, ROT=-95, spin=0;
+    function gR(){ return Math.min(W,H)*.44*(.72+.28*sm(.25,1,G)); }
+    function gproj(lon,lat){
+      var D=Math.PI/180, p0=.38, la=lat*D, dl=(lon-ROT)*D, cl=Math.cos(la), cd=Math.cos(dl), R=gR();
+      return {x:W/2+R*cl*Math.sin(dl), y:H/2-R*(Math.cos(p0)*Math.sin(la)-Math.sin(p0)*cl*cd), z:Math.sin(p0)*Math.sin(la)+Math.cos(p0)*cl*cd};
+    }
     function globe(col){
-      var e=sm(.25,1,G), R=Math.min(W,H)*.44*(.72+.28*e), cx=W/2, cy=H/2, p0=.38, sp0=Math.sin(p0), cp0=Math.cos(p0), D=Math.PI/180, rad=Math.max(.8,R/150);
+      var e=sm(.25,1,G), R=gR(), cx=W/2, cy=H/2, p0=.38, sp0=Math.sin(p0), cp0=Math.cos(p0), D=Math.PI/180, rad=Math.max(.8,R/150);
       x.globalAlpha=.07*e; x.strokeStyle=col; x.lineWidth=1.5; x.beginPath(); x.arc(cx,cy,R,0,6.2832); x.stroke();
       var front=[], back=[];
       for(var i=0;i<world.length;i+=2){
@@ -525,7 +533,7 @@
       put(back,.07*e); put(front,.5*e); x.globalAlpha=1;
     }
     function toGlobe(on){
-      Gto=on?1:0; sec.classList.toggle("globe",on);
+      Gto=on?1:0; sec.classList.toggle("globe",on); sec.classList.add("spun");
       if(RM){ G=Gto; draw(T); return; }
       if(spin) return;
       var last=performance.now();

@@ -255,8 +255,13 @@ html.motion #how-steps .steps li:not(.reached)::before{color:var(--ink-2);opacit
 .tmap.mini .maplegend li.all b{font-size:1.6rem}
 @media (max-width:700px){.tmap.mini .mapbox{aspect-ratio:16/11}}
 .tmap.mini .mapbox{cursor:pointer}
-.tmap .pins{transition:opacity .35s var(--ease)}
-.tmap.globe .pins{opacity:0;pointer-events:none}
+/* Dec 9 (Cami): on the globe the tutor dots stay and spin with it, as plain dots with no numbers; the far side hides */
+.tmap.spun .pin{transition:opacity .3s var(--ease),scale .4s var(--ease)}
+.tmap.globe .pin{scale:.5}
+.tmap.globe .pin b{color:transparent}
+.tmap.globe .pin i{inset:-6px}
+.tmap.globe .pin.back{opacity:0;pointer-events:none}
+.tmap.globe .pin em{visibility:hidden}
 #homeMap .fullmap{margin-top:6px}
 #where{scroll-margin-top:96px}
 
