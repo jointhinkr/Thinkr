@@ -384,14 +384,14 @@ const AGREE_TEXT = {
     liability: "Thinkr tutors are students, and tutoring happens online. I understand Thinkr can't promise grades or test scores, and I release Thinkr and its tutors from claims about my student's tutoring sessions, except where the law doesn't allow it.",
     recording: "Every session is recorded on Google Meet. Thinkr and I can watch the recordings, and Thinkr uses them for safety and to check quality.",
     no_poaching: "We'll talk to our tutor only through Thinkr. We won't share our phone numbers, emails or social media with the tutor or ask for theirs, and we won't hire a Thinkr tutor outside Thinkr for 12 months after our last session.",
-    ai_review: "Optional: Thinkr can use AI to review my student's sessions (the Google Meet transcript, the tutor's notes and our feedback) and send the tutor tips on their teaching. I can turn this off anytime on our family page."
+    ai_review: "After each session, Thinkr uses AI to review it (the tutor's notes, our feedback and, when there is one, the Google Meet transcript) and emails the tutor private feedback on their teaching. This is part of every Thinkr session."
   },
   adult_student: {
     eligible: "I am 18 or older, or I am in college.",
     liability: "Thinkr tutors are students, and tutoring happens online. I understand Thinkr can't promise grades or test scores, and I release Thinkr and its tutors from claims about my tutoring sessions, except where the law doesn't allow it.",
     recording: "Every session is recorded on Google Meet. Thinkr and I can watch the recordings, and Thinkr uses them for safety and to check quality.",
     no_poaching: "I'll talk to my tutor only through Thinkr. I won't share my phone number, email or social media with the tutor or ask for theirs, and I won't hire a Thinkr tutor outside Thinkr for 12 months after my last session.",
-    ai_review: "Optional: Thinkr can use AI to review my sessions (the Google Meet transcript, the tutor's notes and my feedback) and send my tutor tips on their teaching. I can turn this off anytime on my family page."
+    ai_review: "After each session, Thinkr uses AI to review it (the tutor's notes, my feedback and, when there is one, the Google Meet transcript) and emails the tutor private feedback on their teaching. This is part of every Thinkr session."
   }
 };
 function wireAgreement(root, tokenOrNull, onDone){
@@ -406,12 +406,12 @@ function wireAgreement(root, tokenOrNull, onDone){
   f.onsubmit = async ev => {
     ev.preventDefault(); err.hidden = true;
     const k = f.kind.value, name = f.signer_name.value.trim(), student = f.student_name.value.trim();
-    const boxes = ["eligible", "liability", "recording", "no_poaching"];
+    const boxes = ["eligible", "liability", "recording", "no_poaching", "ai_review"];
     if (name.length < 2 || !/\s/.test(name)) { err.textContent = "Type your first and last name."; err.hidden = false; return; }
     if (k === "parent" && student.length < 2) { err.textContent = "Type the student's name."; err.hidden = false; return; }
-    if (!boxes.every(b => f[b].checked)) { err.textContent = "Check the first four boxes to sign."; err.hidden = false; return; }
+    if (!boxes.every(b => f[b].checked)) { err.textContent = "Check all five boxes to sign."; err.hidden = false; return; }
     const btn = f.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = "Signing…";
-    const p = {kind:k, signer_name:name, student_name:k === "parent" ? student : "", liability:true, recording:true, no_poaching:true, eligible:true, ai_review:!!(f.ai_review && f.ai_review.checked)};
+    const p = {kind:k, signer_name:name, student_name:k === "parent" ? student : "", liability:true, recording:true, no_poaching:true, eligible:true, ai_review:true};
     const { data, error } = await sb.rpc("portal_family_agree", {p_token: tokenOrNull || null, p});
     if (error || data !== true) { btn.disabled = false; btn.textContent = "Sign the agreement"; err.textContent = "That didn't save. Check the boxes and try again, or email jointhinkr@gmail.com."; err.hidden = false; return; }
     onDone();
@@ -744,28 +744,16 @@ function renderRate(){
     rateBox.innerHTML = `<p class="msg ok" style="margin:0">Thank you! ${compliment || emoji ? `We'll pass your ${compliment ? "note" : "emoji"} on to ${n}.` : "We got your rating."}</p>`;
   };
 }
-// ---- AI session feedback choice (Dec 5, 2026). Off unless the family turns it on.
+// ---- AI session feedback (Dec 9, 2026: part of every session, like recording; no on/off switch).
 const aiBox = document.getElementById("aiPref");
-async function loadAi(v){
+function loadAi(v){
   if (!(v && v.status === "matched" && v.agreed)) { aiBox.hidden = true; return; }
   if (aiBox.dataset.ready) return;
-  const { data, error } = await sb.rpc("portal_family_ai_state", {p_token: token});
-  if (error) return;
   aiBox.dataset.ready = "1";
   aiBox.innerHTML = `<p class="eyebrow" style="margin:0 0 8px">AI session feedback</p>
-    <label class="check" style="align-items:flex-start;font-weight:400"><input type="checkbox" id="aiOn" style="margin-top:5px;flex:none"${data === true ? " checked" : ""}>
-      <span>Let Thinkr use AI to review these sessions (the Google Meet transcript, the tutor's notes and your feedback) and send the tutor tips on their teaching.</span></label>
-    <p class="muted small" style="margin:10px 0 0">It's off unless you turn it on, and you can turn it off anytime. If the student is under 18, a parent or guardian should make this choice. The AI never gets your email or phone number, and the tips go only to the tutor.</p>
-    <p class="small" id="aiMsg" aria-live="polite" style="margin:8px 0 0"></p>`;
+    <p style="margin:0">After each session, Thinkr uses AI to review it (the tutor's notes, your feedback and, when there is one, the Google Meet transcript) and emails the tutor private feedback on their teaching.</p>
+    <p class="muted small" style="margin:10px 0 0">It's part of every Thinkr session. The AI never gets your email or phone number, and the feedback goes only to the tutor.</p>`;
   aiBox.hidden = false;
-  const cb = aiBox.querySelector("#aiOn"), msg = aiBox.querySelector("#aiMsg");
-  cb.onchange = async () => {
-    cb.disabled = true; msg.textContent = "";
-    const { data: ok, error: e } = await sb.rpc("portal_family_set_ai", {p_token: token, p_on: cb.checked});
-    cb.disabled = false;
-    if (e || ok !== true) { cb.checked = !cb.checked; msg.textContent = "That didn't save. Try again."; return; }
-    msg.textContent = cb.checked ? "Saved. AI feedback is on." : "Saved. AI feedback is off.";
-  };
 }
 // Thinkr chat with the tutor (chat-ui.js), once the first session is paid. Lives outside #app so a page refresh doesn't wipe a draft.
 // Dec 5, 2026: files, the Meet link pinned at the top, and read-only for a parent who signs in with the guardian email.

@@ -2,7 +2,7 @@
 //
 // For each session that ended a few hours ago, it emails the tutor:
 //  - the student's emoji and one-line compliment, if they left one,
-//  - with AI turned on by both the tutor (portal) and the family (agreement or family page): kind,
+//  - with AI (always on since Dec 9, 2026; see feedback_due for families who said no before then): kind,
 //    specific, constructive feedback written by Claude Haiku from the tutor's session notes, the
 //    student's feedback and, once Google Meet transcripts are set up, the transcript and talk time.
 // Star ratings and the student's longer note are private to the Thinkr team (Cami's rule). They can
@@ -148,7 +148,7 @@ function buildEmail(it, fb, tr) {
   const talk = tr && tr.tutor_share != null ? `Talk time: you talked about ${tr.tutor_share}% of the session and your student about ${tr.student_share}%.` : "";
   const sources = [tr ? "the session transcript" : "", hasNote(it.tutor_note) ? "your session notes" : "", it.review ? "your student's feedback" : ""].filter(Boolean);
   const srcText = sources.length > 1 ? sources.slice(0, -1).join(", ") + " and " + sources[sources.length - 1] : sources[0] || "";
-  const offer = !it.tutor_ai ? "Want more detailed feedback after your sessions? Turn on AI session feedback in your Thinkr portal, on the Kind words card. It stays off unless you turn it on." : "";
+  const offer = ""; // AI feedback is always on for tutors since Dec 9, 2026, so no "turn it on" line.
 
   const text = [
     `Hi ${name},`, "",

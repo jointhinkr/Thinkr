@@ -1090,7 +1090,7 @@ body.srch-open{overflow:hidden}
           <div class="pil-copy">
             <h2>Every session is recorded, and tutors get feedback after each one.</h2>
             <p>Sessions are recorded on Google Meet with your consent, and the recording goes on your family page so you can watch it back before a test.</p>
-            <p>After each session, the student rates it and can leave the tutor a quick note. Then the tutor gets AI feedback by email, written from their session notes and the student's input: what went well and one thing to try next time. That way they keep getting better for you. Families choose whether AI feedback is on, and star ratings stay private with the Thinkr team.</p>
+            <p>After each session, the student rates it and can leave the tutor a quick note. Then the tutor gets AI feedback by email, written from their session notes and the student's input: what went well and one thing to try next time. That way they keep getting better for you. AI feedback is part of every session, and star ratings stay private with the Thinkr team.</p>
           </div>
           <div class="pil-vis vis-rec" aria-hidden="true">
             <div class="vr-screen"><span class="vr-dot">REC</span><span class="vr-time">47:12</span><div class="vr-bar"><i></i></div></div>
@@ -1619,7 +1619,7 @@ body.srch-open{overflow:hidden}
         <label>How did you hear about Thinkr? (optional)<select name="heard_from" id="bk-heard"><option value="">Choose one</option><option>A Facebook group</option><option>Instagram</option><option>TikTok</option><option>Google</option><option>A friend or family member</option><option>My school</option><option>A Thinkr ambassador</option><option>Other</option></select></label><label id="bk-heardwrap" hidden>Where did you hear about us?<input name="heard_other" id="bk-heardother" maxlength="80"></label>
         <label>Did a Thinkr ambassador tell you about us? Write their full name (optional).<input name="ambassador" maxlength="120" autocomplete="off" placeholder="First and last name" list="amb-names"></label><datalist id="amb-names"><option value="Cristian Veloso"><option value="Lal Yolbulan"></datalist>
         <label class="check"><input type="checkbox" name="confirm" value="yes" required> <span id="bk-confirmt">I am the student's parent or guardian, or I am a student who is 18 or older.</span></label>
-        <label class="check"><input type="checkbox" name="recording_consent" value="yes" required> <span id="bk-rect">I understand that tutoring sessions are recorded on Google Meet and the recording is shared with me. The free call is not recorded.</span></label>
+        <label class="check"><input type="checkbox" name="recording_consent" value="yes" required> <span id="bk-rect">I understand that tutoring sessions are recorded on Google Meet and the recording is shared with me. After each session, Thinkr uses AI to review it and email the tutor feedback on their teaching. The free call is not recorded.</span></label>
         <p class="hint" style="margin:0">The call is free. Payment is due before each tutoring session, by secure link. Cancel at least 24 hours before a session for a full refund. Later cancellations cannot be refunded.</p>
       </div>
 
@@ -1868,6 +1868,7 @@ body.srch-open{overflow:hidden}
           <p style="margin:0;font-weight:600">Thinkr's tutor rules</p>
           <ul class="aprules">
             <li>Every session is recorded, and families can watch the recordings.</li>
+            <li>After each session, I get AI feedback by email on my teaching, written from my notes, the student's feedback and the Meet transcript when there is one.</li>
             <li>I meet students only on the Google Meet links Thinkr sends.</li>
             <li>I talk with students and families only in Thinkr chat and on Thinkr's Meet links. I never share my phone, email or social media, ask for theirs, or tutor them outside Thinkr. Breaking this rule means I'm removed.</li>
             <li>After each one-on-one session, I set weekly goals with the student, send a midweek check-in and send the family a short progress note in Thinkr chat.</li>
@@ -2506,7 +2507,7 @@ body.srch-open{overflow:hidden}
     $("bk-semailt").textContent=stu?"Your email":"Student's email (optional)";$("bk-semail").required=stu;
     if(stu&&!$("bk-semail").value)$("bk-semail").value=BK.email||"";
     $("bk-guard").hidden=!minor;["bk-gname","bk-gemail","bk-gphone"].forEach(function(id){$(id).required=minor});
-    $("bk-rect").textContent=minor?"I understand that tutoring sessions are recorded on Google Meet. Because I'm under 18, my parent or guardian also has to agree. Thinkr emails them a link, and I can pay and join once they do. The free call is not recorded.":"I understand that tutoring sessions are recorded on Google Meet and the recording is shared with me. The free call is not recorded.";
+    $("bk-rect").textContent=minor?"I understand that tutoring sessions are recorded on Google Meet, and after each one Thinkr uses AI to review it and email the tutor feedback on their teaching. Because I'm under 18, my parent or guardian also has to agree. Thinkr emails them a link, and I can pay and join once they do. The free call is not recorded.":"I understand that tutoring sessions are recorded on Google Meet and the recording is shared with me. After each session, Thinkr uses AI to review it and email the tutor feedback on their teaching. The free call is not recorded.";
     $("bk-confirmt").textContent=minor?"I'm a student under 18, and my parent or guardian listed above knows I'm booking with Thinkr.":"I am the student's parent or guardian, or I am a student who is 18 or older.";
     bkSyncStudent();
   }
