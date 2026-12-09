@@ -25,7 +25,7 @@
     var sec = document.createElement("section"); sec.className = "wallsec";
     sec.innerHTML = '<div class="wrap"><div class="head"><div><p class="eyebrow">Classes our tutors teach</p><h2>Every class our tutors teach.</h2></div>'+
       '<label class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'+
-      '<input id="wallq" type="search" placeholder="Stuck on something? Try Geometry or SAT" aria-label="Find a class" autocomplete="off"></label></div>'+
+      '<input id="wallq" type="search" placeholder="Find a class, like Geometry" aria-label="Find a class" autocomplete="off"></label></div>'+
       '<div class="wall" id="wall" role="group" aria-label="Classes our tutors teach. Drag to move, tap to book."></div>'+
       '<p class="wallhint">Drag them around. Tap a class to book a tutor who took it.</p></div>';
     proof.after(sec);
@@ -223,13 +223,7 @@
       b.addEventListener("pointermove",function(e){ var r=b.getBoundingClientRect(); var dx=(e.clientX-r.left-r.width/2)*.22, dy=(e.clientY-r.top-r.height/2)*.3; b.style.transform="translate("+dx.toFixed(1)+"px,"+dy.toFixed(1)+"px)"; });
       b.addEventListener("pointerleave",function(){ b.style.transform=""; });
     });
-    var ring=document.createElement("div"); ring.className="ring"; ring.setAttribute("aria-hidden","true"); document.body.appendChild(ring);
-    var mx=-99,my=-99,rx=-99,ry=-99,run=0;
-    addEventListener("pointermove",function(e){ if(e.pointerType!=="mouse") return; mx=e.clientX; my=e.clientY; ring.classList.add("on");
-      ring.classList.toggle("big",!!e.target.closest("a,button,.sticker,input,select,textarea,summary,label")); if(!run) run=requestAnimationFrame(loop); });
-    document.addEventListener("pointerleave",function(){ring.classList.remove("on")});
-    function loop(){ rx+=(mx-rx)*.2; ry+=(my-ry)*.2; ring.style.transform="translate("+rx.toFixed(1)+"px,"+ry.toFixed(1)+"px)";
-      run=(Math.abs(mx-rx)+Math.abs(my-ry)>.3)?requestAnimationFrame(loop):0; }
+    // Dec 9 (Cami): no circle following the mouse; a normal pointer everywhere except while erasing in the hero
   }
 
   function start(){ document.documentElement.classList.add("motion"); buildWall(); splitHeads(); stagger(); hero(); pen(); pointer();
