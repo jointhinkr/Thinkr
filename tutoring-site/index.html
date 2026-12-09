@@ -574,6 +574,142 @@ footer .legal{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.14);paddin
 .srch .chips{display:flex;flex-wrap:wrap;gap:8px;padding:4px 12px 12px}
 .srch input::-webkit-search-cancel-button{display:none}
 body.srch-open{overflow:hidden}
+
+/* Dec 9 (Cami): Why Thinkr pillars. Wide screens: seven notebook columns, the open one widens. Phone and tablet: an accordion. */
+.whysec .wrap{max-width:1360px}
+.pillars{display:flex;gap:10px;height:560px;margin-top:8px}
+.pil{position:relative;flex:0 0 76px;min-width:0;display:flex;border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;
+  background:var(--paper-2) repeating-linear-gradient(to bottom,transparent 0 31px,var(--rule) 31px 32px);
+  transition:flex-basis .55s var(--ease,cubic-bezier(.2,.7,.2,1)),background-color .3s}
+.pil.on{flex:1 1 auto;background:var(--paper) repeating-linear-gradient(to bottom,transparent 0 31px,color-mix(in srgb,var(--rule) 55%,transparent) 31px 32px);border-color:var(--ink)}
+.pil::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--pen);transform:scaleY(0);transform-origin:top;transition:transform .5s}
+.pil.on::before{transform:scaleY(1)}
+.pil-tab{all:unset;box-sizing:border-box;cursor:pointer;flex:0 0 76px;display:flex;flex-direction:column;align-items:center;gap:16px;padding:22px 0;color:var(--ink)}
+.pil-tab:focus-visible{outline:3px solid var(--pen);outline-offset:-3px;border-radius:var(--r)}
+.pil-n{font-family:var(--font-mono);font-size:.85rem;color:var(--pen);font-weight:600}
+.pil-name{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--font-display);font-weight:700;font-size:1.25rem;letter-spacing:-.01em;white-space:nowrap}
+.pil:not(.on):hover{background-color:var(--paper)}
+.pil-body{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;padding:36px 36px 36px 8px;opacity:0;visibility:hidden;transition:opacity .3s}
+.pil.on .pil-body{opacity:1;visibility:visible;transition:opacity .45s .2s}
+.pil.on .pil-tab .pil-name{color:var(--ink-2)}
+.pil-copy{display:grid;gap:14px;align-content:start;min-width:0}
+.pil-copy h2{font-size:clamp(1.6rem,2.6vw,2.3rem)}
+.pil-copy p{color:var(--ink-2)}
+.pil-copy .textlink{font-weight:600;color:var(--pen);text-decoration:none}
+.pil-vis{min-width:0;justify-self:center;width:100%;max-width:360px}
+/* 01 files */
+.vis-files{display:grid;gap:18px;justify-items:center}
+.vf-stack{position:relative;width:200px;height:230px}
+.vf-sheet{position:absolute;inset:0;border:1px solid var(--rule);border-radius:10px;background:var(--paper);box-shadow:0 8px 24px rgba(20,22,40,.08);transition:transform .6s var(--ease,ease)}
+.vf-sheet.s3{transform:rotate(-8deg) translate(-14px,6px)}
+.vf-sheet.s2{transform:rotate(5deg) translate(12px,2px)}
+.pil.on .vf-sheet.s3{transform:rotate(-12deg) translate(-30px,10px)}
+.pil.on .vf-sheet.s2{transform:rotate(9deg) translate(28px,4px)}
+.vf-sheet.s1{display:flex;flex-direction:column;gap:10px;padding:18px}
+.vf-sheet b{align-self:flex-start;font:600 .72rem var(--font-mono);text-transform:uppercase;letter-spacing:.06em;background:var(--hl);color:var(--hl-ink);padding:3px 8px;border-radius:5px}
+.vf-sheet i{display:block;height:8px;border-radius:4px;background:var(--rule)}.vf-sheet i.short{width:60%}
+.vf-sheet em{margin-top:auto;font:600 .95rem var(--font-display);font-style:normal}
+.vf-lock{display:flex;align-items:center;gap:10px;font:500 .85rem var(--font-mono);color:var(--ink-2)}
+.vf-lock svg{width:26px;height:26px;color:var(--ok);flex:none}
+.vf-lock .shackle{transition:transform .5s .5s;transform-origin:16px 11px}
+.pil.on .vf-lock .shackle{transform:translateY(-3px) rotate(18deg)}
+/* 02 cost */
+.vis-cost{display:grid;gap:14px;background:var(--paper);border:1px solid var(--rule);border-radius:var(--r);padding:22px}
+.vc-lab{font-weight:600}
+.vis-cost input[type=range]{width:100%;accent-color:var(--pen);min-height:32px}
+.vc-bars{display:grid;gap:12px}
+.vc-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;font-size:.9rem}
+.vc-row span{grid-column:1/-1;color:var(--ink-2)}
+.vc-bar{height:14px;background:var(--paper-2);border-radius:99px;overflow:hidden}
+.vc-bar i{display:block;height:100%;border-radius:99px;transition:width .4s var(--ease,ease)}
+.vc-bar i.them{background:var(--ink-2)}.vc-bar i.us{background:var(--pen)}
+.vc-row strong{font-family:var(--font-mono);font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+.vc-save{font-size:1.05rem}.vc-save strong{background:var(--hl);color:var(--hl-ink);padding:0 .25em;border-radius:4px}
+.vc-src{font-size:.78rem;color:var(--ink-2)}
+/* 03 grade */
+.vg-card{position:relative;border:1px solid var(--rule);border-radius:var(--r);background:var(--paper);overflow:hidden}
+.vg-top{display:flex;justify-content:space-between;padding:12px 16px;background:var(--paper-2);border-bottom:1px solid var(--rule);font:500 .72rem var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
+.vg-ok{color:var(--ok)}
+.vg-row{display:flex;justify-content:space-between;padding:14px 16px;border-bottom:1px dashed var(--rule)}
+.vg-row b{font-family:var(--font-mono)}
+.vg-stamp{position:absolute;right:14px;bottom:-6px;font:800 1.3rem var(--font-display);text-transform:uppercase;color:var(--ok);border:3px solid var(--ok);border-radius:8px;padding:2px 10px;transform:rotate(-12deg) scale(1.6);opacity:0;transition:transform .35s .55s cubic-bezier(.3,1.6,.5,1),opacity .2s .55s;background:var(--paper)}
+.pil.on .vg-stamp{opacity:1;transform:rotate(-12deg) scale(1)}
+/* 04 week */
+.vis-week{display:grid;gap:14px;justify-items:center}
+.vw-grid{display:grid;grid-template-columns:auto repeat(7,1fr);gap:6px;width:100%;font:500 .7rem var(--font-mono);color:var(--ink-2);text-align:center}
+.vw-grid .c{aspect-ratio:1;border-radius:6px;background:var(--paper-2);border:1px solid var(--rule);transition:background-color .3s,transform .3s}
+.vw-grid .c.lit{background:var(--pen);border-color:var(--pen);transform:scale(.92)}
+.vw-grid .rl{text-align:right;padding-right:4px;align-self:center}
+.vw-badge{font:600 .78rem var(--font-mono);text-transform:uppercase;letter-spacing:.05em;background:var(--hl);color:var(--hl-ink);padding:5px 12px;border-radius:99px}
+/* 05 recorded */
+.vis-rec{display:grid;gap:14px}
+.vr-screen{position:relative;aspect-ratio:16/10;border-radius:var(--r);background:var(--ink);color:var(--paper);padding:14px;display:flex;justify-content:space-between;align-items:flex-start}
+.vr-dot{display:inline-flex;align-items:center;gap:6px;font:600 .72rem var(--font-mono)}
+.vr-dot::before{content:"";width:9px;height:9px;border-radius:50%;background:#E5484D}
+.pil.on .vr-dot::before{animation:recblink 1.4s infinite}
+@keyframes recblink{50%{opacity:.2}}
+.vr-time{font:500 .72rem var(--font-mono);opacity:.75}
+.vr-bar{position:absolute;left:14px;right:14px;bottom:14px;height:5px;border-radius:9px;background:color-mix(in srgb,var(--paper) 25%,transparent)}
+.vr-bar i{display:block;height:100%;width:0;border-radius:9px;background:var(--hl);transition:width 2.4s .3s linear}
+.pil.on .vr-bar i{width:72%}
+.vr-note{display:grid;gap:2px;border:1px solid var(--rule);border-radius:var(--r);padding:12px 16px;background:var(--paper)}
+.vr-stars{color:var(--amb);letter-spacing:2px}
+.vr-note small{font:500 .72rem var(--font-mono);color:var(--ok);text-transform:uppercase;letter-spacing:.05em}
+/* 06 safe */
+.vis-safe ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.vis-safe li{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);font-weight:600;opacity:.35;transform:translateX(12px);transition:opacity .4s,transform .4s}
+.vis-safe li span{width:22px;height:22px;border-radius:50%;background:var(--ok);flex:none;position:relative}
+.vis-safe li span::after{content:"";position:absolute;left:7px;top:4px;width:6px;height:11px;border:solid var(--paper);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.pil.on .vis-safe li{opacity:1;transform:none}
+.pil.on .vis-safe li:nth-child(2){transition-delay:.12s}.pil.on .vis-safe li:nth-child(3){transition-delay:.24s}.pil.on .vis-safe li:nth-child(4){transition-delay:.36s}
+/* 07 loyal */
+.vis-loyal{display:grid;gap:10px}
+.vl-track{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.vl-track i{height:44px;border-radius:7px;background:var(--paper-2);border:1px solid var(--rule);transition:background-color .25s}
+.vl-track i.f{background:var(--pen);border-color:var(--pen)}
+.vl-labels{display:flex;justify-content:space-between;font:500 .72rem var(--font-mono);color:var(--ink-2)}
+.vl-fee{display:flex;gap:14px;align-items:center;justify-content:center;margin-top:8px;font-family:var(--font-mono)}
+.vl-fee s{color:var(--ink-2);opacity:1;transition:opacity .3s}
+.vl-fee b{background:var(--hl);color:var(--hl-ink);padding:4px 12px;border-radius:99px;opacity:0;transform:scale(.7);transition:opacity .3s,transform .3s cubic-bezier(.3,1.6,.5,1)}
+.vis-loyal.done .vl-fee s{opacity:.4}.vis-loyal.done .vl-fee b{opacity:1;transform:none}
+@media (max-width:1239px){
+  .pillars{flex-direction:column;height:auto;gap:8px}
+  .pil{flex:none;flex-direction:column}
+  .pil.on{flex:none}
+  .pil::before{width:auto;height:4px;right:0;bottom:auto;transform:scaleX(0);transform-origin:left}
+  .pil.on::before{transform:scaleX(1)}
+  .pil-tab{flex:none;flex-direction:row;padding:18px 18px;gap:14px;width:100%}
+  .pil-name{writing-mode:horizontal-tb;transform:none;white-space:normal;font-size:1.15rem}
+  .pil-tab::after{content:"+";margin-left:auto;font:400 1.5rem var(--font-body);color:var(--ink-2);transition:transform .3s}
+  .pil.on .pil-tab::after{transform:rotate(45deg)}
+  .pil-body{display:none;padding:0 18px 24px;grid-template-columns:1fr}
+  .pil.on .pil-body{display:grid}
+  .pil-vis{max-width:420px;justify-self:start}
+}
+@media (prefers-reduced-motion:reduce){.pil,.pil *,.pil::before{transition:none!important;animation:none!important}}
+
+/* Dec 9 (Cami): Become a tutor, three big reasons near the top */
+.tw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tw-card{position:relative;display:grid;gap:14px;align-content:start;padding:28px;border:1px solid var(--rule);border-radius:var(--r);background:var(--paper);overflow:hidden;transition:transform .3s,border-color .3s}
+.tw-card:hover{transform:translateY(-4px);border-color:var(--ink)}
+.tw-n{font:800 4.5rem/1 var(--font-display);color:var(--hl);-webkit-text-stroke:1.5px var(--ink);paint-order:stroke}
+.tw-card p{color:var(--ink-2)}
+.tw-card .btn{justify-self:start}
+.tw-ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end;height:170px;margin-top:6px}
+.tw-ladder div{height:var(--h);display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:10px;border-radius:10px 10px 4px 4px;background:var(--paper-2);border:1px solid var(--rule)}
+.tw-ladder div:last-child{background:var(--pen);border-color:var(--pen);color:var(--pen-ink)}
+.tw-ladder b{font:700 1.05rem var(--font-display)}
+.tw-ladder span{font:500 .68rem var(--font-mono);opacity:.8}
+.tw-foot{font-size:.8rem;color:var(--ink-2)}
+.tw-res{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tw-res li{display:grid;gap:0;padding:10px 14px;border-radius:10px;background:var(--paper-2)}
+.tw-res b{font-weight:700}.tw-res span{font-size:.88rem;color:var(--ink-2)}
+@media (max-width:900px){.tw{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.tw-card{transition:none}.tw-card:hover{transform:none}}
+
+/* Dec 9 (Cami): classes moved into Pricing and safety into How it works */
+.movedblock{margin-top:40px;border:1px solid var(--rule);border-radius:var(--r);padding:28px;display:grid;gap:24px}
+.jumpto{scroll-margin-top:88px}
 </style>
 <script>document.documentElement.classList.add("js");if(location.hash==="#meet")location.replace("/portal/#ourtutors")</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization","name":"Thinkr","alternateName":"Thinkr Tutoring","url":"https://thinkr.social/","logo":"https://thinkr.social/apple-touch-icon.png","description":"Online tutoring from high school, college and graduate students who recently took the same course and earned a top grade in it.","email":"jointhinkr@gmail.com","telephone":"+1-786-828-4283","areaServed":[{"@type":"AdministrativeArea","name":"Miami-Dade County, Florida"},{"@type":"City","name":"Miami, FL"},{"@type":"City","name":"Coral Gables, FL"},{"@type":"City","name":"Pinecrest, FL"},{"@type":"City","name":"South Miami, FL"},{"@type":"City","name":"Kendall, FL"},{"@type":"City","name":"Doral, FL"},{"@type":"City","name":"Coconut Grove, FL"},{"@type":"City","name":"Key Biscayne, FL"},{"@type":"City","name":"Palmetto Bay, FL"},{"@type":"City","name":"Miami Beach, FL"},{"@type":"City","name":"Aventura, FL"}],"knowsLanguage":["English","Spanish"],"sameAs":["https://www.instagram.com/jointhinkr/","https://www.tiktok.com/@jointhinkr","https://www.facebook.com/profile.php?id=61597337969229"],"priceRange":"$30 to $75 per hour"}</script>
@@ -589,8 +725,7 @@ body.srch-open{overflow:hidden}
   <nav class="links" aria-label="Main">
     <a href="#how">How it works</a>
     <a href="#pricing">Pricing</a>
-    <a href="#classes">Classes</a>
-    <a href="#parents">Safety</a>
+    <a href="#why">Why Thinkr</a>
     <a href="#about">About us</a>
     <a class="loginpill" href="/portal/">Log in</a>
     <a class="ambpill" href="#ambassadors">Ambassadors</a>
@@ -613,8 +748,7 @@ body.srch-open{overflow:hidden}
 <nav class="mobilemenu" id="mobilemenu" aria-label="Menu">
   <a href="#how">How it works</a>
   <a href="#pricing">Pricing</a>
-  <a href="#classes">Classes</a>
-  <a href="#parents">Parents and safety</a>
+  <a href="#why">Why Thinkr</a>
   <a href="#about">About us</a>
   <a class="ambpill" href="#ambassadors">Ambassadors</a>
   <a href="#tutors">Become a tutor</a>
@@ -849,7 +983,158 @@ body.srch-open{overflow:hidden}
     </ol>
     <p class="hint" style="margin-top:20px">Thinkr is independent and is not affiliated with or endorsed by College Board, ACT, Khan Academy or UWorld.</p>
     </div>
-    <div class="row" style="margin-top:36px"><a class="btn primary" href="#book">Book now</a></div>
+  </div></section>
+  <section id="safety" class="jumpto"><div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Parents and safety</p>
+      <h2>Safety and transparency in every session.</h2>
+      <p class="lede">We designed Thinkr so parents always know who their child is working with and what happens in each session.</p>
+    </div>
+    <div class="safe">
+      <div><h3>Parents approve the tutor and schedule</h3><p>Students under 18 give us your name, email and phone when they book. You approve the tutor and the schedule, and you are copied on every scheduling email. Tutors under 18 also need consent from their own parent.</p></div>
+      <div><h3>Every tutoring session is recorded</h3><p>Sessions are recorded on Google Meet, and Meet shows everyone that the session is being recorded. Parents and tutors agree to recording in writing before the first session, as Florida law requires. Afterward, the recording goes on your family page so you can watch it.</p></div>
+      <div><h3>Automatic chat moderation</h3><p>Thinkr chat automatically stops messages that share personal contact information or try to move the conversation to another app, and the Thinkr team sees every message it stops.</p></div>
+      <div><h3>The Thinkr team checks in</h3><p>We can read every Thinkr chat, and we may join a session to see how it's going.</p></div>
+      <div><h3>Every message goes through Thinkr chat</h3><p>Tutors and families talk only in Thinkr chat and meet only on the Google Meet links Thinkr sends. Thinkr chat blocks phone numbers, emails, links and social media handles, and payments go through Thinkr. A tutor who tries to contact a family outside Thinkr is removed.</p></div>
+      <div><h3>Tutor profiles stay private</h3><p>Before you pay, you see a tutor's first name, classes and availability. Their photo and full profile show once you have paid for your first session. We never share a tutor's last name or email.</p></div>
+      <div><h3>Weekly goals and progress notes</h3><p>Each session ends with goals for the week. The tutor checks in between sessions and sends a short progress note after every session, all in Thinkr chat, where you can read every message.</p></div>
+      <div><h3>Questions or concerns</h3><p>For any conflict, question or concern, email <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>, call us at <a href="tel:+17868284283">(786) 828-4283</a>, or <a href="#help">send us a report</a>. We read every one.</p></div>
+      <div><h3>Verified grades</h3><p>Tutors can only teach courses they have shown proof for. We review transcripts and score reports before a tutor's profile is published.</p></div>
+    </div>
+    <div class="row" style="margin-top:40px"><a class="btn primary" href="#book">Book now</a></div>
+  </div></section>
+</div>
+
+<!-- WHY THINKR -->
+<div class="view" id="v-why" data-view="why">
+  <section class="whysec"><div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Why Thinkr</p>
+      <h1>Seven reasons to <mark>pick Thinkr</mark>.</h1>
+      <p class="lede">What you get with a Thinkr tutor that's hard to find anywhere else. Tap a reason to open it.</p>
+    </div>
+    <div class="pillars" id="pillars">
+      <article class="pil on" data-pil="0">
+        <button class="pil-tab" type="button" aria-expanded="true" aria-controls="pil-b0" id="pil-t0"><span class="pil-n">01</span><span class="pil-name">Made by Thinkr</span></button>
+        <div class="pil-body" id="pil-b0" role="region" aria-labelledby="pil-t0">
+          <div class="pil-copy">
+            <h2>Study materials made by Thinkr tutors.</h2>
+            <p>Thinkr tutors write study guides, notes, practice problems and slides for the classes they teach, and the Thinkr team checks every file before students see it. They're sorted into folders by class in the Thinkr study bank.</p>
+            <p>The study bank opens in your Thinkr portal as soon as your first session is paid, along with Thinkr chat and your session notes.</p>
+            <a class="textlink" href="/study-guides/">See the study guides <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="pil-vis vis-files" aria-hidden="true">
+            <div class="vf-stack"><span class="vf-sheet s3"></span><span class="vf-sheet s2"></span><span class="vf-sheet s1"><b>Made by Thinkr</b><i></i><i></i><i class="short"></i><em>Practice problems, Unit 4</em></span></div>
+            <div class="vf-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path class="shackle" d="M8 11V7a4 4 0 0 1 8 0"/></svg><span>Opens after your first paid session</span></div>
+          </div>
+        </div>
+      </article>
+      <article class="pil" data-pil="1">
+        <button class="pil-tab" type="button" aria-expanded="false" aria-controls="pil-b1" id="pil-t1"><span class="pil-n">02</span><span class="pil-name">Costs less</span></button>
+        <div class="pil-body" id="pil-b1" role="region" aria-labelledby="pil-t1">
+          <div class="pil-copy">
+            <h2>Sessions start at $50 an hour.</h2>
+            <p>Private SAT and test prep tutoring in Miami can run $200 or more an hour. Thinkr sessions are $50 an hour with a high school tutor, $65 with a college tutor and $75 with a graduate tutor, plus a $5 Thinkr fee per session.</p>
+            <p>Student tutors cost less, and every one of them earned a top grade in the class they teach.</p>
+            <a class="textlink" href="#pricing">See all prices <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="pil-vis vis-cost">
+            <label class="vc-lab" for="vcHours">Hours of tutoring a month: <strong id="vcH">4</strong></label>
+            <input type="range" id="vcHours" min="1" max="12" value="4" step="1">
+            <div class="vc-bars">
+              <div class="vc-row"><span>Typical private test prep in Miami</span><div class="vc-bar"><i class="them" style="width:100%"></i></div><strong id="vcThem">$800</strong></div>
+              <div class="vc-row"><span>Thinkr, high school tutor</span><div class="vc-bar"><i class="us" style="width:27.5%"></i></div><strong id="vcUs">$220</strong></div>
+            </div>
+            <p class="vc-save">That's <strong id="vcSave">$580</strong> less a month.</p>
+            <p class="vc-src">Miami rate from Private Prep's 2026 SAT prep cost survey. Thinkr price includes the $5 fee per session.</p>
+          </div>
+        </div>
+      </article>
+      <article class="pil" data-pil="2">
+        <button class="pil-tab" type="button" aria-expanded="false" aria-controls="pil-b2" id="pil-t2"><span class="pil-n">03</span><span class="pil-name">They took the class</span></button>
+        <div class="pil-body" id="pil-b2" role="region" aria-labelledby="pil-t2">
+          <div class="pil-copy">
+            <h2>Your tutor took this exact class and aced it.</h2>
+            <p>Every tutor earned a top grade in the class they teach, and we check it against their report card or score report before they can teach it. That's proof of what they know that most tutors can't show you.</p>
+            <p>They took it recently, so they know which units trip people up, how it's tested today and the study habits that got them their grade. You get the material and real tips on how to study for it.</p>
+          </div>
+          <div class="pil-vis vis-grade" aria-hidden="true">
+            <div class="vg-card">
+              <div class="vg-top"><span>Sample transcript</span><span class="vg-ok">✓ Verified</span></div>
+              <div class="vg-row"><span>AP Calculus BC</span><b>5</b></div>
+              <div class="vg-row"><span>IB Physics HL</span><b>7</b></div>
+              <div class="vg-row"><span>SAT</span><b>1520</b></div>
+              <span class="vg-stamp">Checked</span>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="pil" data-pil="3">
+        <button class="pil-tab" type="button" aria-expanded="false" aria-controls="pil-b3" id="pil-t3"><span class="pil-n">04</span><span class="pil-name">Book any time</span></button>
+        <div class="pil-body" id="pil-b3" role="region" aria-labelledby="pil-t3">
+          <div class="pil-copy">
+            <h2>Book when it works for you, even last minute.</h2>
+            <p>Thinkr has tutors in several states and time zones, and each one sets their own weekly hours. More tutors means more open times: after practice, late on a weeknight or on a Sunday.</p>
+            <p>Many tutors also take same-day sessions. Look for the Last-minute OK badge on their profile, or book 30-minute homework help and the first tutor who's free takes it.</p>
+            <a class="textlink" href="#find">Find a tutor <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="pil-vis vis-week" aria-hidden="true">
+            <div class="vw-grid" id="vwGrid"></div>
+            <span class="vw-badge">Last-minute OK</span>
+          </div>
+        </div>
+      </article>
+      <article class="pil" data-pil="4">
+        <button class="pil-tab" type="button" aria-expanded="false" aria-controls="pil-b4" id="pil-t4"><span class="pil-n">05</span><span class="pil-name">Recorded</span></button>
+        <div class="pil-body" id="pil-b4" role="region" aria-labelledby="pil-t4">
+          <div class="pil-copy">
+            <h2>Every session is recorded, and tutors hear how it went.</h2>
+            <p>Sessions are recorded on Google Meet with your consent, and the recording goes on your family page so you can watch it back before a test.</p>
+            <p>After each session, the student rates it and can leave the tutor a quick note. We send the note to the tutor so they know what's working and keep getting better. Star ratings stay private with the Thinkr team.</p>
+          </div>
+          <div class="pil-vis vis-rec" aria-hidden="true">
+            <div class="vr-screen"><span class="vr-dot">REC</span><span class="vr-time">47:12</span><div class="vr-bar"><i></i></div></div>
+            <div class="vr-note"><span class="vr-stars">★★★★★</span><span>"The practice test helped a lot"</span><small>Sent to your tutor</small></div>
+          </div>
+        </div>
+      </article>
+      <article class="pil" data-pil="5">
+        <button class="pil-tab" type="button" aria-expanded="false" aria-controls="pil-b5" id="pil-t5"><span class="pil-n">06</span><span class="pil-name">Safe</span></button>
+        <div class="pil-body" id="pil-b5" role="region" aria-labelledby="pil-t5">
+          <div class="pil-copy">
+            <h2>Parents can see everything.</h2>
+            <p>For students under 18, a parent approves the tutor and the schedule. Every message goes through Thinkr chat, which blocks phone numbers, emails and links, and the Thinkr team can read all of it.</p>
+            <p>Before anyone tutors, we check their grades and search the public sex offender registry.</p>
+            <a class="textlink" href="#safety">How we keep sessions safe <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="pil-vis vis-safe" aria-hidden="true">
+            <ul>
+              <li><span></span>Parent approves the tutor</li>
+              <li><span></span>Moderated Thinkr chat</li>
+              <li><span></span>Grades and registry checked</li>
+              <li><span></span>Every session recorded</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+      <article class="pil" data-pil="6">
+        <button class="pil-tab" type="button" aria-expanded="false" aria-controls="pil-b6" id="pil-t6"><span class="pil-n">07</span><span class="pil-name">Loyal families</span></button>
+        <div class="pil-body" id="pil-b6" role="region" aria-labelledby="pil-t6">
+          <div class="pil-copy">
+            <h2>The more you book, the less you pay.</h2>
+            <p>Once your family has paid for 10 hours of sessions, the $5 Thinkr fee drops off every one-hour or longer session, for good. There's nothing to sign up for. Your family page shows the new price on its own.</p>
+            <p>Packages of 5, 10 or 20 sessions pay one $5 fee for the whole package, so you save the fee on every session after the first.</p>
+            <a class="textlink" href="#pricing">See packages <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="pil-vis vis-loyal" aria-hidden="true">
+            <div class="vl-track" id="vlTrack"></div>
+            <div class="vl-labels"><span>Hour 1</span><span>Hour 10</span></div>
+            <div class="vl-fee"><s>+ $5 fee</s><b>Fee gone</b></div>
+          </div>
+        </div>
+      </article>
+    </div>
+    <div class="row" style="margin-top:40px"><a class="btn primary" href="#book">Book now</a><a class="textlink" href="#how">See how it works <span aria-hidden="true">→</span></a></div>
   </div></section>
 </div>
 
@@ -861,8 +1146,46 @@ body.srch-open{overflow:hidden}
       <h1>Tutor <mark>a course you did well in</mark>, and get paid for it.</h1>
       <p class="lede">Younger students benefit from working with someone who recently took the same class. If you earned a strong grade, you can help them do the same.</p>
       <div class="ctas"><a class="btn primary big" href="#apply">Apply now</a><a class="textlink" href="/portal/?for=tutor">Already a tutor? Log in <span aria-hidden="true">→</span></a></div>
-      <div class="whytutor"><h2 class="h4">Why tutor with Thinkr</h2><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Get paid to tutor from home</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Work with families anywhere, not just your school</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Set your own hours</li></ul></div>
     </div>
+  </div></section>
+  <section class="tw-sec" id="why-tutor"><div class="wrap">
+    <div class="head" style="margin-bottom:28px">
+      <p class="eyebrow">Why tutor with Thinkr</p>
+      <h2>Three big reasons to tutor with us.</h2>
+    </div>
+    <div class="tw">
+      <article class="tw-card">
+        <span class="tw-n">1</span>
+        <h3>The more you teach, the more you keep.</h3>
+        <p>Our Loyalty Ladder pays you 70% of your first 3 paid hours, 80% of hours 4 to 9 and 85% from hour 10 on, and it never goes back down. You keep 100% of every tip too.</p>
+        <div class="tw-ladder" aria-label="On a $50 hour: $35 for hours 1 to 3, $40 for hours 4 to 9, $42.50 from hour 10">
+          <div style="--h:70%"><b>$35</b><span>Hours 1 to 3</span></div>
+          <div style="--h:80%"><b>$40</b><span>Hours 4 to 9</span></div>
+          <div style="--h:85%"><b>$42.50</b><span>Hour 10 on</span></div>
+        </div>
+        <small class="tw-foot">On a $50 hour with a high school tutor.</small>
+      </article>
+      <article class="tw-card">
+        <span class="tw-n">2</span>
+        <h3>Everything you need is ready for you.</h3>
+        <p>We find the families and match them to you. The tutor portal handles scheduling, payments and chat, so you just show up and teach.</p>
+        <ul class="tw-res">
+          <li><b>Families</b><span>Students who need your class, matched to you</span></li>
+          <li><b>Study bank</b><span>Notes, practice problems and guides by class</span></li>
+          <li><b>Slides</b><span>Session slideshow templates made for you</span></li>
+          <li><b>Platform</b><span>Booking, payments, chat and Meet links</span></li>
+        </ul>
+      </article>
+      <article class="tw-card">
+        <span class="tw-n">3</span>
+        <h3>Get paid for being good at school.</h3>
+        <p>You already put in the work to understand these classes and build study habits that work. Now teach them from anywhere on Google Meet, on your own hours. You're doing the work anyway, so why not get paid for it?</p>
+        <a class="btn primary" href="#apply">Apply now</a>
+      </article>
+    </div>
+  </div></section>
+
+  <section><div class="wrap">
     <div class="grid3">
       <div class="point"><span class="tag">High school students</span><h3>Tutor students in lower grades</h3><p>If you earned a top grade in a course, such as a 5 on the AP exam, a 7 in IB or an A in the class, you can tutor younger students taking it now.</p></div>
       <div class="point"><span class="tag">College students</span><h3>Tutor around your classes</h3><p>Tutor courses you excelled in during high school or subjects you are studying now, and schedule sessions around your own coursework.</p></div>
@@ -915,29 +1238,6 @@ body.srch-open{overflow:hidden}
   </div></section>
 </div>
 
-<!-- PARENTS -->
-<div class="view" id="v-parents" data-view="parents">
-  <section><div class="wrap">
-    <div class="head">
-      <p class="eyebrow">Parents and safety</p>
-      <h1>Safety and transparency in every session.</h1>
-      <p class="lede">We designed Thinkr so parents always know who their child is working with and what happens in each session.</p>
-    </div>
-    <div class="safe">
-      <div><h3>Parents approve the tutor and schedule</h3><p>Students under 18 give us your name, email and phone when they book. You approve the tutor and the schedule, and you are copied on every scheduling email. Tutors under 18 also need consent from their own parent.</p></div>
-      <div><h3>Every tutoring session is recorded</h3><p>Sessions are recorded on Google Meet, and Meet shows everyone that the session is being recorded. Parents and tutors agree to recording in writing before the first session, as Florida law requires. Afterward, the recording goes on your family page so you can watch it.</p></div>
-      <div><h3>Automatic chat moderation</h3><p>Thinkr chat automatically stops messages that share personal contact information or try to move the conversation to another app, and the Thinkr team sees every message it stops.</p></div>
-      <div><h3>The Thinkr team checks in</h3><p>We can read every Thinkr chat, and we may join a session to see how it's going.</p></div>
-      <div><h3>Every message goes through Thinkr chat</h3><p>Tutors and families talk only in Thinkr chat and meet only on the Google Meet links Thinkr sends. Thinkr chat blocks phone numbers, emails, links and social media handles, and payments go through Thinkr. A tutor who tries to contact a family outside Thinkr is removed.</p></div>
-      <div><h3>Tutor profiles stay private</h3><p>Before you pay, you see a tutor's first name, classes and availability. Their photo and full profile show once you have paid for your first session. We never share a tutor's last name or email.</p></div>
-      <div><h3>Weekly goals and progress notes</h3><p>Each session ends with goals for the week. The tutor checks in between sessions and sends a short progress note after every session, all in Thinkr chat, where you can read every message.</p></div>
-      <div><h3>Questions or concerns</h3><p>For any conflict, question or concern, email <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>, call us at <a href="tel:+17868284283">(786) 828-4283</a>, or <a href="#help">send us a report</a>. We read every one.</p></div>
-      <div><h3>Verified grades</h3><p>Tutors can only teach courses they have shown proof for. We review transcripts and score reports before a tutor's profile is published.</p></div>
-    </div>
-    <div class="row" style="margin-top:40px"><a class="btn primary" href="#book">Book now</a></div>
-  </div></section>
-</div>
-
 <!-- PRICING -->
 <div class="view" id="v-pricing" data-view="pricing">
   <section><div class="wrap">
@@ -987,6 +1287,23 @@ body.srch-open{overflow:hidden}
       </ul></div>
       </div>
       <p class="hint" style="margin:0">Each session in a package is one hour with a tutor at that level, at the regular price. The whole package has one $5 Thinkr fee, already included in the price. Choose a package to request a tutor. Once we confirm your tutor, pay for the whole package at once under <a href="#pay">Pay for a package</a>, or use the link we email you. It is a one-time charge, and nothing renews. Cancel a session at least 24 hours ahead and it stays in your package.</p>
+    </div>
+    <div id="classes" class="movedblock jumpto">
+      <div><p class="eyebrow">Classes</p><h2 style="margin:6px 0 0">Missed a unit? Catch up in a <mark>live class</mark>.</h2><p class="lede" style="margin:10px 0 0">Thinkr Classes are live online lessons that cover one unit of a course at a time. Each class is taught by a student lecturer who took the course recently and earned a top grade in it. Classes are a good fit for students who missed school for a game, a debate tournament, a trip or an illness and need to learn the unit before the test.</p></div>
+    <div class="grid3">
+      <div class="point"><span class="tag">3 to 30 students</span><h3>A real class, kept small enough for questions</h3><p>A class opens once at least three students sign up for the same unit. Each class is capped at 30 students so the lecturer can still answer questions.</p></div>
+      <div class="point"><span class="tag">One unit at a time</span><h3>Follows your curriculum</h3><p>Each class covers a single unit of a specific course, such as AP, IB, honors or standard, and follows the order and content of that course.</p></div>
+      <div class="point"><span class="tag">Student lecturers</span><h3>Taught by someone who did well in the course</h3><p>Lecturers are high school, college and graduate students. They meet the same standard as our tutors, with a verified grade in the course and a demo lesson.</p></div>
+    </div>
+      <div><p class="eyebrow">How a class works</p><h3 style="margin:6px 0 0">From sign-up to the last lesson</h3></div>
+    <ol class="steps" style="margin:0">
+      <li><div><h3>Find the unit</h3><p>Search by course and unit, or ask us to open a class for a unit you need.</p></div></li>
+      <li><div><h3>Sign up</h3><p>A parent signs the student up and gives consent for recording. If fewer than three students sign up, the class does not run and we let you know.</p></div></li>
+      <li><div><h3>Attend live</h3><p>The lecturer teaches the unit and works through practice problems. Students can ask questions in the chat or out loud.</p></div></li>
+      <li><div><h3>Recorded</h3><p>Every class is recorded on Google Meet, and each family can watch the recording afterward.</p></div></li>
+    </ol>
+      <div class="row" style="align-items:center;gap:16px"><span class="amt" style="font:800 1.6rem var(--font-display)">$30<small style="font-size:.9rem;font-weight:500;color:var(--ink-2)"> / student / hour</small></span><p class="hint" style="margin:0;max-width:52ch">Parents sign students up, every class is recorded, and a moderator attends each class. Classes have no Thinkr fee.</p></div>
+      <div class="row"><a class="btn" href="#safety">How we keep sessions safe</a><a class="btn" href="#tutors">Teach a class</a></div>
     </div>
     <div id="loyalty-ladder" style="margin-top:40px;border:1px solid var(--rule);border-radius:var(--r);padding:28px;display:grid;gap:20px">
       <div><p class="eyebrow">Loyalty Ladder</p><h2 style="margin:6px 0 0">The more a tutor teaches, the more they keep.</h2><p class="lede" style="margin:10px 0 0">Thinkr's share of a one-on-one session goes down as a tutor teaches more paid hours with us, and it never goes back up.</p></div>
@@ -1057,49 +1374,6 @@ body.srch-open{overflow:hidden}
       <details><summary>Where do sessions happen, and are they recorded?</summary><p>Sessions are on Google Meet, using links Thinkr sends. Every tutoring session is recorded with your consent. Each recording goes on your family page, where your family can watch it. Only your family, the session's tutor and the Thinkr team can open it.</p></details>
       <details><summary>When do I pay, and what if we need to cancel?</summary><p>Once we confirm your tutor and session time, you pay by card through Stripe before the session, and we send the Google Meet link. Let us know at least 24 hours before the session and we will refund it or move it to another time.</p></details>
     </div>
-  </div></section>
-</div>
-
-<!-- CLASSES -->
-<div class="view" id="v-classes" data-view="classes">
-  <section><div class="wrap">
-    <div class="head">
-      <p class="eyebrow">Classes</p>
-      <h1>Missed a unit? Catch up in a <mark>live class</mark>.</h1>
-      <p class="lede">Thinkr Classes are live online lessons that cover one unit of a course at a time. Each class is taught by a student lecturer who took the course recently and earned a top grade in it. Classes are a good fit for students who missed school for a game, a debate tournament, a trip or an illness and need to learn the unit before the test.</p>
-    </div>
-    <div class="grid3">
-      <div class="point"><span class="tag">3 to 30 students</span><h3>A real class, kept small enough for questions</h3><p>A class opens once at least three students sign up for the same unit. Each class is capped at 30 students so the lecturer can still answer questions.</p></div>
-      <div class="point"><span class="tag">One unit at a time</span><h3>Follows your curriculum</h3><p>Each class covers a single unit of a specific course, such as AP, IB, honors or standard, and follows the order and content of that course.</p></div>
-      <div class="point"><span class="tag">Student lecturers</span><h3>Taught by someone who did well in the course</h3><p>Lecturers are high school, college and graduate students. They meet the same standard as our tutors, with a verified grade in the course and a demo lesson.</p></div>
-    </div>
-  </div></section>
-
-  <section><div class="wrap">
-    <div class="head">
-      <p class="eyebrow">How a class works</p>
-      <h2>From sign-up to the last lesson</h2>
-    </div>
-    <ol class="steps">
-      <li><div><h3>Find the unit</h3><p>Search by course and unit, or ask us to open a class for a unit you need.</p></div></li>
-      <li><div><h3>Sign up</h3><p>A parent signs the student up and gives consent for recording. If fewer than three students sign up, the class does not run and we let you know.</p></div></li>
-      <li><div><h3>Attend live</h3><p>The lecturer teaches the unit and works through practice problems. Students can ask questions in the chat or out loud.</p></div></li>
-      <li><div><h3>Recorded</h3><p>Every class is recorded on Google Meet, and each family can watch the recording afterward.</p></div></li>
-    </ol>
-  </div></section>
-
-  <section><div class="wrap grid2" style="align-items:center">
-    <div class="head" style="margin:0">
-      <p class="eyebrow">Safety</p>
-      <h2>The same standards as tutoring.</h2>
-      <p class="lede">Parents sign students up, every class is recorded, and a moderator attends each class.</p>
-      <div class="row"><a class="btn" href="#parents">How we keep sessions safe</a></div>
-    </div>
-    <div class="price"><span class="eyebrow">Price</span><div class="amt">$30<small> / student / hour</small></div><p>Classes cost less per student than private tutoring.</p></div>
-  </div></section>
-
-  <section><div class="wrap">
-    <div class="row"><a class="btn primary" href="#find">Find a tutor</a><a class="btn" href="#tutors">Teach a class</a></div>
   </div></section>
 </div>
 
@@ -1730,7 +2004,7 @@ body.srch-open{overflow:hidden}
 
 <footer><div class="wrap">
   <div class="brand"><a class="logo" href="#home">thinkr<span aria-hidden="true">✦</span></a><p>Online tutoring from high school, college and graduate students who recently took the same course. Based in Miami.</p><p class="areas">Online tutoring for families across Miami-Dade, including Coral Gables, Pinecrest, South Miami, Kendall, Doral, Brickell, Coconut Grove, Key Biscayne and Miami Beach.</p><div class="social"><span class="lbl">Find us</span><a href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener" aria-label="Thinkr on Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg></a><a href="https://www.tiktok.com/@jointhinkr" target="_blank" rel="noopener" aria-label="Thinkr on TikTok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.7 2.4 4.5 5 4.7"/></svg></a></div></div>
-  <nav class="col" aria-label="For families"><h4>Families</h4><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#classes">Classes</a><a href="#parents">Parents and safety</a><a href="#find">Find a tutor</a><a href="/tutoring/">Tutoring by subject</a><a href="/study-guides/">Study guides</a><a href="#book">Book now</a><a href="#pay">Pay for a session</a><a href="/portal/">Log in</a></nav>
+  <nav class="col" aria-label="For families"><h4>Families</h4><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#why">Why Thinkr</a><a href="#classes">Classes</a><a href="#safety">Parents and safety</a><a href="#find">Find a tutor</a><a href="/tutoring/">Tutoring by subject</a><a href="/study-guides/">Study guides</a><a href="#book">Book now</a><a href="#pay">Pay for a session</a><a href="/portal/">Log in</a></nav>
   <nav class="col" aria-label="For tutors"><h4>Tutors</h4><a href="#tutors">Become a tutor</a><a href="#apply">Apply</a><a href="/portal/?for=tutor">Tutor login</a><a href="#ambassadors">Become an ambassador</a><a href="/portal/?for=ambassador">Ambassador login</a><a href="#study" data-feature="study">Study Network</a></nav>
   <div class="col"><h4>Contact</h4><a href="#about">About us</a><a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a><a href="mailto:cami@thinkr.social">Founder: cami@thinkr.social</a><a href="tel:+17868284283">(786) 828-4283</a><a href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener">Instagram @jointhinkr</a><a href="https://www.tiktok.com/@jointhinkr" target="_blank" rel="noopener">TikTok @jointhinkr</a><a href="#help">Report a problem</a></div>
   <div class="legal"><span>© 2026 Thinkr. All rights reserved.</span><a href="/terms/">Terms, privacy and refunds</a></div>
@@ -1742,12 +2016,13 @@ body.srch-open{overflow:hidden}
   // Study Network switch. Set to true to bring it back (menu, home teaser, pricing note, footer link, #study page).
   var STUDY_NETWORK_ON=false;
   document.documentElement.classList.toggle("study-on",STUDY_NETWORK_ON);
-  var views=["home","how","classes","tutors","parents","pricing","find","apply","about","ambassadors"];
+  var views=["home","how","why","tutors","pricing","find","apply","about","ambassadors"];
   // Title and description for each page, for search results and browser tabs.
   var PAGES={
     home:["Thinkr | Online tutoring by high school and college students","Online tutoring based in Miami, from high school and college students who recently took your course and earned a top grade in it. 5th grade through college. Optional free 10-minute call."],
-    how:["How It Works | Thinkr Online Tutoring | Miami","Start with a free 10-minute call, choose a tutor who fits how you learn, and pay per session. Weekly goals and progress notes after every session."],
+    how:["How It Works | Thinkr Online Tutoring | Miami","Start with a free 10-minute call, choose a tutor who fits how you learn, and pay per session. Parents approve the tutor, and every session is recorded."],
     pricing:["Tutoring Prices | Thinkr | Miami","One-on-one tutoring from $50 an hour, classes of 3 to 30 at $30 per student. Pay per session by secure link, or save with a package."],
+    why:["Why Thinkr | Online Tutoring | Miami","Tutors who took your exact class and aced it, from $50 an hour. Study materials made by Thinkr, last-minute sessions, recorded sessions and lower prices for loyal families."],
     classes:["Live Online Classes | Thinkr | Miami","Missed a unit? Live online classes on one unit of a course, taught by a student lecturer to 3 to 30 students, at $30 per student per hour."],
     parents:["Parents and Safety | Thinkr Online Tutoring | Miami","Parents approve the tutor and schedule, and every tutor's grades and ID are checked before they teach."],
     tutors:["Become a Tutor | Thinkr | Miami","High school, college and graduate students: tutor a course you did well in, set your own hours and get paid for every session. Apply online."],
@@ -1784,6 +2059,8 @@ body.srch-open{overflow:hidden}
     if(h==="where"){anchor="where";h="about"}
     if(h==="help"||h==="contact"){h="about"}
     if(h==="pay"){h="pricing"}
+    if(h==="classes"){anchor="classes";h="pricing"}
+    if(h==="parents"||h==="safety"){anchor="safety";h="how"}
     if(views.indexOf(h)<0) h="home";
     document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.dataset.view===h)});
     document.body.setAttribute("data-view",h);
@@ -1797,14 +2074,16 @@ body.srch-open{overflow:hidden}
   window.addEventListener("hashchange",function(){
     show();
     if(location.hash==="#meet"){location.replace("/portal/#ourtutors");return;}
-    if(location.hash==="#request"||location.hash==="#book"||location.hash==="#meet"||location.hash==="#help"||location.hash==="#pay"||location.hash==="#contact"||location.hash==="#where"){var el=document.getElementById({"#meet":"meet","#help":"concernform","#pay":"pay","#contact":"contact","#where":"where"}[location.hash]||"book");if(el)el.scrollIntoView();}
-    else window.scrollTo(0,0);
+    var JUMP={"#request":"book","#book":"book","#help":"concernform","#pay":"pay","#contact":"contact","#where":"where","#classes":"classes","#parents":"safety","#safety":"safety"};
+    var jt=JUMP[location.hash]&&document.getElementById(JUMP[location.hash]);
+    if(jt) jt.scrollIntoView(); else window.scrollTo(0,0);
   });
   show();
   if(location.hash==="#book"||location.hash==="#request"){var b0=document.getElementById("book");if(b0)b0.scrollIntoView();}
   if(location.hash==="#help"){var c0=document.getElementById("concernform");if(c0)c0.scrollIntoView();}
   if(location.hash==="#pay"){var p0=document.getElementById("pay");if(p0)p0.scrollIntoView();}
   if(location.hash==="#contact"){var k0=document.getElementById("contact");if(k0)k0.scrollIntoView();}
+  if({"#classes":1,"#parents":1,"#safety":1,"#where":1}[location.hash]){var j0=document.getElementById({"#classes":"classes","#where":"where"}[location.hash]||"safety");if(j0)j0.scrollIntoView();}
 
   // ---- Settings Cami fills in before publishing ----
   // CALENDLY_URL: the link to the free 10-minute call in Calendly, e.g. "https://calendly.com/your-name/free-call"
@@ -2481,12 +2760,73 @@ body.srch-open{overflow:hidden}
       sel.addEventListener("change",function(){sync();if(sel.value==="__other")input.focus()});
     }
   })();
+  // ---- Dec 9 (Cami): Why Thinkr pillars ----
+  (function(){
+    var root=document.getElementById("pillars"); if(!root) return;
+    var pils=[].slice.call(root.querySelectorAll(".pil"));
+    var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var narrow=function(){return window.matchMedia("(max-width:1239px)").matches};
+    var timers=[];
+    function clearT(){timers.forEach(function(t){clearTimeout(t);clearInterval(t)});timers=[]}
+    function open(i,toggle){
+      var was=pils[i].classList.contains("on");
+      if(toggle&&was&&narrow()){pils[i].classList.remove("on");pils[i].querySelector(".pil-tab").setAttribute("aria-expanded","false");clearT();return}
+      pils.forEach(function(p,j){var on=j===i;p.classList.toggle("on",on);p.querySelector(".pil-tab").setAttribute("aria-expanded",on?"true":"false")});
+      if(!was) play(i);
+    }
+    // little animations inside the open pillar
+    var grid=document.getElementById("vwGrid"), cells=[];
+    if(grid){
+      var days=["M","T","W","T","F","S","S"], rows=["4 PM","6 PM","8 PM","10 PM"];
+      var h='<span></span>'+days.map(function(d){return '<span>'+d+'</span>'}).join("");
+      rows.forEach(function(r){h+='<span class="rl">'+r+'</span>';for(var k=0;k<7;k++)h+='<span class="c"></span>'});
+      grid.innerHTML=h; cells=[].slice.call(grid.querySelectorAll(".c"));
+    }
+    function lightWeek(){cells.forEach(function(c){c.classList.toggle("lit",Math.random()<.42)})}
+    var track=document.getElementById("vlTrack"), bars=[];
+    if(track){for(var k=0;k<10;k++)track.appendChild(document.createElement("i"));bars=[].slice.call(track.children)}
+    function play(i){
+      clearT();
+      var p=pils[i];
+      if(p.querySelector(".vis-week")){lightWeek(); if(!reduce) timers.push(setInterval(lightWeek,1400));}
+      var vl=p.querySelector(".vis-loyal");
+      if(vl){
+        vl.classList.remove("done"); bars.forEach(function(b){b.classList.remove("f")});
+        if(reduce){bars.forEach(function(b){b.classList.add("f")});vl.classList.add("done");}
+        else{bars.forEach(function(b,n){timers.push(setTimeout(function(){b.classList.add("f"); if(n===9) vl.classList.add("done")},250+n*140))})}
+      }
+    }
+    pils.forEach(function(p,i){
+      var tab=p.querySelector(".pil-tab"), hov=null;
+      tab.addEventListener("click",function(){open(i,true)});
+      p.addEventListener("pointerenter",function(e){if(e.pointerType!=="mouse"||narrow())return;hov=setTimeout(function(){open(i)},140)});
+      p.addEventListener("pointerleave",function(){clearTimeout(hov)});
+      tab.addEventListener("keydown",function(e){
+        var n=e.key==="ArrowRight"||e.key==="ArrowDown"?1:e.key==="ArrowLeft"||e.key==="ArrowUp"?-1:0; if(!n) return;
+        e.preventDefault(); var j=(i+n+pils.length)%pils.length; pils[j].querySelector(".pil-tab").focus(); open(j);
+      });
+    });
+    // cost slider
+    var r=document.getElementById("vcHours");
+    if(r){
+      var fmt=function(n){return "$"+n.toLocaleString("en-US")};
+      var upd=function(){var hrs=+r.value, them=200*hrs, us=55*hrs;
+        document.getElementById("vcH").textContent=hrs;
+        document.getElementById("vcThem").textContent=fmt(them);
+        document.getElementById("vcUs").textContent=fmt(us);
+        document.getElementById("vcSave").textContent=fmt(them-us);
+        root.querySelector(".vc-bar i.us").style.width=(us/them*100).toFixed(1)+"%";};
+      r.addEventListener("input",upd); upd();
+    }
+    // open pillar 1 on first view so it animates in
+    window.addEventListener("hashchange",function(){if(location.hash==="#why") play(pils.findIndex(function(p){return p.classList.contains("on")}))});
+  })();
   // ---- Site search: finds pages, sections and FAQ answers on this site ----
   (function(){
     var btn=document.querySelector(".searchbtn"), wrap=document.getElementById("srch"), q=document.getElementById("srchq"), out=document.getElementById("srchres");
     if(!btn||!wrap||!q||!out) return;
     var SYN={cost:"price",costs:"price",prices:"price",pricing:"price",fee:"price",fees:"price",rate:"price",rates:"price",refund:"cancel",refunds:"cancel",cancellation:"cancel",zoom:"meet",video:"meet",call:"meet",job:"tutor",jobs:"tutor",work:"tutor",safe:"safety",safety:"safe",kid:"student",child:"student",son:"student",daughter:"student",tip:"tip",tips:"tip",pay:"pay",payment:"pay",group:"class",classes:"class"};
-    var POP=[["How it works","how"],["Pricing","pricing"],["Book now","book"],["Find a tutor","find"],["Parents and safety","parents"],["About us","about"],["Become a tutor","tutors"]];
+    var POP=[["How it works","how"],["Pricing","pricing"],["Book now","book"],["Find a tutor","find"],["Why Thinkr","why"],["Parents and safety","parents"],["About us","about"],["Become a tutor","tutors"]];
     var items=[], sel=-1, hits=[];
     function norm(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim()}
     function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
