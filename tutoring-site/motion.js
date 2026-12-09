@@ -576,7 +576,7 @@
   // Dec 9 (Cami): totals across all tutors from public_tutor_honors(). Totals only, never a name or one tutor's grades.
   // A-, A and A+ count as A. No 4s for now. Dec 9: SAT Math 750+, SAT Reading and Writing 750+, SAT 1500+, ACT 35+ (her ask).
   // Counts are read live from the database on every page load, so they change as soon as a tutor's profile changes. If the live totals can't load, the block stays hidden rather than show old numbers.
-  var HON=[["ap5","5","AP exam 5s"],["a","A","A's in their classes"],["sat_math","750+","SAT Math scores of 750+"],["sat_rw","750+","SAT Reading and Writing scores of 750+"],["sat1500","1500+","SAT scores of 1500+"],["act35","35+","ACT scores of 35+"]];
+  var HON=[["ap5","5","AP exam 5s"],["a","A/A+","A and A+ grades in their classes"],["sat_math","750+","SAT Math scores of 750+"],["sat_rw","750+","SAT Reading and Writing scores of 750+"],["sat1500","1500+","SAT scores of 1500+"],["act35","35+","ACT scores of 35+"]];
   var honData=null;
   function getHonors(cb){
     if(!honData) honData=new Promise(function(res){

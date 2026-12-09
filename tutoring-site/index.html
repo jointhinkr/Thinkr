@@ -1027,7 +1027,7 @@ body.srch-open{overflow:hidden}
             <a class="textlink" href="#find">Meet the tutors <span aria-hidden="true">→</span></a>
           </div>
           <div class="ws-vis" aria-hidden="true">
-            <div class="vg-card"><div class="vg-top"><span>Sample transcript</span><span class="vg-ok">✓ Verified</span></div><div class="vg-row"><span>AP Calculus BC</span><b>5</b></div><div class="vg-row"><span>IB Physics HL</span><b>7</b></div><div class="vg-row"><span>SAT</span><b>1520</b></div><span class="vg-stamp">Checked</span></div>
+            <div class="vg-card"><div class="vg-top"><span>Sample transcript</span><span class="vg-ok">✓ Verified</span></div><div class="vg-row"><span>AP Calculus BC</span><b>5</b></div><div class="vg-row"><span>IB Physics HL</span><b>7</b></div><div class="vg-row"><span>Honors Chemistry</span><b>A+</b></div><div class="vg-row"><span>SAT</span><b>1520</b></div><span class="vg-stamp">Checked</span></div>
             <div class="vg-tot" id="wsTot" hidden></div>
           </div>
         </article>
@@ -2775,7 +2775,7 @@ body.srch-open{overflow:hidden}
         .then(function(x){if(!x.ok) throw 0; return x.json()})
         .then(function(d){
           if(!d||typeof d!=="object") return;
-          var L=[["ap5","AP 5s"],["a","A's"],["sat_math","SAT Math 750+"],["sat_rw","SAT Reading and Writing 750+"],["sat1500","SAT 1500+"],["act35","ACT 35+"]];
+          var L=[["ap5","AP 5s"],["a","A and A+ grades"],["sat_math","SAT Math 750+"],["sat_rw","SAT Reading and Writing 750+"],["sat1500","SAT 1500+"],["act35","ACT 35+"]];
           L.forEach(function(k){var n=Math.max(0,Math.floor(+d[k[0]]||0)); if(!n) return;
             var s=document.createElement("span"), b=document.createElement("b"); b.textContent=n; s.appendChild(b); s.appendChild(document.createTextNode(" "+k[1])); tot.appendChild(s);});
           if(tot.children.length) tot.hidden=false;
