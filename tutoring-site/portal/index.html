@@ -30,6 +30,19 @@ body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--font-
 .adjump .row{gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
 .adjump button{flex:0 0 auto;border:1px solid var(--rule);background:var(--paper-2);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.88rem;cursor:pointer;white-space:nowrap}
 .adjump button:hover,.adjump button:focus-visible{border-color:var(--ink-2)}
+.adjump{padding:10px 0}
+.adjump .row{align-items:center}
+.adjump .jl{flex:0 0 auto;font:500 .78rem var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin-right:4px}
+.adjump button{border-color:var(--pen);color:var(--pen);background:var(--paper);font-weight:600;font-size:.92rem;padding:7px 14px}
+.adjump button:hover,.adjump button:focus-visible{background:var(--pen);color:var(--pen-ink);border-color:var(--pen)}
+.adstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}
+.adstats button{display:grid;gap:2px;text-align:left;border:1px solid var(--rule);background:var(--paper-2);color:var(--ink);border-radius:var(--r);padding:14px 16px;font:inherit;cursor:pointer}
+.adstats button:hover,.adstats button:focus-visible{border-color:var(--pen)}
+.adstats b{font:800 2rem/1.1 var(--font-display);letter-spacing:-.02em}
+.adstats span{font-size:.92rem;color:var(--ink-2)}
+.adstats small{font-size:.8rem;color:var(--pen);font-weight:600}
+.adfind{display:grid;gap:8px;margin:0 0 18px}
+.adfind input{width:100%;font:inherit;font-size:1.05rem;padding:12px 16px;border:2px solid var(--pen);border-radius:999px;background:var(--paper);color:var(--ink)}
 a{color:var(--pen)}
 h1,h2,h3{font-family:var(--font-display);letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
 h1{font-size:clamp(2rem,5vw,3rem);font-weight:800}
@@ -3394,7 +3407,7 @@ function wireAdminJump(){
     const key = have.map(x => x[0]).join(",");
     if (row.dataset.key !== key) {
       row.dataset.key = key;
-      row.innerHTML = have.map(([id, label]) => `<button type="button" data-jump="${id}">${esc(label)}</button>`).join("");
+      row.innerHTML = `<span class="jl">Jump to</span>` + have.map(([id, label]) => `<button type="button" data-jump="${id}">${esc(label)}</button>`).join("");
       row.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => adminJumpTo(b.dataset.jump));
     }
     bar.hidden = !have.length;
@@ -3494,6 +3507,48 @@ async function catchUpProfiles(tutors){
     try { await prefillProfile(t.user_id, t.email, {first_name: t.first_name, last_initial: t.last_initial, level: t.level || appLevel(a.level) || "High school"}); } catch (_) {}
   }
 }
+// Admin counts and one search box (Dec 9, 2026, Cami: "on admin i need a count of the amount of ambassaodrs i have tutors i have
+// search abrs everything make it very easy toi access"). Each count is a button that jumps to its section.
+async function renderAdminStats(){
+  const box = document.getElementById("adStats"); if (!box) return;
+  const [{data: tutors}, {data: amb}, {data: apps}, {data: contacts}, {data: pays}, {data: reqs}] = await Promise.all([
+    sb.from("portal_tutors").select("user_id, email, active"),
+    sb.rpc("portal_admin_ambassadors"),
+    sb.from("tutor_applications").select("email").is("used_at", null),
+    sb.from("session_request_contacts").select("email"),
+    sb.from("session_payments").select("id"),
+    sb.from("session_requests").select("id, status")
+  ]);
+  if (!document.body.contains(box)) return;
+  const have = new Set((tutors || []).map(t => String(t.email || "").toLowerCase()));
+  const n = {
+    tutors: (tutors || []).filter(t => t.active !== false).length,
+    amb: (Array.isArray(amb) ? amb : []).filter(a => a.active).length,
+    apps: (apps || []).filter(a => a.email && !have.has(String(a.email).toLowerCase())).length,
+    fams: new Set((contacts || []).map(c => String(c.email || "").trim().toLowerCase()).filter(Boolean)).size,
+    paid: (pays || []).length,
+    open: (reqs || []).filter(r => ["open", "claimed"].includes(r.status)).length
+  };
+  const tiles = [["tutors","Tutors","alltutors"],["amb","Ambassadors","ambassadors"],["apps","New applications","newApps"],
+    ["fams","Families","requests"],["open","Requests waiting","requests"],["paid","Paid sessions","payouts"]];
+  box.innerHTML = tiles.map(([k, label, id]) => `<button type="button" data-jump="${id}"><b>${n[k]}</b><span>${esc(label)}</span><small>Go to it</small></button>`).join("");
+  box.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => adminJumpTo(b.dataset.jump));
+}
+function wireAdminFind(){
+  const q = document.getElementById("adFindQ"), out = document.getElementById("adFindN"); if (!q) return;
+  q.oninput = () => {
+    const v = q.value, res = [];
+    [["admTQ", "#adm tr[data-id]", "tutor", "alltutors"], ["ambQ", "#ambAdm tr[data-amb]", "ambassador", "ambassadors"]].forEach(([id, sel, noun, jump]) => {
+      const box = document.getElementById(id); if (!box) return;
+      box.value = v; box.dispatchEvent(new Event("input"));
+      const k = [...document.querySelectorAll(sel)].filter(tr => !tr.classList.contains("srhide")).length;
+      res.push([k, noun, jump]);
+    });
+    if (!v.trim()) { out.innerHTML = ""; return; }
+    out.innerHTML = res.map(([k, noun, jump]) => `<button type="button" class="btn small quiet" data-jump="${jump}">${k} ${noun}${k === 1 ? "" : "s"} match</button>`).join(" ");
+    out.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => adminJumpTo(b.dataset.jump));
+  };
+}
 async function renderWaitingLogin(){
   const box = document.getElementById("waitLogin"); if (!box) return;
   const [{data: tutors}, {data: temps}] = await Promise.all([sb.from("portal_tutors").select("*"), sb.from("tutor_temp_passwords").select("*").order("created_at")]);
@@ -3502,6 +3557,8 @@ async function renderWaitingLogin(){
 async function renderAdmin(){
   if (!S.admin) return renderHome();
   app.innerHTML = `<p class="eyebrow">Admin</p><h1>Tutors and sessions</h1><p class="lead">Confirm the students tutors pick, add approved tutors and review their profiles. Nobody appears on the site until you approve them, and every later edit waits for you too.</p>
+    <div class="adstats" id="adStats" aria-label="Thinkr at a glance"></div>
+    <div class="adfind"><input id="adFindQ" type="search" placeholder="Search all tutors and ambassadors: name, email, phone, school or class" aria-label="Search all tutors and ambassadors"><div class="muted" id="adFindN" style="font-size:.92rem"></div></div>
     <nav class="adjump" id="adJump" aria-label="Jump to a section of Admin"><div class="row"></div></nav>
     <div id="pendAdm"></div>
     <div class="card soft" id="siteUpd" style="display:grid;gap:10px;margin:0 0 28px"><strong>Update website</strong>
@@ -3512,7 +3569,7 @@ async function renderAdmin(){
     <div id="waitLogin"></div>
     <div id="bkAdm"></div><div id="sbAdm"></div>
     <div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="revAdm"></div>`;
-  renderPhonesAdmin(); renderBirthdaysAdmin(); renderReviewsAdmin(); renderAlertSetting(); wireAdminJump();
+  renderPhonesAdmin(); renderBirthdaysAdmin(); renderReviewsAdmin(); renderAlertSetting(); wireAdminJump(); renderAdminStats(); wireAdminFind();
   S.ambReady = renderAmbassadors();
   adminScrollTo();
   renderPending();
