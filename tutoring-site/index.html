@@ -674,8 +674,8 @@ body.srch-open{overflow:hidden}
   .ws-nav button{padding:10px 12px 10px 14px}
   .ws-nav b{font-size:1.02rem}.ws-nav button>span:last-child{font-size:.85rem}
   .ws-pills{display:flex;position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px);z-index:4;gap:6px;padding:8px;border-radius:99px;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(8px);border:1px solid var(--rule);justify-self:center;max-width:100%}
-  .ws-pills button{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 .8rem var(--font-mono);color:var(--ink-2);transition:background-color .3s,color .3s;white-space:nowrap}
-  .ws-pills button.is-on{background:var(--ink);color:var(--paper);width:auto;padding:0 14px;border-radius:99px}
+  .ws-pills button{all:unset;box-sizing:border-box;cursor:pointer;min-width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:600 .8rem var(--font-mono);color:var(--ink-2);transition:background-color .3s,color .3s;white-space:nowrap}
+  .ws-pills button.is-on{background:var(--ink);color:var(--paper);padding:0 14px;border-radius:99px}
   .ws-pills button.is-on::after{content:attr(data-name);margin-left:8px;font-family:var(--font-body)}
   .ws-p{grid-template-columns:1fr;min-height:auto;padding:26px 20px;gap:22px;scroll-margin-top:140px}
   .ws-big{font-size:4rem}
