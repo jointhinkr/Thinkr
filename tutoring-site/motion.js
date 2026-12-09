@@ -574,8 +574,9 @@
 
   /* ---------- Under both tutor maps: what our tutors have earned ---------- */
   // Dec 9 (Cami): totals across all tutors from public_tutor_honors(). Totals only, never a name or one tutor's grades.
-  // A-, A and A+ count as A. No 4s for now. If the live totals can't load, the block stays hidden rather than show old numbers.
-  var HON=[["ap5","5","AP exam 5s"],["a","A","A's in their classes"],["sat800","800","Perfect SAT section scores"],["act35","35+","ACT scores of 35 or 36"]];
+  // A-, A and A+ count as A. No 4s for now. Dec 9: SAT Math 750+, SAT Reading and Writing 750+, SAT 1500+, ACT 35+ (her ask).
+  // Counts are read live from the database on every page load, so they change as soon as a tutor's profile changes. If the live totals can't load, the block stays hidden rather than show old numbers.
+  var HON=[["ap5","5","AP exam 5s"],["a","A","A's in their classes"],["sat_math","750+","SAT Math scores of 750+"],["sat_rw","750+","SAT Reading and Writing scores of 750+"],["sat1500","1500+","SAT scores of 1500+"],["act35","35+","ACT scores of 35+"]];
   var honData=null;
   function getHonors(cb){
     if(!honData) honData=new Promise(function(res){
@@ -600,7 +601,7 @@
         var n=Math.max(0,Math.floor(+d[h[0]]||0)); if(!n) return;
         var li=document.createElement("li"); li.className="hon"; li.setAttribute("data-k",h[0]);
         li.innerHTML='<span class="hon-mark" aria-hidden="true"></span><span class="odo" aria-hidden="true"></span><span class="hon-lbl"></span><span class="vh"></span>';
-        $(".hon-mark",li).textContent=h[1]; $(".hon-lbl",li).textContent=h[2]; $(".vh",li).textContent=n+" "+h[2];
+        $(".hon-mark",li).textContent=h[1]; if(h[1].length>3) $(".hon-mark",li).classList.add("hon-long"); $(".hon-lbl",li).textContent=h[2]; $(".vh",li).textContent=n+" "+h[2];
         var odo=$(".odo",li), digits=String(n).split("");
         digits.forEach(function(ch,i){
           var reel=document.createElement("span"); reel.className="reel";
