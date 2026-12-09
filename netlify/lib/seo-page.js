@@ -37,7 +37,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <main><div class="wrap">
 ${body}
 </div></main>
-<footer><div class="wrap"><span>Thinkr · Online tutoring from high school and college students. Based in Miami.</span><span class="areas">Online tutoring for families across Miami-Dade, including Coral Gables, Pinecrest, South Miami, Kendall, Doral, Brickell, Coconut Grove, Key Biscayne and Miami Beach.</span><a href="/tutoring/">Subjects</a><a href="/study-guides/">Study guides</a><a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a><a href="/terms/">Terms and privacy</a></div></footer>
+<footer><div class="wrap"><span>Thinkr · Online tutoring from high school and college students. Based in Miami.</span><span class="areas">Online tutoring for families across Miami-Dade, including Coral Gables, Pinecrest, South Miami, Kendall, Doral, Brickell, Coconut Grove, Key Biscayne and Miami Beach.</span><a href="/tutoring/">Subjects</a><a href="/study-guides/">Study guides</a><span class="fhead">For students:</span><a href="/guides/how-to-become-a-tutor-in-high-school/">Become a tutor in high school</a><a href="/guides/jobs-for-high-school-students-miami/">Jobs for high school students</a><a href="/guides/how-to-make-money-as-a-teen/">Make money as a teen</a><a href="/guides/do-you-need-a-certificate-to-tutor/">Do you need a certificate?</a><a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a><a href="/terms/">Terms and privacy</a></div></footer>
 </body>
 </html>
 `;

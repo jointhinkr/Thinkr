@@ -1,12 +1,15 @@
 // sitemap.xml (Dec 5, 2026): the home page, terms, the subject pages and every Made by Thinkr study guide preview.
 // Served at /sitemap.xml through _redirects. If the guides don't load, the rest still goes out.
 const SUBJECTS = require("../lib/subjects");
+const { GUIDES, AREAS } = require("../lib/seo-extra");
 const { listGuides } = require("../lib/guides");
 const BUILT = "2026-12-05";
 
 exports.handler = async () => {
   const urls = [["/", BUILT, "weekly", "1.0"], ["/tutoring/", BUILT, "monthly", "0.8"],
-    ...SUBJECTS.map((s) => [`/tutoring/${s.slug}/`, BUILT, "monthly", "0.8"]), ["/terms/", "2026-12-04", "monthly", "0.3"]];
+    ...SUBJECTS.map((s) => [`/tutoring/${s.slug}/`, BUILT, "monthly", "0.8"]), ["/terms/", "2026-12-04", "monthly", "0.3"],
+    ...AREAS.map((a) => [`/tutoring/${a.slug}/`, "2026-12-09", "monthly", "0.8"]),
+    ...GUIDES.map((g) => [`/guides/${g.slug}/`, "2026-12-09", "monthly", "0.6"])];
   try {
     const guides = await listGuides();
     urls.push(["/study-guides/", BUILT, "weekly", "0.5"]);
