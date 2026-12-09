@@ -341,3 +341,28 @@ html.motion .bkprog.inked li.on{background-size:100% 100%}
   .deckbar{gap:10px}.dcount{display:none}
 }
 @media (prefers-reduced-motion:reduce){.safe.deckstage,.safe.deckstage > div.dcard{transition:none}}
+
+/* Dec 9: under both tutor maps, what our tutors earned. The counts roll in like an odometer. */
+.honors{margin:30px 0 8px;padding-top:22px;border-top:1px dashed var(--rule)}
+.honors .eyebrow{margin:0 0 14px}
+.hon-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.hon{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:14px;row-gap:6px;align-items:center;
+  padding:16px 16px 14px;border:1px solid var(--rule);border-radius:var(--r);background:var(--paper);min-width:0;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 27px,var(--rule) 27px 28px);background-position:0 12px}
+.hon-mark{grid-row:1/3;display:grid;place-items:center;min-width:3.1rem;height:3.1rem;padding:0 8px;border:2px solid var(--pen);border-radius:12px;
+  font:800 1.35rem/1 var(--font-display,inherit);color:var(--pen);background:var(--paper);transform:rotate(-4deg);
+  transition:transform .5s var(--spring,ease),background .3s,color .3s}
+.hon.landed .hon-mark{background:var(--pen);color:var(--pen-ink);transform:rotate(0)}
+.odo{display:inline-flex;font:800 2.2rem/1 var(--font-display,inherit);color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.reel{display:inline-block;height:1em;overflow:hidden;line-height:1}
+.strip{display:flex;flex-direction:column;transform:translateY(0);will-change:transform;
+  transition-property:transform,filter;transition-timing-function:cubic-bezier(.17,.84,.24,1.08),cubic-bezier(.6,0,.9,.4)}
+.strip>span{display:block;height:1em;line-height:1}
+.honors.rolling .strip{filter:blur(1.2px)}
+.honors.rolling .strip.go{filter:blur(0)}
+.hon-lbl{font-size:.95rem;color:var(--ink-2);line-height:1.3;min-width:0}
+.honors .hint{margin-top:12px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tmap.mini + .honors{margin-top:22px}
+@media (max-width:520px){.hon-row{grid-template-columns:1fr 1fr;gap:10px}.hon{grid-template-columns:1fr;padding:12px}.hon-mark{grid-row:auto;justify-self:start;min-width:2.5rem;height:2.5rem;font-size:1.1rem}.odo{font-size:1.9rem}.hon-lbl{font-size:.85rem}}
+@media (prefers-reduced-motion:reduce){.strip,.hon-mark{transition:none}.honors .hon-mark{background:var(--pen);color:var(--pen-ink);transform:none}}

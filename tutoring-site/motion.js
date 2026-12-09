@@ -442,7 +442,7 @@
       var sec=document.createElement("div"); sec.className="aboutblock tmap"; sec.id="where";
       sec.innerHTML='<div class="head"><p class="eyebrow">Where our tutors are</p><h2>Our tutors on the map</h2></div>'+MAPBOX+
         '<p class="hint">Counts are by metro area and update as new tutors join.</p>';
-      today.after(sec); mapIn(sec);
+      today.after(sec); mapIn(sec); honors(function(b){ sec.appendChild(b); });
       if(location.hash==="#where") sec.scrollIntoView();
     }
     // Dec 9 (Cami): a small map on the home page, right below the reviews, with a link to the full map on About us.
@@ -451,7 +451,7 @@
       var hs=document.createElement("section"); hs.id="homeMap"; hs.setAttribute("aria-label","Where our tutors are");
       hs.innerHTML='<div class="wrap"><div class="head"><p class="eyebrow">Where our tutors are</p><h2>Our tutors on the map.</h2></div>'+
         '<div class="tmap mini">'+MAPBOX+'</div><a class="textlink fullmap" href="#where">Click to see the full map <span aria-hidden="true">→</span></a></div>';
-      rev.after(hs); mapIn($(".tmap",hs));
+      rev.after(hs); mapIn($(".tmap",hs)); honors(function(b){ var fm=$(".fullmap",hs); fm.parentNode.insertBefore(b,fm); });
     }
   }
   function mapIn(sec){
@@ -570,6 +570,65 @@
     }
     onSee(box,function(){ seen=true; go(); },.45);
     getMapData(build);
+  }
+
+  /* ---------- Under both tutor maps: what our tutors have earned ---------- */
+  // Dec 9 (Cami): totals across all tutors from public_tutor_honors(). Totals only, never a name or one tutor's grades.
+  // A-, A and A+ count as A. No 4s for now. If the live totals can't load, the block stays hidden rather than show old numbers.
+  var HON=[["ap5","5","AP exam 5s"],["a","A","A's in their classes"],["sat800","800","Perfect SAT section scores"],["act35","35+","ACT scores of 35 or 36"]];
+  var honData=null;
+  function getHonors(cb){
+    if(!honData) honData=new Promise(function(res){
+      if(window.THINKR_HONORS_PREVIEW){ res(window.THINKR_HONORS_PREVIEW); return; }
+      var done=false, timer=setTimeout(function(){ if(!done){ done=true; res(null); } },6000);
+      fetch(SB+"/rest/v1/rpc/public_tutor_honors",{method:"POST",headers:{"apikey":SBK,"Content-Type":"application/json"},body:"{}"})
+        .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+        .then(function(d){ if(done) return; done=true; clearTimeout(timer); res(d&&typeof d==="object"?d:null); })
+        .catch(function(){ if(done) return; done=true; clearTimeout(timer); res(null); });
+    });
+    honData.then(cb);
+  }
+  function honors(where){
+    var box=document.createElement("div"); box.className="honors"; box.hidden=true;
+    box.innerHTML='<p class="eyebrow">What our tutors earned</p><ul class="hon-row"></ul>'+
+      '<p class="hint">Totals across all our tutors, from the grades on their approved profiles. They go up as new tutors join.</p>';
+    where(box);
+    getHonors(function(d){
+      if(!d) return;
+      var row=$(".hon-row",box), cells=[];
+      HON.forEach(function(h){
+        var n=Math.max(0,Math.floor(+d[h[0]]||0)); if(!n) return;
+        var li=document.createElement("li"); li.className="hon"; li.setAttribute("data-k",h[0]);
+        li.innerHTML='<span class="hon-mark" aria-hidden="true"></span><span class="odo" aria-hidden="true"></span><span class="hon-lbl"></span><span class="vh"></span>';
+        $(".hon-mark",li).textContent=h[1]; $(".hon-lbl",li).textContent=h[2]; $(".vh",li).textContent=n+" "+h[2];
+        var odo=$(".odo",li), digits=String(n).split("");
+        digits.forEach(function(ch,i){
+          var reel=document.createElement("span"); reel.className="reel";
+          var strip=document.createElement("span"); strip.className="strip";
+          var loops=RM?0:1+i, d=+ch, html="";
+          for(var l=0;l<loops;l++) for(var k=0;k<10;k++) html+="<span>"+k+"</span>";
+          for(var k2=0;k2<=d;k2++) html+="<span>"+k2+"</span>";
+          strip.innerHTML=html; strip.dataset.to=loops*10+d; reel.appendChild(strip); odo.appendChild(reel);
+        });
+        row.appendChild(li); cells.push(li);
+      });
+      if(!cells.length) return;
+      box.hidden=false;
+      if(RM){ box.classList.add("rolled"); cells.forEach(function(li){ $$(".strip",li).forEach(function(s){ s.style.transform="translateY("+(-s.dataset.to)+"em)"; }); }); return; }
+      onSee(box,function(){
+        box.classList.add("rolling");
+        cells.forEach(function(li,ci){
+          var strips=$$(".strip",li);
+          strips.forEach(function(s,i){
+            var dur=1500+i*260+ci*120;
+            s.style.transitionDuration=dur+"ms,"+dur+"ms"; s.style.transitionDelay=(ci*160)+"ms";
+          });
+          void li.offsetWidth;
+          strips.forEach(function(s){ s.style.transform="translateY("+(-s.dataset.to)+"em)"; s.classList.add("go"); });
+          var last=strips[strips.length-1]; last.addEventListener("transitionend",function te(e){ if(e.propertyName!=="transform") return; last.removeEventListener("transitionend",te); li.classList.add("landed"); });
+        });
+      },.4);
+    });
   }
 
   /* ---------- Become a tutor and Pricing: the Loyalty Ladder fills in ---------- */
