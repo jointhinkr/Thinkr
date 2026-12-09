@@ -14,3 +14,6 @@ async function listGuides() {
 }
 
 module.exports = { listGuides, slugOf, slugify };
+
+// Made by Thinkr guides anyone can open free at /free-worksheet, with no account (Dec 9, 2026).
+module.exports.FREE_GUIDES = ["ba962b59-55f0-4468-a387-f2f31d47a052"];
