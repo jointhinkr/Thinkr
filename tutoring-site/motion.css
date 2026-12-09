@@ -5,12 +5,12 @@
    and a wall of every class our tutors teach. Everything stops under reduced motion. */
 :root{
   --p-peri:#E7EAFF; --p-butter:#FFF3C4; --p-lilac:#EFE8FF; --p-sky:#E1EFFF;
-  --hl-soft:#FFEFA0; --pop:#2A3BD1; --pop-2:#4457FF;
+  --hl-soft:#FFEFA0; --pop:#2A3BD1; --pop-2:#4457FF; --gold:#B7860B;
   --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.56,.64,1);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --p-peri:#1E2346; --p-butter:#2F2B17; --p-lilac:#251F3D; --p-sky:#162536; --hl-soft:#5C5120; --pop-2:#A9B4FF}}
-:root[data-theme="dark"]{--p-peri:#1E2346; --p-butter:#2F2B17; --p-lilac:#251F3D; --p-sky:#162536; --hl-soft:#5C5120; --pop-2:#A9B4FF}
+  --p-peri:#1E2346; --p-butter:#2F2B17; --p-lilac:#251F3D; --p-sky:#162536; --hl-soft:#5C5120; --pop-2:#A9B4FF; --gold:#F2C94C}}
+:root[data-theme="dark"]{--p-peri:#1E2346; --p-butter:#2F2B17; --p-lilac:#251F3D; --p-sky:#162536; --hl-soft:#5C5120; --pop-2:#A9B4FF; --gold:#F2C94C}
 
 /* ---- pastels, used sparingly ---- */
 .tint{background:linear-gradient(180deg,var(--p-peri),var(--paper) 92%)}
@@ -365,5 +365,16 @@ html.motion .bkprog.inked li.on{background-size:100% 100%}
 .honors .hint{margin-top:12px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tmap.mini + .honors{margin-top:22px}
+/* Dec 9 (Cami, "add both"): tiles flip in one after another, and a gold shine sweeps across each score as it lands. */
+.hon{overflow:hidden}
+.honors.armed .hon{opacity:0;transform:perspective(800px) rotateX(-92deg);transform-origin:50% 0}
+.honors.armed .hon.flip{animation:honFlip .75s var(--spring,ease) both;animation-delay:calc(var(--ci,0) * 160ms)}
+@keyframes honFlip{0%{opacity:0;transform:perspective(800px) rotateX(-92deg)}35%{opacity:1}100%{opacity:1;transform:perspective(800px) rotateX(0)}}
+.hon::after{content:"";position:absolute;inset:-2px;pointer-events:none;opacity:0;transform:translateX(-110%);
+  background:linear-gradient(105deg,transparent 32%,color-mix(in srgb,var(--hl) 70%,transparent) 46%,rgba(255,255,255,.7) 50%,color-mix(in srgb,var(--hl) 70%,transparent) 54%,transparent 68%)}
+.hon.landed::after{animation:honShine 1.1s var(--ease,ease) both}
+@keyframes honShine{0%{opacity:1;transform:translateX(-110%)}85%{opacity:1}100%{opacity:0;transform:translateX(110%)}}
+.hon.landed .odo{animation:honGold 1.6s ease both}
+@keyframes honGold{0%,100%{color:var(--ink)}25%,55%{color:var(--gold)}}
 @media (max-width:520px){.hon-row{grid-template-columns:1fr 1fr;gap:10px}.hon{grid-template-columns:1fr;padding:12px}.hon-mark{grid-row:auto;justify-self:start;min-width:2.5rem;height:2.5rem;font-size:1.1rem}.odo{font-size:1.9rem}.hon-lbl{font-size:.85rem}.hon-mark.hon-long{font-size:.9rem}}
-@media (prefers-reduced-motion:reduce){.strip,.hon-mark{transition:none}.honors .hon-mark{background:var(--pen);color:var(--pen-ink);transform:none}}
+@media (prefers-reduced-motion:reduce){.strip,.hon-mark{transition:none}.honors.armed .hon,.honors.armed .hon.flip{opacity:1;transform:none;animation:none}.hon::after{display:none}.hon.landed .odo{animation:none}.honors .hon-mark{background:var(--pen);color:var(--pen-ink);transform:none}}

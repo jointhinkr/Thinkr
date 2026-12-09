@@ -622,13 +622,16 @@
       if(!cells.length) return;
       box.hidden=false;
       if(RM){ box.classList.add("rolled"); cells.forEach(function(li){ $$(".strip",li).forEach(function(s){ s.style.transform="translateY("+(-s.dataset.to)+"em)"; }); }); return; }
+      // Dec 9 (Cami, "add both"): each tile flips in one after another, then its score rolls and a gold shine sweeps across it as it lands.
+      box.classList.add("armed");
       onSee(box,function(){
         box.classList.add("rolling");
         cells.forEach(function(li,ci){
+          li.style.setProperty("--ci",ci); li.classList.add("flip");
           var strips=$$(".strip",li);
           strips.forEach(function(s,i){
             var dur=1500+i*260+ci*120;
-            s.style.transitionDuration=dur+"ms,"+dur+"ms"; s.style.transitionDelay=(ci*160)+"ms";
+            s.style.transitionDuration=dur+"ms,"+dur+"ms"; s.style.transitionDelay=(ci*160+350)+"ms";
           });
           void li.offsetWidth;
           strips.forEach(function(s){ s.style.transform="translateY("+(-s.dataset.to)+"em)"; s.classList.add("go"); });
