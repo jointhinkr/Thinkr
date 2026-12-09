@@ -14,6 +14,10 @@ const FROM = "Thinkr <hello@thinkr.social>";
 const REPLY_TO = "jointhinkr@gmail.com";
 const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 const LINK_RE = /^https:\/\/thinkr\.social\/family\/\?review#[0-9a-f]{48}$/;
+// Dec 9 (Cami): Thinkr's public Google review link, from the Business Profile's "Ask for reviews" share button.
+// Left empty, the email simply leaves the Google line out.
+const GOOGLE_REVIEW_URL = "";
+const GOOGLE_RE = /^https:\/\/(g\.page\/r\/[A-Za-z0-9_-]+(\/review)?|search\.google\.com\/local\/writereview\?placeid=[A-Za-z0-9_-]+)$/;
 
 function dayText(iso) {
   return new Date(iso).toLocaleDateString("en-US", { timeZone: "America/New_York", weekday: "long", month: "long", day: "numeric" });
@@ -33,6 +37,7 @@ function reviewEmail(s) {
     ],
     after: [`Only the Thinkr team sees your stars. ${tutor} sees the emoji and thank-you, and a thank-you can show on their profile with the class name only, never your name.`],
     button: { label: "Rate the session", url: s.review_link },
+    links: GOOGLE_RE.test(GOOGLE_REVIEW_URL) ? [{ before: "If you have one more minute, a Google review helps other families find Thinkr:", label: "Review Thinkr on Google", url: GOOGLE_REVIEW_URL }] : [],
   });
 }
 

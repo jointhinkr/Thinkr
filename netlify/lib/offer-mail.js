@@ -35,15 +35,16 @@ function lengthText(r) {
 const course = (r) => [r.course, r.second_course].filter(Boolean).join(" and ").replace(/[\r\n]+/g, " ").slice(0, 200);
 
 // One email: lines of text, rows of details, one button.
-function render({ hi, lines, rows = [], after = [], button }) {
+function render({ hi, lines, rows = [], after = [], button, links = [] }) {
   const text = [hi, "", ...lines.flatMap((l) => [l, ""]), ...rows.map(([k, v]) => `${k}: ${v}`), ...(rows.length ? [""] : []),
-    ...after.flatMap((l) => [l, ""]), button ? `${button.label}: ${button.url}` : "", "", "Thank you,", "The Thinkr team", "https://thinkr.social"].join("\n");
+    ...after.flatMap((l) => [l, ""]), button ? `${button.label}: ${button.url}` : "", "", ...links.flatMap((k) => [`${k.before} ${k.label}: ${k.url}`, ""]), "Thank you,", "The Thinkr team", "https://thinkr.social"].join("\n");
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a">
 <p>${esc(hi)}</p>
 ${lines.map((l) => `<p>${esc(l)}</p>`).join("\n")}
 ${rows.length ? `<p>${rows.map(([k, v]) => `<strong>${esc(k)}:</strong> ${esc(v)}`).join("<br>")}</p>` : ""}
 ${after.map((l) => `<p>${esc(l)}</p>`).join("\n")}
 ${button ? `<p><a href="${button.url}" style="display:inline-block;background:#2B3FD6;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">${esc(button.label)}</a></p>` : ""}
+${links.map((k) => `<p>${esc(k.before)} <a href="${k.url}" style="color:#2B3FD6">${esc(k.label)}</a></p>`).join("\n")}
 <p>Thank you,<br>The Thinkr team<br><a href="https://thinkr.social">thinkr.social</a></p>
 </div>`;
   return { text, html };
