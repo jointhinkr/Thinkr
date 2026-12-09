@@ -389,10 +389,10 @@
   function climb(){
     var p=$("#how-steps"), ol=p&&$("ol.steps",p); if(!ol) return;
     var lis=$$(":scope > li",ol); if(lis.length<2) return;
-    var G=["C","C+","B−","B","A−","A","A+"];
+    var G=["B","B+","A−","A","A+"];  // Dec 9 (Cami): starts at B, no C
     p.classList.add("climbwrap");
     var box=document.createElement("div"); box.className="climb"; box.setAttribute("aria-hidden","true");
-    box.innerHTML='<span class="ck">Your grade</span><b class="cg">C</b><span class="cb"><i></i></span><span class="cs">Step 1 of '+lis.length+'</span>';
+    box.innerHTML='<span class="ck">Your grade</span><b class="cg">B</b><span class="cb"><i></i></span><span class="cs">Step 1 of '+lis.length+'</span>';
     p.insertBefore(box,ol);
     var g=$(".cg",box), bar=$(".cb i",box), cur=-1, tick=0;
     function set(i){
