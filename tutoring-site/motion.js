@@ -423,13 +423,38 @@
         for(var b=0;b<4;b++) if(v&(8>>b)){ var col=j*4+b; if(col<g.cols) out.push(g.l0+col*g.s,lat); } } });
     return out;
   }
+  // One fetch feeds both maps (About us and the home page).
+  var mapData=null;
+  function getMapData(cb){
+    if(!mapData) mapData=new Promise(function(res){
+      var done=false, timer=setTimeout(function(){ if(!done){ done=true; res(FALLBACK); } },6000);
+      fetch(SB+"/rest/v1/rpc/public_tutor_map",{method:"POST",headers:{"apikey":SBK,"Content-Type":"application/json"},body:"{}"})
+        .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+        .then(function(d){ if(done) return; done=true; clearTimeout(timer); res(d&&d.regions?d:FALLBACK); })
+        .catch(function(){ if(done) return; done=true; clearTimeout(timer); res(FALLBACK); });
+    });
+    mapData.then(cb);
+  }
+  var MAPBOX='<div class="mapbox"><canvas aria-hidden="true"></canvas><div class="pins" aria-hidden="true"></div></div><ul class="maplegend" aria-live="polite"></ul>';
   function tutorMap(){
-    var today=$("#v-about #today"); if(!today) return;
-    var sec=document.createElement("div"); sec.className="aboutblock tmap"; sec.id="where";
-    sec.innerHTML='<div class="head"><p class="eyebrow">Where our tutors are</p><h2>Our tutors on the map</h2></div>'+
-      '<div class="mapbox"><canvas aria-hidden="true"></canvas><div class="pins" aria-hidden="true"></div></div>'+
-      '<ul class="maplegend" aria-live="polite"></ul><p class="hint">Counts are by metro area and update as new tutors join.</p>';
-    today.after(sec);
+    var today=$("#v-about #today");
+    if(today){
+      var sec=document.createElement("div"); sec.className="aboutblock tmap"; sec.id="where";
+      sec.innerHTML='<div class="head"><p class="eyebrow">Where our tutors are</p><h2>Our tutors on the map</h2></div>'+MAPBOX+
+        '<p class="hint">Counts are by metro area and update as new tutors join.</p>';
+      today.after(sec); mapIn(sec);
+      if(location.hash==="#where") sec.scrollIntoView();
+    }
+    // Dec 9 (Cami): a small map on the home page, right below the reviews, with a link to the full map on About us.
+    var rev=$("#v-home #reviewsSec");
+    if(rev){
+      var hs=document.createElement("section"); hs.id="homeMap"; hs.setAttribute("aria-label","Where our tutors are");
+      hs.innerHTML='<div class="wrap"><div class="head"><p class="eyebrow">Where our tutors are</p><h2>Our tutors on the map.</h2></div>'+
+        '<div class="tmap mini">'+MAPBOX+'</div><a class="textlink fullmap" href="#where">Click to see the full map <span aria-hidden="true">→</span></a></div>';
+      rev.after(hs); mapIn($(".tmap",hs));
+    }
+  }
+  function mapIn(sec){
     var box=$(".mapbox",sec), c=$("canvas",sec), x=c.getContext("2d"), pinsEl=$(".pins",sec), leg=$(".maplegend",sec);
     var world=decode(DOTS.w), us=decode(DOTS.u), dpr=Math.min(2,window.devicePixelRatio||1), W=0, H=0, T=0, PLACES=[], total=0, seen=false, ready=false;
     function build(data){
@@ -441,9 +466,16 @@
         pin.innerHTML="<i></i><b></b><em></em>"; pin.querySelector("b").textContent=p.n; pin.querySelector("em").textContent=p.label;
         pinsEl.appendChild(pin); p.el=pin;
         var li=document.createElement("li"); li.innerHTML='<b>0</b><span></span>'; li.lastChild.textContent=p.label; leg.appendChild(li); p.li=li;
+        // Dec 9 (Cami): just dots. A dot shows its area name on hover (CSS) or tap; pointing at a legend name lights up its dot.
+        li.setAttribute("data-pin","");
+        li.addEventListener("mouseenter",function(){ show(pin); }); li.addEventListener("mouseleave",function(){ show(null); });
+        li.addEventListener("click",function(){ show(pin.classList.contains("on")?null:pin); });
+        pin.addEventListener("click",function(e){ e.stopPropagation(); show(pin.classList.contains("on")?null:pin); });
       });
       ready=true; draw(T); if(seen) go();
     }
+    function show(el){ $$(".pin",pinsEl).forEach(function(q){ q.classList.toggle("on",q===el); }); }
+    document.addEventListener("click",function(e){ if(!sec.contains(e.target)||!e.target.closest(".pin,.maplegend li")) show(null); });
     var Y=1.22, A={lon:10,lat:12}, B={lon:-95.5,lat:36.6};
     function spanFor(t){
       var sw=360, su=Math.max(64,30*Y*W/Math.max(1,H));
@@ -465,15 +497,52 @@
     function draw(t){
       T=t; if(!W) return; var cm=cam(t), col=cv("--pen","#2A3BD1");
       x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,H);
-      dots(world,cm,DOTS.w.s,.26*(1-sm(.45,.85,t)),col);
-      dots(us,cm,DOTS.u.s,.3*sm(.55,.95,t),col);
+      var flat=1-sm(0,.55,G);
+      dots(world,cm,DOTS.w.s,.26*(1-sm(.45,.85,t))*flat,col);
+      dots(us,cm,DOTS.u.s,.3*sm(.55,.95,t)*flat,col);
+      if(G>.001) globe(col);
       var k=W/cm.span;
       PLACES.forEach(function(p){
         var sx=W/2+(p.lon-cm.lon)*k, sy=H/2-(p.lat-cm.lat)*Y*k, fx=sx/W;
         p.el.style.left=(fx*100).toFixed(2)+"%"; p.el.style.top=(sy/H*100).toFixed(2)+"%";
-        p.el.className="pin "+(fx>.72?"s-t":(fx<.55&&fx>.2)?"s-l":"s-r");
+        p.el.className="pin "+(fx>.72?"s-t":(fx<.55&&fx>.2)?"s-l":"s-r")+(p.el.classList.contains("on")?" on":"");
         p.el.style.visibility=(sx<-20||sx>W+20||sy<-20||sy>H+20)?"hidden":"";
       });
+    }
+    // Dec 9 (Cami): on the home map, hover (or tap on a phone) turns the flat map into a spinning globe; the tutor dots step aside while it spins.
+    var G=0, Gto=0, ROT=-95, spin=0;
+    function globe(col){
+      var e=sm(.25,1,G), R=Math.min(W,H)*.44*(.72+.28*e), cx=W/2, cy=H/2, p0=.38, sp0=Math.sin(p0), cp0=Math.cos(p0), D=Math.PI/180, rad=Math.max(.8,R/150);
+      x.globalAlpha=.07*e; x.strokeStyle=col; x.lineWidth=1.5; x.beginPath(); x.arc(cx,cy,R,0,6.2832); x.stroke();
+      var front=[], back=[];
+      for(var i=0;i<world.length;i+=2){
+        var la=world[i+1]*D, dl=(world[i]-ROT)*D, cl=Math.cos(la), cd=Math.cos(dl);
+        var z=sp0*Math.sin(la)+cp0*cl*cd, px=cx+R*cl*Math.sin(dl), py=cy-R*(cp0*Math.sin(la)-sp0*cl*cd);
+        (z>=0?front:back).push(px,py);
+      }
+      function put(a,al){ x.globalAlpha=al; x.fillStyle=col; x.beginPath(); for(var j=0;j<a.length;j+=2){ x.moveTo(a[j]+rad,a[j+1]); x.arc(a[j],a[j+1],rad,0,6.2832); } x.fill(); }
+      put(back,.07*e); put(front,.5*e); x.globalAlpha=1;
+    }
+    function toGlobe(on){
+      Gto=on?1:0; sec.classList.toggle("globe",on);
+      if(RM){ G=Gto; draw(T); return; }
+      if(spin) return;
+      var last=performance.now();
+      spin=requestAnimationFrame(function f(now){
+        var dt=Math.min(64,now-last); last=now;
+        G+=(Gto>G?1:-1)*dt/650; G=Math.min(1,Math.max(0,G)); ROT-=dt*.018;
+        draw(T);
+        if(Gto===1||G>0) spin=requestAnimationFrame(f); else spin=0;
+      });
+    }
+    if(sec.classList.contains("mini")){
+      box.addEventListener("pointerenter",function(e){ if(e.pointerType==="mouse") toGlobe(true); });
+      box.addEventListener("pointerleave",function(e){ if(e.pointerType==="mouse") toGlobe(false); });
+      box.addEventListener("click",function(e){
+        if(e.pointerType==="mouse"||(e.detail&&matchMedia("(hover:hover)").matches)){ location.hash="#where"; return; }
+        toGlobe(!Gto);
+      });
+      document.addEventListener("click",function(e){ if(Gto&&!box.contains(e.target)) toGlobe(false); });
     }
     function size(){ W=box.clientWidth; H=box.clientHeight; c.width=W*dpr; c.height=H*dpr; c.style.width=W+"px"; c.style.height=H+"px"; draw(T); }
     size(); themed(function(){ draw(T); });
@@ -491,11 +560,7 @@
       (function f(now){ var k=Math.min(1,(now-t0)/D); draw(k); if(k<1) requestAnimationFrame(f); else land(); })(t0);
     }
     onSee(box,function(){ seen=true; go(); },.45);
-    var done=false, timer=setTimeout(function(){ if(!done){ done=true; build(FALLBACK); } },6000);
-    fetch(SB+"/rest/v1/rpc/public_tutor_map",{method:"POST",headers:{"apikey":SBK,"Content-Type":"application/json"},body:"{}"})
-      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
-      .then(function(d){ if(done) return; done=true; clearTimeout(timer); build(d&&d.regions?d:FALLBACK); })
-      .catch(function(){ if(done) return; done=true; clearTimeout(timer); build(FALLBACK); });
+    getMapData(build);
   }
 
   /* ---------- Become a tutor and Pricing: the Loyalty Ladder fills in ---------- */

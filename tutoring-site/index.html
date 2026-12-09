@@ -1781,6 +1781,7 @@ body.srch-open{overflow:hidden}
     var anchor=null;
     if(h==="request"||h==="book"){anchor="book";h="find"}
     if(h==="meet"){anchor="meet";h="about"}
+    if(h==="where"){anchor="where";h="about"}
     if(h==="help"||h==="contact"){h="about"}
     if(h==="pay"){h="pricing"}
     if(views.indexOf(h)<0) h="home";
@@ -1796,7 +1797,7 @@ body.srch-open{overflow:hidden}
   window.addEventListener("hashchange",function(){
     show();
     if(location.hash==="#meet"){location.replace("/portal/#ourtutors");return;}
-    if(location.hash==="#request"||location.hash==="#book"||location.hash==="#meet"||location.hash==="#help"||location.hash==="#pay"||location.hash==="#contact"){var el=document.getElementById({"#meet":"meet","#help":"concernform","#pay":"pay","#contact":"contact"}[location.hash]||"book");if(el)el.scrollIntoView();}
+    if(location.hash==="#request"||location.hash==="#book"||location.hash==="#meet"||location.hash==="#help"||location.hash==="#pay"||location.hash==="#contact"||location.hash==="#where"){var el=document.getElementById({"#meet":"meet","#help":"concernform","#pay":"pay","#contact":"contact","#where":"where"}[location.hash]||"book");if(el)el.scrollIntoView();}
     else window.scrollTo(0,0);
   });
   show();

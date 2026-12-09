@@ -236,12 +236,28 @@ html.motion #how-steps .steps li:not(.reached)::before{color:var(--ink-2);opacit
 .pin i{position:absolute;inset:-9px;border-radius:50%;background:var(--hl);opacity:.55}
 .pin em{position:absolute;white-space:nowrap;font-style:normal;font-size:.86rem;font-weight:600;color:var(--ink);background:var(--card);padding:3px 9px;border-radius:999px;border:1px solid var(--rule)}
 .pin.s-r em{left:calc(100% + 12px)}.pin.s-l em{right:calc(100% + 12px)}.pin.s-t em{bottom:calc(100% + 12px);right:-6px}
+/* Dec 9 (Cami): just dots; the area name shows on hover or tap, so a label never covers a nearby dot */
+.pin{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pin em{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s var(--ease),visibility 0s .18s}
+.pin:hover,.pin.on{z-index:5}
+.pin:hover em,.pin.on em{opacity:1;visibility:visible;transition:opacity .18s var(--ease)}
+.maplegend li[data-pin]{cursor:pointer}
 .maplegend{list-style:none;margin:18px 0 6px;padding:0;display:flex;flex-wrap:wrap;gap:10px 28px}
 .maplegend li{display:flex;align-items:baseline;gap:8px}
 .maplegend b{font:700 1.6rem/1 var(--font-display,inherit);color:var(--pen);min-width:1ch}
 @media (prefers-reduced-motion:no-preference){.landed .pin i{animation:pulse 2.4s ease-out calc(var(--i) * .4s + .6s) infinite}}
 @keyframes pulse{0%{transform:scale(.6);opacity:.6}100%{transform:scale(1.9);opacity:0}}
-@media (max-width:700px){.tmap .mapbox{aspect-ratio:4/3}.pin em{display:none}}
+@media (max-width:700px){.tmap .mapbox{aspect-ratio:4/3}.pin em{font-size:.8rem}}
+/* Dec 9 (Cami): the small home page map below the reviews */
+.tmap.mini .mapbox{aspect-ratio:5/2}
+.tmap.mini .maplegend{margin-top:14px;gap:8px 22px}
+.tmap.mini .maplegend b{font-size:1.25rem}
+.tmap.mini .maplegend li.all b{font-size:1.6rem}
+@media (max-width:700px){.tmap.mini .mapbox{aspect-ratio:16/11}}
+.tmap.mini .mapbox{cursor:pointer}
+.tmap .pins{transition:opacity .35s var(--ease)}
+.tmap.globe .pins{opacity:0;pointer-events:none}
+#homeMap .fullmap{margin-top:6px}
 
 /* Loyalty Ladder: bars fill to what the tutor keeps */
 .ladder{margin-top:36px;padding:24px 26px;border:1px solid var(--rule);border-radius:var(--r);background:linear-gradient(135deg,var(--p-peri),var(--card) 55%)}
