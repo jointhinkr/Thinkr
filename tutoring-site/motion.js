@@ -621,17 +621,36 @@
       });
       if(!cells.length) return;
       box.hidden=false;
+      // Dec 9 (Cami, "Star, push now"): the scores sit around the Thinkr star, half on each side.
+      var star=cells.length>=2, half=Math.ceil(cells.length/2), core=null;
+      if(star){
+        box.classList.add("star"); row.style.setProperty("--rows",half);
+        cells.forEach(function(li,ci){ var right=ci>=half; li.style.gridColumn=right?"3":"1"; li.style.gridRow=String((right?ci-half:ci)+1); li.dataset.r=right?ci-half:ci; li.dataset.c=right?1:0; });
+        core=document.createElement("li"); core.className="hon-core"; core.setAttribute("aria-hidden","true"); core.style.gridRow="1 / "+(half+1);
+        core.innerHTML='<span class="hon-disc"><b>\u2726</b><small>thinkr</small></span>';
+        row.appendChild(core);
+      }
       if(RM){ box.classList.add("rolled"); cells.forEach(function(li){ $$(".strip",li).forEach(function(s){ s.style.transform="translateY("+(-s.dataset.to)+"em)"; }); }); return; }
       // Dec 9 (Cami, "add both"): each tile flips in one after another, then its score rolls and a gold shine sweeps across it as it lands.
       box.classList.add("armed");
       onSee(box,function(){
         box.classList.add("rolling");
+        // the star spins in first, then each tile bursts out of it to its own place
+        var cr=core&&core.getBoundingClientRect();
+        if(core) core.classList.add("in");
         cells.forEach(function(li,ci){
+          var start=ci*160+350;
+          if(core){
+            var r=li.getBoundingClientRect(), bd=650+(+li.dataset.r)*120+(+li.dataset.c)*60;
+            li.style.setProperty("--dx",Math.round((cr.left+cr.width/2)-(r.left+r.width/2))+"px");
+            li.style.setProperty("--dy",Math.round((cr.top+cr.height/2)-(r.top+r.height/2))+"px");
+            li.style.setProperty("--bd",bd+"ms"); start=bd+450;
+          }
           li.style.setProperty("--ci",ci); li.classList.add("flip");
           var strips=$$(".strip",li);
           strips.forEach(function(s,i){
             var dur=1500+i*260+ci*120;
-            s.style.transitionDuration=dur+"ms,"+dur+"ms"; s.style.transitionDelay=(ci*160+350)+"ms";
+            s.style.transitionDuration=dur+"ms,"+dur+"ms"; s.style.transitionDelay=start+"ms";
           });
           void li.offsetWidth;
           strips.forEach(function(s){ s.style.transform="translateY("+(-s.dataset.to)+"em)"; s.classList.add("go"); });

@@ -376,5 +376,21 @@ html.motion .bkprog.inked li.on{background-size:100% 100%}
 @keyframes honShine{0%{opacity:1;transform:translateX(-110%)}85%{opacity:1}100%{opacity:0;transform:translateX(110%)}}
 .hon.landed .odo{animation:honGold 1.6s ease both}
 @keyframes honGold{0%,100%{color:var(--ink)}25%,55%{color:var(--gold)}}
+/* Dec 9 (Cami, "Star, push now"): the scores sit around the Thinkr star, half on each side. The star spins in, then the tiles burst out of it. */
+.honors.star .hon-row{grid-template-columns:minmax(0,1fr) 190px minmax(0,1fr);grid-template-rows:repeat(var(--rows,3),auto);align-items:stretch}
+.hon-core{display:grid;place-items:center;grid-column:2;list-style:none}
+.hon-disc{position:relative;width:150px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--pen);color:var(--pen-ink);box-shadow:0 18px 40px -20px var(--pen)}
+.hon-disc b{font:800 4.4rem/1 var(--font-display,inherit);display:block}
+.hon-disc small{position:absolute;bottom:22px;font:800 1rem/1 var(--font-display,inherit);letter-spacing:-.02em}
+.hon-disc::before{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px dashed color-mix(in srgb,var(--pen) 55%,transparent)}
+.hon-core.in .hon-disc::before{animation:honTurn 14s linear infinite}
+.honors.armed .hon-core .hon-disc{opacity:0;transform:scale(.3) rotate(-180deg)}
+.honors.armed .hon-core.in .hon-disc{animation:honSpin .9s var(--spring,ease) both}
+@keyframes honSpin{to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes honTurn{to{transform:rotate(360deg)}}
+.honors.armed.star .hon{opacity:0;transform:none}
+.honors.armed.star .hon.flip{animation:honBurst .8s var(--spring,ease) both;animation-delay:var(--bd,0ms)}
+@keyframes honBurst{0%{opacity:0;transform:translate(var(--dx,0),var(--dy,0)) scale(.15)}30%{opacity:1}100%{opacity:1;transform:none}}
+@media (max-width:600px){.honors.star .hon-row{grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);gap:10px}.hon-disc{width:58px}.hon-disc b{font-size:1.9rem}.hon-disc small{display:none}.hon-disc::before{inset:-6px}}
 @media (max-width:520px){.hon-row{grid-template-columns:1fr 1fr;gap:10px}.hon{grid-template-columns:1fr;padding:12px}.hon-mark{grid-row:auto;justify-self:start;min-width:2.5rem;height:2.5rem;font-size:1.1rem}.odo{font-size:1.9rem}.hon-lbl{font-size:.85rem}.hon-mark.hon-long{font-size:.9rem}}
-@media (prefers-reduced-motion:reduce){.strip,.hon-mark{transition:none}.honors.armed .hon,.honors.armed .hon.flip{opacity:1;transform:none;animation:none}.hon::after{display:none}.hon.landed .odo{animation:none}.honors .hon-mark{background:var(--pen);color:var(--pen-ink);transform:none}}
+@media (prefers-reduced-motion:reduce){.strip,.hon-mark{transition:none}.honors.armed .hon,.honors.armed .hon.flip,.honors.armed.star .hon,.honors.armed.star .hon.flip,.honors.armed .hon-core .hon-disc{opacity:1;transform:none;animation:none}.hon-disc::before{animation:none!important}.hon::after{display:none}.hon.landed .odo{animation:none}.honors .hon-mark{background:var(--pen);color:var(--pen-ink);transform:none}}
