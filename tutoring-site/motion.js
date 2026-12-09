@@ -306,7 +306,10 @@
       var hr=h.getBoundingClientRect();
       return $$(".hero h1,.hero .lede,.hero .ctas,.hero .eyebrow,.hero .reassure,.hero .transcript").map(function(e){
         var r=e.getBoundingClientRect(); return {l:r.left-hr.left-18,t:r.top-hr.top-14,r:r.right-hr.left+18,b:r.bottom-hr.top+14};
-      });
+      }).concat((function(){ // keep notes out from under the sticky header too
+        var hd=document.querySelector("header"), r=hd&&hd.getBoundingClientRect();
+        return r&&r.bottom>hr.top ? [{l:-1e4,t:-1e4,r:1e4,b:r.bottom-hr.top+8}] : [];
+      })());
     }
     function paint(){
       W=h.clientWidth; H=h.clientHeight; c.width=W*dpr; c.height=H*dpr; c.style.width=W+"px"; c.style.height=H+"px";
@@ -314,14 +317,17 @@
       var lead=cv("--ink-2","#4A4E66"), keep=boxes(), seed=11;
       function r(){ seed=(seed*9301+49297)%233280; return seed/233280; }
       x.textBaseline="middle"; x.lineCap="round"; x.lineJoin="round"; x.fillStyle=lead; x.strokeStyle=lead;
-      var want=Math.round(W*H/20000), placed=0;
-      for(var tries=0; tries<want*12 && placed<want; tries++){
-        var t=NOTES[placed%NOTES.length], size=14+Math.round(r()*9), px=10+r()*(W-20), py=16+r()*(H-32);
+      // notes never touch the page's text, the header or each other: each one gets its own box with a gap around it
+      var want=Math.round(W*H/26000), placed=0, used=[];
+      function hits(b){ return function(k){ return b.l<k.r && b.r>k.l && b.t<k.b && b.b>k.t; }; }
+      for(var tries=0; tries<want*15 && placed<want; tries++){
+        var t=NOTES[placed%NOTES.length], size=14+Math.round(r()*9), px=10+r()*(W-20), py=16+r()*(H-32), rot=(r()-.5)*.2;
         x.font="italic 500 "+size+"px Georgia, 'Times New Roman', serif";
-        var w=x.measureText(t).width, bx={l:px,t:py-size,r:px+w,b:py+size};
-        if(bx.r>W-6) continue;
-        if(keep.some(function(k){ return bx.l<k.r && bx.r>k.l && bx.t<k.b && bx.b>k.t; })) continue;
-        x.save(); x.translate(px,py); x.rotate((r()-.5)*.2); x.globalAlpha=.2+r()*.1; x.fillText(t,0,0);
+        var w=x.measureText(t).width, tilt=Math.abs(Math.sin(rot))*w, bx={l:px-10,t:py-size*.75-tilt-6,r:px+w+10,b:py+size*.95+tilt+6};
+        if(px+w>W-6) continue;
+        if(keep.some(hits(bx))||used.some(hits(bx))) continue;
+        used.push(bx);
+        x.save(); x.translate(px,py); x.rotate(rot); x.globalAlpha=.2+r()*.1; x.fillText(t,0,0);
         if(r()<.25){ x.lineWidth=1.2; x.beginPath(); x.moveTo(0,size*.7); for(var q=0;q<=w;q+=8) x.lineTo(q,size*.7+Math.sin(q/5)*1.6); x.stroke(); }
         x.restore(); placed++;
       }
@@ -383,7 +389,7 @@
   function climb(){
     var p=$("#how-steps"), ol=p&&$("ol.steps",p); if(!ol) return;
     var lis=$$(":scope > li",ol); if(lis.length<2) return;
-    var G=["C","C+","B−","B","A−","A"];
+    var G=["C","C+","B−","B","A−","A","A+"];
     p.classList.add("climbwrap");
     var box=document.createElement("div"); box.className="climb"; box.setAttribute("aria-hidden","true");
     box.innerHTML='<span class="ck">Your grade</span><b class="cg">C</b><span class="cb"><i></i></span><span class="cs">Step 1 of '+lis.length+'</span>';
@@ -576,7 +582,7 @@
   // Dec 9 (Cami): totals across all tutors from public_tutor_honors(). Totals only, never a name or one tutor's grades.
   // A-, A and A+ count as A. No 4s for now. Dec 9: SAT Math 750+, SAT Reading and Writing 750+, SAT 1500+, ACT 35+ (her ask).
   // Counts are read live from the database on every page load, so they change as soon as a tutor's profile changes. If the live totals can't load, the block stays hidden rather than show old numbers.
-  var HON=[["ap5","5","AP exam 5s"],["a","A/A+","A and A+ grades in their classes"],["sat_math","750+","SAT Math scores of 750+"],["sat_rw","750+","SAT Reading and Writing scores of 750+"],["sat1500","1500+","SAT scores of 1500+"],["act35","35+","ACT scores of 35+"]];
+  var HON=[["ap5","5","AP exam 5s"],["a","A","A's in their classes"],["sat_math","750+","SAT Math scores of 750+"],["sat_rw","750+","SAT Reading and Writing scores of 750+"],["sat1500","1500+","SAT scores of 1500+"],["act35","35+","ACT scores of 35+"]];
   var honData=null;
   function getHonors(cb){
     if(!honData) honData=new Promise(function(res){

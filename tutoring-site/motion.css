@@ -197,7 +197,7 @@ html.on-hero .ring{opacity:0!important}
   animation:crumb .8s var(--ease) forwards}
 @keyframes crumb{to{transform:translate(var(--dx,0),34px) rotate(160deg);opacity:0}}
 
-/* How it works: the grade climbs from C to A as you read the steps */
+/* How it works: the grade climbs from C to A+ as you read the steps */
 html.motion #how-steps.climbwrap{display:grid;grid-template-columns:minmax(0,1fr) 168px;column-gap:clamp(24px,4vw,56px);align-items:start}
 #how-steps.climbwrap > ol{grid-column:1;grid-row:1}
 #how-steps.climbwrap > :not(.climb):not(ol){grid-column:1}

@@ -1027,7 +1027,7 @@ body.srch-open{overflow:hidden}
             <a class="textlink" href="#find">Meet the tutors <span aria-hidden="true">→</span></a>
           </div>
           <div class="ws-vis" aria-hidden="true">
-            <div class="vg-card"><div class="vg-top"><span>Sample transcript</span><span class="vg-ok">✓ Verified</span></div><div class="vg-row"><span>AP Calculus BC</span><b>5</b></div><div class="vg-row"><span>IB Physics HL</span><b>7</b></div><div class="vg-row"><span>Honors Chemistry</span><b>A+</b></div><div class="vg-row"><span>SAT</span><b>1520</b></div><span class="vg-stamp">Checked</span></div>
+            <div class="vg-card"><div class="vg-top"><span>Sample transcript</span><span class="vg-ok">✓ Verified</span></div><div class="vg-row"><span>AP Calculus BC</span><b>5</b></div><div class="vg-row"><span>IB Physics HL</span><b>7</b></div><div class="vg-row"><span>SAT</span><b>1520</b></div><span class="vg-stamp">Checked</span></div>
             <div class="vg-tot" id="wsTot" hidden></div>
           </div>
         </article>
@@ -1625,7 +1625,7 @@ body.srch-open{overflow:hidden}
       </div>
       <div class="safe">
         <div><h3 id="tutorCountN">Student tutors</h3><p id="tutorCountL">High school and college students.</p></div>
-        <div><h3>English and Spanish</h3><p>Each tutor lists the languages they teach in.</p></div>
+        <div><h3 id="tutorLangs">English, Spanish, Hindi, Telugu and more</h3><p>Each tutor lists the languages they teach in.</p></div>
       </div>
     </div>
     <div class="aboutblock" id="how-chosen">
@@ -2122,6 +2122,16 @@ body.srch-open{overflow:hidden}
         if(!kinds.length)return;
         var line=kinds.length===1?kinds[0]:kinds.slice(0,-1).join(", ")+" and "+kinds[kinds.length-1];
         p.textContent=line.charAt(0).toUpperCase()+line.slice(1)+" "+(n===1?"student.":"students.");
+      }).catch(function(){});
+    // Languages on About us (Dec 9, 2026): read live from tutor profiles, so a new tutor's language shows up on its own. Always ends "and more".
+    fetch(SB_URL+"/rest/v1/rpc/public_tutor_languages",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:"{}"})
+      .then(function(r){return r.ok?r.json():null})
+      .then(function(L){
+        var h=document.getElementById("tutorLangs");
+        if(!h||!Array.isArray(L))return;
+        L=L.filter(function(x){return typeof x==="string"&&/^[A-Za-z\u00C0-\u024F ()'-]{2,30}$/.test(x)}).slice(0,8);
+        if(!L.length)return;
+        h.textContent=L.join(", ")+" and more";
       }).catch(function(){});
     // The "Tip your tutor" link is pasted in the portal's Admin page, so it can change without a deploy.
     fetch(SB_URL+"/rest/v1/rpc/public_tip_link",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:"{}"})
@@ -2775,7 +2785,7 @@ body.srch-open{overflow:hidden}
         .then(function(x){if(!x.ok) throw 0; return x.json()})
         .then(function(d){
           if(!d||typeof d!=="object") return;
-          var L=[["ap5","AP 5s"],["a","A and A+ grades"],["sat_math","SAT Math 750+"],["sat_rw","SAT Reading and Writing 750+"],["sat1500","SAT 1500+"],["act35","ACT 35+"]];
+          var L=[["ap5","AP 5s"],["a","A's"],["sat_math","SAT Math 750+"],["sat_rw","SAT Reading and Writing 750+"],["sat1500","SAT 1500+"],["act35","ACT 35+"]];
           L.forEach(function(k){var n=Math.max(0,Math.floor(+d[k[0]]||0)); if(!n) return;
             var s=document.createElement("span"), b=document.createElement("b"); b.textContent=n; s.appendChild(b); s.appendChild(document.createTextNode(" "+k[1])); tot.appendChild(s);});
           if(tot.children.length) tot.hidden=false;
