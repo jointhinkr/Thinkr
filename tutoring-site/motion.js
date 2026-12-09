@@ -293,7 +293,7 @@
     io.observe(el);
   }
   function themed(fn){ try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",fn); new MutationObserver(fn).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]}); }catch(e){} }
-  function countUp(el,to,ms){ if(RM){ el.textContent=to; return; } var t0=performance.now(); (function f(now){ var k=Math.min(1,(now-t0)/ms); el.textContent=Math.round(to*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(f); })(t0); }
+  function countUp(el,to,ms){ if(RM){ el.textContent=to; return; } var t0=performance.now(); (function f(now){ var k=Math.min(1,Math.max(0,(now-t0)/ms)); el.textContent=Math.round(to*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(f); })(t0); }
 
   /* ---------- Home: an eraser that clears the pencil notes off the page ---------- */
   function eraser(){
@@ -458,7 +458,8 @@
     var box=$(".mapbox",sec), c=$("canvas",sec), x=c.getContext("2d"), pinsEl=$(".pins",sec), leg=$(".maplegend",sec);
     var world=decode(DOTS.w), us=decode(DOTS.u), dpr=Math.min(2,window.devicePixelRatio||1), W=0, H=0, T=0, PLACES=[], total=0, seen=false, ready=false;
     function build(data){
-      total=+data.total||0; PLACES=(data.regions||[]).filter(function(r){ return r&&r.n>0&&isFinite(r.lat)&&isFinite(r.lon); }).slice(0,40);
+      total=+data.total||0; PLACES=(data.regions||[]).filter(function(r){ return r&&r.n>0&&isFinite(r.lat)&&isFinite(r.lon); }).slice(0,40)
+        .map(function(r){ return {label:r.label,lat:+r.lat,lon:+r.lon,n:+r.n}; }); // own copy per map, so the two maps never share dots
       pinsEl.innerHTML=""; leg.innerHTML="";
       var tl=document.createElement("li"); tl.className="all"; tl.innerHTML="<b>0</b><span>tutors</span>"; leg.appendChild(tl); tl.n=total;
       PLACES.forEach(function(p,i){
@@ -529,7 +530,7 @@
       if(spin) return;
       var last=performance.now();
       spin=requestAnimationFrame(function f(now){
-        var dt=Math.min(64,now-last); last=now;
+        var dt=Math.min(64,Math.max(0,now-last)); last=now;
         G+=(Gto>G?1:-1)*dt/650; G=Math.min(1,Math.max(0,G)); ROT-=dt*.018;
         draw(T);
         if(Gto===1||G>0) spin=requestAnimationFrame(f); else spin=0;
@@ -557,7 +558,7 @@
       if(went||!ready) return; went=true;
       if(RM){ draw(1); land(); return; }
       var t0=performance.now(), D=2400;
-      (function f(now){ var k=Math.min(1,(now-t0)/D); draw(k); if(k<1) requestAnimationFrame(f); else land(); })(t0);
+      (function f(now){ var k=Math.min(1,Math.max(0,(now-t0)/D)); draw(k); if(k<1) requestAnimationFrame(f); else land(); })(t0);
     }
     onSee(box,function(){ seen=true; go(); },.45);
     getMapData(build);

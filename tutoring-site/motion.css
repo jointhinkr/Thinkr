@@ -258,6 +258,7 @@ html.motion #how-steps .steps li:not(.reached)::before{color:var(--ink-2);opacit
 .tmap .pins{transition:opacity .35s var(--ease)}
 .tmap.globe .pins{opacity:0;pointer-events:none}
 #homeMap .fullmap{margin-top:6px}
+#where{scroll-margin-top:96px}
 
 /* Loyalty Ladder: bars fill to what the tutor keeps */
 .ladder{margin-top:36px;padding:24px 26px;border:1px solid var(--rule);border-radius:var(--r);background:linear-gradient(135deg,var(--p-peri),var(--card) 55%)}
