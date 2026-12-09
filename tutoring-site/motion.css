@@ -1,0 +1,277 @@
+/* ===== Thinkr motion layer (preview, Dec 2026) =====
+   Same colors and words. Adds: soft pastels that sit next to the brand blue and highlighter,
+   bright buttons where we want clicks, and calm motion built from the notebook idea:
+   a highlighter that swipes, a pen line that tracks your scroll, a tutor card that stamps the grade,
+   and a wall of every class our tutors teach. Everything stops under reduced motion. */
+:root{
+  --p-peri:#E7EAFF; --p-butter:#FFF3C4; --p-lilac:#EFE8FF; --p-sky:#E1EFFF;
+  --hl-soft:#FFEFA0; --pop:#2A3BD1; --pop-2:#4457FF;
+  --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.56,.64,1);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --p-peri:#1E2346; --p-butter:#2F2B17; --p-lilac:#251F3D; --p-sky:#162536; --hl-soft:#5C5120; --pop-2:#A9B4FF}}
+:root[data-theme="dark"]{--p-peri:#1E2346; --p-butter:#2F2B17; --p-lilac:#251F3D; --p-sky:#162536; --hl-soft:#5C5120; --pop-2:#A9B4FF}
+
+/* ---- pastels, used sparingly ---- */
+.tint{background:linear-gradient(180deg,var(--p-peri),var(--paper) 92%)}
+.proof .item:nth-child(1) .ico{background:var(--p-peri)}
+.proof .item:nth-child(2) .ico{background:var(--p-butter)}
+.proof .item:nth-child(3) .ico{background:var(--p-lilac)}
+.proof .item:nth-child(4) .ico{background:var(--p-sky)}
+.why .whycard:nth-child(4n+1) .ico{background:var(--p-peri)}
+.why .whycard:nth-child(4n+2) .ico{background:var(--p-butter)}
+.why .whycard:nth-child(4n+3) .ico{background:var(--p-lilac)}
+.why .whycard:nth-child(4n+4) .ico{background:var(--p-sky)}
+.endcta .box{background:linear-gradient(120deg,var(--p-peri),var(--p-lilac) 55%,var(--p-butter))}
+
+/* ---- buttons: the pop of color goes where we want the click ---- */
+.btn.primary{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(135deg,var(--pop),var(--pop-2));border-color:transparent;
+  box-shadow:0 10px 24px -10px var(--pop),inset 0 1px 0 rgba(255,255,255,.25);transition:color .25s,transform .25s var(--ease),box-shadow .25s}
+.btn.primary::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--hl);transform:translateY(101%);transition:transform .35s var(--ease)}
+.btn.primary:hover{color:var(--hl-ink);background:linear-gradient(135deg,var(--pop),var(--pop-2))}
+.btn.primary:hover::before{transform:none}
+.ctaband .btn.light{background:var(--hl);border-color:var(--hl);color:var(--hl-ink);box-shadow:0 12px 30px -12px rgba(251,228,106,.8)}
+.ctaband .btn.light:hover{background:#FFF;border-color:#FFF}
+.btn .arr{display:inline-block;transition:transform .3s var(--ease)}
+.btn:hover .arr{transform:translateX(4px)}
+
+/* ---- highlighter: the hero mark swipes on, headings get a soft highlighter stroke ---- */
+html.motion .hero h1 mark{background:linear-gradient(var(--hl),var(--hl)) no-repeat 0 55%/0% 76%;padding:0 .12em}
+.hlword{background:linear-gradient(var(--hl-soft),var(--hl-soft)) no-repeat 0 88%/0% 34%;border-radius:2px;padding:0 .04em}
+
+/* ---- pen line: a notebook margin that fills as you scroll ---- */
+.penline{position:fixed;left:clamp(10px,2.2vw,28px);top:0;bottom:0;width:2px;z-index:4;pointer-events:none;background:color-mix(in srgb,var(--pen) 12%,transparent)}
+.penline i{position:absolute;left:0;top:0;width:2px;height:100%;background:var(--pen);transform-origin:top;transform:scaleY(0)}
+.penline b{position:absolute;left:50%;top:0;translate:-50% -50%;color:var(--pen);font-size:15px;line-height:1}
+@media (max-width:1240px){.penline{left:0;right:0;top:0;bottom:auto;width:auto;height:3px;z-index:6}.penline i{width:100%;height:3px;transform-origin:left;transform:scaleX(0)}.penline b{display:none}}
+
+/* ---- hero blobs ---- */
+.hero::before{display:none}
+.blobs{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.blobs span{position:absolute;border-radius:50%;filter:blur(40px);opacity:.9}
+.blobs .b1{width:46vw;max-width:640px;aspect-ratio:1;right:-10%;top:-18%;background:var(--p-peri)}
+.blobs .b2{width:26vw;max-width:360px;aspect-ratio:1;right:22%;bottom:-12%;background:var(--p-butter)}
+.blobs .b3{width:22vw;max-width:300px;aspect-ratio:1;left:-6%;top:30%;background:var(--p-lilac)}
+.hero .wrap{z-index:1}
+
+/* ---- tutor card ---- */
+.transcript{transform-style:preserve-3d;will-change:transform}
+.transcript .grade{display:inline-block}
+.transcript .grade.stamp{animation:stamp .55s var(--spring)}
+.transcript .verified.tick{animation:tick .5s var(--ease)}
+@keyframes stamp{0%{transform:scale(2.2) rotate(-12deg);opacity:0}60%{transform:scale(.92) rotate(2deg);opacity:1}100%{transform:none}}
+@keyframes tick{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+
+/* ---- headings: words rise in ---- */
+.w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em}
+.w > span{display:inline-block}
+
+/* ---- cards: soft light follows the pointer ---- */
+.glow{position:relative}
+.glow::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--pen) 10%,transparent),transparent 70%)}
+.glow:hover::after{opacity:1}
+.svc,.whycard{transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.svc:hover,.whycard:hover{transform:translateY(-4px);box-shadow:0 22px 44px -26px rgba(18,21,43,.4)}
+
+/* ---- cursor ring (mouse only) ---- */
+.ring{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:1.5px solid var(--pen);border-radius:50%;pointer-events:none;z-index:60;
+  opacity:0;transition:width .25s var(--ease),height .25s var(--ease),margin .25s var(--ease),background .25s,opacity .3s}
+.ring.on{opacity:.55}
+.ring.big{width:58px;height:58px;margin:-29px 0 0 -29px;background:color-mix(in srgb,var(--hl) 35%,transparent);border-color:transparent;opacity:.8}
+
+/* ---- class wall ---- */
+.wallsec .head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 32px}
+.wallsec .find{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--rule);border-radius:999px;padding:6px 8px 6px 18px;min-width:min(100%,340px)}
+.wallsec .find:focus-within{border-color:var(--pen)}
+.wallsec .find input{border:0;background:transparent;font:500 16px var(--font-body);color:var(--ink);outline:0;flex:1;min-width:0;min-height:40px}
+.wallsec .find svg{width:18px;height:18px;color:var(--ink-2);flex:none}
+.wall{position:relative;margin-top:28px;height:clamp(440px,52vw,560px);border-radius:calc(var(--r) + 6px);overflow:hidden;
+  background:var(--card);border:1px solid var(--rule);
+  background-image:linear-gradient(var(--rule) 1px,transparent 1px);background-size:100% 34px;background-position:0 20px}
+.wall::before{content:"";position:absolute;top:0;bottom:0;left:56px;width:1.5px;background:color-mix(in srgb,var(--pen) 25%,transparent)}
+.sticker{position:absolute;left:0;top:0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;
+  font:700 clamp(.9rem,1.5vw,1.02rem)/1.15 var(--font-display);letter-spacing:-.01em;color:var(--ink);white-space:nowrap;
+  padding:11px 16px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--ink) 14%,transparent);
+  box-shadow:0 2px 0 color-mix(in srgb,var(--ink) 10%,transparent),0 12px 22px -16px rgba(18,21,43,.5);
+  transition:box-shadow .25s,opacity .3s,filter .3s;will-change:transform}
+.sticker small{display:block;font:600 .72rem var(--font-body);color:var(--ink-2);margin-top:3px;letter-spacing:0}
+.sticker.c0{background:var(--p-peri)}.sticker.c1{background:var(--p-butter)}.sticker.c2{background:var(--p-lilac)}.sticker.c3{background:var(--p-sky)}.sticker.c4{background:var(--card)}
+.sticker.test{background:var(--pen);color:var(--pen-ink);border-color:transparent}.sticker.test small{color:inherit;opacity:.8}
+.sticker.drag{cursor:grabbing;box-shadow:0 26px 40px -20px rgba(18,21,43,.55);z-index:5}
+.sticker:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
+.wall.searching .sticker{opacity:.28;filter:saturate(.4)}
+.wall.searching .sticker.hit{opacity:1;filter:none;box-shadow:0 0 0 3px var(--hl),0 18px 30px -16px rgba(18,21,43,.5)}
+.wallpop{position:absolute;z-index:8;background:var(--ink);color:var(--paper);border-radius:14px;padding:12px 14px;display:grid;gap:8px;width:min(260px,80%);
+  box-shadow:0 20px 40px -20px rgba(0,0,0,.6);font-size:.95rem;animation:pop .3s var(--spring)}
+.wallpop strong{font-family:var(--font-display)}
+.wallpop .btn{justify-self:start;min-height:44px;padding:8px 18px;font-size:.95rem}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.wallhint{margin-top:12px;color:var(--ink-2);font-size:.95rem}
+.wallmore{position:absolute;right:14px;bottom:14px;z-index:6}
+@media (max-width:600px){.wall::before{left:28px}.sticker{padding:9px 12px}}
+
+/* ---- reveal timing (uses the site's existing reveal) ---- */
+@media (prefers-reduced-motion:no-preference){
+  html.js .reveal{transform:translateY(26px);transition:opacity .8s var(--ease) var(--d,0s),transform .8s var(--ease) var(--d,0s)}
+  html.motion .hero h1 mark{transition:background-size .9s var(--ease) .45s}
+  html.motion .hero.go:not(.wait) h1 mark{background-size:100% 76%}
+  .hlword{transition:background-size .8s var(--ease) .5s}
+  .seen .hlword,.hlword.seen{background-size:100% 34%}
+  html.motion .w > span{transform:translateY(105%);transition:transform .8s var(--ease) var(--wd,0s)}
+  html.motion .words-in .w > span{transform:none}
+  html.motion .hero .copy > *{opacity:0;transform:translateY(18px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+  html.motion .hero.go:not(.wait) .copy > *{opacity:1;transform:none}
+  html.motion .hero.go:not(.wait) .copy > *:nth-child(2){transition-delay:.08s}.hero.go:not(.wait) .copy > *:nth-child(3){transition-delay:.18s}
+  html.motion .hero.go:not(.wait) .copy > *:nth-child(4){transition-delay:.28s}.hero.go:not(.wait) .copy > *:nth-child(5){transition-delay:.36s}
+  html.motion .hero .transcript{opacity:0;translate:0 30px;transition:opacity 1s var(--ease) .3s,translate 1s var(--ease) .3s}
+  html.motion .hero.go:not(.wait) .transcript{opacity:1;translate:0 0}
+  .blobs span{animation:drift 18s ease-in-out infinite alternate}
+  .blobs .b2{animation-duration:23s;animation-delay:-6s}.blobs .b3{animation-duration:27s;animation-delay:-11s}
+  @keyframes drift{to{transform:translate(4%,6%) scale(1.08)}}
+  .sticker.idle{animation:bob var(--bt,6s) ease-in-out infinite alternate}
+  @keyframes bob{to{translate:0 -6px}}
+}
+@media (prefers-reduced-motion:reduce){html.motion .hero h1 mark{background-size:100% 76%}.hlword{background-size:100% 34%}}
+@media (hover:none),(pointer:coarse){.ring{display:none}}
+
+/* ===== round 2: auras, liquid reveal, opening line, genie squash ===== */
+.sticker.c5{background:var(--hl);border-color:transparent}
+.sticker.c6{background:var(--pen);color:var(--pen-ink);border-color:transparent}.sticker.c6 small{color:inherit;opacity:.8}
+.sticker.boop{animation:boop .4s var(--spring)}
+@keyframes boop{40%{scale:1.14}}
+
+/* auras: soft color that drifts and leans toward the cursor */
+.blobs span{filter:blur(56px)}
+.blobs .b1{background:radial-gradient(closest-side,color-mix(in srgb,var(--pen) 38%,var(--p-peri)),var(--p-peri) 60%,transparent)}
+.blobs .b2{background:radial-gradient(closest-side,var(--hl),var(--p-butter) 55%,transparent)}
+.blobs .b3{background:radial-gradient(closest-side,#C9B8FF,var(--p-lilac) 60%,transparent)}
+.blobs .b4{width:20vw;max-width:280px;aspect-ratio:1;left:38%;top:-14%;background:radial-gradient(closest-side,#9FD0FF,var(--p-sky) 60%,transparent)}
+.ctaband,.band{position:relative;overflow:hidden;isolation:isolate}
+.aura{position:absolute;inset:-30%;z-index:-1;pointer-events:none;opacity:.55;
+  background:radial-gradient(40% 50% at 20% 30%,#4457FF,transparent 70%),radial-gradient(35% 45% at 80% 70%,#8E7BFF,transparent 70%),radial-gradient(30% 40% at 60% 10%,rgba(251,228,106,.55),transparent 70%)}
+.band .aura{opacity:.5;background:radial-gradient(40% 50% at 80% 30%,#6C7DFF,transparent 70%),radial-gradient(35% 45% at 15% 80%,#8E7BFF,transparent 70%)}
+.endcta .box{background-size:200% 200%}
+
+
+/* opening: a pen line draws across, then opens into the page */
+.intro{position:fixed;inset:0;z-index:100;pointer-events:none}
+.intro .t,.intro .b{position:absolute;left:0;right:0;height:50.5%;background:var(--paper);transition:transform .75s var(--ease)}
+.intro .t{top:0}.intro .b{bottom:0}
+.intro i{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--pen);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease),opacity .3s .55s}
+.intro b{position:absolute;top:50%;left:0;translate:-50% -52%;color:var(--pen);font-size:18px;transition:left .5s var(--ease),opacity .3s .55s}
+.intro.draw i{transform:none}.intro.draw b{left:100%}
+.intro.open i,.intro.open b{opacity:0}
+.intro.open .t{transform:translateY(-101%)}.intro.open .b{transform:translateY(101%)}
+
+/* genie: cards pinch a little while you scroll fast and spring back when you stop */
+html.motion .gn{transform-origin:50% 0;transition:scale .55s var(--spring),opacity .8s var(--ease) var(--d,0s),transform .7s var(--ease) var(--d,0s),box-shadow .35s var(--ease)}
+html.motion.scrolling .gn{scale:calc(1 - var(--sq,0) * .45) calc(1 + var(--sq,0));transition:scale .12s linear,opacity .8s var(--ease) var(--d,0s),transform .8s var(--ease) var(--d,0s),box-shadow .35s var(--ease)}
+html.motion.scrolling.up .gn{transform-origin:50% 100%}
+
+@media (prefers-reduced-motion:no-preference){
+  .aura{animation:auraMove 16s ease-in-out infinite alternate}
+  @keyframes auraMove{to{transform:translate(8%,-6%) rotate(12deg) scale(1.1)}}
+  .endcta .box{animation:pan 14s ease-in-out infinite alternate}
+  @keyframes pan{to{background-position:100% 100%}}
+}
+@media (prefers-reduced-motion:reduce){.intro{display:none}}
+
+/* ===== round 3: one effect per page ===== */
+
+/* Home: faint pencil notes in the hero margins, and an eraser that clears them for good */
+.chalk{position:absolute;inset:0;z-index:0;pointer-events:none;width:100%;height:100%}
+.hero .wrap{z-index:1}
+@media (hover:hover) and (pointer:fine){
+  html.motion .hero.erasable{cursor:none}
+  html.motion .hero.erasable :is(a,button,input,.btn){cursor:pointer}
+  html.motion .hero.erasable .transcript{cursor:default}
+}
+html.on-hero .ring{opacity:0!important}
+.eraser{position:fixed;left:0;top:0;z-index:61;width:52px;height:28px;margin:-14px 0 0 -26px;pointer-events:none;border-radius:7px;opacity:0;
+  background:linear-gradient(90deg,var(--p-lilac) 0 58%,var(--pen) 58% 100%);box-shadow:0 6px 14px -6px rgba(18,21,43,.45),inset 0 -3px 0 rgba(18,21,43,.08);
+  transition:opacity .2s var(--ease)}
+.eraser i{position:absolute;inset:3px 25px 3px 5px;border-radius:4px;background:color-mix(in srgb,var(--p-peri) 70%,#fff)}
+.eraser.on{opacity:1}
+.crumb{position:fixed;z-index:60;width:4px;height:3px;border-radius:2px;background:var(--p-lilac);pointer-events:none;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent);
+  animation:crumb .8s var(--ease) forwards}
+@keyframes crumb{to{transform:translate(var(--dx,0),34px) rotate(160deg);opacity:0}}
+
+/* How it works: the grade climbs from C to A as you read the steps */
+html.motion #how-steps.climbwrap{display:grid;grid-template-columns:minmax(0,1fr) 168px;column-gap:clamp(24px,4vw,56px);align-items:start}
+#how-steps.climbwrap > ol{grid-column:1;grid-row:1}
+#how-steps.climbwrap > :not(.climb):not(ol){grid-column:1}
+.climb{grid-column:2;grid-row:1;position:sticky;top:110px;display:grid;justify-items:center;gap:10px;padding:20px 16px 18px;margin-top:22px;
+  background:var(--card);border:1px solid var(--rule);border-radius:var(--r);box-shadow:0 14px 30px -24px rgba(18,21,43,.45)}
+.climb .ck{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.climb .cg{font-family:var(--font-display,inherit);font-size:4.6rem;line-height:1;font-weight:800;color:var(--ink-2);padding:6px 18px;border-radius:12px;background:var(--p-butter);transition:background .4s var(--ease),color .4s var(--ease)}
+.climb[data-g="B"] .cg{background:var(--p-sky);color:var(--pen-2)}
+.climb[data-g="A"] .cg{background:var(--hl);color:var(--pen)}
+.climb .cg.stamp{animation:stamp .55s var(--spring)}
+.climb .cs{font-family:var(--font-mono);font-size:.72rem;color:var(--ink-2)}
+.climb[data-g="A"]{border-color:var(--pen);box-shadow:0 0 0 1px var(--pen),0 18px 36px -22px rgba(42,59,209,.55)}
+html.motion .climb{opacity:0;translate:16px 0;transition:opacity .5s var(--ease),translate .6s var(--spring),border-color .4s,box-shadow .4s}
+html.motion .climb.seen{opacity:1;translate:0 0}
+.climb .cb{width:100%;height:8px;border-radius:999px;background:var(--rule);overflow:hidden}
+.climb .cb i{display:block;height:100%;width:0;background:var(--pen);border-radius:inherit;transition:width .5s var(--ease)}
+html.motion #how-steps .steps li::before{transition:color .35s var(--ease)}
+html.motion #how-steps .steps li:not(.reached)::before{color:var(--ink-2);opacity:.55}
+@media (max-width:760px){
+  html.motion #how-steps.climbwrap{display:block}
+  .climb{position:sticky;top:80px;z-index:4;margin:0 0 6px;grid-template-columns:auto auto 1fr;align-items:center;gap:12px;padding:8px 14px;border-radius:999px}
+  .climb .cg{font-size:1.7rem;padding:2px 12px;border-radius:999px}
+  .climb .cs{display:none}
+  html.motion .climb{translate:0 -8px}
+}
+
+/* About us: dotted map that zooms from the world to the US */
+.tmap .mapbox{position:relative;aspect-ratio:2/1;border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;
+  background:radial-gradient(60% 70% at 70% 30%,var(--p-peri),transparent 70%),radial-gradient(50% 60% at 20% 80%,var(--p-butter),transparent 70%),var(--card)}
+.tmap canvas{position:absolute;inset:0;width:100%;height:100%}
+.tmap .pins{position:absolute;inset:0}
+.pin{position:absolute;width:var(--z);height:var(--z);margin:calc(var(--z) / -2) 0 0 calc(var(--z) / -2);display:grid;place-items:center;opacity:0;scale:.3;
+  transition:opacity .4s var(--ease) calc(var(--i) * .16s),scale .6s var(--spring) calc(var(--i) * .16s)}
+.landed .pin{opacity:1;scale:1}
+.pin b{position:relative;z-index:1;width:100%;height:100%;display:grid;place-items:center;border-radius:50%;background:var(--pen);color:#fff;font:700 .8rem/1 var(--font-mono);box-shadow:0 0 0 3px var(--card)}
+.pin i{position:absolute;inset:-9px;border-radius:50%;background:var(--hl);opacity:.55}
+.pin em{position:absolute;white-space:nowrap;font-style:normal;font-size:.86rem;font-weight:600;color:var(--ink);background:var(--card);padding:3px 9px;border-radius:999px;border:1px solid var(--rule)}
+.pin.s-r em{left:calc(100% + 12px)}.pin.s-l em{right:calc(100% + 12px)}.pin.s-t em{bottom:calc(100% + 12px);right:-6px}
+.maplegend{list-style:none;margin:18px 0 6px;padding:0;display:flex;flex-wrap:wrap;gap:10px 28px}
+.maplegend li{display:flex;align-items:baseline;gap:8px}
+.maplegend b{font:700 1.6rem/1 var(--font-display,inherit);color:var(--pen);min-width:1ch}
+@media (prefers-reduced-motion:no-preference){.landed .pin i{animation:pulse 2.4s ease-out calc(var(--i) * .4s + .6s) infinite}}
+@keyframes pulse{0%{transform:scale(.6);opacity:.6}100%{transform:scale(1.9);opacity:0}}
+@media (max-width:700px){.tmap .mapbox{aspect-ratio:4/3}.pin em{display:none}}
+
+/* Loyalty Ladder: bars fill to what the tutor keeps */
+.ladder{margin-top:36px;padding:24px 26px;border:1px solid var(--rule);border-radius:var(--r);background:linear-gradient(135deg,var(--p-peri),var(--card) 55%)}
+.ladder ol{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:14px}
+.ladder li{display:grid;grid-template-columns:120px minmax(0,1fr) 128px;align-items:center;gap:16px}
+.ladder .lh{font-family:var(--font-mono);font-size:.82rem;color:var(--ink-2)}
+.ladder li > b{font-weight:600;white-space:nowrap}
+.ladder li > b span{color:var(--pen)}
+.lb{display:block;height:12px;border-radius:999px;background:var(--p-butter);overflow:hidden}
+.lb i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--pen),var(--pop-2,#4457FF));transition:width 1s var(--ease) calc(var(--i) * .38s)}
+.ladder.fill .lb i,#loyalty-ladder.fill .lb i{width:var(--v)}
+.lb.mini{height:8px;margin-top:4px}
+.ladder li:nth-child(2){margin-left:4%}.ladder li:nth-child(3){margin-left:8%}
+@media (max-width:640px){.ladder li{grid-template-columns:1fr auto;gap:6px 12px}.ladder .lb{grid-column:1 / -1;grid-row:2}.ladder li:nth-child(n){margin-left:0}}
+
+/* Book now and Apply: steps fill in with ink, and finished ones get a pen tick */
+html.motion .bkprog.inked{margin-top:22px}
+html.motion .bkprog.inked li{position:relative;background:var(--rule) linear-gradient(var(--pen),var(--pen)) no-repeat 0 0 / 0% 100%;transition:background-size .5s var(--ease)}
+html.motion .bkprog.inked li.on{background-size:100% 100%}
+.bkprog li svg{position:absolute;left:50%;bottom:10px;width:18px;height:15px;margin-left:-9px;fill:none;stroke:var(--pen);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.bkprog li svg path{stroke-dasharray:30;stroke-dashoffset:30;animation:tick .45s var(--ease) .15s forwards}
+@keyframes tick{to{stroke-dashoffset:0}}
+
+@media (prefers-reduced-motion:reduce){
+  .eraser,.crumb{display:none}
+  .lb i,.climb .cb i,html.motion .bkprog.inked li{transition:none}
+  .bkprog li svg path{animation:none;stroke-dashoffset:0}
+  .pin{transition:none}
+  html.motion .climb{opacity:1;translate:none;transition:none}
+}
+.maplegend li.all{padding-right:28px;border-right:1.5px solid color-mix(in srgb,var(--pen) 25%,transparent)}
+.maplegend li.all b{font-size:2.1rem}
+@media (max-width:700px){.maplegend li.all{flex-basis:100%;border-right:0;padding-right:0}}
