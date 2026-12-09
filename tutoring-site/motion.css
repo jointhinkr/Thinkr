@@ -30,7 +30,7 @@
 .btn.primary::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--hl);transform:translateY(101%);transition:transform .35s var(--ease)}
 .btn.primary:hover{color:var(--hl-ink);background:linear-gradient(135deg,var(--pop),var(--pop-2))}
 .btn.primary:hover::before{transform:none}
-.ctaband .btn.light{background:var(--hl);border-color:var(--hl);color:var(--hl-ink);box-shadow:0 12px 30px -12px rgba(251,228,106,.8)}
+.ctaband .btn.light{background:var(--hl);border-color:var(--hl);color:var(--hl-ink);box-shadow:0 12px 28px -14px rgba(0,0,0,.55)}
 .ctaband .btn.light:hover{background:#FFF;border-color:#FFF}
 .btn .arr{display:inline-block;transition:transform .3s var(--ease)}
 .btn:hover .arr{transform:translateX(4px)}
@@ -149,7 +149,7 @@ html.motion .hero h1 mark{background:linear-gradient(var(--hl),var(--hl)) no-rep
 .blobs .b4{width:20vw;max-width:280px;aspect-ratio:1;left:38%;top:-14%;background:radial-gradient(closest-side,#9FD0FF,var(--p-sky) 60%,transparent)}
 .ctaband,.band{position:relative;overflow:hidden;isolation:isolate}
 .aura{position:absolute;inset:-30%;z-index:-1;pointer-events:none;opacity:.55;
-  background:radial-gradient(40% 50% at 20% 30%,#4457FF,transparent 70%),radial-gradient(35% 45% at 80% 70%,#8E7BFF,transparent 70%),radial-gradient(30% 40% at 60% 10%,rgba(251,228,106,.55),transparent 70%)}
+  background:radial-gradient(40% 50% at 20% 30%,#4457FF,transparent 70%),radial-gradient(35% 45% at 80% 70%,#8E7BFF,transparent 70%),radial-gradient(30% 40% at 60% 10%,#2A3BD1,transparent 70%)}
 .band .aura{opacity:.5;background:radial-gradient(40% 50% at 80% 30%,#6C7DFF,transparent 70%),radial-gradient(35% 45% at 15% 80%,#8E7BFF,transparent 70%)}
 .endcta .box{background-size:200% 200%}
 
@@ -275,3 +275,8 @@ html.motion .bkprog.inked li.on{background-size:100% 100%}
 .maplegend li.all{padding-right:28px;border-right:1.5px solid color-mix(in srgb,var(--pen) 25%,transparent)}
 .maplegend li.all b{font-size:2.1rem}
 @media (max-width:700px){.maplegend li.all{flex-basis:100%;border-right:0;padding-right:0}}
+/* dark bands: white text stays plain white; yellow only on the button */
+.ctaband .hlword,.band .hlword{background-image:none;padding:0}
+/* yellow fills always get dark text, also in dark mode */
+.sticker.c5,.sticker.c5 small{color:var(--hl-ink)}
+.climb[data-g="A"] .cg{color:#1F2DA8}
