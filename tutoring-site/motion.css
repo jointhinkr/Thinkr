@@ -280,3 +280,42 @@ html.motion .bkprog.inked li.on{background-size:100% 100%}
 /* yellow fills always get dark text, also in dark mode */
 .sticker.c5,.sticker.c5 small{color:var(--hl-ink)}
 .climb[data-g="A"] .cg{color:#1F2DA8}
+/* Safety: one point at a time, like a stack of index cards */
+.deck{position:relative;margin-top:6px;outline:0}
+.safe.deckstage{display:block;position:relative;border-top:0;touch-action:pan-y;transition:height .35s var(--ease)}
+.safe.deckstage > div.dcard{position:absolute;left:0;right:0;top:0;display:grid;gap:12px;align-content:start;
+  padding:clamp(24px,4vw,44px) clamp(22px,4vw,52px) clamp(28px,4vw,44px) clamp(58px,7.5vw,92px);
+  border:1px solid var(--rule);border-radius:calc(var(--r) + 4px);background:var(--card);
+  box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 22px 40px -30px rgba(18,21,43,.55);
+  transform-origin:50% 100%;transition:transform .6s var(--ease),opacity .45s var(--ease);will-change:transform}
+.safe.deckstage > div.dcard.front{cursor:pointer}
+.safe.deckstage > div.dcard.drag{transition:none;cursor:grabbing;user-select:none;-webkit-user-select:none}
+.dcard::before{content:"";position:absolute;top:0;bottom:0;left:clamp(38px,5.2vw,62px);width:1.5px;background:color-mix(in srgb,var(--pen) 30%,transparent)}
+.safe.deckstage > div.dcard:nth-child(4n+1){background:linear-gradient(150deg,var(--p-peri),var(--card) 72%)}
+.safe.deckstage > div.dcard:nth-child(4n+2){background:linear-gradient(150deg,var(--p-butter),var(--card) 72%)}
+.safe.deckstage > div.dcard:nth-child(4n+3){background:linear-gradient(150deg,var(--p-lilac),var(--card) 72%)}
+.safe.deckstage > div.dcard:nth-child(4n+4){background:linear-gradient(150deg,var(--p-sky),var(--card) 72%)}
+.dcard .dnum{font:600 .8rem/1 var(--font-mono);letter-spacing:.1em;color:var(--pen)}
+.safe.deckstage .dcard h3{font-size:clamp(1.35rem,2.7vw,1.95rem);line-height:1.15;max-width:24ch}
+.safe.deckstage .dcard p{font-size:clamp(1rem,1.5vw,1.12rem);line-height:1.6;max-width:58ch;color:var(--ink-2)}
+.deckbar{display:flex;align-items:center;gap:14px;margin-top:20px}
+.deckbar .dbtn{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  border:1.5px solid var(--rule);background:var(--card);color:var(--ink);transition:transform .2s var(--ease),background .2s}
+.deckbar .dbtn:hover{transform:translateY(-2px)}
+.deckbar .dbtn.next{background:var(--pen);border-color:var(--pen);color:var(--pen-ink)}
+.deckbar .dbtn:focus-visible,.dots button:focus-visible,.dall:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
+.dots{flex:1;display:flex;justify-content:center;flex-wrap:wrap;gap:2px}
+.dots button{width:22px;height:28px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;transition:width .3s var(--ease)}
+.dots button::before{content:"";display:block;width:8px;height:8px;border-radius:999px;background:var(--rule);transition:width .3s var(--ease),background .3s}
+.dots button[aria-current="true"]{width:34px}
+.dots button[aria-current="true"]::before{width:26px;background:var(--pen)}
+.dcount{flex:none;font:600 .82rem var(--font-mono);color:var(--ink-2);min-width:4.6em;text-align:right}
+.dall{display:block;margin-top:10px;background:none;border:0;padding:8px 0;min-height:44px;font:600 .95rem var(--font-body);color:var(--pen);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.deck.all .safe.deckstage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;height:auto!important}
+.deck.all .safe.deckstage > div.dcard{position:relative;cursor:default}
+.deck.all .deckbar{display:none}
+@media (max-width:760px){
+  .deck.all .safe.deckstage{grid-template-columns:1fr}
+  .deckbar{gap:10px}.dcount{display:none}
+}
+@media (prefers-reduced-motion:reduce){.safe.deckstage,.safe.deckstage > div.dcard{transition:none}}

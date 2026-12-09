@@ -539,6 +539,93 @@
     });
   }
 
-  function start(){ eraser(); climb(); tutorMap(); ladder(); penChecks(); }
+
+  /* ---------- Safety: the points become a stack of cards you click, swipe or arrow through ---------- */
+  var ARR_L='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ARR_R='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function safetyDeck(){
+    var stage=document.querySelector("#v-parents .safe"); if(!stage||stage.dataset.deck) return;
+    var cards=$$(":scope > div",stage), n=cards.length; if(n<2) return;
+    stage.dataset.deck="1";
+    var deck=document.createElement("div"); deck.className="deck";
+    deck.setAttribute("role","region"); deck.setAttribute("aria-roledescription","carousel"); deck.setAttribute("aria-label","Safety and transparency");
+    stage.parentNode.insertBefore(deck,stage); deck.appendChild(stage); stage.classList.add("deckstage");
+    var pad=function(x){return (x<10?"0":"")+x};
+    var i=0, all=false;
+    cards.forEach(function(c,k){
+      c.classList.remove("reveal","seen"); c.classList.add("dcard");
+      c.setAttribute("role","group"); c.setAttribute("aria-roledescription","slide"); c.setAttribute("aria-label",(k+1)+" of "+n);
+      c.insertAdjacentHTML("afterbegin",'<span class="dnum" aria-hidden="true">'+pad(k+1)+' / '+pad(n)+'</span>');
+      var h=c.querySelector("h3"); if(h) h.scrollIntoView=function(o){ if(!all) go(k); deck.style.scrollMarginTop="96px"; Element.prototype.scrollIntoView.call(deck,o); };
+    });
+    var bar=document.createElement("div"); bar.className="deckbar";
+    bar.innerHTML='<button type="button" class="dbtn prev" aria-label="Previous">'+ARR_L+'</button><div class="dots"></div><span class="dcount" aria-live="polite"></span><button type="button" class="dbtn next" aria-label="Next">'+ARR_R+'</button>';
+    deck.appendChild(bar);
+    var allBtn=document.createElement("button"); allBtn.type="button"; allBtn.className="dall"; allBtn.setAttribute("aria-pressed","false"); allBtn.textContent="Show all "+n;
+    deck.appendChild(allBtn);
+    var dots=$(".dots",bar), count=$(".dcount",bar);
+    cards.forEach(function(c,k){ var b=document.createElement("button"); b.type="button"; b.setAttribute("aria-label",(k+1)+" of "+n); b.addEventListener("click",function(){go(k)}); dots.appendChild(b); });
+    var dotEls=$$("button",dots);
+
+    function size(){
+      if(all){ stage.style.height=""; cards.forEach(function(c){c.style.minHeight=""}); return; }
+      cards.forEach(function(c){c.style.minHeight=""});
+      var h=0; cards.forEach(function(c){h=Math.max(h,c.offsetHeight)}); if(!h) return;
+      cards.forEach(function(c){c.style.minHeight=h+"px"});
+      stage.style.height=(h+40)+"px";
+    }
+    function render(){
+      cards.forEach(function(c,k){
+        if(all){ c.style.transform=""; c.style.opacity=""; c.style.zIndex=""; c.inert=false; c.removeAttribute("aria-hidden"); c.classList.remove("front"); return; }
+        var d=k-i, t, o;
+        if(d<0){ t="translate(-112%,12px) rotate(-6deg)"; o=0; }
+        else if(d===0){ t="none"; o=1; }
+        else { var s=Math.min(d,3); t="translateY("+(s*13)+"px) scale("+(1-s*.04)+")"; o=d>3?0:1-s*.22; }
+        c.style.transform=t; c.style.opacity=o; c.style.zIndex=n-Math.abs(d);
+        c.inert=d!==0; if(d!==0) c.setAttribute("aria-hidden","true"); else c.removeAttribute("aria-hidden");
+        c.classList.toggle("front",d===0);
+      });
+      count.textContent=(i+1)+" of "+n;
+      dotEls.forEach(function(b,k){ b.setAttribute("aria-current",k===i?"true":"false"); });
+    }
+    function go(k){ i=(k+n)%n; render(); }
+    $(".prev",bar).addEventListener("click",function(){go(i-1)});
+    $(".next",bar).addEventListener("click",function(){go(i+1)});
+    allBtn.addEventListener("click",function(){
+      all=!all; deck.classList.toggle("all",all); allBtn.setAttribute("aria-pressed",all?"true":"false");
+      allBtn.textContent=all?"Show one at a time":"Show all "+n; size(); render();
+    });
+    deck.addEventListener("keydown",function(e){
+      if(all||e.target.closest("a,input,textarea")) return;
+      if(e.key==="ArrowRight"){e.preventDefault();go(i+1)} else if(e.key==="ArrowLeft"){e.preventDefault();go(i-1)}
+    });
+    // tap the card for the next point, or drag it sideways like flipping an index card
+    var drag=null, moved=false;
+    stage.addEventListener("pointerdown",function(e){
+      if(all||e.button>0) return; var c=e.target.closest(".dcard.front"); if(!c||e.target.closest("a")) return;
+      drag={c:c,x:e.clientX,y:e.clientY,id:e.pointerId,on:false}; moved=false;
+    });
+    stage.addEventListener("pointermove",function(e){
+      if(!drag||e.pointerId!==drag.id) return;
+      var dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+      if(!drag.on){ if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)) { if(Math.abs(dy)>12) drag=null; return; } drag.on=true; moved=true; drag.c.classList.add("drag"); try{stage.setPointerCapture(e.pointerId)}catch(_){} }
+      drag.c.style.transform="translateX("+dx+"px) rotate("+(dx/26)+"deg)";
+    });
+    function up(e){
+      if(!drag||e.pointerId!==drag.id) return;
+      var d=drag; drag=null; if(!d.on) return;
+      d.c.classList.remove("drag"); var dx=e.clientX-d.x;
+      if(dx<-60) go(i+1); else if(dx>60) go(i-1); else render();
+    }
+    stage.addEventListener("pointerup",up); stage.addEventListener("pointercancel",function(e){ if(drag){ drag.c.classList.remove("drag"); drag=null; render(); } });
+    stage.addEventListener("click",function(e){
+      if(moved){moved=false;return} if(all||e.target.closest("a")) return;
+      if(e.target.closest(".dcard.front")&&!String(getSelection()||"")) go(i+1);
+    });
+    new ResizeObserver(function(){ size(); }).observe(stage.parentNode);
+    render(); size();
+  }
+
+  function start(){ eraser(); climb(); tutorMap(); ladder(); penChecks(); safetyDeck(); }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start); else start();
 })();
