@@ -43,7 +43,7 @@ function buildText(first, link, email, expires, school) {
     "Set your password here:",
     link,
     "",
-    `Heads up: please set your password within an hour (by ${expires}), or this link will expire. If that happens, no worries! Just email us at jointhinkr@gmail.com and we'll send you a new one ASAP.`,
+    `Heads up: please set your password within an hour, by ${expires}, or this link will expire. If that happens, no worries! Just email us at jointhinkr@gmail.com and we'll send you a new one ASAP.`,
     "",
     "WHAT'S NEXT",
     "1. Set your password within the hour.",
@@ -76,7 +76,7 @@ function buildHtml(first, link, email, expires, school) {
 <p style="margin:0 0 6px 0;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#2b3fd6;font-weight:700">Your login</p>
 <p style="margin:0 0 14px 0"><b>Email:</b> ${esc(email)}</p>
 <table cellpadding="0" cellspacing="0"><tr><td bgcolor="#2b3fd6" style="background-color:#2b3fd6;border-radius:999px"><a href="${esc(link)}" style="display:inline-block;padding:12px 24px;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px">Set your password</a></td></tr></table>
-<p style="margin:14px 0 0 0;font-size:14px;line-height:1.5;color:#4a4f6e"><b style="color:#2b3fd6">Heads up:</b> please set your password within an hour (by ${hl(expires)}), or this link will expire. If that happens, no worries! Just email us at <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a> and we&#39;ll send you a new one ASAP.</p>
+<p style="margin:14px 0 0 0;font-size:14px;line-height:1.5;color:#4a4f6e"><b style="color:#2b3fd6">Heads up:</b> please set your password within an hour, by ${hl(expires)}, or this link will expire. If that happens, no worries! Just email us at <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a> and we&#39;ll send you a new one ASAP.</p>
 </td></tr></table>
 </td></tr>
 <tr><td style="padding:24px 32px 0 32px;font-size:16px;line-height:1.6;color:#1c1f3a">

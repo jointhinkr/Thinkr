@@ -320,6 +320,12 @@ legend{font-weight:600;margin-bottom:6px;padding:0}
 @media (min-width:540px){.ambs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:800px){.ambs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:1060px){.ambs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.revgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.revcard{border:1px solid var(--rule);border-radius:var(--r);background:var(--paper);padding:18px;display:grid;gap:10px;align-content:start;min-width:0;margin:0}
+.revcard .stars{color:var(--amb);letter-spacing:.12em;font-size:1.05rem;line-height:1}
+.revcard blockquote{margin:0;font-size:1.05rem;line-height:1.5;overflow-wrap:anywhere}
+.revcard figcaption{font-size:.9rem;color:var(--ink-2)}
+.revcard figcaption strong{color:var(--ink);font-weight:600}
 .tcard{border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;display:grid;align-content:start;background:var(--paper);min-width:0}
 .tcard .top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;background:var(--paper-2);border-bottom:1px solid var(--rule);font-family:var(--font-mono);font-size:.72rem;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
 .tcard .body{padding:16px;display:grid;gap:12px}
@@ -667,6 +673,14 @@ body.srch-open{overflow:hidden}
     <div class="item"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/></svg></span><div><strong>Every session recorded</strong><span>On Google Meet, with your consent, and your family can watch it afterward.</span></div></div>
     <div class="item"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11a2 2 0 012 2v6a2 2 0 01-2 2H9l-4 3v-3H4a2 2 0 01-2-2V7a2 2 0 012-2z"/><path d="M19 9h1a2 2 0 012 2v5a2 2 0 01-2 2h-1v3l-4-3h-3"/></svg></span><div><strong>English, Spanish and more</strong><span>Learn in the language you're most comfortable with.</span></div></div>
     <div class="item"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span><div><strong>From $50 an hour</strong><span>Pay per session, or save with a package.</span></div></div>
+  </div></section>
+
+  <!-- Student reviews (Dec 8, 2026, Cami: "can it show up on tutor portal and main site too"). Only reviews Cami approved
+       in Admin, with the student's first name only. Stays hidden until there is at least one. -->
+  <section id="reviewsSec" hidden aria-label="Reviews from students"><div class="wrap">
+    <div class="head"><p class="eyebrow">From students</p><h2>What students say after a session.</h2></div>
+    <div class="revgrid" id="revGrid"></div>
+    <p class="hint" style="margin:14px 0 0">Notes students sent after a paid Thinkr session. We share first names only.</p>
   </div></section>
 
   <section><div class="wrap">
@@ -1817,6 +1831,28 @@ body.srch-open{overflow:hidden}
       .then(function(n){
         var el=document.getElementById("taughtLine");if(!el||typeof n!=="number"||!isFinite(n)||n<25)return;
         document.getElementById("taughtN").textContent=Math.floor(n).toLocaleString("en-US")+"+ sessions taught";el.hidden=false;
+      }).catch(function(){});
+    // Approved student reviews (Dec 8, 2026). public_site_reviews() returns only reviews approved in Admin, first names only.
+    fetch(SB_URL+"/rest/v1/rpc/public_site_reviews",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:"{}"})
+      .then(function(r){return r.ok?r.json():null})
+      .then(function(list){
+        var sec=document.getElementById("reviewsSec"),g=document.getElementById("revGrid");
+        if(!sec||!g||!Array.isArray(list))return;
+        list=list.filter(function(x){return x&&typeof x.text==="string"&&x.text.trim();});
+        if(!list.length)return;
+        g.textContent="";
+        list.forEach(function(x){
+          var fig=document.createElement("figure");fig.className="revcard";
+          var n=Math.max(0,Math.min(5,Math.round(Number(x.stars)||0)));
+          if(n){var st=document.createElement("div");st.className="stars";st.setAttribute("role","img");st.setAttribute("aria-label",n+" out of 5 stars");st.textContent="\u2605".repeat(n)+"\u2606".repeat(5-n);fig.appendChild(st);}
+          var q=document.createElement("blockquote");q.textContent=(x.emoji?x.emoji+" ":"")+"\u201C"+x.text.trim()+"\u201D";fig.appendChild(q);
+          var cap=document.createElement("figcaption");
+          if(x.student){var b=document.createElement("strong");b.textContent=x.student;cap.appendChild(b);}
+          if(x.course)cap.appendChild(document.createTextNode((x.student?", ":"")+x.course+" student"));
+          if(cap.childNodes.length)fig.appendChild(cap);
+          g.appendChild(fig);
+        });
+        sec.hidden=false;
       }).catch(function(){});
     // Live tutor count (Dec 8, 2026): About us counts the tutors on Our tutors, so it goes up each time a tutor is approved.
     fetch(SB_URL+"/rest/v1/rpc/public_tutor_count",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:"{}"})

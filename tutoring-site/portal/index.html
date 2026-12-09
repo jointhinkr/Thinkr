@@ -25,6 +25,11 @@
 html{padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--font-body);-webkit-font-smoothing:antialiased}
 [hidden]{display:none!important}
+.srhide{display:none!important}
+.adjump{position:sticky;top:var(--hdrH,64px);z-index:4;margin:0 0 24px;padding:8px 0;background:var(--paper);border-bottom:1px solid var(--rule)}
+.adjump .row{gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+.adjump button{flex:0 0 auto;border:1px solid var(--rule);background:var(--paper-2);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.88rem;cursor:pointer;white-space:nowrap}
+.adjump button:hover,.adjump button:focus-visible{border-color:var(--ink-2)}
 a{color:var(--pen)}
 h1,h2,h3{font-family:var(--font-display);letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
 h1{font-size:clamp(2rem,5vw,3rem);font-weight:800}
@@ -164,6 +169,7 @@ iframe.famframe{width:100%;border:1px solid var(--rule);border-radius:var(--r);h
 .chip{font:500 .8rem var(--font-mono);padding:3px 9px;border-radius:6px;background:var(--paper-2);color:var(--ink-2)}
 .kudos{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .kudos li{line-height:1.45}
+.kudos .kstars{color:#E0B400;letter-spacing:.08em;margin-right:4px;white-space:nowrap}
 .classrow{display:grid;grid-template-columns:minmax(0,1fr) 160px 40px;gap:8px}
 
 /* templates */
@@ -611,6 +617,12 @@ function bookNextHTML(rows){
 }
 // Our tutors (Dec 3, 2026): profiles stay private until a family pays. First name, level, classes, why they fit,
 // languages and availability only. Photos and full profiles show on the family page after the first payment.
+// Approved reviews show their stars and the student's first name (Dec 8, 2026, Cami: "can it show up on tutor portal and main site too").
+function kudosStars(n){ n = Math.max(0, Math.min(5, Math.round(Number(n) || 0)));
+  return n ? `<span class="kstars" role="img" aria-label="${n} out of 5 stars">${"★".repeat(n)}${"☆".repeat(5 - n)}</span><br>` : ""; }
+function kudosWho(student, course, extra){
+  const s = [student ? `<strong style="font-weight:600">${esc(student)}</strong>` : "", course ? esc(course) + " student" : ""].filter(Boolean).join(", ");
+  return s || extra ? ` <span class="muted">${s}${extra ? (s ? ", " : "") + esc(extra) : ""}</span>` : ""; }
 function privateCardHTML(p){
   return `<div class="tcard"><div class="top"><span>${p.title ? esc(p.title) + " tutor" : "Thinkr tutor"}</span>${p.last_minute ? `<span class="pill go">Last-minute OK</span>` : `<span>${esc(p.level || "")}</span>`}</div>
     <div class="body">
@@ -620,7 +632,7 @@ function privateCardHTML(p){
       ${(p.classes||[]).length ? `<div><p class="eyebrow" style="margin:0 0 6px">Classes</p><div class="chips">${p.classes.map(c => `<span class="chip">${esc(c.course)}${c.grade ? " · " + esc(c.grade) : ""}</span>`).join("")}</div></div>` : ""}
       ${(p.languages||[]).length ? `<div class="chips">${p.languages.map(l => `<span class="chip">${esc(l)}</span>`).join("")}</div>` : ""}
       ${p.availability ? `<div><p class="eyebrow" style="margin:0 0 4px">Usually free</p><p class="muted" style="margin:0;white-space:pre-line">${esc(p.availability)}</p></div>` : ""}
-      ${(p.compliments||[]).length ? `<div><p class="eyebrow" style="margin:0 0 6px">From students</p><ul class="kudos">${p.compliments.map(k => `<li>${k.emoji ? `<span aria-hidden="true">${esc(k.emoji)}</span> ` : ""}“${esc(k.text)}”${k.course ? ` <span class="muted">${esc(k.course)} student</span>` : ""}</li>`).join("")}</ul></div>` : ""}
+      ${(p.compliments||[]).length ? `<div><p class="eyebrow" style="margin:0 0 6px">From students</p><ul class="kudos">${p.compliments.map(k => `<li>${kudosStars(k.stars)}${k.emoji ? `<span aria-hidden="true">${esc(k.emoji)}</span> ` : ""}“${esc(k.text)}”${kudosWho(k.student, k.course)}</li>`).join("")}</ul></div>` : ""}
       ${p.id && p.first_name && !p.noBook ? `<div><a class="btn primary small" href="${bookWithHref(p)}">Book with ${esc(p.first_name)}</a></div>` : ""}
     </div></div>`;
 }
@@ -647,7 +659,7 @@ async function renderOurTutors(){
     <div class="tgrid" id="tg"><p class="muted">Loading…</p></div>
     <div class="card soft row" style="justify-content:space-between"><span><strong>Like someone here?</strong> <span class="muted">Tap Book with them. Your booking goes only to that tutor, and it works if they're free. If they aren't, we'll suggest someone else, and nothing is booked until you approve them.</span></span><a class="btn primary small" href="/?anyone=1#book">Book with anyone available</a></div>`;
   // Ranked list: Star, then Trusted, then Rising tutors. Falls back to the plain list if it isn't there.
-  // Approved student compliments (Dec 5, 2026) show on the card with the class name only. Star ratings never show here.
+  // Approved student reviews show on the card with their stars, the student's first name and the class (Dec 8, 2026).
   const revP = sb.rpc("public_tutor_reviews").then(x => x, () => ({})), pronP = loadTutorPronouns();
   let { data, error } = await sb.rpc("public_tutor_cards_ranked");
   if (error) ({ data, error } = await sb.rpc("public_tutor_cards"));
@@ -692,13 +704,31 @@ async function renderAmbTutors(){
 // Tutors tab for admins (Dec 8, 2026, Cami: "add a separate tab where i see their profiles").
 // Every tutor's full profile, including the private fields (phone, email, birthday, parent contact),
 // which only admins can read. portal_tutors and portal_admin_phones answer admins only.
+// Admin search boxes (Dec 8, 2026, Cami: "in all tuttors add a search bar for me", "ambassadors too we are getting a lot").
+// Each row carries its own lower-case search text. Every typed word has to match. Only admins see these tables.
+function srText(parts){ return parts.flat(Infinity).filter(x => x !== null && x !== undefined && x !== "").map(x => String(x).toLowerCase()).join(" ").replace(/"/g, ""); }
+function srBox(id, label){ return `<div class="row" style="gap:10px;margin:12px 0 0"><input id="${id}" type="search" placeholder="${label}" aria-label="${label}" style="flex:1 1 260px;min-width:0"><span class="muted" id="${id}N" style="font-size:.9rem"></span></div>`; }
+function wireSearch(id, rowSel, noun){
+  const q = document.getElementById(id), n = document.getElementById(id + "N"); if (!q) return;
+  const draw = () => {
+    const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean), rows = [...document.querySelectorAll(rowSel)];
+    let shown = 0;
+    rows.forEach(tr => {
+      const hit = words.every(w => (tr.dataset.search || "").includes(w)); tr.classList.toggle("srhide", !hit); if (hit) shown++;
+      const form = tr.nextElementSibling; if (form && form.matches("[data-ambform]")) form.classList.toggle("srhide", !hit);
+    });
+    n.textContent = words.length ? `${shown} of ${rows.length} ${noun}` : "";
+  };
+  q.oninput = draw; draw();
+}
+
 async function renderAdminTutors(){
   if (!S.admin) return go("home");
   app.innerHTML = `
     <p class="eyebrow">Tutors</p><h1>Every tutor's profile</h1>
     <p class="lead">The full profile for each tutor, with the private details only admins see.</p>
     <div class="row" style="gap:10px;margin:0 0 18px">
-      <input id="atQ" type="search" placeholder="Search by name, class or school" aria-label="Search tutors" style="flex:1 1 240px;min-width:0">
+      <input id="atQ" type="search" placeholder="Search by name, email, phone, class or school" aria-label="Search tutors" style="flex:1 1 240px;min-width:0">
       <select id="atF" aria-label="Show"><option value="all">All tutors</option><option value="live">Live on Our tutors</option><option value="review">Waiting for review</option><option value="notlive">Not live yet</option><option value="removed">Removed</option></select>
     </div>
     <p class="muted" id="atN" style="margin:0 0 12px"></p>
@@ -722,7 +752,7 @@ async function renderAdminTutors(){
   const row = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : "";
   const list = (Array.isArray(tutors) ? tutors : []).map(t => {
     const c = tutorCardFromPublic(t).classes, ph = phones.get(low(t.email)) || String(t.phone || "").trim();
-    const search = low([t.full_name, t.first_name, t.last_initial, t.email, t.school, t.college, t.major, t.level, ...c.map(x => x.course)].join(" "));
+    const search = low([t.full_name, t.first_name, t.last_initial, t.nickname, t.pronouns, t.email, ph, ph.replace(/\D/g, ""), t.school, t.college, t.major, t.level, ...c.map(x => x.course)].join(" "));
     return {t, c, ph, search};
   });
   const card = ({t, c, ph}) => {
@@ -934,7 +964,8 @@ function renderHome(){
 }
 
 // Kind words (Dec 5, 2026): thank-you notes students sent after a session, once the Thinkr team approved them,
-// and the opt-in AI session feedback. Star ratings and longer notes are only for the Thinkr team, so they never show here.
+// and the opt-in AI session feedback. Since Dec 8, 2026 an approved note shows its stars and the student's first name.
+// Longer notes are only for the Thinkr team, so they never show here.
 async function renderKindWords(){
   const box = document.getElementById("kindW"); if (!box) return;
   const { data, error } = await sb.rpc("portal_my_reviews");
@@ -944,8 +975,8 @@ async function renderKindWords(){
   const day = d => { const x = new Date(d); return isNaN(x) ? "" : x.toLocaleDateString("en-US", {month:"short", day:"numeric"}); };
   box.innerHTML = `<div class="card soft" style="display:grid;gap:12px;margin:22px 0 0">
     <p class="eyebrow" style="margin:0">Kind words</p>
-    ${items.length ? `<ul class="kudos">${items.slice(0, 12).map(k => `<li>${k.emoji ? `<span aria-hidden="true">${esc(k.emoji)}</span> ` : ""}“${esc(k.compliment || "")}” <span class="muted">${esc(k.course || "")}${k.session_at && day(k.session_at) ? ", " + day(k.session_at) : ""}</span></li>`).join("")}</ul>`
-      : `<p class="muted" style="margin:0">After a session, your student can send you a short thank-you note. Notes show here, and on your card in Our tutors, once the Thinkr team has checked them.</p>`}
+    ${items.length ? `<ul class="kudos">${items.slice(0, 12).map(k => `<li>${kudosStars(k.stars)}${k.emoji ? `<span aria-hidden="true">${esc(k.emoji)}</span> ` : ""}“${esc(k.compliment || "")}”${kudosWho(k.student, k.course, k.session_at ? day(k.session_at) : "")}</li>`).join("")}</ul>`
+      : `<p class="muted" style="margin:0">After a session, your student can send you a short thank-you note. Notes show here, on your card in Our tutors and on thinkr.social once the Thinkr team has checked them, with their stars and your student's first name.</p>`}
     <label class="check" style="margin:6px 0 0"><input type="checkbox" id="aiFb"${data.ai_feedback ? " checked" : ""}> <span>Email me AI feedback on my sessions</span></label>
     <p class="muted" style="margin:0;font-size:.9rem">After each session, AI reads your session notes, your student's feedback and, when there is one, the Google Meet transcript. Then it emails you what went well and a few ideas to try next time. It only runs when the family has also said yes, and the email goes only to you. If you're under 18, decide this with a parent or guardian. You can turn it off anytime.</p>
     <p class="msg" id="aiFbMsg" hidden style="margin:0"></p></div>`;
@@ -2560,8 +2591,8 @@ async function renderBirthdaysAdmin(){
   }));
 }
 
-// Session ratings (Dec 5, 2026). Stars and longer notes are only for admins. A thank-you note shows on the
-// tutor's card (with the class name only) and in their portal after an admin approves it. Hide removes a review everywhere.
+// Session ratings (Dec 5, 2026). Longer notes are only for admins. Since Dec 8, 2026 an approved review shows its thank-you note,
+// stars, the student's first name and the class on the tutor's card, in their portal and on thinkr.social. Hide removes it everywhere.
 async function renderReviewsAdmin(keepOpen){
   const box = document.getElementById("revAdm"); if (!box) return;
   const [r1, r2] = await Promise.all([sb.rpc("portal_admin_reviews"), sb.rpc("portal_admin_review_summary")]);
@@ -2572,7 +2603,7 @@ async function renderReviewsAdmin(keepOpen){
   const day = d => { const x = new Date(d); return isNaN(x) ? "" : x.toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"}); };
   const label = {pending:"Waiting for you", approved:"Approved", hidden:"Hidden"};
   box.innerHTML = `<details class="card soft" style="margin:0 0 40px"${pend || keepOpen ? " open" : ""}><summary style="cursor:pointer;font-weight:600">Session ratings (${rows.length}${pend ? `, ${pend} note${pend === 1 ? "" : "s"} to check` : ""})</summary>
-    <p class="muted" style="margin:10px 0 0;font-size:.92rem">Only admins see stars and longer notes. Tutors and families never do. A thank-you note shows on the tutor's card and in their portal once you approve it, with the class name and never the student's name.</p>
+    <p class="muted" style="margin:10px 0 0;font-size:.92rem">Approve puts the review on the tutor's card in Our tutors, in their portal and on thinkr.social: the thank-you note, the stars, the student's first name and the class. Never their last name, school or email. Longer notes stay with admins. Hide takes a review down everywhere. Ratings with no thank-you note never show.</p>
     ${sum.length ? `<div class="chips" style="margin:10px 0 0">${sum.map(s => `<span class="chip">${esc(s.tutor || "Tutor")}: ${esc(String(s.rating))} ★ (${s.count})</span>`).join("")}</div>` : ""}
     <div class="scroll" style="margin:10px 0 0"><table class="list"><thead><tr><th>Date</th><th>Tutor</th><th>Student</th><th>Stars</th><th>Thank-you note</th><th>Longer note</th><th></th></tr></thead><tbody>
     ${rows.length ? rows.map(x => `<tr><td style="white-space:nowrap">${esc(day(x.created_at))}<br><span class="muted" style="font-size:.85rem">${esc(x.course || "")}${x.session_no ? ", session " + x.session_no : ""}</span></td>
@@ -2862,7 +2893,7 @@ async function renderAmbassadors(){
   const portalLink = location.origin + "/portal/?for=ambassador";
   const current = list.filter(a => a.active), removed = list.filter(a => !a.active);
   const ambRow = a => { const d = a.summary || {};
-      return `<tr data-amb="${a.id}" data-uid="${a.user_id || ""}">
+      return `<tr data-amb="${a.id}" data-uid="${a.user_id || ""}" data-search="${esc(srText([a.full_name, a.email, a.school, a.grade, d.names || [], a.active ? "" : "removed", a.tutor ? "tutor" : ""]))}">
       <td><div class="row" style="align-items:center;gap:10px;flex-wrap:nowrap">${thumb(a.photo_path) || siteThumb(a.site_photo)}<div><strong>${esc(a.full_name)}</strong>${a.active ? "" : ` <span class="pill">Removed</span>`}<br><span class="muted" style="font-size:.85rem">${esc([a.school, a.grade].filter(Boolean).join(", "))}${a.email ? "<br>" + esc(a.email) : ""}${a.phone ? "<br>" + esc(a.phone) : ""}</span>${a.active ? `<br><label class="check" style="font-size:.85rem"><input type="checkbox" data-onsite ${a.on_site ? "checked" : ""}> Show on site</label>` : ""}</div></div></td>
       <td>${a.tutor ? `<span class="pill go">Tutor login</span>` : a.user_id ? `<span class="pill go">Ambassador login</span>` : `<span class="pill wait">No login yet</span>`}</td>
       <td>${d.family_count || 0} ${d.family_count === 1 ? "family" : "families"}<br>${(d.tutors || []).length} ${(d.tutors || []).length === 1 ? "tutor" : "tutors"}<br><span class="muted" style="font-size:.85rem">${d.to_next || 10} to the next $15${(d.quota && d.quota.months && d.quota.months[0]) ? `<br>This month: ${d.quota.months[0].families} of 3 families, ${d.quota.months[0].tutors} of 3 tutors` : ""}</span></td>
@@ -2883,6 +2914,7 @@ async function renderAmbassadors(){
         <div class="row"><button class="btn primary small" data-ambyes>Approve and email login</button><button class="btn small quiet" data-ambno>Decline</button></div>
       </div>`).join("")}</div>` : ""}
     <h3 style="margin-top:22px">Your ambassadors</h3>
+    ${list.length ? srBox("ambQ", "Search ambassadors by name, email, school or grade") : ""}
     <div class="scroll" style="margin:10px 0 18px"><table class="list"><thead><tr><th>Ambassador</th><th>Login</th><th>Brought in</th><th>Earned</th><th>Names we count</th><th></th></tr></thead><tbody>
     ${current.length ? current.map(ambRow).join("") : `<tr><td colspan="6" class="muted">No approved ambassadors yet.</td></tr>`}
     </tbody></table></div>
@@ -2902,6 +2934,7 @@ async function renderAmbassadors(){
     </form>
     <div id="typedNames"></div>`;
   renderTypedNames(document.getElementById("typedNames"));
+  wireSearch("ambQ", "#ambAdm tr[data-amb]", "ambassadors");
   const msg = html => document.getElementById("ambMsg").innerHTML = html;
   const bad = m => msg(`<p class="msg bad">${esc(m)}</p>`);
   // Emails the ambassador a "set your password" link through Resend (Netlify function ambassador-welcome).
@@ -3237,6 +3270,40 @@ async function renderPending(){
 }
 // Alert emails (Dec 5, 2026): new applications, sign-ups, booking requests and payments are emailed to this address
 // every few minutes (netlify/functions/admin-alerts.js). Each email links to #admin/<section>, which scrolls there once.
+// Admin jump bar (Dec 8, 2026, Cami: "make a section ... with tabs so i can click fast to get to eeverything without having to scrooll").
+// One button per Admin section, in page order. It stays under the top bar while scrolling, and a button only shows once
+// its section has something in it.
+const ADMIN_JUMPS = [["pendAdm","Needs you"],["siteUpd","Update website"],["newApps","New applications"],["waitLogin","Waiting to log in"],
+  ["backups","Backup tutors"],["requests","Session requests"],["payouts","Payouts"],["reviews","Profiles to review"],["alltutors","All tutors"],
+  ["ambassadors","Ambassadors"],["phAdm","Phones"],["bdAdm","Birthdays"],["revAdm","Ratings"]];
+function adminJumpTo(id){
+  const el = document.getElementById(id); if (!el) return;
+  const d = el.matches("details") ? el : el.querySelector(":scope > details") || el.closest("details"); if (d) d.open = true;
+  const hdr = document.querySelector("header.top"), bar = document.getElementById("adJump");
+  const off = (hdr ? hdr.offsetHeight : 0) + (bar ? bar.offsetHeight : 0) + 12;
+  window.scrollTo({top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - off), behavior: "smooth"});
+}
+function wireAdminJump(){
+  const bar = document.getElementById("adJump"); if (!bar) return;
+  const hdr = document.querySelector("header.top"); if (hdr) document.documentElement.style.setProperty("--hdrH", hdr.offsetHeight + "px");
+  const row = bar.querySelector(".row");
+  const draw = () => {
+    if (!document.body.contains(bar)) return false;
+    const have = ADMIN_JUMPS.filter(([id]) => { const el = document.getElementById(id); return el && el.textContent.trim() && !el.closest("[hidden]"); });
+    const key = have.map(x => x[0]).join(",");
+    if (row.dataset.key !== key) {
+      row.dataset.key = key;
+      row.innerHTML = have.map(([id, label]) => `<button type="button" data-jump="${id}">${esc(label)}</button>`).join("");
+      row.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => adminJumpTo(b.dataset.jump));
+    }
+    bar.hidden = !have.length;
+    return true;
+  };
+  draw();
+  const mo = new MutationObserver(() => { if (!draw()) mo.disconnect(); });
+  mo.observe(app, {childList: true, subtree: true});
+}
+
 async function adminScrollTo(){
   const id = S.page.admin; if (!id) return;
   S.page.admin = ""; history.replaceState(null, "", "#admin");
@@ -3334,6 +3401,7 @@ async function renderWaitingLogin(){
 async function renderAdmin(){
   if (!S.admin) return renderHome();
   app.innerHTML = `<p class="eyebrow">Admin</p><h1>Tutors and sessions</h1><p class="lead">Confirm the students tutors pick, add approved tutors and review their profiles. Nobody appears on the site until you approve them, and every later edit waits for you too.</p>
+    <nav class="adjump" id="adJump" aria-label="Jump to a section of Admin"><div class="row"></div></nav>
     <div id="pendAdm"></div>
     <div class="card soft" id="siteUpd" style="display:grid;gap:10px;margin:0 0 28px"><strong>Update website</strong>
       <p class="muted" style="margin:0">Puts every tutor whose profile you've approved in Our tutors (the families' portal) and every active ambassador on thinkr.social right away, with ambassador photos. Tutor photos stay private: only families who have paid for a session with that tutor see them. It changes what the pages show without a new site deploy. To hide one person after, untick Show next to them.</p>
@@ -3343,7 +3411,7 @@ async function renderAdmin(){
     <div id="waitLogin"></div>
     <div id="bkAdm"></div><div id="sbAdm"></div>
     <div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="revAdm"></div>`;
-  renderPhonesAdmin(); renderBirthdaysAdmin(); renderReviewsAdmin(); renderAlertSetting();
+  renderPhonesAdmin(); renderBirthdaysAdmin(); renderReviewsAdmin(); renderAlertSetting(); wireAdminJump();
   S.ambReady = renderAmbassadors();
   adminScrollTo();
   renderPending();
@@ -3386,8 +3454,9 @@ async function renderAdmin(){
         </div></div>`; }).join("")}</div>` : ""}
 
     <h2 id="alltutors">All tutors</h2>
+    ${(tutors||[]).length ? srBox("admTQ", "Search tutors by name, email, phone, school or class") : ""}
     <div class="scroll" style="margin:16px 0 40px"><table class="list"><thead><tr><th>Tutor</th><th>Profile</th><th>Training</th><th>Guidelines</th><th>On site</th><th></th></tr></thead><tbody>
-    ${(tutors||[]).length ? tutors.map(t => `<tr data-id="${t.user_id}">
+    ${(tutors||[]).length ? tutors.map(t => `<tr data-id="${t.user_id}" data-search="${esc(srText([t.first_name, t.last_initial, t.full_name, t.nickname, t.pronouns, t.email, phoneOf(t), phoneOf(t).replace(/\D/g, ""), t.school, t.college, t.major, t.level, isAmb(t) ? "ambassador" : "", t.is_minor ? "under 18" : "", !t.active ? "removed" : t.published ? "live" : "", tutorCardFromPublic(t).classes.map(x => x.course)]))}">
       <td><strong>${esc(t.first_name)} ${esc(t.last_initial)}.</strong><br><span class="muted" style="font-size:.85rem">${esc(t.full_name || "")}${t.is_minor ? " · under 18" : ""}${isAmb(t) ? " · ambassador" : ""}<br>${esc(t.email || "")}<br>${phoneHTML(t)}</span></td>
       <td>${!t.active ? `<span class="pill">Removed</span>` : t.draft_status === "submitted" ? `<span class="pill wait">In review</span>` : t.published ? `<span class="pill go">Live</span>` : `<span class="pill">Not sent yet</span>`}</td>
       <td>${count(t.user_id)} of ${trainingSlugs.size}</td>
@@ -3425,6 +3494,7 @@ async function renderAdmin(){
       <p class="muted" style="margin:0;font-size:.92rem">Forgot password? Use New password and send them the new temporary one.</p>
     </div></div>`;
 
+  wireSearch("admTQ", "#adm tr[data-id]", "tutors");
   const msg = (html) => document.getElementById("admMsg").innerHTML = html;
   adm.querySelectorAll("[data-review]").forEach(card => {
     const uid = card.dataset.review, note = card.querySelector("[data-note]");
