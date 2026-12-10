@@ -47,6 +47,7 @@ function details(r) {
     ["Times that work", r.availability],
     ["First session", r.preferred_time],
     ["Short notice", r.last_minute ? "Yes, within the next 24 hours" : ""],
+    ["Thinkr Gold", r.gold ? "Yes, this family booked 10 or more sessions last month, so their request is at the top of the board" : ""],
   ].filter((x) => x[1]);
 }
 
@@ -88,6 +89,9 @@ async function alertTutors({ requestId, token, bearer, resendKey, dryRun }) {
   if (!r) return { ok: false, error: "No such request." };
   if (r.status !== "open") return { ok: false, error: "This request isn't open anymore." };
   if (r.tutors_alerted_at) return { ok: true, already: true, sent: 0 };
+  // Thinkr Gold (10+ paid sessions last month): the email says so in the subject and details. If the check fails, it goes out as usual.
+  const gg = await fetch(`${SUPABASE_URL}/rest/v1/rpc/thinkr_request_gold`, { method: "POST", headers: h, body: JSON.stringify({ p_request: r.id }) }).catch(() => null);
+  r.gold = gg && gg.ok ? (await gg.json().catch(() => false)) === true : false;
 
   const tg = await fetch(`${SUPABASE_URL}/rest/v1/portal_tutors?active=eq.true&select=user_id,first_name,email,languages,last_minute,level`, { headers: h });
   if (!tg.ok) return { ok: false, error: `Couldn't read the tutor list (${tg.status}).` };
@@ -114,7 +118,7 @@ async function alertTutors({ requestId, token, bearer, resendKey, dryRun }) {
   const marked = mark.ok ? await mark.json().catch(() => []) : [];
   if (!marked.length) return { ok: true, already: true, sent: 0 };
 
-  const subject = `${r.requested_tutor ? "A student asked for you" : "New student request"}: ${String(r.course).replace(/[\r\n]/g, " ").slice(0, 80)}`;
+  const subject = `${r.requested_tutor ? "A student asked for you" : r.gold ? "Thinkr Gold request" : "New student request"}: ${String(r.course).replace(/[\r\n]/g, " ").slice(0, 80)}`;
   const batch = tutors.map((t) => ({
     from: FROM, to: [String(t.email).trim()], reply_to: REPLY_TO, subject,
     text: textBody(first(t.first_name), r), html: htmlBody(first(t.first_name), r),

@@ -204,6 +204,7 @@ table.list th{font:500 .75rem var(--font-mono);text-transform:uppercase;letter-s
 .pend:hover,.pend:focus-visible{outline:2px solid var(--ink-2)}
 .pill{font:500 .75rem var(--font-mono);padding:2px 8px;border-radius:99px;background:var(--paper-2);color:var(--ink-2);white-space:nowrap}
 .pill.go{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.pill.gold{background:color-mix(in srgb,#C9A227 24%,transparent);color:var(--ink);font-weight:600}
 .pill.wait{background:color-mix(in srgb,var(--hl) 60%,transparent);color:var(--hl-ink)}
 .pill.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
 .earn-num{font:800 clamp(1.6rem,4vw,2.2rem)/1.1 var(--font-display);letter-spacing:-.02em;margin:6px 0 2px}
@@ -658,8 +659,8 @@ async function goldLine(box){
   if (error || !data) return;
   const need = data.needed || 10, now = data.this_month || 0;
   const lead = data.status
-    ? `<strong>You're Thinkr Gold this month.</strong> <span class="muted">First pick of tutor times and Thinkr+ free.</span>`
-    : `<strong>Thinkr Gold</strong> <span class="muted">Book ${need} sessions in a month and you're Thinkr Gold the next month: first pick of tutor times and Thinkr+ free.</span>`;
+    ? `<strong>You're Thinkr Gold this month.</strong> <span class="muted">Your requests go to the top of the list our tutors see, and Thinkr+ is free.</span>`
+    : `<strong>Thinkr Gold</strong> <span class="muted">Book ${need} sessions in a month and you're Thinkr Gold the next month: your requests go to the top of the list our tutors see, so Star tutors may be more likely to pick them up, and Thinkr+ is free.</span>`;
   const prog = now >= need ? `You're Thinkr Gold next month.` : `${now} of ${need} this month`;
   box.innerHTML = `<div class="card soft row" style="justify-content:space-between;margin:0 0 22px;gap:10px 16px;flex-wrap:wrap"><span style="min-width:0;flex:1 1 280px">${lead}</span><span class="pill${data.status || now >= need ? " go" : ""}">${prog}</span></div>`;
 }
@@ -1794,7 +1795,9 @@ async function renderBoard(){
     return;
   }
   app.innerHTML = `<p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1><p class="muted">Loading…</p>`;
-  const { data, error } = await sb.rpc("portal_board_v4");
+  // Thinkr Gold first (Dec 10, Cami: "Do 1"): v5 adds gold and puts Gold families' requests on top. v4 if v5 fails.
+  let { data, error } = await sb.rpc("portal_board_v5");
+  if (error) ({ data, error } = await sb.rpc("portal_board_v4"));
   // Loyal families (10+ paid hours). Tutors see a badge on their own students' cards only.
   sb.rpc("portal_loyal_requests").then(({ data: ly }) => { S.loyal = new Set(ly || []); if (S.loyal.size && S.tab === "board") drawBoard(); });
   if (error) { app.innerHTML = `<p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1><p class="msg bad">The board didn't load. Reload the page, or message the Thinkr team at jointhinkr@gmail.com.</p>`; return; }
@@ -1825,7 +1828,7 @@ function drawBoard(){
   let open = rows.filter(r => r.status === "open");
   if (S.filter.level) open = open.filter(r => levelOf(r.student_grade) === S.filter.level);
   if (S.filter.fit && t) open = open.filter(fitsMe);
-  if (t) open = [...open].sort((a, b) => (b.last_minute - a.last_minute) || (fitsMe(b) - fitsMe(a)) || (a.created_at < b.created_at ? -1 : 1));
+  if (t) open = [...open].sort((a, b) => ((b.gold === true) - (a.gold === true)) || (b.last_minute - a.last_minute) || (fitsMe(b) - fitsMe(a)) || (a.created_at < b.created_at ? -1 : 1));
 
   const ws = weekStart(S.week), days = [...Array(7)].map((_, i) => { const d = new Date(ws); d.setDate(ws.getDate() + i); return d; });
   const today = new Date();
@@ -1888,7 +1891,8 @@ function drawBoard(){
 function reqCard(r){
   const asked = askedFor(r.tutor_type);
   const call = /call/i.test(r.request_type || "");
-  const badges = [r.last_minute ? `<span class="pill wait">Within 24 hours</span>` : "",
+  const badges = [r.gold && r.status === "open" ? `<span class="pill gold" title="This family booked 10 or more sessions last month">Thinkr Gold</span>` : "",
+    r.last_minute ? `<span class="pill wait">Within 24 hours</span>` : "",
     S.loyal && S.loyal.has(r.id) ? `<span class="pill go">Loyal family</span>` : "",
     r.asked_me && r.status === "open" ? `<span class="pill go">They asked for you</span>` : "",
     r.test_date ? `<span class="pill wait">Test ${esc(testDay(r.test_date))}</span>` : "",
