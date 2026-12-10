@@ -42,5 +42,7 @@ https://cozy-faloodeh-d968df.netlify.app/fonts/*  https://thinkr.social/fonts/:s
 /login  /  302
 /sitemap.xml  /.netlify/functions/sitemap  200!
 /free-worksheet  /.netlify/functions/free-worksheet  200!
+/thinkr-plus  /#plus  302
+/plus  /#plus  302
 /study-guides  /.netlify/functions/study-guides  200
 /study-guides/*  /.netlify/functions/study-guides/:splat  200
