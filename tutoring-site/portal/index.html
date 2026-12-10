@@ -3019,20 +3019,29 @@ function schoolPicker(input, schools, first){
 async function renderPlusAdmin(){
   const box = document.getElementById("plusAdm"); if (!box) return;
   const [{ data, error }, { data: left }] = await Promise.all([
-    sb.from("thinkr_plus_list").select("email,who,plan,founding,created_at").order("created_at"),
+    sb.from("thinkr_plus_list").select("email,who,plan,founding,created_at,left_at").order("created_at"),
     sb.rpc("thinkr_plus_spots")]);
   if (error) { box.innerHTML = `<h2 id="thinkrplus" style="margin-top:34px">Thinkr+ list</h2><p class="msg bad">The Thinkr+ list didn't load: ${esc(error.message)}</p>`; return; }
-  const rows = data || [], founding = rows.filter(r => r.founding).length;
+  const all = data || [], rows = all.filter(r => !r.left_at), gone = all.length - rows.length, founding = rows.filter(r => r.founding).length;
   const day = d => new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   box.innerHTML = `<h2 id="thinkrplus" style="margin-top:34px">Thinkr+ list</h2>
-    <p class="muted">${rows.length ? `${rows.length} ${rows.length === 1 ? "person" : "people"} on the list, ${founding} at the founding price. ${typeof left === "number" ? `${left} founding ${left === 1 ? "spot" : "spots"} left.` : ""}` : "No one has joined yet. People join from the Thinkr+ page."} Only admins can see these emails.</p>
+    <p class="muted">${rows.length ? `${rows.length} ${rows.length === 1 ? "person" : "people"} on the list, ${founding} at the founding price. ${typeof left === "number" ? `${left} founding ${left === 1 ? "spot" : "spots"} left.` : ""}` : "No one is on the list yet. People join from the Thinkr+ page."}${gone ? ` ${gone} left the list.` : ""} Only admins can see these emails. If someone replies STOP, press Mark as left next to their email.</p>
     ${rows.length ? `<div class="row" style="margin:10px 0 14px"><button class="btn small quiet" type="button" data-pluscopy>Copy all emails</button><span class="muted" data-plusmsg style="font-size:.9rem"></span></div>
-    <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Email</th><th>Who</th><th>Plan</th><th>Price</th><th>Joined</th></tr></thead><tbody>
-    ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.email)}</td><td>${r.who === "parent" ? "Parent" : "Student"}</td><td>${r.plan === "yearly" ? "Yearly" : "Monthly"}</td><td>${r.founding ? `<span class="pill go">Founding</span>` : "Regular"}</td><td>${esc(day(r.created_at))}</td></tr>`).join("")}
+    <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Email</th><th>Who</th><th>Plan</th><th>Price</th><th>Joined</th><th></th></tr></thead><tbody>
+    ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.email)}</td><td>${r.who === "parent" ? "Parent" : "Student"}</td><td>${r.plan === "yearly" ? "Yearly" : "Monthly"}</td><td>${r.founding ? `<span class="pill go">Founding</span>` : "Regular"}</td><td>${esc(day(r.created_at))}</td><td><button class="btn small quiet" type="button" data-plusleave="${esc(r.email)}">Mark as left</button></td></tr>`).join("")}
     </tbody></table></div>` : ""}`;
+  const msg = box.querySelector("[data-plusmsg]");
   const cp = box.querySelector("[data-pluscopy]");
-  if (cp) cp.addEventListener("click", async () => { const msg = box.querySelector("[data-plusmsg]");
+  if (cp) cp.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(rows.map(r => r.email).join(", ")); msg.textContent = "Copied."; } catch (e) { msg.textContent = "Couldn't copy here. Select the emails in the table instead."; } });
+  box.querySelectorAll("[data-plusleave]").forEach(b => b.addEventListener("click", async () => {
+    const email = b.getAttribute("data-plusleave");
+    if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Press again to confirm"; return; }
+    b.disabled = true;
+    const { error: e } = await sb.rpc("thinkr_plus_admin_leave", { p_email: email });
+    if (e) { b.disabled = false; b.textContent = "Mark as left"; b.dataset.sure = ""; if (msg) msg.textContent = "That didn't work: " + e.message; return; }
+    renderPlusAdmin();
+  }));
 }
 async function renderAmbassadors(){
   const box = document.getElementById("ambAdm"); if (!box) return;

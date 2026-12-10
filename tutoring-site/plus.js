@@ -219,7 +219,9 @@
     b.addEventListener("pointerleave",function(){b.style.transform=""}); }); }
 
   /* ---------- in-page jumps to the form ---------- */
-  function jumps(){ $$("[data-plusjump]",view).forEach(function(a){ a.addEventListener("click",function(e){ e.preventDefault(); var t=$("#plusjoin"); if(t) t.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"}); setTimeout(function(){var em=$("#plusEmail"); if(em&&FINE) em.focus({preventScroll:true})},RM?0:700); }) }); }
+  function jumps(){ $$("[data-plusjump]",view).forEach(function(a){ a.addEventListener("click",function(e){ e.preventDefault(); var id=(a.getAttribute("href")||"#plusjoin").slice(1), t=document.getElementById(id)||$("#plusjoin"); if(!t) return;
+    if(id==="plusjoin"){ t.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"}); setTimeout(function(){var em=$("#plusEmail"); if(em&&FINE) em.focus({preventScroll:true})},RM?0:700); return; }
+    var card=t.closest(".stop")||t; card.scrollIntoView({behavior:RM?"auto":"smooth",block:"center"}); var c=card.querySelector(".card"); if(c&&!RM){ c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); } }) }); }
 
   function build(){
     if(state.built) return; state.built=true;

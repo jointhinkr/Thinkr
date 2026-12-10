@@ -7,7 +7,7 @@ const BUILT = "2026-12-05";
 
 exports.handler = async () => {
   const urls = [["/", BUILT, "weekly", "1.0"], ["/tutoring/", BUILT, "monthly", "0.8"],
-    ...SUBJECTS.map((s) => [`/tutoring/${s.slug}/`, BUILT, "monthly", "0.8"]), ["/terms/", "2026-12-04", "monthly", "0.3"],
+    ...SUBJECTS.map((s) => [`/tutoring/${s.slug}/`, BUILT, "monthly", "0.8"]), ["/terms/", "2026-12-04", "monthly", "0.3"], ["/thinkr-plus/", "2026-12-10", "weekly", "0.7"],
     ...AREAS.map((a) => [`/tutoring/${a.slug}/`, "2026-12-09", "monthly", "0.8"]),
     ...GUIDES.map((g) => [`/guides/${g.slug}/`, "2026-12-09", "monthly", "0.6"])];
   try {
