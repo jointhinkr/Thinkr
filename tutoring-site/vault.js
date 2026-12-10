@@ -1,0 +1,147 @@
+/* Thinkr+ page: Vault login, free accounts and downloads. Same login as the portal (supabase-js, loaded only on this page).
+   Rules live in the database (thinkr_vault, thinkr_vault_take): guests see the list, a free account gets one new guide a
+   week once founding access opens, members get everything. */
+(function(){
+  var SB_URL="https://annjjvxxpfkxqzznwlcv.supabase.co",SB_KEY="sb_publishable_dK08uph5F6d0qx146CJi4g_VUDM-pHD";
+  var LIB="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
+  var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  var box=$("#plusvault"); if(!box) return;
+  var sb=null, started=false, info=null, user=null, age="13";
+
+  function onPlus(){return document.body.getAttribute("data-view")==="plus"}
+  function show(el,on){ if(el) el.hidden=!on; }
+  function say(form,kind,text){ var e=$(".err",form),o=$(".ok",form); show(e,false); show(o,false); if(!text) return; var t=kind==="ok"?o:e; t.textContent=text; show(t,true); }
+  function day(iso){ try{ return new Date(iso).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",timeZone:"America/New_York"}) }catch(e){ return "" } }
+  function busy(btn,on,label){ if(!btn) return; if(on){ btn.dataset.l=btn.textContent; btn.textContent=label||"One moment"; btn.disabled=true } else { btn.textContent=btn.dataset.l||btn.textContent; btn.disabled=false } }
+
+  function lib(){
+    if(window.supabase&&window.supabase.createClient) return Promise.resolve();
+    return new Promise(function(ok,no){ var s=document.createElement("script"); s.src=LIB; s.async=true; s.onload=ok; s.onerror=function(){no(new Error("lib"))}; document.head.appendChild(s); });
+  }
+
+  /* segmented buttons with the sliding gold pill, like the join form */
+  function seg(el,attr,pick){
+    if(!el) return function(){};
+    var pill=$(".pill",el);
+    function place(){ var b=$("button[aria-pressed=true]",el); if(b&&pill){ pill.style.width=b.offsetWidth+"px"; pill.style.transform="translateX("+(b.offsetLeft-5)+"px)" } }
+    el.addEventListener("click",function(e){ var b=e.target.closest("button["+attr+"]"); if(!b) return;
+      $$("button["+attr+"]",el).forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")}); place(); pick(b.getAttribute(attr)); });
+    return place;
+  }
+
+  /* ---------- the guide list ---------- */
+  function canTake(it){
+    if(!info||info.level==="guest") return false;
+    if(info.level==="member") return true;
+    if(!info.founding_open) return false;
+    return !info.next_free_at || (info.taken||[]).indexOf(it.id)>=0;
+  }
+  function list(){
+    var ul=$("[data-vlist]",box); if(!ul) return;
+    var items=(info&&info.items)||[];
+    ul.textContent="";
+    if(!items.length){ var li=document.createElement("li"); li.className="muted"; li.textContent="New guides are on the way."; ul.appendChild(li); return; }
+    var last="";
+    items.forEach(function(it){
+      if(it.class_name!==last){ last=it.class_name; var h=document.createElement("li"); h.className="cls"; h.textContent=it.class_name||"More guides"; ul.appendChild(h); }
+      var li=document.createElement("li"); li.className="g";
+      var t=document.createElement("span"); t.className="t"; t.textContent=it.title||it.file_name||"Guide";
+      var k=document.createElement("small"); k.textContent=it.kind||""; t.appendChild(k);
+      li.appendChild(t);
+      var b=document.createElement("button"); b.type="button"; b.className="btn small "+(canTake(it)?"primary":"ghost");
+      if(canTake(it)){ b.textContent=(info.taken||[]).indexOf(it.id)>=0?"Download again":"Download"; b.addEventListener("click",function(){ take(it,b) }); }
+      else { b.disabled=true; b.textContent=!user?"Log in to download":(info.founding_open?"Next week":"Opens Dec 30"); }
+      li.appendChild(b); ul.appendChild(li);
+    });
+  }
+  function level(){
+    var p=$("[data-vlevel]",box); if(!p||!info) return;
+    var t="";
+    if(info.level==="member") t="You have the whole Vault.";
+    else if(!info.founding_open) t=info.founder?"You're a founding member. Your whole Vault opens December 30.":"Founding access opens December 30. Then a free account can download one guide a week.";
+    else if(info.founder) t="You're a founding member. Start your membership from the link we emailed you to open the whole Vault.";
+    else if(!info.next_free_at) t="You can download 1 free guide this week.";
+    else t="You've used this week's free guide. Your next one opens "+day(info.next_free_at)+".";
+    p.textContent=t;
+  }
+  function load(){
+    return sb.rpc("thinkr_vault").then(function(r){ if(r.error) throw r.error; info=r.data; level(); list(); })
+      .catch(function(){ var ul=$("[data-vlist]",box); if(ul){ ul.innerHTML='<li class="muted">The Vault didn\'t load. Refresh the page to try again.</li>' } });
+  }
+  function take(it,btn){
+    var err=$("[data-vdlerr]",box); show(err,false); busy(btn,true,"Opening");
+    sb.rpc("thinkr_vault_take",{p_id:it.id}).then(function(r){
+      if(r.error) throw r.error;
+      var d=r.data||{};
+      if(!d.ok){ if(d.error==="free_used") throw new Error("You've used this week's free guide. Your next one opens "+day(d.next_free_at)+".");
+        if(d.error==="not_open") throw new Error("Free downloads start December 30.");
+        throw new Error(d.error||"That didn't work. Try again."); }
+      return sb.storage.from("study-bank").createSignedUrl(d.path,120,{download:d.file_name||true});
+    }).then(function(s){
+      if(s.error||!s.data) throw new Error("The file didn't open. Try again in a minute.");
+      location.href=s.data.signedUrl; busy(btn,false); load();
+    }).catch(function(e){ busy(btn,false); err.textContent=e&&e.message&&!/^(http|Failed)/.test(e.message)?e.message:"That didn't work. Try again."; show(err,true); });
+  }
+
+  /* ---------- logged in or not ---------- */
+  function signedIn(u){
+    user=u||null;
+    show($("[data-vout]",box),!user); show($("[data-vin-done]",box),!!user);
+    $("[data-vh]",box).textContent=user?"Your Vault":"Log in to open your guides.";
+    $("[data-vlede]",box).textContent=user?"Download guides here. Your portal is one tap away.":"Use the same login as the student portal. New here? Make a free account in a minute.";
+    if(user) $("[data-vwho]",box).textContent="Logged in as "+(user.email||"");
+    load();
+  }
+
+  function wire(){
+    var tabsPlace=seg($("[data-vtabs]",box),"data-vtab",function(v){ show($("[data-vin]",box),v==="in"); show($("[data-vnew]",box),v==="new"); });
+    var agePlace=seg($("[data-vage]",box),"data-age",function(v){ age=v;
+      $("[data-vnewlabel]",box).textContent=v==="under"?"Parent's email":"Your email";
+      $("[data-vagenote]",box).textContent=v==="under"?"Under 13, a parent makes the account with their own email and logs in for the student. We don't ask for a child's email.":"Students 13 and older make their own account."; });
+    setTimeout(function(){tabsPlace();agePlace()},60);
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){tabsPlace();agePlace()});
+    addEventListener("resize",function(){tabsPlace();agePlace()},{passive:true});
+
+    var fin=$("[data-vin]",box), fnew=$("[data-vnew]",box);
+    fin.addEventListener("submit",function(e){ e.preventDefault(); say(fin);
+      var em=fin.email.value.trim(), pw=fin.password.value, b=$("button[type=submit]",fin);
+      if(!em||!pw){ say(fin,"err","Enter your email and password."); return; }
+      busy(b,true,"Logging in");
+      sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){ busy(b,false);
+        if(r.error){ say(fin,"err","That email and password don't match. Try again, or use Forgot your password."); return; }
+        fin.password.value=""; signedIn(r.data.user);
+      }).catch(function(){ busy(b,false); say(fin,"err","That didn't work. Check your connection and try again."); });
+    });
+    $("[data-vforgot]",box).addEventListener("click",function(){ say(fin);
+      var em=fin.email.value.trim(); if(!/^\S+@\S+\.\S+$/.test(em)){ say(fin,"err","Type your email above first."); fin.email.focus(); return; }
+      sb.functions.invoke("portal-login-help",{body:{email:em,for:"vault"}}).then(function(){
+        say(fin,"ok","If that email has an account, a link to set a new password is on its way."); })
+        .catch(function(){ say(fin,"err","That didn't send. Try again in a minute."); });
+    });
+    fnew.addEventListener("submit",function(e){ e.preventDefault(); say(fnew);
+      var em=fnew.email.value.trim(), b=$("button[type=submit]",fnew);
+      if(!/^\S+@\S+\.\S+$/.test(em)){ say(fnew,"err","Enter a real email address."); return; }
+      busy(b,true,"Sending");
+      sb.functions.invoke("portal-login-help",{body:{email:em,for:"vault"}}).then(function(r){ busy(b,false);
+        if(r.error){ say(fnew,"err","That didn't send. Try again in a minute."); return; }
+        say(fnew,"ok","Check "+em+" for a link to set your password. After that, you'll land right back in the Vault."); })
+        .catch(function(){ busy(b,false); say(fnew,"err","That didn't send. Try again in a minute."); });
+    });
+    $("[data-vout-btn]",box).addEventListener("click",function(){ sb.auth.signOut().finally(function(){ signedIn(null) }); });
+  }
+
+  function start(){
+    if(started) return; started=true;
+    lib().then(function(){
+      sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+      wire();
+      return sb.auth.getSession();
+    }).then(function(r){
+      signedIn(r&&r.data&&r.data.session?r.data.session.user:null);
+      if(/[?&]vault=1\b/.test(location.search)) setTimeout(function(){ box.scrollIntoView({behavior:"smooth",block:"start"}) },400);
+    }).catch(function(){ var ul=$("[data-vlist]",box); if(ul) ul.innerHTML='<li class="muted">The Vault didn\'t load. Refresh the page to try again.</li>'; });
+  }
+  function check(){ if(onPlus()) start(); }
+  new MutationObserver(check).observe(document.body,{attributes:true,attributeFilter:["data-view"]});
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",check); else check();
+})();

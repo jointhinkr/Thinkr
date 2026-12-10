@@ -1,7 +1,7 @@
 -- Family status names (Dec 10, 2026, Cami picked Bronze, Silver, Gold). Levels are a setting, so the names and
 -- the session counts can change without new code. Gold matches free Thinkr+ (10 paid sessions in a month).
--- Cami okayed: Bronze 1-4 paid sessions a month (free study bank while booked), Silver 5-9 (badge, first pick of
--- tutors' open times), Gold 10+ (free Thinkr+), and it resets each month. family_status_carry_over (off) would let a
+-- Cami's final call (Dec 10, 10:44 AM): one status only, Thinkr Gold: 10+ paid sessions in a month on that account: first pick of
+-- tutors' open times and free Thinkr+. It resets each month. Bronze and Silver were dropped (see 20261210180000). family_status_carry_over (off) would let a
 -- family keep last month's level through this month instead.
 insert into public.thinkr_settings (key, value) values
   ('family_status_levels', '[{"name":"Bronze","from":1},{"name":"Silver","from":5},{"name":"Gold","from":10}]'::jsonb),

@@ -1041,6 +1041,7 @@ body.srch-open{overflow:hidden}
           <p>Founding pricing ends when 100 people join or on January 31, whichever comes first.</p>
           <p>After that, Thinkr+ is $10.99 a month or $99 a year.</p>
           <p>Thinkr tutors and ambassadors already have the Vault, so they don't need to join.</p>
+          <p>Book 10 sessions in a month and you're Thinkr Gold the next month: first pick of tutor times and Thinkr+ free.</p>
         </div>
       </div>
       <div class="card hot plan rv">
@@ -1141,6 +1142,62 @@ body.srch-open{overflow:hidden}
     </div>
   </div></section>
 
+  <section class="myvault" id="plusvault" aria-labelledby="plusVaultH"><div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Your Vault</p>
+      <h2 id="plusVaultH" data-vh>Log in to open your guides.</h2>
+      <p class="lede" data-vlede>Use the same login as the student portal. New here? Make a free account in a minute.</p>
+    </div>
+    <div class="grid">
+      <div class="card hot acct rv" data-vacct>
+        <div data-vout>
+          <div class="seg" role="group" aria-label="Log in or make an account" data-vtabs>
+            <span class="pill" aria-hidden="true"></span>
+            <button type="button" data-vtab="in" aria-pressed="true">Log in</button>
+            <button type="button" data-vtab="new" aria-pressed="false">Make an account</button>
+          </div>
+          <form class="vform" data-vin novalidate>
+            <label for="vEmail">Email</label>
+            <input id="vEmail" type="email" name="email" autocomplete="email" inputmode="email" required>
+            <label for="vPass">Password</label>
+            <input id="vPass" type="password" name="password" autocomplete="current-password" required>
+            <button class="btn primary" type="submit">Log in</button>
+            <button class="linkish" type="button" data-vforgot>Forgot your password?</button>
+            <p class="err" role="alert" hidden></p>
+            <p class="ok" role="status" hidden></p>
+          </form>
+          <form class="vform" data-vnew novalidate hidden>
+            <p class="q">Is the student 13 or older?</p>
+            <div class="seg" role="group" aria-label="Is the student 13 or older?" data-vage>
+              <span class="pill" aria-hidden="true"></span>
+              <button type="button" data-age="13" aria-pressed="true">Yes</button>
+              <button type="button" data-age="under" aria-pressed="false">No, under 13</button>
+            </div>
+            <p class="fine" data-vagenote>Students 13 and older make their own account.</p>
+            <label for="vNewEmail" data-vnewlabel>Your email</label>
+            <input id="vNewEmail" type="email" name="email" autocomplete="email" inputmode="email" required>
+            <button class="btn primary" type="submit">Email me a link to set my password</button>
+            <p class="err" role="alert" hidden></p>
+            <p class="ok" role="status" hidden></p>
+          </form>
+        </div>
+        <div data-vin-done hidden>
+          <p class="who" data-vwho></p>
+          <p class="lvl" data-vlevel></p>
+          <div class="acts">
+            <a class="btn ghost" href="/portal/">Open my portal</a>
+            <button class="btn ghost" type="button" data-vout-btn>Log out</button>
+          </div>
+        </div>
+      </div>
+      <div class="card guides rv">
+        <p class="fine">Made by Thinkr guides</p>
+        <ul class="glist" data-vlist><li class="muted">Loading the Vault</li></ul>
+        <p class="err" data-vdlerr role="alert" hidden></p>
+      </div>
+    </div>
+  </div></section>
+
   <section class="pq"><div class="wrap">
     <div class="head c"><p class="eyebrow">Questions</p><h2>Good to know</h2></div>
     <div class="pfaq">
@@ -1149,6 +1206,8 @@ body.srch-open{overflow:hidden}
       <details><summary>How long does the founding price last?</summary><p>For as long as you stay a member. Founding members pay $7.99 a month or $69 a year.</p></details>
       <details><summary>What happens after the first 100?</summary><p>Founding pricing ends when 100 people join or on January 31, whichever comes first. After that, Thinkr+ is $10.99 a month or $99 a year.</p></details>
       <details><summary>What are Thinkr Arena and Study Hall?</summary><p>Two parts of Thinkr+ coming in early 2027. Thinkr Arena is trivia games for your classes, and Study Hall is live study rooms with a shared focus timer. Founding members keep their price when they arrive.</p></details>
+      <details><summary>Do I need a new login for the Vault?</summary><p>No. The Vault uses the same login as the student portal. Students 13 and older make their own account. For students under 13, a parent makes the account with their own email and logs in for them.</p></details>
+      <details><summary>What is Thinkr Gold?</summary><p>Book 10 sessions in a month and you're Thinkr Gold the next month: first pick of tutor times and Thinkr+ free.</p></details>
       <details><summary>Can I try something before I join?</summary><p>Yes. Our Geometry right triangles and trig guide is free to open now, no account needed.</p></details>
     </div>
   </div></section>
@@ -1270,6 +1329,10 @@ body.srch-open{overflow:hidden}
       <div class="price"><span class="eyebrow">Classes, 3 to 30 students</span><div class="amt">$30<small> / student / hour</small></div><p>A live lesson on one unit of a course, taught by a student lecturer. A good fit for friends or classmates learning the same unit. <a href="#classes">How classes work</a></p></div>
     </div>
     <p class="hint" style="margin:12px 0 0;font-size:.9rem">One-on-one sessions have a $5 Thinkr fee per session, and a package pays just one $5 fee for the whole package. It helps keep Thinkr running: the website and tutor portal, matching each student with the right tutor, scheduling, secure payments, support and paying our student ambassadors. Classes have no fee.</p>
+    <div id="thinkr-gold" style="margin-top:24px;border:1px solid var(--rule);border-radius:var(--r);padding:20px 24px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between">
+      <div style="min-width:0;flex:1 1 320px"><p class="eyebrow" style="margin:0">Thinkr Gold</p><p style="margin:6px 0 0;font-weight:600">Book 10 sessions in a month and you're Thinkr Gold the next month: first pick of tutor times and Thinkr+ free.</p></div>
+      <a class="btn" href="#plus">See Thinkr+</a>
+    </div>
     <div id="homework-help" style="margin-top:40px;border:1px solid var(--rule);border-radius:var(--r);padding:28px;display:grid;gap:20px">
       <div><p class="eyebrow">30-minute homework help</p><h2 style="margin:6px 0 0">Stuck on tonight's homework? Book half an hour.</h2><p class="lede" style="margin:10px 0 0">A last-minute one-on-one session for the problem set or essay due tomorrow, with whichever tutor is free. No grade level to pick. Your tutor works through it with you so you understand how to do it, instead of handing you the answers.</p></div>
       <div class="grid3">
@@ -3134,5 +3197,6 @@ body.srch-open{overflow:hidden}
 <script src="/helper.js?v=3" defer></script>
 <script src="/motion.js" defer></script>
 <script src="/plus.js" defer></script>
+<script src="/vault.js" defer></script>
 </body>
 </html>

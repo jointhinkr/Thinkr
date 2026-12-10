@@ -299,6 +299,33 @@ html.motion #v-plus .folders:not(.on) .fold{opacity:0;transform:translateY(16px)
 @keyframes flash{0%{box-shadow:0 0 0 0 rgba(233,196,106,0)}20%{box-shadow:0 0 0 3px rgba(233,196,106,.9),0 0 60px rgba(233,196,106,.45)}100%{box-shadow:0 0 0 0 rgba(233,196,106,0)}}
 @media (max-width:420px){#v-plus .arena .art .p.a{left:calc(50% - 112px)}#v-plus .arena .art .p.b{right:calc(50% - 112px)}#v-plus .hallt .art .seat{transform:rotate(calc(var(--i) * 45deg)) translateY(-82px)}}
 
+/* Your Vault: login, free account, downloads (vault.js) */
+#v-plus .myvault .grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(18px,3vw,32px);align-items:start}
+@media (max-width:900px){#v-plus .myvault .grid{grid-template-columns:minmax(0,1fr)}}
+#v-plus .myvault .acct [data-vout],#v-plus .myvault [data-vin-done]{display:grid;gap:16px}
+#v-plus .myvault [hidden]{display:none!important}
+#v-plus .vform{display:grid;gap:10px}
+#v-plus .vform label,#v-plus .vform .q{font-weight:600;font-size:.92rem;color:var(--ink-2);margin:0}
+#v-plus .vform input{width:100%;min-height:52px;padding:0 16px;border-radius:14px;border:1.5px solid var(--gline);background:rgba(0,0,0,.35);color:var(--ink);font:500 1rem var(--font-body);transition:border-color .2s,box-shadow .2s}
+#v-plus .vform input:focus{outline:0;border-color:var(--g3);box-shadow:0 0 0 4px rgba(233,196,106,.18)}
+#v-plus .vform .btn.primary{justify-content:center;min-height:54px;margin-top:6px}
+#v-plus .vform .btn[disabled]{opacity:.7;cursor:progress}
+#v-plus .vform .seg button{padding:10px 16px;font-size:.9rem}
+#v-plus .linkish{appearance:none;background:none;border:0;padding:6px 0;color:var(--g4);font:600 .92rem var(--font-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;justify-self:start}
+#v-plus .ok{color:var(--g4);font-weight:600;font-size:.92rem}
+#v-plus .myvault .who{color:var(--ink-2);font-size:.92rem;overflow-wrap:anywhere}
+#v-plus .myvault .lvl{font:700 clamp(1.2rem,2.4vw,1.5rem)/1.25 var(--font-display);letter-spacing:-.01em;color:var(--g4)}
+#v-plus .myvault .acts{display:flex;gap:10px;flex-wrap:wrap}
+#v-plus .glist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px}
+#v-plus .glist .cls{font:700 .72rem/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--g3);padding:16px 0 8px}
+#v-plus .glist .cls:first-child{padding-top:4px}
+#v-plus .glist .g{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--gline)}
+#v-plus .glist .t{min-width:0;display:grid;gap:2px;font-weight:600}
+#v-plus .glist .t small{color:var(--ink-2);font-weight:500;font-size:.82rem;text-transform:capitalize}
+#v-plus .glist .btn{flex:none}
+#v-plus .glist .btn[disabled]{opacity:.6;cursor:default}
+#v-plus .glist .muted{color:var(--ink-2);padding:12px 0}
+
 /* scroll reveal for this page */
 html.motion #v-plus .rv{opacity:0;transform:translateY(28px);filter:blur(6px);transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease)}
 html.motion #v-plus .rv.in{opacity:1;transform:none;filter:none}
