@@ -151,7 +151,7 @@
       var v=(em.value||"").trim();
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)||v.length>254){ err.textContent="Enter a real email address."; err.hidden=false; em.focus(); return; }
       go.disabled=true; var label=go.textContent; go.textContent="Saving your spot…";
-      rpc("thinkr_plus_join",{p_email:v,p_who:state.who,p_plan:state.plan}).then(function(r){
+      fetch("/.netlify/functions/plus-join",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:v,who:state.who,plan:state.plan})}).then(function(res){return res.json().catch(function(){throw new Error("x")})}).then(function(r){
         if(!r||r.ok===false){ throw new Error((r&&r.error)||"x"); }
         if(typeof r.left==="number") setLeft(r.left);
         var t=$("[data-donetitle]",view), p=$("[data-donetext]",view);

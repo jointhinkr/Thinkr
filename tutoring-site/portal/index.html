@@ -3015,6 +3015,25 @@ function schoolPicker(input, schools, first){
   input.before(sel); sync();
   sel.onchange = () => { sync(); if (sel.value === "__other") input.focus(); };
 }
+// Thinkr+ founding list (Dec 10). Emails are admin-only in the database (RLS: is_portal_admin).
+async function renderPlusAdmin(){
+  const box = document.getElementById("plusAdm"); if (!box) return;
+  const [{ data, error }, { data: left }] = await Promise.all([
+    sb.from("thinkr_plus_list").select("email,who,plan,founding,created_at").order("created_at"),
+    sb.rpc("thinkr_plus_spots")]);
+  if (error) { box.innerHTML = `<h2 id="thinkrplus" style="margin-top:34px">Thinkr+ list</h2><p class="msg bad">The Thinkr+ list didn't load: ${esc(error.message)}</p>`; return; }
+  const rows = data || [], founding = rows.filter(r => r.founding).length;
+  const day = d => new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  box.innerHTML = `<h2 id="thinkrplus" style="margin-top:34px">Thinkr+ list</h2>
+    <p class="muted">${rows.length ? `${rows.length} ${rows.length === 1 ? "person" : "people"} on the list, ${founding} at the founding price. ${typeof left === "number" ? `${left} founding ${left === 1 ? "spot" : "spots"} left.` : ""}` : "No one has joined yet. People join from the Thinkr+ page."} Only admins can see these emails.</p>
+    ${rows.length ? `<div class="row" style="margin:10px 0 14px"><button class="btn small quiet" type="button" data-pluscopy>Copy all emails</button><span class="muted" data-plusmsg style="font-size:.9rem"></span></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Email</th><th>Who</th><th>Plan</th><th>Price</th><th>Joined</th></tr></thead><tbody>
+    ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.email)}</td><td>${r.who === "parent" ? "Parent" : "Student"}</td><td>${r.plan === "yearly" ? "Yearly" : "Monthly"}</td><td>${r.founding ? `<span class="pill go">Founding</span>` : "Regular"}</td><td>${esc(day(r.created_at))}</td></tr>`).join("")}
+    </tbody></table></div>` : ""}`;
+  const cp = box.querySelector("[data-pluscopy]");
+  if (cp) cp.addEventListener("click", async () => { const msg = box.querySelector("[data-plusmsg]");
+    try { await navigator.clipboard.writeText(rows.map(r => r.email).join(", ")); msg.textContent = "Copied."; } catch (e) { msg.textContent = "Couldn't copy here. Select the emails in the table instead."; } });
+}
 async function renderAmbassadors(){
   const box = document.getElementById("ambAdm"); if (!box) return;
   const [{ data: ambs, error }, { data: apps }, { data: signups }, { data: tutorRows }] = await Promise.all([
@@ -3605,8 +3624,8 @@ async function renderAdmin(){
     <div id="newApps"></div>
     <div id="waitLogin"></div>
     <div id="bkAdm"></div><div id="sbAdm"></div>
-    <div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="revAdm"></div>`;
-  renderPhonesAdmin(); renderBirthdaysAdmin(); renderReviewsAdmin(); renderAlertSetting(); wireAdminJump(); renderAdminStats(); wireAdminFind();
+    <div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="revAdm"></div><div id="plusAdm"></div>`;
+  renderPhonesAdmin(); renderBirthdaysAdmin(); renderReviewsAdmin(); renderPlusAdmin(); renderAlertSetting(); wireAdminJump(); renderAdminStats(); wireAdminFind();
   S.ambReady = renderAmbassadors();
   adminScrollTo();
   renderPending();
