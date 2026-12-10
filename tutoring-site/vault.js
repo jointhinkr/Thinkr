@@ -109,7 +109,11 @@
       busy(b,true,"Logging in");
       sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){ busy(b,false);
         if(r.error){ say(fin,"err","That email and password don't match. Try again, or use Forgot your password."); return; }
-        fin.password.value=""; signedIn(r.data.user);
+        fin.password.value="";
+        // people land where their account was made: a portal or tutor account goes to the portal
+        var made=(r.data.user&&r.data.user.user_metadata||{}).made_in;
+        if(made!=="vault"){ location.href="/portal/"; return; }
+        signedIn(r.data.user);
       }).catch(function(){ busy(b,false); say(fin,"err","That didn't work. Check your connection and try again."); });
     });
     $("[data-vforgot]",box).addEventListener("click",function(){ say(fin);
