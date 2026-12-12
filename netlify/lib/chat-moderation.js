@@ -23,13 +23,13 @@ const AI_FILE_TYPES = new Set(["application/pdf", "image/png", "image/jpeg", "im
 const SYSTEM = `You check messages in a private chat on Thinkr, a tutoring network. The chat is between a student (often under 18) or the student's parent, and a student tutor (a high school or college student). The Thinkr team reads every chat.
 
 Thinkr's rules for this chat:
-- No contact details or ways to talk outside Thinkr: phone numbers, emails, social media handles or usernames, gaming tags, home or school addresses, outside meeting links. This includes hidden forms, such as digits written as words, numbers split up with spaces or across messages, "at" and "dot" for an email, or "find me on" a named app.
+- No contact details or ways to talk outside Thinkr: phone numbers, emails, social media handles or usernames, gaming tags, home or school addresses, meeting links other than Google Meet. This includes hidden forms, such as digits written as words, numbers split up with spaces or across messages, "at" and "dot" for an email, or "find me on" a named app.
 - No moving lessons or payment outside Thinkr: no paying directly, cash, payment apps, or offers to tutor for less without Thinkr.
 - No meeting in person.
 - Nothing inappropriate between a tutor and a student: no romantic or sexual content, no requests for photos of the person, no asking for secrets, no pressure, no personal questions that have nothing to do with tutoring.
 - No bullying, insults, threats, hate, or content about hurting oneself or others.
 
-Do not flag normal tutoring: homework, class material, math with numbers, page and problem numbers, dates and times for Thinkr sessions, grades, teacher and class names, the name of the student's school, friendly small talk, and links or files that are just class material shared on Thinkr. When a message is clearly fine, do not flag it.
+Do not flag normal tutoring: homework, class material, math with numbers, page and problem numbers, dates and times for Thinkr sessions, grades, teacher and class names, the name of the student's school, Google Meet links (meet.google.com) for Thinkr sessions, which is how Thinkr sessions happen, friendly small talk, and links or files that are just class material shared on Thinkr. When a message is clearly fine, do not flag it.
 
 You judge only the message marked NEW (and its attached file, if any). Earlier messages are context, for example a phone number split across several messages.
 

@@ -1,7 +1,7 @@
 // Session reminder emails (Dec 5, 2026, Cami's ask). Runs every 5 minutes (netlify.toml).
 //
-// For every paid session that starts in the next 5 to 35 minutes, it emails the tutor and the student
-// or family about 30 minutes before, with the time in Eastern time and the Google Meet link. Each side
+// For every paid session it emails the tutor and the student or family the day before (20 to 26 hours
+// ahead) and again about 30 minutes before, with the time in Eastern time and the Google Meet link. Each side
 // is claimed in the database before sending, so a reminder goes out only once. The two sides get
 // separate emails: the tutor sees the student's first name only, and the family sees the tutor's first
 // name only. Nobody's email or phone is shown to the other side.
@@ -23,12 +23,17 @@ function dayText(iso) {
 }
 const goodLink = (l) => (MEET_RE.test(String(l || "").trim()) ? String(l).trim() : "");
 
-function tutorReminder(s) {
+// soon: the 30-minute email. Otherwise the day-before one (Dec 12, after Anna's session: "we can never have that Google meet fiasco happen again").
+const startLine = (s, who, soon) => soon
+  ? `Your Thinkr session${who ? ` with ${who}` : ""} starts in about 30 minutes, at ${timeText(s.session_at)}.`
+  : `Your Thinkr session${who ? ` with ${who}` : ""} is tomorrow, ${dayText(s.session_at)}, at ${timeText(s.session_at)}. Here's the Google Meet link so it's ready.`;
+
+function tutorReminder(s, soon = true) {
   const link = goodLink(s.meet_link);
   const student = firstName(s.student_first_name);
   return render({
     hi: s.tutor_first_name ? `Hi ${firstName(s.tutor_first_name)},` : "Hi,",
-    lines: [`Your Thinkr session${student ? ` with ${student}` : ""} starts in about 30 minutes, at ${timeText(s.session_at)}.`],
+    lines: [startLine(s, student, soon)],
     rows: [["Class", oneLine(s.course, 200)], ["When", `${dayText(s.session_at)} at ${timeText(s.session_at)}`], ["Google Meet", link || "on your session board"]],
     after: [link ? "Join a couple of minutes early so you're ready when your student arrives." : "The Meet link isn't set yet. Open your session board, and reply to this email if it's still missing.",
       "Record every session. Once you're in Meet, check for the red recording dot at the top. If it isn't there, start it yourself: on a computer, click Activities (or Meeting tools) at the bottom right, then Recording, then Start recording. If you can't find it, call or text Thinkr at (786) 828-4283 before you start teaching."],
@@ -36,12 +41,12 @@ function tutorReminder(s) {
   });
 }
 
-function familyReminder(s) {
+function familyReminder(s, soon = true) {
   const link = goodLink(s.meet_link);
   const tutor = firstName(s.tutor_first_name);
   return render({
     hi: s.parent_name ? `Hi ${firstName(s.parent_name)},` : "Hi,",
-    lines: [`Your Thinkr session${tutor ? ` with ${tutor}` : ""} starts in about 30 minutes, at ${timeText(s.session_at)}.`],
+    lines: [startLine(s, tutor, soon)],
     rows: [["Class", oneLine(s.course, 200)], ["When", `${dayText(s.session_at)} at ${timeText(s.session_at)}`], ["Google Meet", link || "on your family page"]],
     after: [link ? "Join from a computer or phone a couple of minutes early. You can also find the link on your family page." : "The Meet link will be on your family page. Reply to this email if you can't find it."],
     button: link ? { label: "Join Google Meet", url: link } : { label: "Open your family page", url: s.family_link },
@@ -82,18 +87,25 @@ async function remind(s, side, addresses, subject, body, keys, fetchFn) {
 async function run({ env = process.env, fetchFn = fetch } = {}) {
   const keys = { service: env.SUPABASE_SERVICE_ROLE_KEY, resend: env.RESEND_API_KEY };
   if (!keys.service || !keys.resend) return { skipped: "missing keys" };
+  // The 30-minute emails go first, then the day-before ones (20 to 26 hours ahead), each side claimed once.
   const due = await rpc("reminders_due", {}, keys.service, fetchFn);
+  const tomorrow = await rpc("reminders_due_day_before", {}, keys.service, fetchFn).catch((e) => { console.log("Day-before list failed:", e.message); return []; });
   let sent = 0;
-  for (const s of Array.isArray(due) ? due : []) {
-    try {
-      const subject = `Your Thinkr session starts at ${timeText(s.session_at)}`;
-      if (!s.tutor_sent) sent += await remind(s, "tutor", [s.tutor_email], subject, tutorReminder(s), keys, fetchFn);
-      if (!s.family_sent) sent += await remind(s, "family", [s.family_email, s.student_email], subject, familyReminder(s), keys, fetchFn);
-    } catch (e) {
-      console.log("Reminder error:", e.message);
+  const pass = async (list, soon) => {
+    for (const s of Array.isArray(list) ? list : []) {
+      try {
+        const subject = soon ? `Your Thinkr session starts at ${timeText(s.session_at)}` : `Tomorrow: your Thinkr session at ${timeText(s.session_at)}`;
+        const t = soon ? "tutor" : "tutor_day", f = soon ? "family" : "family_day";
+        if (!s.tutor_sent) sent += await remind(s, t, [s.tutor_email], subject, tutorReminder(s, soon), keys, fetchFn);
+        if (!s.family_sent) sent += await remind(s, f, [s.family_email, s.student_email], subject, familyReminder(s, soon), keys, fetchFn);
+      } catch (e) {
+        console.log("Reminder error:", e.message);
+      }
     }
-  }
-  return { due: Array.isArray(due) ? due.length : 0, sent };
+  };
+  await pass(due, true);
+  await pass(tomorrow, false);
+  return { due: Array.isArray(due) ? due.length : 0, tomorrow: Array.isArray(tomorrow) ? tomorrow.length : 0, sent };
 }
 
 exports.handler = async () => {
