@@ -12,6 +12,8 @@ const { SUPABASE_URL, render, firstName, oneLine } = require("../lib/offer-mail"
 const FROM = "Thinkr <hello@thinkr.social>";
 const REPLY_TO = "jointhinkr@gmail.com";
 const BOARD = "https://thinkr.social/portal/?for=tutor#board";
+const ADMIN = "https://thinkr.social/portal/?for=admin";
+const TEAM = "jointhinkr@gmail.com";
 const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 const MEET_RE = /^https:\/\/meet\.google\.com\/[a-z0-9-]+$/i;
 
@@ -50,6 +52,20 @@ function familyReminder(s, soon = true) {
     rows: [["Class", oneLine(s.course, 200)], ["When", `${dayText(s.session_at)} at ${timeText(s.session_at)}`], ["Google Meet", link || "on your family page"]],
     after: [link ? "Join from a computer or phone a couple of minutes early. You can also find the link on your family page." : "The Meet link will be on your family page. Reply to this email if you can't find it."],
     button: link ? { label: "Join Google Meet", url: link } : { label: "Open your family page", url: s.family_link },
+  });
+}
+
+// Dec 13 (Cami: "Build the alert"): the Thinkr team hears when a paid session still has no Meet link,
+// the day before and again about an hour before. No family or tutor email is in it.
+function teamAlert(s) {
+  const soon = s.side === "admin_hour";
+  const student = firstName(s.student_first_name), tutor = firstName(s.tutor_first_name);
+  return render({
+    hi: "Hi,",
+    lines: [`A paid session has no Google Meet link yet. It starts ${soon ? "within the hour" : "tomorrow"}, ${dayText(s.session_at)} at ${timeText(s.session_at)}.`],
+    rows: [["Class", oneLine(s.course, 200)], ["Student", student || "not given"], ["Tutor", tutor || "not given"], ["Session", String(s.session_no || 1)]],
+    after: ["Add the Meet link in Admin. The family and tutor emails send the link automatically once it's saved, as long as it's in before the 30-minute reminder."],
+    button: { label: "Open Admin", url: ADMIN },
   });
 }
 
@@ -105,7 +121,18 @@ async function run({ env = process.env, fetchFn = fetch } = {}) {
   };
   await pass(due, true);
   await pass(tomorrow, false);
-  return { due: Array.isArray(due) ? due.length : 0, tomorrow: Array.isArray(tomorrow) ? tomorrow.length : 0, sent };
+  const missing = await rpc("reminders_missing_meet", {}, keys.service, fetchFn).catch((e) => { console.log("Missing Meet list failed:", e.message); return []; });
+  let alerts = 0;
+  for (const s of Array.isArray(missing) ? missing : []) {
+    try {
+      if (s.side !== "admin_day" && s.side !== "admin_hour") continue;
+      const subject = `No Meet link yet: ${oneLine(s.course, 60)} on ${dayText(s.session_at)} at ${timeText(s.session_at)}`;
+      alerts += await remind(s, s.side, [TEAM], subject, teamAlert(s), keys, fetchFn);
+    } catch (e) {
+      console.log("Missing Meet alert error:", e.message);
+    }
+  }
+  return { due: Array.isArray(due) ? due.length : 0, tomorrow: Array.isArray(tomorrow) ? tomorrow.length : 0, sent, alerts };
 }
 
 exports.handler = async () => {
@@ -121,3 +148,4 @@ exports.handler = async () => {
 exports.run = run;
 exports.tutorReminder = tutorReminder;
 exports.familyReminder = familyReminder;
+exports.teamAlert = teamAlert;
