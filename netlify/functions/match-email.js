@@ -13,12 +13,12 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const FROM = "Thinkr <hello@thinkr.social>";
 const REPLY_TO = "jointhinkr@gmail.com";
 const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
-const PRICE = { hs: 5000, college: 6500, grad: 7500, group: 3000, class: 3000, hw: 5000 };
+const { quoteById } = require("../lib/booking-quote");
+const { paymentUrl } = require("../lib/checkout");
+const { claimEmail } = require("../lib/pricing");
 
 const json = (statusCode, body) => ({ statusCode, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-const esc = (v) => String(v || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const firstName = (n) => String(n || "").trim().split(/\s+/)[0].replace(/[<>&"]/g, "").slice(0, 40);
-const money = (c) => "$" + (c / 100).toFixed(c % 100 ? 2 : 0);
 
 async function sbGet(path, jwt) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${jwt}` } });
@@ -32,49 +32,7 @@ async function rpc(name, body, jwt) {
   return res;
 }
 
-function whenText(iso) {
-  const d = new Date(iso), tz = { timeZone: "America/New_York" };
-  return d.toLocaleDateString("en-US", { ...tz, weekday: "long", month: "long", day: "numeric" }) + " at " +
-    d.toLocaleTimeString("en-US", { ...tz, hour: "numeric", minute: "2-digit" }) + " Eastern time";
-}
-
-function buildText(v) {
-  return [
-    v.parent ? `Hi ${v.parent},` : "Hi,",
-    "",
-    `${v.student ? v.student + "'s" : "Your student's"} first ${v.course} session is set${v.tutor ? ` with ${v.tutor}` : ""}.`,
-    "",
-    `When: ${v.when}, ${v.length}${v.weekly ? ", then every week at the same time" : ""}`,
-    ...(v.total ? [`Price: ${v.total}`] : []),
-    "",
-    ...(v.prepaid
-      ? ["This session is already paid with your homework help package. The Google Meet link is on your family page:", v.link]
-      : ["To finish booking, open your family page and pay with Stripe. Once you have paid, the Google Meet link appears on the same page, along with a little about your tutor:", v.link,
-         "", "Please pay before the session. If you need to cancel, let us know at least 24 hours ahead for a full refund."]),
-    "",
-    "If you have a question, just reply to this email or write to jointhinkr@gmail.com.",
-    "",
-    "Thank you,",
-    "The Thinkr team",
-    "https://thinkr.social",
-  ].join("\n");
-}
-
-function buildHtml(v) {
-  const e = { ...v, parent: esc(v.parent), student: esc(v.student), course: esc(v.course), tutor: esc(v.tutor) };
-  return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a">
-<p>${e.parent ? `Hi ${e.parent},` : "Hi,"}</p>
-<p>${e.student ? e.student + "'s" : "Your student's"} first ${e.course} session is set${e.tutor ? ` with ${e.tutor}` : ""}.</p>
-<p><strong>When:</strong> ${esc(v.when)}, ${v.length}${v.weekly ? ", then every week at the same time" : ""}${v.total ? `<br><strong>Price:</strong> ${esc(v.total)}` : ""}</p>
-<p>${v.prepaid ? "This session is already paid with your homework help package. The Google Meet link is on your family page." : "To finish booking, open your family page and pay with Stripe. Once you have paid, the Google Meet link appears on the same page, along with a little about your tutor."}</p>
-<p><a href="${v.link}" style="display:inline-block;background:#2B3FD6;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Open your family page</a></p>
-${v.prepaid ? "" : "<p>Please pay before the session. If you need to cancel, let us know at least 24 hours ahead for a full refund.</p>"}
-<p>If you have a question, just reply to this email or write to <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>.</p>
-<p>Thank you,<br>The Thinkr team<br><a href="https://thinkr.social">thinkr.social</a></p>
-</div>`;
-}
-
-// The "session is set" email with the family page link (pay, then Meet link). reader: an admin's
+// The "session is set" email. reader: an admin's
 // session or the service role key. Also used by suggestion-answer.js when a family approves a tutor.
 async function sendMatchEmail(id, reader, key) {
   const [r] = await sbGet(`session_requests?id=eq.${id}&select=*`, reader);
@@ -83,28 +41,59 @@ async function sendMatchEmail(id, reader, key) {
   const [c] = await sbGet(`session_request_contacts?request_id=eq.${id}&select=*`, reader);
   const to = String((c && c.email) || "").trim();
   if (!EMAIL_RE.test(to)) return { status: 400, error: "This family has no valid email address." };
-  const [t] = r.claimed_by ? await sbGet(`portal_tutors?user_id=eq.${r.claimed_by}&select=first_name`, reader) : [];
 
-  const minutes = r.session_minutes || 60;
-  const cents = PRICE[r.price_key] ? Math.round((PRICE[r.price_key] * minutes) / 60) : 0;
-  // The family page decides the Thinkr fee (homework help $5, loyal families have it waived on one-hour and longer sessions) and whether it's paid already.
-  let fv = {};
-  try { const f = await rpc("portal_family_view", { p_token: r.family_token }, SUPABASE_ANON_KEY); if (f.ok) fv = (await f.json()) || {}; } catch (_) {}
+  const loaded = await quoteById(id, reader);
+  const q = loaded && loaded.quote;
   const isClass = r.price_key === "group" || r.price_key === "class";
-  const fee = isClass ? 0 : Number.isFinite(fv.fee_cents) ? fv.fee_cents : 500;
-  const prepaid = (fv.sessions_paid || 0) > 0;
-  const v = {
-    parent: firstName(c.parent_name), student: firstName(c.student_first_name), course: [r.course, r.second_course].filter(Boolean).join(" and ").slice(0, 250),
-    tutor: t ? firstName(t.first_name) : "", when: whenText(r.session_start), minutes, length: minutes % 60 ? minutes + " minutes" : minutes === 60 ? "1 hour" : minutes / 60 + " hours", weekly: !!r.weekly,
-    total: !cents || prepaid ? "" : isClass ? money(cents) + " per student"
-      : fee ? `${money(cents + fee)} (${money(cents)} for the session plus the ${money(fee)} Thinkr fee)` : `${money(cents)} (Thinkr fee waived)`,
-    prepaid,
-    link: "https://thinkr.social/family/#" + r.family_token,
-  };
+  if (!q && !isClass) return { status: 400, error: "We couldn't price this session. Check the tutor's level, then try again." };
+  if (!q && isClass) {
+    const familyUrl = "https://thinkr.social/family/#" + r.family_token;
+    const parent = firstName(c.parent_name);
+    const student = firstName(c.student_first_name);
+    const course = [r.course, r.second_course].filter(Boolean).join(" and ").slice(0, 250);
+    const text = [
+      parent ? `Hi ${parent},` : "Hi,",
+      "",
+      `${student ? student + "'s" : "Your"} ${course} class is set.`,
+      "A class is $30 per student per hour. Nothing was charged when you booked.",
+      "",
+      familyUrl,
+      "",
+      "Thank you,",
+      "The Thinkr team",
+    ].join("\n");
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: FROM, to: [to], reply_to: REPLY_TO, subject: "Your Thinkr class is set", text }),
+    });
+    if (!res.ok) return { status: 502, error: "The email didn't send. Resend status " + res.status + "." };
+    await fetch(`${SUPABASE_URL}/rest/v1/session_requests?id=eq.${id}`, {
+      method: "PATCH",
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${reader}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ family_emailed_at: new Date().toISOString() }),
+    });
+    return { to };
+  }
+  let payUrl = "";
+  try {
+    const pay = await paymentUrl(process.env, q, r.family_token);
+    payUrl = pay.url || "";
+  } catch (err) {
+    console.log("Payment link not built:", err && err.message);
+  }
+  const familyUrl = "https://thinkr.social/family/#" + r.family_token;
+  const mail = claimEmail(q, {
+    parent: firstName(c.parent_name),
+    student: firstName(c.student_first_name),
+    course: [r.course, r.second_course].filter(Boolean).join(" and ").slice(0, 250),
+    payUrl,
+    familyUrl,
+  });
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: FROM, to: [to], reply_to: REPLY_TO, subject: v.student ? `${v.student}'s tutoring session is set` : "Your tutoring session is set", text: buildText(v), html: buildHtml(v) }),
+    body: JSON.stringify({ from: FROM, to: [to], reply_to: REPLY_TO, subject: mail.subject, text: mail.text, html: mail.html }),
   });
   if (!res.ok) return { status: 502, error: "The email didn't send. Resend status " + res.status + "." };
   await fetch(`${SUPABASE_URL}/rest/v1/session_requests?id=eq.${id}`, {

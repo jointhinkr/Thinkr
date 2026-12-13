@@ -338,6 +338,34 @@ async function addToBoard(data) {
 // New requests: email active tutors so they know to check the board (Dec 4, 2026). Reading the
 // tutor list needs SUPABASE_SERVICE_ROLE_KEY in Netlify. Without it, nothing is sent and Cami can
 // press "Email tutors" on the request in Admin instead.
+// Exact times live on the row as session_slots once the migration is applied.
+// The booking form also stores them in availability (S:...) so pricing works before that.
+async function saveSlots(token, data) {
+  const service = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!service || !token) return;
+  let slots = [];
+  try { slots = JSON.parse(data.session_slots || "[]"); } catch (_) { slots = []; }
+  if (!Array.isArray(slots) || !slots.length) {
+    try { slots = require("../lib/pricing").parseSlots(data.availability); } catch (_) { slots = []; }
+  }
+  if (!slots.length) return;
+  const body = {
+    session_slots: slots.map((s) => ({ start: s.start, minutes: Number(s.minutes) || 60 })).slice(0, 8),
+  };
+  if (data.preferred_time) body.preferred_time = String(data.preferred_time).slice(0, 500);
+  if (data.availability) body.availability = String(data.availability).slice(0, 800);
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/session_requests?family_token=eq.${token}`, {
+      method: "PATCH",
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${service}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) console.log("Exact times not stored on the request:", res.status);
+  } catch (err) {
+    console.log("Exact times not stored:", err && err.message);
+  }
+}
+
 async function emailTutors(token) {
   const service = process.env.SUPABASE_SERVICE_ROLE_KEY, key = process.env.RESEND_API_KEY;
   if (!token) return;
@@ -365,12 +393,12 @@ function familySections(first, student, course, direct, token, email, isNew) {
     hi: first ? `Hi ${first},` : "Hi,",
     open: `Thank you so much for choosing Thinkr! We got your request for ${who} ${course || "class"}, and we're really glad you're here.`,
     next: direct
-      ? "We've sent your request to our tutors. As soon as one of them takes it, we email you the session time and your payment link. Your Google Meet link shows once you've paid."
+      ? "Nothing is charged yet. We sent your request to our tutors with the days and times you picked. When a tutor accepts, we email you a payment link for that tutor's rate, and we say the tutor's level and the amount. Your Google Meet link shows on your family page once you pay."
       : "If you already picked a time for your free 10-minute call, you're all set. Calendly sends you a separate email with the Google Meet link. If you didn't get to pick a time, just reply to this email and we'll set it up.",
     account: `Log in at ${PORTAL} with this email address${email ? ` (${email})` : ""}. That's where you see your sessions, pay and message your tutor.` + (isNew === false ? "" : ` We sent you a separate email with a link to set your password. If that link has expired, tap "Email me the link" on the log-in page and we'll send you a new one.`),
     family: token ? familyLink(token) : "",
     good: [
-      "Payment is due before each session, by secure link. Your Google Meet link shows once you've paid.",
+      "Nothing is charged when you book. You pay after a tutor accepts, with the link we email you. Your Google Meet link shows once you've paid.",
       "Cancel at least 24 hours before a session for a full refund. Later cancellations can't be refunded.",
       "Tutoring sessions are recorded on Google Meet and the recording is shared with you. The free call isn't recorded.",
       "Please keep all messages with your tutor in Thinkr chat.",
@@ -521,6 +549,7 @@ exports.handler = async (event) => {
     if (payload.form_name === "diagnostic-call" || payload.form_name === "tutor-request") {
       await saveReferral("family", payload.data || {});
       const token = await addToBoard(payload.data || {});
+      await saveSlots(token, payload.data || {});
       await emailFamily(payload.data || {}, token);
       await emailGuardianConsent(payload.data || {}, token);
       await emailTutors(token);
