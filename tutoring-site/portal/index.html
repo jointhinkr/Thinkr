@@ -1749,12 +1749,27 @@ function meetFor(r, n, meets){
   const m = (meets || []).find(x => x.request_id === r.id && x.session_no === n);
   return m ? m.meet_link : "";
 }
+function firstSlot(r){
+  if (r.wanted_at) return r.wanted_at;
+  if (Array.isArray(r.session_slots) && r.session_slots[0] && r.session_slots[0].start) return r.session_slots[0].start;
+  const m = /^S:([^/,]+)/.exec(r.availability || "");
+  return m ? m[1] : "";
+}
 function timesText(r){
   const parts = [];
-  if (r.availability) parts.push(r.availability);
-  if (r.preferred_time && !r.wanted_at) parts.push("First session: " + r.preferred_time);
-  if (r.wanted_at) parts.push("They'd like " + fmtDay(new Date(r.wanted_at)) + ", " + fmtTime(new Date(r.wanted_at)));
+  if (r.preferred_time) parts.push(r.preferred_time);
+  else if (r.availability && !/^S:/.test(r.availability)) parts.push(r.availability);
+  if (!r.preferred_time && r.wanted_at) parts.push(fmtDay(new Date(r.wanted_at)) + ", " + fmtTime(new Date(r.wanted_at)) + " Eastern");
   return parts.join(". ") || "Flexible. Thinkr sets the time with the family.";
+}
+function waShare(r){
+  const msg = ["New Thinkr session to claim",
+    "Subject: " + classesOf(r),
+    r.student_grade ? "Grade: " + r.student_grade : "",
+    "When: " + timesText(r),
+    (r.session_minutes || r.hours_requested) ? "Length: " + (r.session_minutes === 30 ? "30 minutes" : hrsText(r.hours_requested || 1)) : "",
+    "Claim it here: https://thinkr.social/portal/?for=tutor#board"].filter(Boolean).join("\n");
+  return "https://wa.me/?text=" + encodeURIComponent(msg);
 }
 // A test or quiz date (YYYY-MM-DD) as a readable day. Sessions have to be on or before it.
 function testDay(d){ if (!d) return ""; const [y, m, day] = String(d).split("-").map(Number); return new Date(y, m - 1, day).toLocaleDateString([], {weekday:"short", month:"short", day:"numeric"}); }
@@ -1830,7 +1845,7 @@ function drawBoard(){
 
   app.innerHTML = `
     <p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1>
-    <p class="lead">${t ? "Claim a booking to make it yours. Set the first session time and the family gets their pay link right away. Thinkr makes the Google Meet link and adds it to your board. The first tutor to claim a booking gets it. Every session you teach is paid, including your first one with a new student. If a student needs a get-to-know session first, the Thinkr team does it and shares the notes with you. Free-call requests and classes still go to the Thinkr team first. Family emails and phone numbers stay private."
+    <p class="lead">${t ? "Claim a booking to make it yours. The family already picked the day and time. Claiming it emails them a payment link for your level's rate. Thinkr makes the Google Meet link and adds it to your board. The first tutor to claim a booking gets it. Every session you teach is paid, including your first one with a new student. If a student needs a get-to-know session first, the Thinkr team does it and shares the notes with you. Free-call requests and classes still go to the Thinkr team first. Family emails and phone numbers stay private."
       : "This is what ready tutors see. Bookings are matched when a tutor claims them. Free-call requests and classes still need you in the Admin tab."}</p>
 
     <div class="row" style="justify-content:space-between">
@@ -1880,7 +1895,12 @@ function reqCard(r){
     r.status === "matched" && r.paid ? `<span class="pill go">Paid</span>` : ""].join("");
   let action = "";
   const hw = /^homework help/i.test(r.tutor_type || "");
-  if (r.status === "open" && S.tutor && r.auto) action = `
+  const slot = firstSlot(r);
+  if (r.status === "open" && S.tutor && r.auto && slot) action = `
+    <p class="muted" style="margin:0;font-size:.92rem">The family picked this time. Claiming emails them a payment link for your level's rate. You cannot change the time.</p>
+    <p style="margin:0"><strong>${esc(timesText(r))}</strong></p>
+    <div class="row"><button class="btn primary small" data-take-exact data-start="${esc(slot)}" data-weekly="${/package of/i.test(r.tutor_type || "") ? "1" : ""}">Claim this session</button></div>`;
+  else if (r.status === "open" && S.tutor && r.auto) action = `
     <div data-pickbox hidden style="display:grid;gap:8px">
       <label>First session <small>${r.wanted_at ? "This is the time the family picked. Keep it unless Thinkr agreed another with them." : "Pick a time from the ones the family gave."} Your time zone.${r.test_date ? ` It has to be on or before their test, ${esc(testDay(r.test_date))}.` : ""}</small><input type="datetime-local" data-start ${r.test_date ? `max="${testMax(r.test_date)}"` : ""} ${r.wanted_at ? `value="${localInput(r.wanted_at)}"` : ""} required></label>
       ${hw ? "" : `<label class="check"><input type="checkbox" data-weekly> <span>Every week at this time</span></label>`}
@@ -1938,6 +1958,14 @@ function wireReqs(){
     const id = card.id.slice(4), box = card.querySelector("[data-pickbox]"), pick = card.querySelector("[data-pick]");
     if (pick) pick.onclick = () => { box.hidden = false; pick.hidden = true; box.querySelector("textarea").focus(); };
     const cancel = card.querySelector("[data-cancel]"); if (cancel) cancel.onclick = () => { box.hidden = true; pick.hidden = false; };
+    const exact = card.querySelector("[data-take-exact]");
+    if (exact) exact.onclick = async () => {
+      exact.disabled = true;
+      const { error } = await sb.rpc("portal_claim_and_match", {p_id:id, p_start:exact.dataset.start, p_weekly:exact.dataset.weekly === "1", p_meet:null, p_note:null});
+      if (error) { exact.disabled = false; card.insertAdjacentHTML("beforeend", `<p class="msg bad" style="margin:0">${esc(error.message)}</p>`); return; }
+      await emailFamilyAuto(id);
+      renderBoard();
+    };
     const take = card.querySelector("[data-take]");
     if (take) take.onclick = async () => {
       box.querySelectorAll(".msg").forEach(x => x.remove());
@@ -2531,7 +2559,15 @@ async function renderRequestsAdmin(tutors){
     if (tt.startsWith("high school")) return "hs"; if (tt.startsWith("college")) return "college"; if (tt.startsWith("graduate")) return "grad";
     return t ? ({"High school":"hs", "College":"college", "Graduate":"grad"}[t.level] || "college") : "college"; };
   const priceSelect = sel => `<select name="price">${Object.entries(PRICE_LABELS).map(([k, l]) => `<option value="${k}" ${k === sel ? "selected" : ""}>${l}</option>`).join("")}</select>`;
-  const sessionCents = r => PRICE_CENTS[r.price_key] ? Math.round(PRICE_CENTS[r.price_key] * (r.session_minutes || 60) / 60) : null;
+  const sessionCents = r => {
+    if (r.price_key === "hw") {
+      const lv = (tutorOf(r.claimed_by) || {}).level;
+      const k = lv === "College" ? "college" : lv === "Graduate" ? "grad" : "hs";
+      return HW_FAMILY[k];
+    }
+    const rate = FAMILY_RATE[r.price_key];
+    return rate ? Math.round(rate * (r.session_minutes || 60) / 60) : null;
+  };
   // Tutor's pay for a payment marked by hand: per-session pay times the sessions it covers (packages included).
   const adminShare = (r, cents, all) => { const t = tutorCents(r.price_key, r.session_minutes, classSize(r, all));
     return t != null ? t * sessionsInPayment(r.price_key, r.session_minutes, cents) : Math.round(cents * TUTOR_PCT / 100); }; // estimate at the first ladder step
@@ -2556,7 +2592,7 @@ async function renderRequestsAdmin(tutors){
     ${needsYouHTML(nd, tutors, tName)}
     <h2 id="requests" style="margin-top:8px">Session requests</h2>
     ${heardCounts.length ? `<p class="muted" style="font-size:.92rem" data-heard>How families heard about Thinkr: ${heardCounts.map(([k, n]) => `${esc(k)} ${n}`).join(", ")}</p>` : ""}
-    <p class="muted">Families who booked on thinkr.social land here and on the tutors' session board. Direct bookings match themselves: the first tutor to claim one sets the time, and the family gets their pay link by email. Thinkr makes each session's Google Meet link: paste it in the Meet link row under the booking. A booking for a level goes only to tutors at that level, and "Any available tutor" and homework help go to every tutor. You only step in for free-call requests, classes, and what shows under Needs you: a named tutor who passed or went quiet, a booking nobody claimed in time, or a test coming up soon. Tutors never see the family's email or phone number.</p>
+    <p class="muted">Families who booked on thinkr.social land here and on the tutors' session board. They pick the exact day and time, and nothing is charged yet. The first tutor to claim a booking gets it, and the family is emailed a payment link for that tutor's rate. Use Share on WhatsApp to post a request yourself. Thinkr makes each session's Google Meet link: paste it in the Meet link row under the booking. A booking for a level goes only to tutors at that level, and "Any available tutor" and homework help go to every tutor. You only step in for free-call requests, classes, and what shows under Needs you: a named tutor who passed or went quiet, a booking nobody claimed in time, or a test coming up soon. Tutors never see the family's email or phone number.</p>
     ${claimed.length ? `<h3>Sent to you by a tutor, waiting for you</h3><div style="display:grid;gap:18px;margin:14px 0 30px">${claimed.map(r => `
       <div class="card grid2" data-req="${r.id}" style="align-items:start">
         <div><h3 style="margin:0 0 8px">${esc(classesOf(r))}</h3><dl class="diff">
@@ -2583,7 +2619,7 @@ async function renderRequestsAdmin(tutors){
     <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Course</th><th>When</th><th>Family</th><th>Posted</th><th></th></tr></thead><tbody>
       ${openLive.length ? openLive.map(r => `<tr data-req="${r.id}"><td><strong>${esc(classesOf(r))}</strong><br><span class="muted" style="font-size:.85rem">${esc(r.session_minutes === 30 ? "30 min homework help" : hrsText(r.hours_requested))} · ${esc(r.student_grade || "")}${r.last_minute ? " · within 24 hours" : ""}</span>${r.test_date ? `<br><span class="pill wait">Test ${esc(testDay(r.test_date))}</span>` : ""}</td>
         <td style="font-size:.9rem">${when(r)}</td><td style="font-size:.9rem">${fam(r)}</td>
-        <td style="font-size:.85rem">${esc(new Date(r.created_at).toLocaleDateString())}${unclaimed.includes(r) ? `<br><span class="pill wait">Nobody yet</span>` : ""}<br><span class="muted">${r.tutors_alerted_at ? "Tutors emailed" : "Tutors not emailed"}</span></td><td><div class="row">${r.tutors_alerted_at ? "" : `<button class="btn small" data-alert>Email tutors</button>`}<button class="btn small quiet" data-copy>Copy family link</button><button class="btn small quiet" data-close>Close</button></div></td></tr>`).join("")
+        <td style="font-size:.85rem">${esc(new Date(r.created_at).toLocaleDateString())}${unclaimed.includes(r) ? `<br><span class="pill wait">Nobody yet</span>` : ""}<br><span class="muted">${r.tutors_alerted_at ? "Tutors emailed" : "Tutors not emailed"}</span></td><td><div class="row">${r.tutors_alerted_at ? "" : `<button class="btn small" data-alert>Email tutors</button>`}<a class="btn small" href="${esc(waShare(r))}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn small quiet" data-copy>Copy family link</button><button class="btn small quiet" data-close>Close</button></div></td></tr>`).join("")
         : `<tr><td colspan="5" class="muted">Nothing open.</td></tr>`}</tbody></table></div>
 
     <h3>Confirmed matches (${matched.length})</h3>
@@ -2769,8 +2805,10 @@ async function renderReviewsAdmin(keepOpen){
 }
 
 /* ---------------- admin: family page and payouts ---------------- */
-const PRICE_CENTS = {hs:5000, college:6500, grad:7500, group:3000, class:3000, hw:5000}; // hw: homework help, $25 per 30 minutes
-const PRICE_LABELS = {hs:"High school tutor, $50/hr", college:"College tutor, $65/hr", grad:"Graduate tutor, $75/hr", group:"Class, $30/student/hr", class:"Class, $30/student/hr", hw:"Homework help, $25 + $5 fee per 30 minutes"};
+const PRICE_CENTS = {hs:5000, college:6500, grad:7500, group:3000, class:3000, hw:5000}; // tutor base. Family rates are in FAMILY_RATE.
+const FAMILY_RATE = {hs:5500, college:7000, grad:8000};
+const HW_FAMILY = {hs:2750, college:3500, grad:4000}; // 30 minutes plus the $2.50 fee
+const PRICE_LABELS = {hs:"High school tutor, $55/hr", college:"College tutor, $70/hr", grad:"Graduate tutor, $80/hr", group:"Class, $30/student/hr", class:"Class, $30/student/hr", hw:"Homework help, $25 to $37.50 + $2.50 fee"};
 const dollars = c => "$" + (c / 100).toLocaleString("en-US", {minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2});
 let ADMIN_FLASH = "";
 async function emailFamily(id){

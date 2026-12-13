@@ -27,7 +27,7 @@ const claimable = (r) => r.request_type === "Book a tutor directly" && requestLe
 const nextStep = (r) => r.requested_tutor && claimable(r)
   ? "If you can take it, open the session board and claim it. If you can't, just leave it and Thinkr will find them someone else."
   : claimable(r)
-  ? "If you can take it, open the session board and claim it. The first tutor to claim a booking gets it."
+    ? "If you can take it, open the session board and claim it. The family already picked the time. The first tutor to claim a booking gets it, and the family is then emailed a payment link for your level's rate."
   : "If you can teach it, open the session board and press Send to Thinkr on the request. We'll confirm the match with you.";
 const first = (n) => String(n || "").trim().split(/\s+/)[0].replace(/[<>&"]/g, "").slice(0, 40);
 
@@ -37,6 +37,7 @@ function lengthText(r) {
   return h === 1 ? "1 hour" : `${h} hours`;
 }
 
+function slotBlob(v) { return /^S:\d{4}-\d{2}-\d{2}T/.test(String(v || "")); }
 function details(r) {
   return [
     ["Class", r.course + (r.second_course ? ` and ${r.second_course}` : "")],
@@ -44,8 +45,8 @@ function details(r) {
     ["Length", lengthText(r)],
     ["Tutor", r.tutor_type && !/^homework help/i.test(r.tutor_type) ? r.tutor_type : ""],
     ["Language", r.language && r.language !== "English" ? r.language : ""],
-    ["Times that work", r.availability],
-    ["First session", r.preferred_time],
+    ["When", r.preferred_time || ""],
+    ["Times that work", slotBlob(r.availability) ? "" : r.availability],
     ["Short notice", r.last_minute ? "Yes, within the next 24 hours" : ""],
   ].filter((x) => x[1]);
 }
