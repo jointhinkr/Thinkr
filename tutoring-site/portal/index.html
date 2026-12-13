@@ -92,9 +92,13 @@ form.stack{display:grid;gap:16px}
 .msg.info{background:var(--paper-2);color:var(--ink-2)}
 
 /* login */
-.login{max-width:460px;margin:6vh auto 0;display:grid;gap:22px}
-.roletabs{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--paper-2);border:1px solid var(--rule);border-radius:999px}
-.roletabs button{flex:1 1 auto;font:600 .92rem var(--font-body);border:0;background:none;color:var(--ink-2);padding:8px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.login{max-width:460px;margin:6vh auto 0;display:grid;gap:22px;width:100%;min-width:0}
+.roletabs{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--paper-2);border:1px solid var(--rule);border-radius:16px;max-width:100%}
+.roletabs button{flex:1 1 auto;font:600 .92rem var(--font-body);border:0;background:none;color:var(--ink-2);padding:10px 12px;border-radius:999px;cursor:pointer;min-height:44px}
+input,select,textarea{max-width:100%;min-width:0}
+html,body{max-width:100%;overflow-x:clip}
+footer .wrap{min-width:0}
+footer .wrap span{min-width:0;overflow-wrap:anywhere}
 .roletabs button[aria-selected="true"]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(20,24,60,.15)}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:18px;margin:8px 0 28px}
 .famsec{display:grid;gap:6px;margin:0 0 36px}
