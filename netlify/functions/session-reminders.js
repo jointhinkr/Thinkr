@@ -69,6 +69,92 @@ function teamAlert(s) {
   });
 }
 
+// Dec 13 (Cami: "Build both"): families pay after a tutor claims. An unpaid first session gets a reminder
+// halfway to its pay-by time, and at the pay-by time it goes back to other tutors (the second time, the booking closes).
+const money = (c) => "$" + (Math.round(Number(c) || 0) / 100).toFixed(Number(c) % 100 ? 2 : 0);
+const atText = (iso) => `${dayText(iso)} at ${timeText(iso)}`;
+
+function payReminder(s) {
+  const tutor = firstName(s.tutor_first_name);
+  return render({
+    hi: s.parent_name ? `Hi ${firstName(s.parent_name)},` : "Hi,",
+    lines: [`${tutor || "A Thinkr tutor"} accepted your ${oneLine(s.course, 120)} session on ${atText(s.session_at)}. Please pay by ${atText(s.pay_by)} to keep this time.`],
+    rows: [["Price", money(s.price_cents)], ["Pay by", atText(s.pay_by)]],
+    after: ["If it isn't paid by then, we give the time back to the tutor, and nothing is charged. Your Google Meet link shows on your family page once it's paid."],
+    button: { label: "Pay on your family page", url: s.family_link },
+  });
+}
+
+function releasedFamily(s, closed) {
+  return render({
+    hi: s.parent_name ? `Hi ${firstName(s.parent_name)},` : "Hi,",
+    lines: [`Your ${oneLine(s.course, 120)} session on ${atText(s.session_at)} wasn't paid by ${timeText(s.pay_by)}, so we gave the time back to the tutor. Nothing was charged.`],
+    after: [closed ? "We've closed this booking. You're welcome to book again any time at thinkr.social." : "Your request is still open, and we'll email you as soon as another tutor accepts it."],
+    button: closed ? { label: "Book again", url: "https://thinkr.social/#book" } : { label: "Open your family page", url: s.family_link },
+  });
+}
+
+function releasedTutor(s) {
+  return render({
+    hi: s.tutor_first_name ? `Hi ${firstName(s.tutor_first_name)},` : "Hi,",
+    lines: [`The ${oneLine(s.course, 120)} session on ${atText(s.session_at)} wasn't paid in time, so it's off your schedule. You don't need to do anything.`],
+    after: ["Thank you for picking it up. New requests show on your session board."],
+    button: { label: "Open your session board", url: BOARD },
+  });
+}
+
+function teamNote(lines) {
+  return render({ hi: "Hi,", lines, button: { label: "Open Admin", url: ADMIN } });
+}
+
+async function payPass(keys, fetchFn) {
+  let sent = 0;
+  const due = await rpc("pay_due", {}, keys.service, fetchFn).catch((e) => { console.log("Pay list failed:", e.message); return []; });
+  for (const s of Array.isArray(due) ? due : []) {
+    try {
+      const fam = [s.family_email, s.student_email];
+      if (s.stage === "pay_remind") {
+        s.session_no = s.round;
+        sent += await remind(s, "pay_remind", fam, `Please pay by ${timeText(s.pay_by)} to keep your Thinkr session`, payReminder(s), keys, fetchFn);
+      } else if (s.stage === "pay_release") {
+        const claimed = await rpc("reminder_claim", { p_request: s.request_id, p_session_no: s.round, p_side: "pay_release" }, keys.service, fetchFn);
+        if (claimed !== true) continue;
+        const out = await rpc("pay_release", { p_request: s.request_id, p_round: s.round }, keys.service, fetchFn).catch(() => null);
+        if (out !== "open" && out !== "closed") {
+          await rpc("reminder_unclaim", { p_request: s.request_id, p_session_no: s.round, p_side: "pay_release" }, keys.service, fetchFn).catch(() => {});
+          continue;
+        }
+        const closed = out === "closed";
+        const to = [...new Set(fam.map((a) => String(a || "").trim().toLowerCase()).filter((a) => EMAIL_RE.test(a)))];
+        for (const a of to) if (await sendMail(keys.resend, a, "Your Thinkr session time was released", releasedFamily(s, closed), fetchFn)) sent++;
+        if (EMAIL_RE.test(String(s.tutor_email || "").trim())) {
+          if (await sendMail(keys.resend, String(s.tutor_email).trim(), `Not paid in time: ${oneLine(s.course, 60)} on ${dayText(s.session_at)}`, releasedTutor(s), fetchFn)) sent++;
+        }
+        if (await sendMail(keys.resend, TEAM, `Released, not paid: ${oneLine(s.course, 60)} on ${dayText(s.session_at)}`,
+          teamNote([`The ${oneLine(s.course, 120)} session on ${atText(s.session_at)} with ${firstName(s.tutor_first_name) || "a tutor"} wasn't paid by ${atText(s.pay_by)}. ${closed ? "It was the second time, so the booking is closed." : "It's back on the session board for other tutors."}`]), fetchFn)) sent++;
+      }
+    } catch (e) {
+      console.log("Pay reminder error:", e.message);
+    }
+  }
+  const issues = await rpc("admin_pay_issues", {}, keys.service, fetchFn).catch((e) => { console.log("Pay issues failed:", e.message); return []; });
+  for (const s of Array.isArray(issues) ? issues : []) {
+    try {
+      const student = firstName(s.student_first_name);
+      if (s.side === "admin_unclaimed") {
+        sent += await remind(s, s.side, [TEAM], `No tutor yet: ${oneLine(s.course, 60)}`,
+          teamNote([`No tutor has claimed the ${oneLine(s.course, 120)} request${student ? ` for ${student}` : ""} in a day. Nothing has been charged.`, "You can send it to a tutor yourself from Admin."]), keys, fetchFn);
+      } else if (s.side === "admin_short" && Number(s.short_cents) > 0) {
+        sent += await remind(s, s.side, [TEAM], `Paid ${money(s.short_cents)} short: ${oneLine(s.course, 60)}`,
+          teamNote([`The family paid ${money(s.short_cents)} less than ${firstName(s.tutor_first_name) ? firstName(s.tutor_first_name) + "'s" : "the tutor's"} rate for ${oneLine(s.course, 120)}${student ? ` (${student})` : ""}. Their family page shows the difference.`]), keys, fetchFn);
+      }
+    } catch (e) {
+      console.log("Pay issue alert error:", e.message);
+    }
+  }
+  return sent;
+}
+
 async function rpc(name, body, key, fetchFn) {
   const res = await fetchFn(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
     method: "POST",
@@ -132,7 +218,8 @@ async function run({ env = process.env, fetchFn = fetch } = {}) {
       console.log("Missing Meet alert error:", e.message);
     }
   }
-  return { due: Array.isArray(due) ? due.length : 0, tomorrow: Array.isArray(tomorrow) ? tomorrow.length : 0, sent, alerts };
+  const pay = await payPass(keys, fetchFn);
+  return { due: Array.isArray(due) ? due.length : 0, tomorrow: Array.isArray(tomorrow) ? tomorrow.length : 0, sent, alerts, pay };
 }
 
 exports.handler = async () => {
@@ -149,3 +236,4 @@ exports.run = run;
 exports.tutorReminder = tutorReminder;
 exports.familyReminder = familyReminder;
 exports.teamAlert = teamAlert;
+exports.payReminder = payReminder;

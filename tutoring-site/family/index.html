@@ -466,7 +466,7 @@ function render(v){
         : `<p>${/^any available/i.test(v.tutor_type || "") ? "Your request went to every Thinkr tutor, and the first one to claim it is your tutor." : "We're finding a tutor who took this class recently and is free at the times you gave us" + (v.availability ? ` (${esc(v.availability)})` : "") + "."}</p>
         ${(CHOICE || {}).requested ? `<p>You asked for ${esc(CHOICE.requested)}, so your booking went only to them. If ${esc(CHOICE.requested)} isn't free, we'll suggest another tutor here, and nothing is booked until you approve.</p>` : ""}
         ${v.recording_ok === false ? `<p>Because you're under 18, your parent or guardian also has to agree to recording before you can pay. We emailed them a link.</p>` : ""}
-        <p class="muted" style="margin:0">${/^any available/i.test(v.tutor_type || "") ? "The price depends on the tutor who takes it: their level's hourly rate plus the $5 Thinkr fee. " : ""}We'll email you as soon as your first session is set. This page will then show the price, a button to pay, your Google Meet link and your tutor.</p>`, "now")}
+        <p class="muted" style="margin:0">Nothing is charged until a tutor accepts. ${/^any available/i.test(v.tutor_type || "") ? "The price depends on the tutor who takes it: $55 to $80 an hour, which is their level's rate plus the $5 Thinkr fee. " : ""}We'll email you as soon as your first session is set. This page will then show the price, a button to pay, your Google Meet link and your tutor.</p>`, "now")}
       </div>${v.agreed ? "" : `<div style="margin-top:22px">${agreementHTML(v.student_first_name)}</div>`}`;
     if (!v.agreed) wireAgreement(app, token, load);
     return;
@@ -504,12 +504,17 @@ function render(v){
       ${pay ? `<div><dt>Price</dt><dd>${total != null ? `<strong>${money(total)}</strong> · ` : ""}${esc(pay.label)}, ${money(v.hourly_cents)} per ${pay.unit}${hw ? ", half price for 30 minutes" : ""}${fee ? ` + ${money(fee)} Thinkr fee <span class="muted" style="font-size:.88rem">(helps run Thinkr, matching, scheduling, payments, support and our student ambassadors)</span>` : ""}${!fee && v.fee_waived && FEE(v.price_key) ? `<br><span class="muted" style="font-size:.88rem">No Thinkr fee. Your family has paid for 10 hours of sessions with us, so the fee is waived on one-hour and longer sessions from now on.</span>` : ""}</dd></div>` : ""}
     </dl>`;
   let payBody;
+  const shortC = Number(EXTRA.short_cents) || 0;
+  const shortHTML = shortC > 0 ? `<p class="msg info" style="margin:12px 0 0">Your payment came to ${money(shortC)} less than this session's price at your tutor's level. ${PAY_BALANCE
+      ? `Please pay the difference: on the Stripe page, set the quantity to <strong>${Math.round(shortC / 500)}</strong> ($5 each). <a href="${esc(PAY_BALANCE + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay ${money(shortC)}</a>`
+      : "We'll email you a link to pay the difference."}</p>` : "";
+  const payBy = EXTRA.pay_by ? `<p class="msg info" style="margin:0 0 14px">Please pay by <strong>${esc(whenText(new Date(EXTRA.pay_by)))}</strong> to keep this time. If it isn't paid by then, we give the time back to the tutor, and nothing is charged.</p>` : "";
   const hwLeft = isHW(v) && v.hw_left > 0 ? `<p style="margin:12px 0 0"><strong>${v.hw_left} homework help ${v.hw_left === 1 ? "session" : "sessions"} left</strong> on your package. Book another one any time from thinkr.social, and it's covered.</p>` : "";
   const left = Math.max(0, (v.sessions_paid || 0) - (v.session_no || 1));
   if (isHW(v) && v.paid) payBody = details + `<p class="msg ok" style="margin:0">Paid. Thank you! Your Google Meet link is below.</p>${hwLeft}${v.hw_left > 0 ? "" : hwPkgHTML("Need help again soon? Buy a few sessions:")}`;
   else if (v.paid && left > 0) payBody = details + `<p class="msg ok" style="margin:0">Paid. Thank you! ${later ? "This week's" : "Your"} Google Meet link is below.</p>
       <p style="margin:12px 0 0"><strong>${left} prepaid ${left === 1 ? "session" : "sessions"} left</strong> after this one. Each week's Meet link shows up here on its own, with nothing more to pay until they're used.</p>`;
-  else if (v.paid) payBody = details + `<p class="msg ok" style="margin:0">Paid. Thank you! ${later ? "This week's" : "Your"} Google Meet link is below.</p>${v.weekly ? `<p class="muted" style="margin:12px 0 0;font-size:.95rem">For weekly sessions, pay before each one with the same button. Each payment covers one session and unlocks that session's Meet link. Nothing is charged automatically.${pay ? ` ${payUrl ? `<a href="${esc(payUrl + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay for the next session</a>` : "Reply to our email for the next session's payment link."}${whole && hours > 1 ? ` On the Stripe page, set Qty to ${hours}.` : ""}` : ""}</p>${pkgHTML(v, "Or prepay several weeks at once and save:")}` : ""}`;
+  else if (v.paid) payBody = details + `<p class="msg ok" style="margin:0">Paid. Thank you! ${later ? "This week's" : "Your"} Google Meet link is below.</p>${shortHTML}${v.weekly ? `<p class="muted" style="margin:12px 0 0;font-size:.95rem">For weekly sessions, pay before each one with the same button. Each payment covers one session and unlocks that session's Meet link. Nothing is charged automatically.${pay ? ` ${payUrl ? `<a href="${esc(payUrl + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay for the next session</a>` : "Reply to our email for the next session's payment link."}${whole && hours > 1 ? ` On the Stripe page, set Qty to ${hours}.` : ""}` : ""}</p>${pkgHTML(v, "Or prepay several weeks at once and save:")}` : ""}`;
   else if (isHW(v)) payBody = details + `<p style="margin:0 0 14px">Please pay before the session. Your Google Meet link, Thinkr chat and your tutor's profile open once it's paid.</p>
       <a class="btn primary" href="${esc(PAY_HW + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay ${money(HW_PRICE + HW_FEE)} with Stripe</a>
       ${hwPkgHTML("Or buy a package. It covers this session, and the rest wait for your next homework help bookings:")}
@@ -517,7 +522,7 @@ function render(v){
       <button class="btn small quiet" id="recheck" style="margin-top:12px">I paid, check again</button>`;
   else if (!pay) payBody = details + `<p class="msg info" style="margin:0">We'll email you the payment link shortly.</p>`;
   else payBody = details + `
-      <p style="margin:0 0 14px">${later ? "Please pay for this week's session before it starts. Its Google Meet link shows up here once it's paid." : "Please pay before the session."}</p>
+      ${payBy}<p style="margin:0 0 14px">${later ? "Please pay for this week's session before it starts. Its Google Meet link shows up here once it's paid." : "Please pay before the session."}</p>
       ${!payUrl ? `<p class="msg info" style="margin:0">This session is ${lenText(mins)}${total != null ? ` and costs ${money(total)}` : ""}. Reply to our email and we'll send you a payment link for the exact amount.</p>`
         : `${hours > 1 ? `<p class="msg info" style="margin:0 0 14px">On the Stripe page, tap <strong>Qty</strong> on the session line and change it to <strong>${hours}</strong>, one for each hour. The total should then read <strong>${total != null ? money(total) : ""}</strong>.</p>` : ""}
       <a class="btn primary" href="${esc(payUrl + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay ${total != null ? money(total) : ""} with Stripe</a>
@@ -582,7 +587,9 @@ async function openRec(btn){
   }
   btn.disabled = false;
 }
-let timer = null, TIP = "", CHOICE = null, RECS = [];
+let timer = null, TIP = "", CHOICE = null, RECS = [], EXTRA = {};
+// Dec 13: a $5 Stripe link with an adjustable quantity, for paying a difference. Empty until Thinkr adds it.
+const PAY_BALANCE = "";
 function guardianWaitHTML(){
   return `<p>Because you're under 18, your parent or guardian has to agree to sessions being recorded before you can pay or join. We emailed them a link to do that.</p>
     <p class="muted" style="margin:0">Once they agree, this page shows the button to pay. If they didn't get our email, ask them to check their spam folder, or write to us at <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>.</p>`;
@@ -668,6 +675,8 @@ async function load(){
   CHOICE = null;
   if (data && data.status !== "matched") { const c = await sb.rpc("family_tutor_choice", {p_token: token}); CHOICE = c.data || null; }
   if (error) { app.innerHTML = `<p class="msg bad">This page didn't load. Reload it, or email us at jointhinkr@gmail.com.</p>`; return; }
+  EXTRA = {};
+  if (data && data.status === "matched") { try { const x = await sb.rpc("portal_family_pay_extra", {p_token: token}); EXTRA = x.data || {}; } catch (_) {} }
   if (data && data.ever_paid) { const r = await sb.rpc("portal_family_records", {p_token: token}); RECS = Array.isArray(r.data) ? r.data : []; }
   render(data);
   showChat(data);
