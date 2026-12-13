@@ -319,6 +319,8 @@ async function addToBoard(data) {
   const heard = heardFrom(data);
   if (heard) p.heard_from = heard;
   addDetails(p, data);
+  const slots = String(data.session_slots || "").trim();
+  if (slots.startsWith("[")) p.session_slots = slots.slice(0, 2000);
   if (!p.course) return null;
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/portal_submit_request`, {
@@ -328,10 +330,30 @@ async function addToBoard(data) {
     });
     if (!res.ok) { console.log("Session board: request not added. Status:", res.status); return null; }
     const tok = await res.json().catch(() => null);
-    return typeof tok === "string" && /^[0-9a-f]{48}$/.test(tok) ? tok : null;
+    const token = typeof tok === "string" && /^[0-9a-f]{48}$/.test(tok) ? tok : null;
+    if (token) await saveSlots(token, data);
+    return token;
   } catch (err) {
     console.log("Session board: request not added:", err && err.message);
     return null;
+  }
+}
+
+// Exact times, saved once on a brand-new booking. Harmless if the migration is not applied yet.
+async function saveSlots(token, data) {
+  let slots;
+  try { slots = JSON.parse(String(data.session_slots || "")); } catch (_) { return; }
+  if (!Array.isArray(slots) || !slots.length || slots.length > 8) return;
+  if (!slots.every((s) => /^\d{4}-\d\d-\d\dT/.test(String(s)))) return;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/portal_save_slots`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_token: token, p_slots: slots }),
+    });
+    if (!res.ok) console.log("Session times not saved. Status:", res.status);
+  } catch (err) {
+    console.log("Session times not saved:", err && err.message);
   }
 }
 
@@ -365,7 +387,7 @@ function familySections(first, student, course, direct, token, email, isNew) {
     hi: first ? `Hi ${first},` : "Hi,",
     open: `Thank you so much for choosing Thinkr! We got your request for ${who} ${course || "class"}, and we're really glad you're here.`,
     next: direct
-      ? "We've sent your request to our tutors. As soon as one of them takes it, we email you the session time and your payment link. Your Google Meet link shows once you've paid."
+      ? "Nothing is charged yet. We've sent your request to our tutors. As soon as one of them accepts the time you picked, we email you their level, the exact time, the price, and a link to pay. Your Google Meet link shows once you've paid."
       : "If you already picked a time for your free 10-minute call, you're all set. Calendly sends you a separate email with the Google Meet link. If you didn't get to pick a time, just reply to this email and we'll set it up.",
     account: `Log in at ${PORTAL} with this email address${email ? ` (${email})` : ""}. That's where you see your sessions, pay and message your tutor.` + (isNew === false ? "" : ` We sent you a separate email with a link to set your password. If that link has expired, tap "Email me the link" on the log-in page and we'll send you a new one.`),
     family: token ? familyLink(token) : "",

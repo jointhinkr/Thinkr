@@ -280,6 +280,7 @@ footer{border-top:1px solid var(--rule);padding-block:24px;font-size:.9rem;color
 </div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/pricing.js"></script>
 <script src="/chat-ui.js"></script>
 <script>
 const SUPABASE_URL = "https://annjjvxxpfkxqzznwlcv.supabase.co";
@@ -1710,10 +1711,22 @@ function meetFor(r, n, meets){
 }
 function timesText(r){
   const parts = [];
+  if (r.preferred_time && /ET|Eastern/.test(r.preferred_time)) return r.preferred_time;
   if (r.availability) parts.push(r.availability);
   if (r.preferred_time && !r.wanted_at) parts.push("First session: " + r.preferred_time);
-  if (r.wanted_at) parts.push("They'd like " + fmtDay(new Date(r.wanted_at)) + ", " + fmtTime(new Date(r.wanted_at)));
+  if (r.wanted_at) parts.push("They asked for " + fmtDay(new Date(r.wanted_at)) + ", " + fmtTime(new Date(r.wanted_at)) + " Eastern");
   return parts.join(". ") || "Flexible. Thinkr sets the time with the family.";
+}
+function waShare(r){
+  const msg = [
+    "New Thinkr tutoring request",
+    "Class: " + (r.course || ""),
+    r.student_grade ? "Grade: " + r.student_grade : "",
+    "When: " + timesText(r),
+    "Length: " + askedLen(r),
+    "Claim it on the session board: https://thinkr.social/portal/?for=tutor#board",
+  ].filter(Boolean).join("\n");
+  return "https://wa.me/?text=" + encodeURIComponent(msg);
 }
 // A test or quiz date (YYYY-MM-DD) as a readable day. Sessions have to be on or before it.
 function testDay(d){ if (!d) return ""; const [y, m, day] = String(d).split("-").map(Number); return new Date(y, m - 1, day).toLocaleDateString([], {weekday:"short", month:"short", day:"numeric"}); }
@@ -1841,7 +1854,7 @@ function reqCard(r){
   const hw = /^homework help/i.test(r.tutor_type || "");
   if (r.status === "open" && S.tutor && r.auto) action = `
     <div data-pickbox hidden style="display:grid;gap:8px">
-      <label>First session <small>${r.wanted_at ? "This is the time the family picked. Keep it unless Thinkr agreed another with them." : "Pick a time from the ones the family gave."} Your time zone.${r.test_date ? ` It has to be on or before their test, ${esc(testDay(r.test_date))}.` : ""}</small><input type="datetime-local" data-start ${r.test_date ? `max="${testMax(r.test_date)}"` : ""} ${r.wanted_at ? `value="${localInput(r.wanted_at)}"` : ""} required></label>
+      <label>First session <small>${r.wanted_at || (r.preferred_time && /ET/.test(r.preferred_time)) ? "This is a time the family picked. Keep it unless Thinkr agreed another with them." : "Pick a time from the ones the family gave."} Eastern time.${r.test_date ? ` It has to be on or before their test, ${esc(testDay(r.test_date))}.` : ""}</small><input type="datetime-local" data-start ${r.test_date ? `max="${testMax(r.test_date)}"` : ""} ${r.wanted_at ? `value="${localInput(r.wanted_at)}"` : ""} required></label>
       ${hw ? "" : `<label class="check"><input type="checkbox" data-weekly> <span>Every week at this time</span></label>`}
       <label>Note for the Thinkr team <small>Optional</small><textarea data-note maxlength="400"></textarea></label>
       <p class="muted" style="margin:0;font-size:.88rem">Claiming emails the family their pay link. Thinkr makes the Google Meet link and adds it here. The family sees it once they pay.</p>
@@ -2542,7 +2555,7 @@ async function renderRequestsAdmin(tutors){
     <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Course</th><th>When</th><th>Family</th><th>Posted</th><th></th></tr></thead><tbody>
       ${openLive.length ? openLive.map(r => `<tr data-req="${r.id}"><td><strong>${esc(classesOf(r))}</strong><br><span class="muted" style="font-size:.85rem">${esc(r.session_minutes === 30 ? "30 min homework help" : hrsText(r.hours_requested))} · ${esc(r.student_grade || "")}${r.last_minute ? " · within 24 hours" : ""}</span>${r.test_date ? `<br><span class="pill wait">Test ${esc(testDay(r.test_date))}</span>` : ""}</td>
         <td style="font-size:.9rem">${when(r)}</td><td style="font-size:.9rem">${fam(r)}</td>
-        <td style="font-size:.85rem">${esc(new Date(r.created_at).toLocaleDateString())}${unclaimed.includes(r) ? `<br><span class="pill wait">Nobody yet</span>` : ""}<br><span class="muted">${r.tutors_alerted_at ? "Tutors emailed" : "Tutors not emailed"}</span></td><td><div class="row">${r.tutors_alerted_at ? "" : `<button class="btn small" data-alert>Email tutors</button>`}<button class="btn small quiet" data-copy>Copy family link</button><button class="btn small quiet" data-close>Close</button></div></td></tr>`).join("")
+        <td style="font-size:.85rem">${esc(new Date(r.created_at).toLocaleDateString())}${unclaimed.includes(r) ? `<br><span class="pill wait">Nobody yet</span>` : ""}<br><span class="muted">${r.tutors_alerted_at ? "Tutors emailed" : "Tutors not emailed"}</span></td><td><div class="row">${r.tutors_alerted_at ? "" : `<button class="btn small" data-alert>Email tutors</button>`}<a class="btn small" data-wa href="${esc(waShare(r))}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn small quiet" data-copy>Copy family link</button><button class="btn small quiet" data-close>Close</button></div></td></tr>`).join("")
         : `<tr><td colspan="5" class="muted">Nothing open.</td></tr>`}</tbody></table></div>
 
     <h3>Confirmed matches (${matched.length})</h3>

@@ -31,6 +31,10 @@
 [functions."session-reminders"]
   schedule = "*/5 * * * *"
 
+# Pay reminder, then free an unpaid time 12 hours before the session (unpaid-sessions.js).
+[functions."unpaid-sessions"]
+  schedule = "*/15 * * * *"
+
 # Review request emails to the booking contact about an hour after each paid session ends (review-request.js).
 [functions."review-request"]
   schedule = "@hourly"
