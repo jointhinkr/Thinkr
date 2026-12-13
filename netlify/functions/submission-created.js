@@ -58,6 +58,12 @@ function clip(v, n) {
   return String(v || "").replace(/\s+/g, " ").trim().slice(0, n);
 }
 
+// Same rule as the application form: 10 to 15 digits, so a number with an area code.
+function phoneOk(v) {
+  const n = String(v || "").replace(/\D/g, "").length;
+  return n >= 10 && n <= 15;
+}
+
 const ABOUT =
   "Thinkr is an online tutoring network where high school and college students tutor other students in courses they recently took and did well in. " +
   "Sessions take place on Google Meet and are recorded, and tutors are paid for every session they teach. " +
@@ -224,6 +230,10 @@ async function saveApplication(data) {
     const p = {};
     for (const k of APP_FIELDS) if (data[k] != null && typeof data[k] !== "object") p[k] = String(data[k]);
     if (!p.email) return;
+    if (!phoneOk(p.phone)) {
+      console.log("Application not saved: phone number is missing or not a full number.");
+      return;
+    }
     addDetails(p, data);
     const photo = await copyPhoto(data.profile_photo);
     if (photo) p.photo_path = photo;
@@ -564,6 +574,10 @@ exports.handler = async (event) => {
     if (payload.form_name !== "tutor-application") return { statusCode: 200 };
 
     const data = payload.data || {};
+    if (!phoneOk(data.phone)) {
+      console.log("Tutor application not saved: phone number is missing or not a full number.");
+      return { statusCode: 200 };
+    }
     await saveReferral("tutor", data);
     await saveApplication(data);
     const to = String(data.email || "").trim();
