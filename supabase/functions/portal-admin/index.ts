@@ -28,6 +28,12 @@ Deno.serve(async (req) => {
 
   const goodPassword = (p: unknown) => typeof p === "string" && p.length >= 10;
   const goodEmail = (e: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
+  // 10 to 15 digits: a US number with the area code, or an international number.
+  const goodPhone = (p: unknown) => {
+    const raw = String(p ?? "").trim().slice(0, 40);
+    const n = raw.replace(/\D/g, "").length;
+    return n >= 10 && n <= 15 ? raw : "";
+  };
 
   // Reuse an existing login with this email if there is one, otherwise create it.
   async function loginFor(email: string, password: string): Promise<{ id?: string; error?: string }> {
@@ -48,6 +54,20 @@ Deno.serve(async (req) => {
     if (!goodEmail(email)) return json({ error: "Enter a valid email." }, 400);
     if (!first || !initial) return json({ error: "First name and last initial are required." }, 400);
     if (!goodPassword(body.password)) return json({ error: "Temporary password needs at least 10 characters." }, 400);
+    // The portal sends the phone. If it doesn't (an older page), use the number from their application.
+    let phone = goodPhone(body.phone);
+    if (!phone) {
+      const { data: apps } = await service.from("tutor_applications")
+        .select("phone, ambassador_phone")
+        .ilike("email", email.replace(/[\\%_]/g, (c) => "\\" + c))
+        .order("created_at", { ascending: false })
+        .limit(5);
+      for (const app of apps || []) {
+        phone = goodPhone(app.phone) || goodPhone(app.ambassador_phone);
+        if (phone) break;
+      }
+    }
+    if (!phone) return json({ error: "Every tutor needs a phone number with the area code." }, 400);
 
     const login = await loginFor(email, body.password);
     if (login.error) return json({ error: login.error }, 400);
@@ -55,7 +75,7 @@ Deno.serve(async (req) => {
 
     const row = {
       user_id: userId, email, first_name: first, last_initial: initial, active: true, must_change_password: true,
-      full_name: body.full_name ?? null, school: body.school ?? null, phone: body.phone ?? null,
+      full_name: body.full_name ?? null, school: body.school ?? null, phone,
       is_minor: !!body.is_minor, parent_name: body.parent_name ?? null, parent_email: body.parent_email ?? null,
       level: body.level || null, year: body.year ?? null,
       classes: Array.isArray(body.classes) ? body.classes : [],

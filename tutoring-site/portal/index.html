@@ -205,6 +205,7 @@ table.list th{font:500 .75rem var(--font-mono);text-transform:uppercase;letter-s
 .pill{font:500 .75rem var(--font-mono);padding:2px 8px;border-radius:99px;background:var(--paper-2);color:var(--ink-2);white-space:nowrap}
 .pill.go{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
 .pill.wait{background:color-mix(in srgb,var(--hl) 60%,transparent);color:var(--hl-ink)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
 .earn-num{font:800 clamp(1.6rem,4vw,2.2rem)/1.1 var(--font-display);letter-spacing:-.02em;margin:6px 0 2px}
 .earn-split{display:flex;height:12px;border-radius:99px;overflow:hidden;margin:10px 0 6px}
 .earn-split span:first-child{background:var(--pen)}.earn-split span:last-child{background:var(--rule)}
@@ -452,20 +453,48 @@ async function loadMe(){
   go(startTab && !startTab.includes("=") ? startTab : AMB_ONLY() ? "amb" : (S.ready ? "board" : "home"));
 }
 
+// A phone counts with the area code: 10 to 15 digits (US or international).
+function phoneOk(v){
+  const n = String(v || "").replace(/\D/g, "").length;
+  return n >= 10 && n <= 15;
+}
+function knownPhone(){
+  const t = S.tutor || {}, fromDraft = t.draft && t.draft.phone;
+  return phoneOk(t.phone) ? String(t.phone).trim() : (phoneOk(fromDraft) ? String(fromDraft).trim() : "");
+}
 // Every login needs a phone number on file (Dec 4, 2026). Only the Thinkr team sees it.
+// Tutors cannot skip this. If the check errors, they still have to add a number.
 async function phoneOnFile(){
   if (S.phoneDone) return true;
-  const { data, error } = await sb.rpc("portal_phone_on_file");
-  return !!error || data === true; // if the check fails, don't lock anyone out
+  if (S.tutor && phoneOk(S.tutor.phone)) return true;
+  let data, error;
+  try {
+    const res = await sb.rpc("portal_phone_on_file");
+    data = res && res.data; error = res && res.error;
+  } catch (e) { error = e; }
+  if (S.tutor) {
+    if (!error && data === true) {
+      try {
+        const { data: fresh } = await sb.from("portal_tutors").select("*").eq("user_id", S.user.id).maybeSingle();
+        if (fresh) S.tutor = fresh;
+      } catch (_) {}
+      if (phoneOk(S.tutor.phone)) return true;
+    }
+    return false;
+  }
+  return !!error || data === true; // families: if the check fails, don't lock them out of sessions
 }
 function showPhone(){
   tabsEl.hidden = true;
+  const tutorAsk = !!S.tutor, preset = esc(knownPhone());
   app.innerHTML = `
   <div class="login">
     <div><p class="eyebrow">One more thing</p><h1>Add your phone number</h1>
-    <p class="muted" style="margin-top:10px">Thinkr needs a phone number for every account, so we can reach you about sessions and add you to the Thinkr WhatsApp group. Only the Thinkr team sees it. Tutors and families never do.</p></div>
+    <p class="muted" style="margin-top:10px">${tutorAsk
+      ? "We need a phone number on your tutor account before you can continue. We use it to reach you about sessions and to add you to the Thinkr WhatsApp group. Only the Thinkr team sees it. Tutors and families never do."
+      : "Thinkr needs a phone number for every account, so we can reach you about sessions and add you to the Thinkr WhatsApp group. Only the Thinkr team sees it. Tutors and families never do."}</p></div>
     <form class="stack card" id="phForm">
-      <label>Phone number<input type="tel" name="phone" autocomplete="tel" placeholder="(305) 555-0123" required></label>
+      <label>Phone number<input type="tel" name="phone" autocomplete="tel" placeholder="(305) 555-0123" maxlength="40" value="${preset}" required autofocus></label>
       <div id="phMsg"></div>
       <button class="btn primary" type="submit">Save and continue</button>
     </form>
@@ -781,8 +810,9 @@ async function renderAdminTutors(){
     <p class="lead">The full profile for each tutor, with the private details only admins see.</p>
     <div class="row" style="gap:10px;margin:0 0 18px">
       <input id="atQ" type="search" placeholder="Search by name, email, phone, class or school" aria-label="Search tutors" style="flex:1 1 240px;min-width:0">
-      <select id="atF" aria-label="Show"><option value="all">All tutors</option><option value="live">Live on Our tutors</option><option value="review">Waiting for review</option><option value="notlive">Not live yet</option><option value="removed">Removed</option></select>
+      <select id="atF" aria-label="Show"><option value="all">All tutors</option><option value="nophone">Missing a phone</option><option value="live">Live on Our tutors</option><option value="review">Waiting for review</option><option value="notlive">Not live yet</option><option value="removed">Removed</option></select>
     </div>
+    <div id="atMiss"></div>
     <p class="muted" id="atN" style="margin:0 0 12px"></p>
     <div class="tgrid atgrid" id="atG"><p class="muted">Loading…</p></div>`;
   const [{data: tutors, error}, {data: phoneRows}, {data: ambRows}] = await Promise.all([
@@ -805,13 +835,13 @@ async function renderAdminTutors(){
   const row = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : "";
   const list = (Array.isArray(tutors) ? tutors : []).map(t => {
     const c = tutorCardFromPublic(t).classes, ph = phones.get(low(t.email)) || String(t.phone || "").trim();
-    const search = low([t.full_name, t.first_name, t.last_initial, t.nickname, t.pronouns, t.state, t.city, t.email, ph, ph.replace(/\D/g, ""), t.school, t.college, t.major, t.level, ...c.map(x => x.course)].join(" "));
+    const search = low([t.full_name, t.first_name, t.last_initial, t.nickname, t.pronouns, t.state, t.city, t.email, ph, ph.replace(/\D/g, ""), !ph ? "missing phone" : "", t.school, t.college, t.major, t.level, ...c.map(x => x.course)].join(" "));
     return {t, c, ph, search};
   });
   const card = ({t, c, ph}) => {
     const img = photoUrl(t.photo_path), a = age(t.birthday), dg = ph.replace(/[^\d+]/g, "");
     const school = [t.school, t.college, t.major].filter(Boolean).map(esc).join(" · ");
-    return `<div class="tcard atcard"><div class="top"><span>${esc(t.level || "Tutor")}${t.year ? " · " + esc(t.year) : ""}</span>${statePill(t)}</div>
+    return `<div class="tcard atcard"><div class="top"><span>${esc(t.level || "Tutor")}${t.year ? " · " + esc(t.year) : ""}</span><span>${statePill(t)}${ph ? "" : ` <span class="pill bad">Missing phone</span>`}</span></div>
     <div class="body">
       <div class="who"><div class="avatar">${img ? `<img src="${esc(img)}" alt="">` : esc((t.first_name || "?")[0])}</div>
         <div><strong style="font-size:1.1rem">${esc(t.full_name || ((t.first_name || "") + " " + (t.last_initial || "")))}</strong><br>
@@ -819,7 +849,7 @@ async function renderAdminTutors(){
         ${isAmb(t) || t.last_minute || t.is_minor ? `<div class="chips" style="margin-top:6px">${isAmb(t) ? `<span class="chip">Ambassador</span>` : ""}${t.last_minute ? `<span class="chip">Last-minute OK</span>` : ""}${t.is_minor ? `<span class="chip">Under 18</span>` : ""}</div>` : ""}</div></div>
       <div class="privbox"><p class="eyebrow" style="margin:0 0 8px">Only admins see this</p><dl class="atkv">
         ${row("Email", t.email ? `<a href="mailto:${esc(t.email)}">${esc(t.email)}</a>` : `<span class="muted">None</span>`)}
-        ${row("Phone", ph ? `<a href="tel:${esc(dg)}">${esc(ph)}</a>` : `<span class="muted">None yet</span>`)}
+        ${row("Phone", ph ? `<a href="tel:${esc(dg)}">${esc(ph)}</a>` : `<span class="pill bad">Missing phone</span>`)}
         ${row("Birthday", t.birthday ? day(t.birthday) + (a !== "" ? ` <span class="muted">(${a})</span>` : "") + (t.birthday_id_checked_at ? ` <span class="pill go">ID checked</span>` : "") : `<span class="muted">Not given</span>`)}
         ${t.nickname ? row("Nickname", esc(t.nickname)) : ""}
         ${t.pronouns ? row("Pronouns", esc(t.pronouns)) : ""}
@@ -846,7 +876,11 @@ async function renderAdminTutors(){
   const q = document.getElementById("atQ"), f = document.getElementById("atF"), n = document.getElementById("atN");
   const draw = () => {
     const words = low(q.value).split(/\s+/).filter(Boolean);
-    const shown = list.filter(x => (f.value === "all" || state(x.t) === f.value) && words.every(w => x.search.includes(w)));
+    const matchesFilter = x => f.value === "all" ? true : f.value === "nophone" ? !x.ph : state(x.t) === f.value;
+    const shown = list.filter(x => matchesFilter(x) && words.every(w => x.search.includes(w)));
+    const gap = list.filter(x => x.t.active !== false && !x.ph);
+    const miss = document.getElementById("atMiss");
+    if (miss) miss.innerHTML = gap.length ? `<p class="msg bad" style="margin:0 0 12px">${gap.length === 1 ? "1 tutor has" : gap.length + " tutors have"} no phone number on file. Choose Missing a phone above to see just them. They have to add it the next time they sign in, and they can't use the portal until they do.</p>` : "";
     n.textContent = list.length ? `Showing ${shown.length} of ${list.length} ${list.length === 1 ? "tutor" : "tutors"}.` : "";
     g.innerHTML = !list.length ? `<p class="muted">No tutors yet. Add one in Admin.</p>`
       : shown.length ? shown.map(card).join("") : `<p class="muted">No tutors match that.</p>`;
@@ -1598,7 +1632,7 @@ function renderProfile(){
           ${["One-on-one","Classes"].map(f => `<label class="check"><input type="checkbox" name="formats" value="${f}" ${(p.formats||[]).includes(f)?"checked":""}> ${f}</label>`).join("")}</fieldset>
         <label class="check"><input type="checkbox" name="last_minute" ${p.last_minute ? "checked" : ""}> <span>I'm open to last-minute sessions (same day or short notice). Families ask, and you confirm before anything is booked. Your card shows a Last-minute OK badge.</span></label>
         <label>When you're available <small>Days and times, Eastern time. Only Thinkr sees this.</small><textarea name="availability" maxlength="400" style="min-height:80px">${esc(p.availability)}</textarea></label>
-        <label>Phone <small>Only Thinkr sees this.</small><input name="phone" value="${esc(p.phone)}" maxlength="30" autocomplete="tel"></label>
+        <label>Phone <small>Required. Only Thinkr sees this.</small><input name="phone" value="${esc(phoneOk(p.phone) ? p.phone : (phoneOk(t.phone) ? t.phone : (p.phone || "")))}" maxlength="40" autocomplete="tel" required></label>
         <div id="pfMsg"></div>
         <div class="row"><button class="btn primary" type="submit" data-submit="1">Send for review</button>
           <button class="btn quiet" type="submit" data-submit="0">Save draft</button></div>
@@ -1643,7 +1677,10 @@ function renderProfile(){
   form.onsubmit = async e => {
     e.preventDefault();
     const submit = e.submitter?.dataset.submit === "1", m = document.getElementById("pfMsg"), data = collect();
+    if (!phoneOk(data.phone)) { m.innerHTML = `<p class="msg bad">Enter your phone number with the area code. We need it on your account.</p>`; return; }
     if (submit && (!data.one_line || !data.bio || !data.classes.length)) { m.innerHTML = `<p class="msg bad">Add your one line, bio and at least one class before sending.</p>`; return; }
+    const { error: phErr } = await sb.rpc("portal_set_my_phone", {p_phone: data.phone});
+    if (phErr) { m.innerHTML = `<p class="msg bad">${esc(phErr.message)}</p>`; return; }
     const { error } = await sb.rpc("portal_save_draft", {p_draft:data, p_submit:submit});
     if (error) { m.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
     const { data: fresh } = await sb.from("portal_tutors").select("*").eq("user_id", S.user.id).single();
@@ -2668,7 +2705,7 @@ async function renderPhonesAdmin(){
   box.innerHTML = `<details class="card soft" style="margin:6px 0 40px"><summary style="cursor:pointer;font-weight:600">Phone numbers and where people live (${data.length - missing} ${data.length - missing === 1 ? "phone" : "phones"} on file${missing ? `, ${missing} missing` : ""})</summary>
     <p class="muted" style="margin:10px 0 0;font-size:.92rem">For the Thinkr WhatsApp groups and time zones. Only admins can see this list. Everyone without a number, or a state and city, is asked the next time they log in.</p>
     <div class="scroll" style="margin:10px 0 0"><table class="list"><thead><tr><th>Who</th><th>Name</th><th>Email</th><th>Phone</th><th>Lives in</th></tr></thead><tbody>
-    ${data.length ? data.map(x => `<tr><td>${esc(x.role)}</td><td>${esc(x.name || "")}</td><td style="font-size:.9rem">${esc(x.email || "")}</td><td>${x.phone ? esc(x.phone) : `<span class="muted">Not yet</span>`}</td><td style="font-size:.9rem">${lives(x) || `<span class="muted">Not yet</span>`}</td></tr>`).join("")
+    ${data.length ? data.map(x => `<tr><td>${esc(x.role)}</td><td>${esc(x.name || "")}</td><td style="font-size:.9rem">${esc(x.email || "")}</td><td>${x.phone ? esc(x.phone) : (x.role === "Tutor" ? `<span class="pill bad">Missing phone</span>` : `<span class="muted">Not yet</span>`)}</td><td style="font-size:.9rem">${lives(x) || `<span class="muted">Not yet</span>`}</td></tr>`).join("")
       : `<tr><td colspan="5" class="muted">No one yet.</td></tr>`}</tbody></table></div></details>`;
 }
 
@@ -3304,6 +3341,7 @@ async function prefillProfile(uid, email, form){
   if (error) return "Their profile couldn't be filled in from the application, so they'll fill it in themselves.";
   if (a.pronouns || a.nickname) await sb.from("portal_tutors").update({pronouns: a.pronouns || null, nickname: a.nickname || null}).eq("user_id", uid);
   if (a.state && a.city) await sb.from("portal_tutors").update({state: a.state, city: a.city}).eq("user_id", uid);
+  if (phoneOk(draft.phone)) await sb.from("portal_tutors").update({phone: String(draft.phone).trim().slice(0, 40)}).eq("user_id", uid);
   await sb.from("tutor_applications").update({used_at: new Date().toISOString()}).eq("id", a.id);
   return "Their profile is filled in from their application, with small spelling and punctuation fixes. They can change anything, then send it to you for review." + (photo.note ? " " + photo.note : "");
 }
@@ -3471,7 +3509,7 @@ async function renderNewApps(tutors){
   box.innerHTML = `<div class="card soft" style="margin:0 0 28px;display:grid;gap:10px"><strong id="newapps">New tutor applications</strong>
     <p class="muted" style="margin:0">Approve someone only after they've passed every vetting step. Approving makes their login from the application and puts their temporary password under Tutors waiting to log in. No email goes out, so you send them the login.</p>
     ${error ? `<p class="msg bad">Applications didn't load: ${esc(error.message)}</p>` : apps.length ? `<div class="scroll"><table class="list"><thead><tr><th>Name</th><th>Applied</th><th></th></tr></thead><tbody>
-    ${apps.map(a => `<tr data-appid="${esc(a.id)}"><td><strong>${esc(a.name || "")}</strong><br><span class="muted" style="font-size:.85rem">${esc(a.email)}${a.school ? " · " + esc(a.school) : ""}${a.under_18 ? " · under 18" : ""}${a.nickname ? " · goes by " + esc(a.nickname) : ""}${a.pronouns ? " · " + esc(a.pronouns) : ""}</span>${a.state || a.city ? `<br><span style="font-size:.85rem">Lives in ${whereText(a.state, a.city)}</span>` : ""}${a.heard_from ? `<br><span class="muted" style="font-size:.85rem">Heard about Thinkr from: ${esc(a.heard_from === "Other" && a.heard_other ? a.heard_other : a.heard_from)}</span>` : ""}</td>
+    ${apps.map(a => `<tr data-appid="${esc(a.id)}"><td><strong>${esc(a.name || "")}</strong><br><span class="muted" style="font-size:.85rem">${esc(a.email)}${a.school ? " · " + esc(a.school) : ""}${a.under_18 ? " · under 18" : ""}${a.nickname ? " · goes by " + esc(a.nickname) : ""}${a.pronouns ? " · " + esc(a.pronouns) : ""}</span>${phoneOk(a.phone) ? `<br><span style="font-size:.85rem">${esc(String(a.phone).trim())}</span>` : `<br><span class="pill bad">No phone on this application</span>`}${a.state || a.city ? `<br><span style="font-size:.85rem">Lives in ${whereText(a.state, a.city)}</span>` : ""}${a.heard_from ? `<br><span class="muted" style="font-size:.85rem">Heard about Thinkr from: ${esc(a.heard_from === "Other" && a.heard_other ? a.heard_other : a.heard_from)}</span>` : ""}</td>
       <td class="muted" style="font-size:.9rem">${esc(new Date(a.created_at).toLocaleDateString())}</td>
       <td><button type="button" class="btn small primary" data-approveapp="${esc(a.id)}">Approve and create login</button></td></tr>`).join("")}
     </tbody></table></div>` : `<p class="muted" style="margin:0">No new applications.</p>`}<div id="newAppsMsg"></div></div>`;
@@ -3482,9 +3520,11 @@ async function approveApplication(a, btn){
   if (!confirm(`Approve ${a.name || a.email} and create their tutor login? Only do this after they've passed every vetting step.`)) return;
   const m = document.getElementById("newAppsMsg"); btn.disabled = true; m.innerHTML = `<p class="msg info">Creating their login…</p>`;
   const n = appNameParts(a), level = appLevel(a.level) || "High school", email = String(a.email).trim().toLowerCase(), password = genPassword();
-  const body = {action:"create_tutor", email, first_name: n.first, last_initial: n.initial, full_name: a.name || "", school: a.school || "", level, password,
+  const phone = String(a.phone || a.ambassador_phone || "").trim();
+  const body = {action:"create_tutor", email, first_name: n.first, last_initial: n.initial, full_name: a.name || "", school: a.school || "", level, password, phone,
     is_minor: a.under_18 === true, parent_name: a.under_18 === true ? (a.guardian_name || "") : "", parent_email: a.under_18 === true ? (a.guardian_email || "") : ""};
   if (!n.first || !n.initial) { m.innerHTML = `<p class="msg bad">Their name on the application is missing a first name or last initial. Use Add an approved tutor lower on this page instead.</p>`; btn.disabled = false; return; }
+  if (!phoneOk(phone)) { m.innerHTML = `<p class="msg bad">This application has no phone number we can use. Every tutor needs one. Use Add an approved tutor further down and type their phone number there.</p>`; btn.disabled = false; return; }
   try {
     const res = await callAdmin(body);
     if (!res || !res.user_id) throw new Error("The login wasn't created. Try again, or use Add an approved tutor lower on this page.");
@@ -3586,7 +3626,9 @@ async function renderAdmin(){
   const tutorPhones = new Map((Array.isArray(phoneRows) ? phoneRows : []).filter(x => x.role === "Tutor" && x.phone).map(x => [String(x.email || "").trim().toLowerCase(), x.phone]));
   const phoneOf = t => tutorPhones.get(String(t.email || "").trim().toLowerCase()) || String(t.phone || "").trim();
   const phoneHTML = t => { const ph = phoneOf(t), dg = ph.replace(/[^\d+]/g, "");
-    return ph ? `<a href="tel:${esc(dg)}" style="color:inherit;font-weight:600">${esc(ph)}</a>` : `No phone yet`; };
+    return ph ? `<a href="tel:${esc(dg)}" style="color:inherit;font-weight:600">${esc(ph)}</a>` : `<span class="pill bad">Missing phone</span>`; };
+  const noPhone = (tutors || []).filter(t => t.active !== false && !phoneOf(t));
+  const noPhoneNote = noPhone.length ? `<p class="msg bad" style="margin:0 0 18px">${noPhone.length === 1 ? "1 tutor has" : noPhone.length + " tutors have"} no phone number on file: ${esc(noPhone.map(t => (t.full_name || `${t.first_name} ${t.last_initial}.`).trim()).join(", "))}. They have to add it the next time they sign in, and they can't use the portal until they do.</p>` : "";
   const isAmb = t => (ambRows || []).some(a => a.active && (a.user_id === t.user_id || (a.email && String(a.email).toLowerCase() === String(t.email || "").toLowerCase())));
   const trainingSlugs = new Set(S.content.filter(c => c.section === "training").map(c => c.slug));
   const count = uid => (prog||[]).filter(p => p.user_id === uid && trainingSlugs.has(p.slug)).length;
@@ -3609,9 +3651,10 @@ async function renderAdmin(){
         </div></div>`; }).join("")}</div>` : ""}
 
     <h2 id="alltutors">All tutors</h2>
+    ${noPhoneNote}
     ${(tutors||[]).length ? srBox("admTQ", "Search tutors by name, email, phone, school or class") : ""}
     <div class="scroll" style="margin:16px 0 40px"><table class="list"><thead><tr><th>Tutor</th><th>Profile</th><th>Training</th><th>Guidelines</th><th>On site</th><th></th></tr></thead><tbody>
-    ${(tutors||[]).length ? tutors.map(t => `<tr data-id="${t.user_id}" data-search="${esc(srText([t.first_name, t.last_initial, t.full_name, t.nickname, t.pronouns, t.email, phoneOf(t), phoneOf(t).replace(/\D/g, ""), t.school, t.college, t.major, t.level, isAmb(t) ? "ambassador" : "", t.is_minor ? "under 18" : "", !t.active ? "removed" : t.published ? "live" : "", tutorCardFromPublic(t).classes.map(x => x.course)]))}">
+    ${(tutors||[]).length ? tutors.map(t => `<tr data-id="${t.user_id}" data-search="${esc(srText([t.first_name, t.last_initial, t.full_name, t.nickname, t.pronouns, t.email, phoneOf(t), phoneOf(t).replace(/\D/g, ""), !phoneOf(t) ? "missing phone" : "", t.school, t.college, t.major, t.level, isAmb(t) ? "ambassador" : "", t.is_minor ? "under 18" : "", !t.active ? "removed" : t.published ? "live" : "", tutorCardFromPublic(t).classes.map(x => x.course)]))}">
       <td><strong>${esc(t.first_name)} ${esc(t.last_initial)}.</strong><br><span class="muted" style="font-size:.85rem">${esc(t.full_name || "")}${t.is_minor ? " · under 18" : ""}${isAmb(t) ? " · ambassador" : ""}<br>${esc(t.email || "")}<br>${phoneHTML(t)}</span></td>
       <td>${!t.active ? `<span class="pill">Removed</span>` : t.draft_status === "submitted" ? `<span class="pill wait">In review</span>` : t.published ? `<span class="pill go">Live</span>` : `<span class="pill">Not sent yet</span>`}</td>
       <td>${count(t.user_id)} of ${trainingSlugs.size}</td>
@@ -3630,6 +3673,7 @@ async function renderAdmin(){
       <div id="appNote"></div>
       <div class="grid2"><label>First name<input name="first_name" required maxlength="30"></label><label>Last initial<input name="last_initial" required maxlength="1"></label></div>
       <label>Full name <small>Private</small><input name="full_name" maxlength="80"></label>
+      <label>Phone number <small>Required. Only the Thinkr team sees it.</small><input type="tel" name="phone" required maxlength="40" autocomplete="tel" placeholder="(305) 555-0123"></label>
       <div class="grid2"><label>Level<select name="level"><option>High school</option><option>College</option><option>Graduate</option></select></label><label>School <small>Private</small><input name="school" maxlength="80"></label></div>
       <label class="check"><input type="checkbox" name="is_minor" id="minor"> Under 18</label>
       <div class="grid2" id="parentFields" hidden><label>Parent name<input name="parent_name" maxlength="80"></label><label>Parent email<input type="email" name="parent_email"></label></div>
@@ -3643,7 +3687,7 @@ async function renderAdmin(){
       <ol style="margin:0;padding-left:1.2em">
         <li>Create their login here.</li>
         <li>Send them the portal link, their email and the temporary password. For a tutor under 18, copy a parent.</li>
-        <li>They sign in and choose their own password. If they applied on the site with the same email, their profile is already filled in from the application (photo included). They check it, change anything they like and send it to you.</li>
+        <li>They sign in and choose their own password. If we don't have a phone number yet, they add one before the portal opens. If they applied on the site with the same email, their profile is already filled in from the application (photo included). They check it, change anything they like and send it to you.</li>
         <li>You approve it here, and their card goes up in Our tutors, the tutor list families see in the portal. Untick Show anytime to hide it.</li>
       </ol>
       <p class="muted" style="margin:0;font-size:.92rem">Forgot password? Use New password and send them the new temporary one.</p>
@@ -3710,12 +3754,15 @@ async function renderAdmin(){
     if (a.under_18 === true && !addForm.is_minor.checked) { addForm.is_minor.checked = true; document.getElementById("parentFields").hidden = false; }
     if (a.under_18 === true && !addForm.parent_name.value && a.guardian_name) addForm.parent_name.value = a.guardian_name;
     if (a.under_18 === true && !addForm.parent_email.value && a.guardian_email) addForm.parent_email.value = a.guardian_email;
-    note.innerHTML = `<p class="msg ok" style="margin:0">Found their application from ${esc(new Date(a.created_at).toLocaleDateString())}. Their profile will be filled in from it when you create the login.</p>`;
+    if (!addForm.phone.value && phoneOk(a.phone || a.ambassador_phone)) addForm.phone.value = String(a.phone || a.ambassador_phone).trim();
+    note.innerHTML = `<p class="msg ok" style="margin:0">Found their application from ${esc(new Date(a.created_at).toLocaleDateString())}. Their profile will be filled in from it when you create the login.${phoneOk(a.phone || a.ambassador_phone) ? "" : " Their application has no phone number, so type one above before you create the login."}</p>`;
   };
   document.getElementById("addForm").onsubmit = async e => {
     e.preventDefault();
     const f = new FormData(e.target), m = document.getElementById("addMsg"), btn = e.target.querySelector("[type=submit]");
     const body = Object.fromEntries(f.entries()); body.action = "create_tutor"; body.is_minor = !!f.get("is_minor");
+    body.phone = String(body.phone || "").trim();
+    if (!phoneOk(body.phone)) { m.innerHTML = `<p class="msg bad">Enter their phone number with the area code. Every tutor needs one.</p>`; return; }
     btn.disabled = true; m.innerHTML = `<p class="msg info">Creating…</p>`;
     try {
       const res = await callAdmin(body);
