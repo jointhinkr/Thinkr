@@ -45,7 +45,7 @@ function details(r) {
     ["Tutor", r.tutor_type && !/^homework help/i.test(r.tutor_type) ? r.tutor_type : ""],
     ["Language", r.language && r.language !== "English" ? r.language : ""],
     ["Times that work", r.availability],
-    ["First session", r.preferred_time],
+    ["Exact times", r.preferred_time || ""],
     ["Short notice", r.last_minute ? "Yes, within the next 24 hours" : ""],
   ].filter((x) => x[1]);
 }
@@ -81,7 +81,7 @@ function htmlBody(name, r) {
 async function alertTutors({ requestId, token, bearer, resendKey, dryRun }) {
   const h = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${bearer}`, "Content-Type": "application/json" };
   const where = requestId ? `id=eq.${encodeURIComponent(requestId)}` : `family_token=eq.${encodeURIComponent(token)}`;
-  const cols = "id,status,request_type,tutor_type,price_key,course,second_course,student_grade,session_minutes,hours_requested,language,availability,preferred_time,last_minute,tutors_alerted_at,requested_tutor";
+  const cols = "id,status,request_type,tutor_type,price_key,course,second_course,student_grade,session_minutes,hours_requested,language,availability,preferred_time,last_minute,tutors_alerted_at,requested_tutor,wanted_at";
   const got = await fetch(`${SUPABASE_URL}/rest/v1/session_requests?${where}&select=${cols}`, { headers: h });
   if (!got.ok) return { ok: false, error: `Couldn't read the request (${got.status}).` };
   const r = (await got.json())[0];

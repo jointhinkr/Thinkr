@@ -253,6 +253,7 @@ html.embed h1{font-size:clamp(1.5rem,4vw,2rem)}
 </div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/pricing.js"></script>
 <script src="/chat-ui.js"></script>
 <script>
 const SUPABASE_URL = "https://annjjvxxpfkxqzznwlcv.supabase.co";
@@ -311,6 +312,19 @@ const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const photoUrl = p => p ? sb.storage.from("tutor-photos").getPublicUrl(p).data.publicUrl : "";
 const money = c => "$" + (c / 100).toFixed(c % 100 ? 2 : 0);
+function familyLevel(v){
+  if (!window.ThinkrPricing) return v.price_key || "";
+  return ThinkrPricing.levelKey(v.price_key) || ThinkrPricing.levelKey(v.tutor && v.tutor.level) || ThinkrPricing.levelKey(v.tutor_type) || "";
+}
+function familyQuote(v){
+  const key = familyLevel(v);
+  if (!window.ThinkrPricing || !key || key === "class") return null;
+  const mins = v.session_minutes || (/homework/i.test(v.tutor_type || "") || v.price_key === "hw" ? 30 : 60);
+  const pkg = /package of (5|10|20)/i.exec(v.tutor_type || "");
+  const q = {key, minutes: mins, feeWaived: !!(v.fee_waived && mins > 30), packageSize: pkg ? +pkg[1] : 0};
+  const lines = ThinkrPricing.priceLines(q);
+  return {total: lines.total, text: lines.text, url: ThinkrPricing.withRef(ThinkrPricing.knownLink(q), token)};
+}
 const lenText = m => m % 60 ? m + " minutes" : (m === 60 ? "1 hour" : m / 60 + " hours");
 const classesText = v => esc(v.course) + (v.second_course ? " and " + esc(v.second_course) : "");
 const token = (location.hash || "").replace(/^#/, "").trim();
@@ -461,12 +475,12 @@ function render(v){
     }
     app.innerHTML = head + `<div class="fsteps">
       ${step(1, "We have your request", isHW(v)
-        ? `<p>Your homework help request went to every Thinkr tutor. The first one who's free claims it and sets the time.</p>
-        <p class="muted" style="margin:0">We'll email you as soon as a tutor claims it. This page will then show the time, a button to pay $30 ($25 plus the $5 Thinkr fee), your Google Meet link and your tutor.${v.hw_left > 0 ? ` You have ${v.hw_left} homework help ${v.hw_left === 1 ? "session" : "sessions"} left on your package, so this one is already covered.` : ""}</p>`
-        : `<p>${/^any available/i.test(v.tutor_type || "") ? "Your request went to every Thinkr tutor, and the first one to claim it is your tutor." : "We're finding a tutor who took this class recently and is free at the times you gave us" + (v.availability ? ` (${esc(v.availability)})` : "") + "."}</p>
+        ? `<p>Your homework help request went to every Thinkr tutor. The first one who's free claims the time you picked.</p>
+        <p class="muted" style="margin:0">Nothing is charged yet. We'll email you when a tutor accepts, with their level, the time and a link to pay. 30 minutes is $25, $32.50 or $37.50 plus a $2.50 fee, by that tutor's level.${v.hw_left > 0 ? ` You have ${v.hw_left} homework help ${v.hw_left === 1 ? "session" : "sessions"} left on your package, so this one is already covered.` : ""}</p>`
+        : `<p>${/^any available/i.test(v.tutor_type || "") ? "Your request went to every Thinkr tutor. The first one to claim it is your tutor." : "We're finding a tutor who is free at the exact times you gave us" + (v.preferred_time ? ` (${esc(v.preferred_time)})` : v.availability ? ` (${esc(v.availability)})` : "") + "."}</p>
         ${(CHOICE || {}).requested ? `<p>You asked for ${esc(CHOICE.requested)}, so your booking went only to them. If ${esc(CHOICE.requested)} isn't free, we'll suggest another tutor here, and nothing is booked until you approve.</p>` : ""}
         ${v.recording_ok === false ? `<p>Because you're under 18, your parent or guardian also has to agree to recording before you can pay. We emailed them a link.</p>` : ""}
-        <p class="muted" style="margin:0">${/^any available/i.test(v.tutor_type || "") ? "The price depends on the tutor who takes it: their level's hourly rate plus the $5 Thinkr fee. " : ""}We'll email you as soon as your first session is set. This page will then show the price, a button to pay, your Google Meet link and your tutor.</p>`, "now")}
+        <p class="muted" style="margin:0">Nothing is charged yet. ${/^any available/i.test(v.tutor_type || "") ? "Any available tutor is $55 to $80 an hour, and you pay the rate of the tutor who accepts. " : ""}We'll email you their level, the time and a payment link once a tutor accepts.</p>`, "now")}
       </div>${v.agreed ? "" : `<div style="margin-top:22px">${agreementHTML(v.student_first_name)}</div>`}`;
     if (!v.agreed) wireAgreement(app, token, load);
     return;
@@ -487,11 +501,15 @@ function render(v){
     </div>`;
     return;
   }
-  const pay = PAY[v.price_key];
+  const lvlName = window.ThinkrPricing && ThinkrPricing.LEVEL_NAME[familyLevel(v)];
+  const pay = PAY[v.price_key] || (lvlName ? {label: lvlName + " tutor", unit: "hour"} : null);
   const start = v.session_start ? new Date(v.session_start) : null;
   const mins = v.session_minutes || 60, hours = mins / 60, whole = Number.isInteger(hours);
-  const fee = feeFor(v), payUrl = payUrlFor(v), hw = isHW(v) || (mins === 30 && FEE(v.price_key) > 0);
-  const total = v.hourly_cents ? Math.round(v.hourly_cents * hours) + fee : null;
+  const quote = familyQuote(v);
+  const fee = quote ? 0 : feeFor(v);
+  const payUrl = quote ? (quote.url || "") : payUrlFor(v);
+  const hw = mins === 30;
+  const total = quote && quote.total != null ? quote.total : (v.hourly_cents ? Math.round(v.hourly_cents * hours) + fee : null);
   const t = v.tutor;
   // Weekly families pay before each session, and each session has its own Meet link.
   const later = v.weekly && v.session_no > 1;
@@ -500,8 +518,8 @@ function render(v){
       ${later ? `<div><dt>This week's session</dt><dd>${esc(whenText(thisStart))}</dd></div>`
         : start ? `<div><dt>First session</dt><dd>${esc(whenText(start))}${v.weekly ? "<br>Then every week at the same time" : ""}</dd></div>` : ""}
       <div><dt>Length</dt><dd>${lenText(mins)}${hw ? ", homework help" : ""}${v.second_course ? `, covering ${classesText(v)}` : ""}</dd></div>
-      ${isHW(v) ? `<div><dt>Price</dt><dd><strong>${money(HW_PRICE + HW_FEE)}</strong> · Homework help with any available tutor, $25 for 30 minutes + $5 Thinkr fee</dd></div>` : ""}
-      ${pay ? `<div><dt>Price</dt><dd>${total != null ? `<strong>${money(total)}</strong> · ` : ""}${esc(pay.label)}, ${money(v.hourly_cents)} per ${pay.unit}${hw ? ", half price for 30 minutes" : ""}${fee ? ` + ${money(fee)} Thinkr fee <span class="muted" style="font-size:.88rem">(helps run Thinkr, matching, scheduling, payments, support and our student ambassadors)</span>` : ""}${!fee && v.fee_waived && FEE(v.price_key) ? `<br><span class="muted" style="font-size:.88rem">No Thinkr fee. Your family has paid for 10 hours of sessions with us, so the fee is waived on one-hour and longer sessions from now on.</span>` : ""}</dd></div>` : ""}
+      ${quote ? `<div><dt>Price</dt><dd><strong>${money(quote.total)}</strong> · ${esc(quote.text)}</dd></div>` : isHW(v) ? `<div><dt>Price</dt><dd><strong>${money(HW_PRICE + HW_FEE)}</strong> · Homework help, set by the tutor who claims it</dd></div>` : ""}
+      ${quote ? "" : pay ? `<div><dt>Price</dt><dd>${total != null ? `<strong>${money(total)}</strong> · ` : ""}${esc(pay.label)}, ${money(v.hourly_cents)} per ${pay.unit}${hw ? ", half price for 30 minutes" : ""}${fee ? ` + ${money(fee)} Thinkr fee <span class="muted" style="font-size:.88rem">(helps run Thinkr, matching, scheduling, payments, support and our student ambassadors)</span>` : ""}${!fee && v.fee_waived && FEE(v.price_key) ? `<br><span class="muted" style="font-size:.88rem">No Thinkr fee. Your family has paid for 10 hours of sessions with us, so the fee is waived on one-hour and longer sessions from now on.</span>` : ""}</dd></div>` : ""}
     </dl>`;
   let payBody;
   const hwLeft = isHW(v) && v.hw_left > 0 ? `<p style="margin:12px 0 0"><strong>${v.hw_left} homework help ${v.hw_left === 1 ? "session" : "sessions"} left</strong> on your package. Book another one any time from thinkr.social, and it's covered.</p>` : "";
@@ -511,7 +529,8 @@ function render(v){
       <p style="margin:12px 0 0"><strong>${left} prepaid ${left === 1 ? "session" : "sessions"} left</strong> after this one. Each week's Meet link shows up here on its own, with nothing more to pay until they're used.</p>`;
   else if (v.paid) payBody = details + `<p class="msg ok" style="margin:0">Paid. Thank you! ${later ? "This week's" : "Your"} Google Meet link is below.</p>${v.weekly ? `<p class="muted" style="margin:12px 0 0;font-size:.95rem">For weekly sessions, pay before each one with the same button. Each payment covers one session and unlocks that session's Meet link. Nothing is charged automatically.${pay ? ` ${payUrl ? `<a href="${esc(payUrl + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay for the next session</a>` : "Reply to our email for the next session's payment link."}${whole && hours > 1 ? ` On the Stripe page, set Qty to ${hours}.` : ""}` : ""}</p>${pkgHTML(v, "Or prepay several weeks at once and save:")}` : ""}`;
   else if (isHW(v)) payBody = details + `<p style="margin:0 0 14px">Please pay before the session. Your Google Meet link, Thinkr chat and your tutor's profile open once it's paid.</p>
-      <a class="btn primary" href="${esc(PAY_HW + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay ${money(HW_PRICE + HW_FEE)} with Stripe</a>
+      <div id="duebox"></div>
+      ${payUrl ? `<a class="btn primary" data-pay href="${esc(payUrl)}" target="_blank" rel="noopener">Pay ${total != null ? money(total) : ""} with Stripe</a>` : `<p class="msg info" style="margin:0">This session costs ${total != null ? money(total) : "the tutor's rate"}. We'll email you the payment link for that exact amount.</p>`}
       ${hwPkgHTML("Or buy a package. It covers this session, and the rest wait for your next homework help bookings:")}
       <p class="muted" style="margin:14px 0 0;font-size:.92rem">Payments go through Stripe, so Thinkr never sees your card number. After you pay, come back to this page. Your Google Meet link shows up here within a minute or two. Cancel at least 24 hours before a session for a full refund.</p>
       <button class="btn small quiet" id="recheck" style="margin-top:12px">I paid, check again</button>`;
@@ -520,7 +539,8 @@ function render(v){
       <p style="margin:0 0 14px">${later ? "Please pay for this week's session before it starts. Its Google Meet link shows up here once it's paid." : "Please pay before the session."}</p>
       ${!payUrl ? `<p class="msg info" style="margin:0">This session is ${lenText(mins)}${total != null ? ` and costs ${money(total)}` : ""}. Reply to our email and we'll send you a payment link for the exact amount.</p>`
         : `${hours > 1 ? `<p class="msg info" style="margin:0 0 14px">On the Stripe page, tap <strong>Qty</strong> on the session line and change it to <strong>${hours}</strong>, one for each hour. The total should then read <strong>${total != null ? money(total) : ""}</strong>.</p>` : ""}
-      <a class="btn primary" href="${esc(payUrl + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay ${total != null ? money(total) : ""} with Stripe</a>
+      <div id="duebox"></div>
+      <a class="btn primary" data-pay href="${esc(payUrl + (String(payUrl).includes("client_reference_id") ? "" : "?client_reference_id=" + encodeURIComponent(token)))}" target="_blank" rel="noopener">Pay ${total != null ? money(total) : ""} with Stripe</a>
       ${pkgHTML(v, "Or prepay several weeks at once and save. A package covers this session and the weeks after it:")}`}
       <p class="muted" style="margin:14px 0 0;font-size:.92rem">Payments go through Stripe, so Thinkr never sees your card number. After you pay, come back to this page. Your Google Meet link shows up here within a minute or two. Cancel at least 24 hours before a session for a full refund.${v.weekly ? " Weekly sessions are paid one at a time or as a package, and nothing is charged automatically." : ""}</p>
       <button class="btn small quiet" id="recheck" style="margin-top:12px">I paid, check again</button>`;
@@ -550,6 +570,7 @@ function render(v){
   </div>`;
   const rc = document.getElementById("recheck");
   if (rc) rc.onclick = () => { rc.textContent = "Checking…"; load(); };
+  refreshPay(v);
   app.querySelectorAll("[data-rec]").forEach(btn => btn.onclick = () => openRec(btn));
 }
 // Session recordings (Dec 7, 2026). Each session's recording or transcript shows here once the tutor adds it.
@@ -658,6 +679,26 @@ function reviewMissing(){
   rateBox.hidden = true;
   app.innerHTML = `<p class="eyebrow">Session rating</p><h1>We couldn't find this page</h1>
     <p class="lead">Check that you opened the whole link from our email. If it still doesn't work, email us at <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>.</p>`;
+}
+async function refreshPay(){
+  if (!/^[0-9a-f]{48}$/.test(token || "")) return;
+  try {
+    const res = await fetch("/.netlify/functions/pay-link", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({token})});
+    const j = await res.json();
+    if (!j || !j.ok) return;
+    const a = document.querySelector("[data-pay]");
+    if (a && j.url) a.href = j.url;
+    if (j.paid_cents > 0 && j.due_cents > 0) {
+      const note = `<p class="msg info" id="duebox">You paid ${money(j.paid_cents)}. This session is ${money(j.owed_cents)}${j.level ? " with a " + esc(j.level.toLowerCase()) + " tutor" : ""}. Please pay the remaining ${money(j.due_cents)}.</p>`;
+      const box = document.getElementById("duebox");
+      if (box) box.outerHTML = note;
+      else { const steps = app.querySelector(".fsteps"); if (steps) steps.insertAdjacentHTML("afterbegin", note); }
+      const link = j.url ? `<p><a class="btn primary" data-pay href="${esc(j.url)}" target="_blank" rel="noopener">Pay the remaining ${money(j.due_cents)}</a></p>` : "";
+      const held = document.getElementById("duebox");
+      if (held && link && !document.querySelector("[data-pay]")) held.insertAdjacentHTML("afterend", link);
+      else if (a && j.url) a.textContent = "Pay the remaining " + money(j.due_cents);
+    }
+  } catch (_) {}
 }
 async function load(){
   if (CONSENT) return loadConsent();

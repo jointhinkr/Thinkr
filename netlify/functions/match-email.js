@@ -13,7 +13,8 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const FROM = "Thinkr <hello@thinkr.social>";
 const REPLY_TO = "jointhinkr@gmail.com";
 const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
-const PRICE = { hs: 5000, college: 6500, grad: 7500, group: 3000, class: 3000, hw: 5000 };
+const P = require("../../tutoring-site/pricing");
+const { quoteFor } = require("./pay-link");
 
 const json = (statusCode, body) => ({ statusCode, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 const esc = (v) => String(v || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -39,18 +40,27 @@ function whenText(iso) {
 }
 
 function buildText(v) {
+  const who = v.tutor ? `${v.tutor}, a ${v.level ? v.level.toLowerCase() + " " : ""}tutor,` : "a tutor";
   return [
     v.parent ? `Hi ${v.parent},` : "Hi,",
     "",
-    `${v.student ? v.student + "'s" : "Your student's"} first ${v.course} session is set${v.tutor ? ` with ${v.tutor}` : ""}.`,
+    `${v.student ? v.student + "'s" : "Your student's"} ${v.course} session is set with ${who}.`,
     "",
     `When: ${v.when}, ${v.length}${v.weekly ? ", then every week at the same time" : ""}`,
+    ...(v.level ? [`Tutor level: ${v.level}`] : []),
     ...(v.total ? [`Price: ${v.total}`] : []),
     "",
     ...(v.prepaid
-      ? ["This session is already paid with your homework help package. The Google Meet link is on your family page:", v.link]
-      : ["To finish booking, open your family page and pay with Stripe. Once you have paid, the Google Meet link appears on the same page, along with a little about your tutor:", v.link,
-         "", "Please pay before the session. If you need to cancel, let us know at least 24 hours ahead for a full refund."]),
+      ? ["This session is already covered. The Google Meet link is on your family page:", v.link]
+      : [
+          "Nothing was charged when you booked. Please pay with the link below before the session. The price is this tutor's rate.",
+          v.pay || v.link,
+          "",
+          "After you pay, the Google Meet link shows on your family page:",
+          v.link,
+          "",
+          "If it is still unpaid 12 hours before the session, we free that time. Cancel at least 24 hours ahead for a full refund.",
+        ]),
     "",
     "If you have a question, just reply to this email or write to jointhinkr@gmail.com.",
     "",
@@ -61,14 +71,17 @@ function buildText(v) {
 }
 
 function buildHtml(v) {
-  const e = { ...v, parent: esc(v.parent), student: esc(v.student), course: esc(v.course), tutor: esc(v.tutor) };
+  const e = { ...v, parent: esc(v.parent), student: esc(v.student), course: esc(v.course), tutor: esc(v.tutor), level: esc(v.level) };
+  const who = e.tutor ? `${e.tutor}${e.level ? `, a ${e.level.toLowerCase()} tutor` : ""}` : "a tutor";
+  const payBtn = v.pay ? `<p><a href="${v.pay}" style="display:inline-block;background:#2B3FD6;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Pay ${esc(v.total || "")}</a></p>` : "";
   return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a">
 <p>${e.parent ? `Hi ${e.parent},` : "Hi,"}</p>
-<p>${e.student ? e.student + "'s" : "Your student's"} first ${e.course} session is set${e.tutor ? ` with ${e.tutor}` : ""}.</p>
-<p><strong>When:</strong> ${esc(v.when)}, ${v.length}${v.weekly ? ", then every week at the same time" : ""}${v.total ? `<br><strong>Price:</strong> ${esc(v.total)}` : ""}</p>
-<p>${v.prepaid ? "This session is already paid with your homework help package. The Google Meet link is on your family page." : "To finish booking, open your family page and pay with Stripe. Once you have paid, the Google Meet link appears on the same page, along with a little about your tutor."}</p>
-<p><a href="${v.link}" style="display:inline-block;background:#2B3FD6;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Open your family page</a></p>
-${v.prepaid ? "" : "<p>Please pay before the session. If you need to cancel, let us know at least 24 hours ahead for a full refund.</p>"}
+<p>${e.student ? e.student + "'s" : "Your student's"} ${e.course} session is set with ${who}.</p>
+<p><strong>When:</strong> ${esc(v.when)}, ${esc(v.length)}${v.weekly ? ", then every week at the same time" : ""}${e.level ? `<br><strong>Tutor level:</strong> ${e.level}` : ""}${v.total ? `<br><strong>Price:</strong> ${esc(v.total)}` : ""}</p>
+<p>${v.prepaid ? "This session is already covered. The Google Meet link is on your family page." : "Nothing was charged when you booked. Please pay with the button below before the session. The price is this tutor's rate."}</p>
+${payBtn}
+<p><a href="${v.link}">Open your family page</a></p>
+${v.prepaid ? "" : "<p>After you pay, the Google Meet link shows on your family page. If it is still unpaid 12 hours before the session, we free that time. Cancel at least 24 hours ahead for a full refund.</p>"}
 <p>If you have a question, just reply to this email or write to <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>.</p>
 <p>Thank you,<br>The Thinkr team<br><a href="https://thinkr.social">thinkr.social</a></p>
 </div>`;
@@ -83,22 +96,23 @@ async function sendMatchEmail(id, reader, key) {
   const [c] = await sbGet(`session_request_contacts?request_id=eq.${id}&select=*`, reader);
   const to = String((c && c.email) || "").trim();
   if (!EMAIL_RE.test(to)) return { status: 400, error: "This family has no valid email address." };
-  const [t] = r.claimed_by ? await sbGet(`portal_tutors?user_id=eq.${r.claimed_by}&select=first_name`, reader) : [];
+  const [t] = r.claimed_by ? await sbGet(`portal_tutors?user_id=eq.${r.claimed_by}&select=first_name,level`, reader) : [];
 
   const minutes = r.session_minutes || 60;
-  const cents = PRICE[r.price_key] ? Math.round((PRICE[r.price_key] * minutes) / 60) : 0;
-  // The family page decides the Thinkr fee (homework help $5, loyal families have it waived on one-hour and longer sessions) and whether it's paid already.
   let fv = {};
   try { const f = await rpc("portal_family_view", { p_token: r.family_token }, SUPABASE_ANON_KEY); if (f.ok) fv = (await f.json()) || {}; } catch (_) {}
-  const isClass = r.price_key === "group" || r.price_key === "class";
-  const fee = isClass ? 0 : Number.isFinite(fv.fee_cents) ? fv.fee_cents : 500;
   const prepaid = (fv.sessions_paid || 0) > 0;
+  const q = quoteFor({
+    price_key: r.price_key, session_minutes: minutes, hours_requested: r.hours_requested,
+    tutor_type: r.tutor_type, tutor_level: t && t.level, family_hours: fv.family_hours || 0,
+  }, prepaid ? 999999 : 0, process.env);
   const v = {
     parent: firstName(c.parent_name), student: firstName(c.student_first_name), course: [r.course, r.second_course].filter(Boolean).join(" and ").slice(0, 250),
-    tutor: t ? firstName(t.first_name) : "", when: whenText(r.session_start), minutes, length: minutes % 60 ? minutes + " minutes" : minutes === 60 ? "1 hour" : minutes / 60 + " hours", weekly: !!r.weekly,
-    total: !cents || prepaid ? "" : isClass ? money(cents) + " per student"
-      : fee ? `${money(cents + fee)} (${money(cents)} for the session plus the ${money(fee)} Thinkr fee)` : `${money(cents)} (Thinkr fee waived)`,
+    tutor: t ? firstName(t.first_name) : "", level: q.level || (t && t.level) || "", when: whenText(r.session_start), minutes,
+    length: minutes % 60 ? minutes + " minutes" : minutes === 60 ? "1 hour" : minutes / 60 + " hours", weekly: !!r.weekly,
+    total: prepaid ? "" : (q.price_text || (q.owed_cents ? money(q.owed_cents) : "")),
     prepaid,
+    pay: prepaid ? "" : (q.url ? P.withRef(q.url, r.family_token) : ""),
     link: "https://thinkr.social/family/#" + r.family_token,
   };
   const res = await fetch("https://api.resend.com/emails", {
@@ -146,3 +160,5 @@ exports.handler = async (event) => {
 };
 
 exports.sendMatchEmail = sendMatchEmail;
+exports.buildHtml = buildHtml;
+exports.buildText = buildText;
