@@ -155,6 +155,22 @@ async function payPass(keys, fetchFn) {
   return sent;
 }
 
+// Dec 13 (Ben's ask, Cami: "Build both"): after each paid session, one email to the tutor who taught it,
+// with a button that opens that session's Add recording form on the portal's Recordings tab.
+const RECORDINGS = "https://thinkr.social/portal/?for=tutor#recordings";
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function recordingAsk(s) {
+  const tutor = firstName(s.tutor_first_name), student = firstName(s.student_first_name);
+  const id = UUID_RE.test(String(s.payment_id || "")) ? String(s.payment_id) : "";
+  return render({
+    hi: tutor ? `Hi ${tutor},` : "Hi,",
+    lines: [`Thanks for teaching ${student || "your student"} today. Please add the session's Google Meet recording so it counts as complete and your pay goes out.`],
+    rows: [["Class", oneLine(s.course, 200)], ["When", atText(s.session_at)]],
+    after: ["The easiest way: when Google emails you that the recording is ready, copy the link to the recording and paste it in. Make sure it's shared with jointhinkr@gmail.com. You can upload the file instead if you have it."],
+    button: { label: "Add the recording", url: id ? `${RECORDINGS}/${id}` : RECORDINGS },
+  });
+}
+
 async function rpc(name, body, key, fetchFn) {
   const res = await fetchFn(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
     method: "POST",
@@ -219,7 +235,17 @@ async function run({ env = process.env, fetchFn = fetch } = {}) {
     }
   }
   const pay = await payPass(keys, fetchFn);
-  return { due: Array.isArray(due) ? due.length : 0, tomorrow: Array.isArray(tomorrow) ? tomorrow.length : 0, sent, alerts, pay };
+  const recs = await rpc("rec_ask_due", {}, keys.service, fetchFn).catch((e) => { console.log("Recording list failed:", e.message); return []; });
+  let recAsks = 0;
+  for (const s of Array.isArray(recs) ? recs : []) {
+    try {
+      if (s.side !== "rec_ask") continue;
+      recAsks += await remind(s, "rec_ask", [s.tutor_email], `Add the recording: ${oneLine(s.course, 60)} on ${dayText(s.session_at)}`, recordingAsk(s), keys, fetchFn);
+    } catch (e) {
+      console.log("Recording email error:", e.message);
+    }
+  }
+  return { due: Array.isArray(due) ? due.length : 0, tomorrow: Array.isArray(tomorrow) ? tomorrow.length : 0, sent, alerts, pay, recAsks };
 }
 
 exports.handler = async () => {
@@ -237,3 +263,4 @@ exports.tutorReminder = tutorReminder;
 exports.familyReminder = familyReminder;
 exports.teamAlert = teamAlert;
 exports.payReminder = payReminder;
+exports.recordingAsk = recordingAsk;

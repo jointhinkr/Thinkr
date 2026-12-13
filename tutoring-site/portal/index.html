@@ -620,7 +620,7 @@ function buildTabs(){
   if (AMB_ONLY()) return setTabs([["amb","Home"],["ambhow","How it works"],["ourtutors","Our tutors"], ...mine, ["studybank","Study bank"], ["signout","Sign out"]], "Ambassador portal");
   const tabs = [["home","Home"], ["board","Session board"], ["studybank","Study bank"]];
   if (S.tutor || S.admin) tabs.push(["messages","Messages"]);
-  if (S.tutor) tabs.push(["earnings","Earnings"]);
+  if (S.tutor) tabs.push(["earnings","Earnings"],["recordings","Recordings"]);
   if (S.amb) tabs.push(["amb","Ambassador"],["ourtutors","Our tutors"]);
   if (S.tutor) tabs.push(["profile","My profile"]);
   tabs.push(["guide","Guide"],["guidelines","Guidelines"],["training","Training"],["templates","Templates"]);
@@ -641,8 +641,9 @@ function go(tab){
   if (t === "amb" && !S.amb) return go("home");
   if (t === "messages" && !S.tutor && !S.admin) return go("home");
   if (t === "admintutors" && !S.admin) return go("home");
+  if (t === "recordings" && !S.tutor) return go("home");
   ({amb:renderAmbassador, ambhow:renderAmbHow, home:renderHome, board:renderBoard, profile:renderProfile, guide:renderReading, guidelines:renderReading, training:renderReading,
-    templates:renderTemplates, admin:renderAdmin, earnings:renderEarnings, messages:renderMessages, mysessions:renderMySessions, ourtutors:renderOurTutors, admintutors:renderAdminTutors, studybank:renderStudyBank, notes:renderNotes}[t] || renderHome)();
+    templates:renderTemplates, admin:renderAdmin, earnings:renderEarnings, recordings:renderRecordings, messages:renderMessages, mysessions:renderMySessions, ourtutors:renderOurTutors, admintutors:renderAdminTutors, studybank:renderStudyBank, notes:renderNotes}[t] || renderHome)();
 }
 window.addEventListener("hashchange", () => { if (S.user && (S.content.length || FAM_ONLY())) { const t = location.hash.slice(1); if (t && t !== S.tab + (S.page[S.tab] ? "/" + S.page[S.tab] : "")) go(t); } });
 
@@ -1188,6 +1189,43 @@ async function renderEarnings(){
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
   bindRecButtons(app, renderEarnings);
 }
+/* ---------------- Recordings tab (Dec 13, 2026; Ben's ask) ----------------
+   Every finished session of this tutor's, newest first, with its recording status. The list comes from
+   portal_my_earnings, which only returns the signed-in tutor's own sessions. #recordings/<payment id>
+   (the button in the after-session email) opens that session's form. */
+async function renderRecordings(){
+  const head = `<p class="eyebrow">Recordings</p><h1>Your session recordings</h1>`;
+  app.innerHTML = head + `<p class="muted">Loading…</p>`;
+  const { data, error } = await sb.rpc("portal_my_earnings");
+  if (S.tab !== "recordings") return;
+  if (error) { app.innerHTML = head + `<p class="msg bad">Your sessions didn't load: ${esc(error.message)}</p>`; return; }
+  const sessions = (data && data.sessions) || [];
+  const need = sessions.filter(recNeeded).length;
+  const state = x => !x.paid ? `<span class="pill">Family hasn't paid yet</span>`
+    : recNeeded(x) ? `<span class="pill wait">Needs the recording</span>`
+    : x.record && x.record.done ? `<span class="pill go">Added</span>`
+    : `<span class="pill">Not needed</span>`;
+  const act = x => recNeeded(x) ? `<button class="btn small" data-addrec="${esc(x.record.id)}">Add recording</button>`
+    : (recViewHTML(x.record) || "").replace(/^<br>/, "");
+  const rows = sessions.map(x => { const st = new Date(x.starts_at);
+    const course = esc(x.course || "Tutoring") + (x.second_course ? " and " + esc(x.second_course) : "");
+    return `<tr><td>${esc(fmtDay(st))}<br><span class="muted" style="font-size:.85rem">${esc(fmtTime(st))}</span></td>
+      <td><strong>${course}</strong>${x.student_first_name ? `<br><span class="muted" style="font-size:.85rem">With ${esc(x.student_first_name)}</span>` : ""}</td>
+      <td>${state(x)}</td><td>${act(x)}</td></tr>`; }).join("");
+  app.innerHTML = head + `
+    <p class="lead">Each session you teach shows up here once it ends. A paid session counts as complete, and your pay goes out, once its recording is in.</p>
+    ${need ? `<p class="msg" style="margin:10px 0 0"><strong>${need === 1 ? "1 session needs" : need + " sessions need"} the recording.</strong> Paste the link from Google's "recording is ready" email with the Add recording button.</p>` : ""}
+    ${sessions.length ? `<div class="scroll" style="margin:14px 0 34px"><table class="list"><thead><tr><th>When</th><th>Session</th><th>Recording</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+      : `<div class="card soft" style="margin:14px 0 34px"><p style="margin:0"><strong>No finished sessions yet.</strong> <span class="muted">Once you teach a session, it shows up here.</span></p></div>`}`;
+  bindRecButtons(app, renderRecordings);
+  const want = S.page.recordings; S.page.recordings = "";
+  if (want) {
+    const b = [...app.querySelectorAll("[data-addrec]")].find(e => e.dataset.addrec === want);
+    if (b) { b.click(); b.closest("tr").scrollIntoView({block:"center"}); }
+    else if (!sessions.some(x => x.record && x.record.id === want && x.record.done) ) app.insertAdjacentHTML("afterbegin", `<p class="msg info">That session isn't waiting for a recording.</p>`);
+    history.replaceState(null, "", "#recordings");
+  }
+}
 /* ---------------- session recordings (Dec 6, 2026) ----------------
    A paid session is complete, and counts in the tutor's pay, once its Google Meet recording or
    transcript is in. Files go to a private bucket that only the tutor on it, Thinkr admins and that
@@ -1210,10 +1248,12 @@ async function recordCall(body){
 }
 function recFormHTML(pid){
   return `<form class="card" data-recform="${esc(pid)}" style="display:grid;gap:10px;margin:6px 0;text-align:left">
-    <strong>Add this session's recording or transcript</strong>
-    <p class="muted" style="margin:0;font-size:.88rem">Upload the Google Meet recording (MP4, up to 50 MB) or the transcript (PDF, Word, TXT or VTT). If the recording is bigger, paste its Google Drive link instead and share it with jointhinkr@gmail.com.</p>
-    <label>Recording or transcript<input type="file" name="file" accept=".mp4,.webm,.mov,.m4a,.mp3,.pdf,.docx,.txt,.vtt"></label>
-    <label>Or its Google Drive link<input type="url" name="link" maxlength="500" placeholder="https://drive.google.com/..."></label>
+    <strong>Add this session's recording</strong>
+    <p class="muted" style="margin:0;font-size:.88rem">When Google emails you that the recording is ready, open it, copy the recording's link and paste it here. Share the recording with jointhinkr@gmail.com so the Thinkr team can open it.</p>
+    <label>Google Drive link to the recording<input type="url" name="link" maxlength="500" placeholder="https://drive.google.com/..."></label>
+    <details><summary class="muted" style="font-size:.88rem;cursor:pointer">Upload the file instead</summary>
+      <label style="margin-top:8px">Recording or transcript (MP4 up to 50 MB, or PDF, Word, TXT or VTT)<input type="file" name="file" accept=".mp4,.webm,.mov,.m4a,.mp3,.pdf,.docx,.txt,.vtt"></label>
+    </details>
     <div class="row"><button class="btn small primary" type="submit">Mark session complete</button><button class="btn small quiet" type="button" data-reccancel>Cancel</button></div>
     <p class="msg bad" data-recerr style="margin:0" hidden></p>
   </form>`;
@@ -1250,7 +1290,7 @@ async function submitRecord(form, pid, reload){
       if (!up.ok) return fail("The upload didn't finish. Try again.");
     } catch (_) { return fail("The upload didn't finish. Check your connection and try again."); }
     path = sg.path;
-  } else if (!/^https:\/\/(drive|docs)\.google\.com\//i.test(link)) return fail("Choose the recording or transcript file, or paste its Google Drive link.");
+  } else if (!/^https:\/\/(drive|docs)\.google\.com\//i.test(link)) return fail("Paste the recording's Google Drive link, or upload the file.");
   const { data, error } = await sb.rpc("portal_complete_session", {p_payment:pid, p_path:path, p_link:path ? null : link, p_name:f ? f.name : null});
   if (error || !data || !data.ok) return fail((data && data.error) || (error && error.message) || "That didn't save. Try again.");
   reload();
@@ -1265,7 +1305,7 @@ function payExplainHTML(){
         return `<div class="${on ? "on" : ""}"><span class="muted" style="font-size:.85rem">${l.title} · ${l.to ? `hours ${l.from} to ${l.to}` : `hour ${l.from} and on`}</span><strong>You keep ${l.pct}%</strong><span class="muted" style="font-size:.85rem">Thinkr keeps ${100 - l.pct}%${on ? " · you're here" : ""}</span></div>`; }).join("")}</div>
       <p class="muted" style="margin:0;font-size:.9rem">${S.ladder ? `You've taught ${S.ladder.done} paid one-on-one ${S.ladder.done === 1 ? "hour" : "hours"}, so you're a ${ladderTitle(S.ladder.done)} tutor and your next hour pays ${S.ladder.pct}%. ` : ""}The Ladder counts hours: a one-hour session counts as 1, a 30-minute session as 0.5 and a two-hour session as 2. On a $50 high school hour, that's $35 for your first 3 hours, $40 for hours 4 to 9, and $42.50 from hour 10 on. 30-minute homework help is always a flat 70/30 split, so you make ${dollars(tutorCents("hw", 30))} of the $25 every time. Families see your title, and Trusted and Star tutors show first on Our tutors. Families also pay a $5 Thinkr fee on each one-on-one session, and it never comes out of your pay.</p>
       <p style="margin:10px 0 0"><strong>Every session you teach is paid, including your first one with a new student.</strong> If a student needs a get-to-know session first, someone from the Thinkr team does it, not you, and shares the notes with you.</p>
-      <p style="margin:10px 0 0"><strong>Add the recording after every session.</strong> Upload the Google Meet recording or transcript under Earnings, with the Add recording button. The session counts as complete, and is paid, once it's in.</p>
+      <p style="margin:10px 0 0"><strong>Add the recording after every session.</strong> After each session we email you a button that opens it on the Recordings tab, where you paste the link from Google's "recording is ready" email. The session counts as complete, and is paid, once it's in.</p>
     </div>
     <h3>One-on-one sessions</h3>
     <div class="scroll" style="margin:8px 0 24px"><table class="list"><thead><tr><th>One-hour session</th><th>Session price</th><th>Hours 1 to 3</th><th>Hours 4 to 9</th><th>Hour 10 and on</th></tr></thead><tbody>
