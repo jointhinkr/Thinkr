@@ -437,8 +437,6 @@ body.menu-open{overflow:hidden}
 nav.links a.tutorpill{border:1.5px solid var(--pen);color:var(--pen);margin-left:6px;font-weight:600}
 nav.links a.tutorpill:hover,nav.links a.tutorpill[aria-current="page"]{background:var(--tint);color:var(--pen)}
 nav.links a.ambpill{border:2px solid var(--amb);margin-left:6px}
-nav.links a.pluspill{border:2px solid var(--amb);background:var(--hl);color:var(--hl-ink);margin-left:6px;font-weight:700}
-nav.links a.pluspill:hover,nav.links a.pluspill[aria-current="page"]{background:var(--hl);color:var(--hl-ink)}
 nav.links a.loginpill{align-self:center;min-height:0;padding:6px 14px;margin-left:8px;font-size:.88rem;font-weight:600;background:var(--deep);color:var(--deep-ink)}
 nav.links a.loginpill:hover{background:var(--deep);color:var(--deep-ink);opacity:.9}
 .head .ctas{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:8px}
@@ -538,7 +536,7 @@ footer .social svg{width:20px;height:20px}
 .endcta .box{background:var(--tint);border-radius:calc(var(--r) + 6px);padding:clamp(28px,5vw,56px);display:grid;grid-template-columns:1fr auto;gap:20px 40px;align-items:center}
 .endcta .box p{color:var(--ink-2);margin-top:10px;max-width:56ch}
 @media (max-width:760px){.endcta .box{grid-template-columns:1fr}}
-body[data-view="find"] .endcta,body[data-view="apply"] .endcta,body[data-view="ambassadors"] .endcta,body[data-view="plus"] .endcta{display:none}
+body[data-view="find"] .endcta,body[data-view="apply"] .endcta,body[data-view="ambassadors"] .endcta{display:none}
 
 /* footer */
 footer{background:var(--deep);color:#C9CCE6;font-size:1rem;border-top:0}
@@ -715,71 +713,6 @@ body.srch-open{overflow:hidden}
 .movedblock{margin-top:40px;border:1px solid var(--rule);border-radius:var(--r);padding:28px;display:grid;gap:24px}
 .jumpto{scroll-margin-top:88px}
 
-/* Thinkr+ Vault. Dark gold only while that view is open. */
-body[data-view="plus"]{
-  --paper:#110e0b;--paper-2:#1b1712;--card:#221c16;--ink:#F7F1E6;--ink-2:#D4C6B0;
-  --rule:rgba(228,192,116,.32);--pen:#E4C074;--pen-2:#F3D9A0;--pen-ink:#1A1408;
-  --tint:#2A2418;--hl:#E4C074;--hl-ink:#1A1408;--amb:#E4C074;--deep:#110e0b;--deep-ink:#F7F1E6;
-  background:#110e0b;color:#F7F1E6;
-}
-body[data-view="plus"] footer{border-top:1px solid rgba(228,192,116,.28)}
-body[data-view="plus"] #v-plus .btn.primary{background:#E4C074;border-color:#E4C074;color:#1A1408;box-shadow:none}
-body[data-view="plus"] #v-plus .btn.primary::before{display:none}
-@media (min-width:1200px) and (max-width:1279px){
-  header.site .wrap{gap:8px}
-  nav.links a{padding-inline:8px}
-}
-.mobilemenu a[href="#plus"]{background:var(--hl);color:var(--hl-ink);border-radius:12px;margin-top:8px;padding-inline:14px;border-bottom:0}
-#v-plus{background:#110e0b;color:#F7F1E6}
-#v-plus .wrap{min-width:0}
-#v-plus h1{font-size:clamp(2.3rem,6vw,4.4rem)}
-#v-plus .lede{color:#D4C6B0}
-.plus-hero{position:relative;overflow:hidden}
-.plus-hero::before{content:"";position:absolute;right:-8%;top:-30%;width:min(560px,70%);aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(228,192,116,.28),transparent 70%);pointer-events:none}
-.plus-hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,5vw,64px);align-items:center}
-.plus-copy{display:grid;gap:18px;min-width:0}
-.plus-actions{display:flex;flex-wrap:wrap;gap:12px}
-.plus-spotline{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin:0;font-family:var(--font-display);font-weight:700;font-size:1.15rem}
-.plus-float{justify-self:center;width:min(100%,300px);display:grid;gap:12px;padding:22px 22px 18px;text-decoration:none;color:#F7F1E6;background:linear-gradient(180deg,#2C261C,#16130F);border:1px solid rgba(228,192,116,.6);border-radius:20px;box-shadow:0 30px 60px -32px rgba(0,0,0,.85);animation:plusfloat 6.5s ease-in-out infinite}
-.plus-float strong{font-family:var(--font-display);font-size:1.7rem;line-height:1.1;letter-spacing:-.02em}
-.plus-tags{display:flex;flex-wrap:wrap;gap:8px}
-.plus-tags span{font-size:.82rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border:1px solid rgba(228,192,116,.5);border-radius:999px;padding:4px 10px;color:#E4C074}
-.plus-vaultmark{font-size:.92rem;color:#E4C074}
-@keyframes plusfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
-.plus-found{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:start}
-.plus-roll{display:inline-flex;align-items:flex-start;height:1em;line-height:1;overflow:hidden;font-family:var(--font-display);font-weight:800;font-size:clamp(3.2rem,8vw,5.4rem);font-variant-numeric:tabular-nums;color:#E4C074;letter-spacing:0}
-.plus-roll-sm{font-size:clamp(2rem,6vw,2.6rem)}
-.plus-dig{display:block;width:1ch;flex:0 0 1ch;height:1em;min-height:0;overflow:hidden;text-align:center}
-.plus-dig-strip{display:block}
-.plus-dig-strip i{display:flex;height:1em;width:1ch;align-items:center;justify-content:center;font-style:normal}
-.plus-countlabel{margin:0;color:#D4C6B0}
-#plusjoin{scroll-margin-top:96px}
-.plus-offer{display:grid;gap:16px;padding:22px;border:1px solid rgba(228,192,116,.4);border-radius:20px;background:#1A1612}
-.plus-rates{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.plus-rate{display:grid;gap:4px;padding:14px;border-radius:14px;background:#110e0b}
-.plus-amt{margin:0;font-family:var(--font-display);font-weight:800;font-size:2rem;line-height:1}
-.plus-amt small{font-family:var(--font-body);font-weight:500;font-size:.95rem;color:#D4C6B0}
-.plus-later{margin:0;color:#A89880}
-.plus-later s{color:#A89880}
-#v-plus form{max-width:none}
-#v-plus input,#v-plus select{background:#110e0b;color:#F7F1E6;border-color:rgba(228,192,116,.4);font-size:16px;min-height:48px}
-.plus-shelf{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
-.plus-shelf a,.plus-shelf span.soon{display:grid;gap:4px;min-height:76px;padding:14px;border-radius:14px;border:1px solid rgba(228,192,116,.28);background:#1A1612;text-decoration:none;color:#F7F1E6}
-.plus-shelf a{border-color:#E4C074}
-.plus-shelf b{font-family:var(--font-display);font-size:1.05rem}
-.plus-shelf i{font-style:normal;font-size:.85rem;color:#E4C074}
-.plus-shelf span.soon i{color:#A89880}
-.plus-close{text-align:center}
-.plus-close .wrap{display:grid;justify-items:center;gap:18px}
-.plus-close h2{max-width:16ch}
-@media (max-width:800px){
-  .plus-hero .wrap,.plus-found,.plus-rates{grid-template-columns:1fr}
-  .plus-float{justify-self:start}
-}
-@media (prefers-reduced-motion:reduce){
-  .plus-float{animation:none}
-  .plus-dig-strip{transition:none!important}
-}
 </style>
 <script>document.documentElement.classList.add("js");if(location.hash==="#meet")location.replace("/portal/#ourtutors")</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization","name":"Thinkr","alternateName":"Thinkr Tutoring","url":"https://thinkr.social/","logo":"https://thinkr.social/apple-touch-icon.png","description":"Learn from someone who just aced it. Online tutoring from high school, college and graduate students who recently took the same course and earned a top grade in it.","email":"jointhinkr@gmail.com","telephone":"+1-786-828-4283","areaServed":[{"@type":"AdministrativeArea","name":"Miami-Dade County, Florida"},{"@type":"City","name":"Miami, FL"},{"@type":"City","name":"Coral Gables, FL"},{"@type":"City","name":"Pinecrest, FL"},{"@type":"City","name":"South Miami, FL"},{"@type":"City","name":"Kendall, FL"},{"@type":"City","name":"Doral, FL"},{"@type":"City","name":"Coconut Grove, FL"},{"@type":"City","name":"Key Biscayne, FL"},{"@type":"City","name":"Palmetto Bay, FL"},{"@type":"City","name":"Miami Beach, FL"},{"@type":"City","name":"Aventura, FL"}],"knowsLanguage":["English","Spanish"],"sameAs":["https://www.instagram.com/jointhinkr/","https://www.tiktok.com/@jointhinkr","https://www.facebook.com/profile.php?id=61597337969229"],"priceRange":"$30 to $75 per hour"}</script>
@@ -797,9 +730,8 @@ body[data-view="plus"] #v-plus .btn.primary::before{display:none}
     <a href="#pricing">Pricing</a>
     <a href="#why">Why Thinkr</a>
     <a href="#about">About us</a>
-    <a href="#ambassadors">Ambassadors</a>
     <a class="loginpill" href="/portal/">Log in</a>
-    <a class="pluspill" href="#plus">Thinkr+</a>
+    <a class="ambpill" href="#ambassadors">Ambassadors</a>
     <a class="tutorpill" href="#tutors">Become a tutor</a>
     <a href="#study" data-feature="study">Study Network</a>
   </nav>
@@ -820,8 +752,7 @@ body[data-view="plus"] #v-plus .btn.primary::before{display:none}
   <a href="#pricing">Pricing</a>
   <a href="#why">Why Thinkr</a>
   <a href="#about">About us</a>
-  <a href="#ambassadors">Ambassadors</a>
-  <a href="#plus">Thinkr+</a>
+  <a class="ambpill" href="#ambassadors">Ambassadors</a>
   <a href="#tutors">Become a tutor</a>
   <a href="#study" data-feature="study">Study Network</a>
   <a class="btn primary big" href="#book">Book now</a>
@@ -1422,99 +1353,7 @@ body[data-view="plus"] #v-plus .btn.primary::before{display:none}
 
   <section><div class="wrap">
     <div class="point"><span class="tag">Study Twin</span><h3>A study partner matched to your learning style</h3><p>Students are matched with another student in the same course who learns in a similar way, so they can review material and prepare for tests together.</p></div>
-    <div class="row" style="margin-top:28px"><a class="btn primary" href="#plus">See Thinkr+</a><a class="btn" href="#home">Back to tutoring</a></div>
-  </div></section>
-</div>
-
-<!-- THINKR+ -->
-<div class="view" id="v-plus" data-view="plus">
-  <section class="plus-hero"><div class="wrap">
-    <div class="plus-copy">
-      <p class="eyebrow">Thinkr+ ✦</p>
-      <h1>Study guides from students who aced your class.</h1>
-      <p class="lede">Thinkr+ is our membership for students. It starts with the Vault, where every Made by Thinkr study guide lives. Founding access opens December 30, 2026.</p>
-      <div class="plus-actions">
-        <a class="btn primary big" href="#plusjoin">Save a founding spot</a>
-        <a class="btn" href="/study-guides/right-triangles-and-trig-study-guide-honors-ba962b59">Open a free guide</a>
-      </div>
-      <p class="plus-spotline"><span class="plus-roll plus-roll-sm" data-to="100" aria-label="100 founding spots"></span> founding spots</p>
-    </div>
-    <a class="plus-float" href="/study-guides/right-triangles-and-trig-study-guide-honors-ba962b59">
-      <span class="eyebrow">Geometry</span>
-      <strong>Right triangles and trig</strong>
-      <span class="plus-tags"><span>Free now</span><span>Practice</span></span>
-      <span class="plus-vaultmark">✦ Made by Thinkr Vault</span>
-    </a>
-  </div></section>
-
-  <section id="plusjoin"><div class="wrap plus-found">
-    <div class="plus-copy">
-      <p class="eyebrow">Founding members</p>
-      <h2>The first 100 members keep the lowest price.</h2>
-      <p class="lede">Join the list now. You pay nothing today. When founding access opens on December 30, 2026, we'll email you a link to start.</p>
-      <p class="plus-roll" data-to="100" aria-label="100 founding spots"></p>
-      <p class="plus-countlabel">founding spots</p>
-      <p>Founding pricing ends when 100 people join or on January 31, 2027, whichever comes first. After that, Thinkr+ is $10.99 a month or $99 a year. Thinkr tutors and ambassadors already have the Vault.</p>
-    </div>
-    <div class="plus-offer">
-      <div class="plus-rates">
-        <div class="plus-rate"><span class="eyebrow">Monthly</span><p class="plus-amt">$7.99 <small>a month</small></p><p class="plus-later">Later <s>$10.99 a month</s></p></div>
-        <div class="plus-rate"><span class="eyebrow">Yearly</span><p class="plus-amt">$69 <small>a year</small></p><p class="plus-later">Later <s>$99 a year</s></p></div>
-      </div>
-      <p style="margin:0">Your price stays the same for as long as you're a member.</p>
-      <form id="plusform" name="waitlist" method="POST" data-netlify="true" netlify-honeypot="bot-field">
-        <input type="hidden" name="form-name" value="waitlist">
-        <p hidden><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-        <label>Email<input type="email" name="email" autocomplete="email" required></label>
-        <label>I'm a<select name="role" required><option value="">Choose one</option><option value="student">Student</option><option value="parent">Parent</option></select></label>
-        <button class="btn primary" type="submit">Save a founding spot</button>
-        <p class="hint" style="margin:0">No payment today. We'll only email you about Thinkr+.</p>
-        <p class="note" data-err hidden></p>
-      </form>
-      <div class="done" id="plusdone" hidden>
-        <h3>Spot saved.</h3>
-        <p class="note">We'll email you when founding access opens on December 30, 2026. You don't pay anything today.</p>
-      </div>
-    </div>
-  </div></section>
-
-  <section><div class="wrap">
-    <div class="head">
-      <p class="eyebrow">What you get</p>
-      <h2>One membership that keeps growing.</h2>
-    </div>
-    <div class="plus-offer">
-      <p class="eyebrow" style="margin:0">Open now</p>
-      <h3>The Vault</h3>
-      <p>Study guides, worksheets and practice made by Thinkr tutors who took your class and earned a top grade in it. Our Geometry right triangles and trig guide is free to open today, and more classes are on the way. Once founding access opens, a free account can download one worksheet a week. Members get the whole Vault.</p>
-      <p style="margin:0"><a href="/study-guides/right-triangles-and-trig-study-guide-honors-ba962b59">Open the Geometry guide</a></p>
-    </div>
-    <ul class="plus-shelf">
-      <li><a href="/study-guides/right-triangles-and-trig-study-guide-honors-ba962b59"><b>Geometry</b><i>Open</i></a></li>
-      <li><span class="soon"><b>Algebra 2</b><i>Soon</i></span></li>
-      <li><span class="soon"><b>Precalculus</b><i>Soon</i></span></li>
-      <li><span class="soon"><b>Chemistry</b><i>Soon</i></span></li>
-      <li><span class="soon"><b>Biology</b><i>Soon</i></span></li>
-      <li><span class="soon"><b>SAT</b><i>Soon</i></span></li>
-      <li><span class="soon"><b>AP World History</b><i>Soon</i></span></li>
-      <li><span class="soon"><b>Spanish</b><i>Soon</i></span></li>
-    </ul>
-  </div></section>
-
-  <section><div class="wrap">
-    <div class="head"><p class="eyebrow">Good to know</p><h2>Questions parents ask.</h2></div>
-    <div class="faq">
-      <details><summary>Who is Thinkr+ for?</summary><p>Students from 5th grade through college, and parents who want it for their student. Thinkr tutors and ambassadors already have the Vault.</p></details>
-      <details><summary>Do I pay anything today?</summary><p>No. Joining the list is free. On December 30, 2026 we'll email you a link to start, and you decide then.</p></details>
-      <details><summary>How long does the founding price last?</summary><p>For as long as you stay a member. Founding members pay $7.99 a month or $69 a year.</p></details>
-      <details><summary>What happens after the first 100?</summary><p>Founding pricing ends when 100 people join or on January 31, 2027, whichever comes first. After that, Thinkr+ is $10.99 a month or $99 a year.</p></details>
-      <details><summary>Can I try something before I join?</summary><p>Yes. Our <a href="/study-guides/right-triangles-and-trig-study-guide-honors-ba962b59">Geometry right triangles and trig guide</a> is free to open now, no account needed.</p></details>
-    </div>
-  </div></section>
-
-  <section class="plus-close"><div class="wrap">
-    <h2>100 spots at the founding price. Then it goes up.</h2>
-    <a class="btn primary big" href="#plusjoin">Save my spot</a>
+    <div class="row" style="margin-top:28px"><a class="btn primary" href="#find">Find a tutor</a><a class="btn" href="#home">Back to tutoring</a></div>
   </div></section>
 </div>
 
@@ -2114,7 +1953,7 @@ body[data-view="plus"] #v-plus .btn.primary::before{display:none}
 
 <footer><div class="wrap">
   <div class="brand"><a class="logo" href="#home">thinkr<span aria-hidden="true">✦</span></a><p>Online tutoring from high school, college and graduate students who recently took the same course. Based in Miami.</p><p class="areas">Online tutoring for families across Miami-Dade, including Coral Gables, Pinecrest, South Miami, Kendall, Doral, Brickell, Coconut Grove, Key Biscayne and Miami Beach.</p><div class="social"><span class="lbl">Find us</span><a href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener" aria-label="Thinkr on Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg></a><a href="https://www.tiktok.com/@jointhinkr" target="_blank" rel="noopener" aria-label="Thinkr on TikTok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.7 2.4 4.5 5 4.7"/></svg></a></div></div>
-  <nav class="col" aria-label="For families"><h4>Families</h4><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#why">Why Thinkr</a><a href="#classes">Classes</a><a href="#safety">Parents and safety</a><a href="#find">Find a tutor</a><a href="/tutoring/">Tutoring by subject</a><a href="/study-guides/">Study guides</a><a href="#plus">Thinkr+</a><a href="#book">Book now</a><a href="#pay">Pay for a session</a><a href="/portal/">Log in</a></nav>
+  <nav class="col" aria-label="For families"><h4>Families</h4><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#why">Why Thinkr</a><a href="#classes">Classes</a><a href="#safety">Parents and safety</a><a href="#find">Find a tutor</a><a href="/tutoring/">Tutoring by subject</a><a href="/study-guides/">Study guides</a><a href="#book">Book now</a><a href="#pay">Pay for a session</a><a href="/portal/">Log in</a></nav>
   <nav class="col" aria-label="For tutors"><h4>Tutors</h4><a href="#tutors">Become a tutor</a><a href="#apply">Apply</a><a href="/portal/?for=tutor">Tutor login</a><a href="#ambassadors">Become an ambassador</a><a href="/portal/?for=ambassador">Ambassador login</a><a href="#study" data-feature="study">Study Network</a></nav>
   <div class="col"><h4>Contact</h4><a href="#about">About us</a><a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a><a href="mailto:cami@thinkr.social">Founder: cami@thinkr.social</a><a href="tel:+17868284283">(786) 828-4283</a><a href="https://www.instagram.com/jointhinkr/" target="_blank" rel="noopener">Instagram @jointhinkr</a><a href="https://www.tiktok.com/@jointhinkr" target="_blank" rel="noopener">TikTok @jointhinkr</a><a href="#help">Report a problem</a></div>
   <div class="legal"><span>© 2026 Thinkr. All rights reserved.</span><a href="/terms/">Terms, privacy and refunds</a></div>
@@ -2126,7 +1965,7 @@ body[data-view="plus"] #v-plus .btn.primary::before{display:none}
   // Study Network switch. Set to true to bring it back (menu, home teaser, pricing note, footer link, #study page).
   var STUDY_NETWORK_ON=false;
   document.documentElement.classList.toggle("study-on",STUDY_NETWORK_ON);
-  var views=["home","how","why","tutors","pricing","find","apply","about","ambassadors","plus"];
+  var views=["home","how","why","tutors","pricing","find","apply","about","ambassadors"];
   // Title and description for each page, for search results and browser tabs.
   var PAGES={
     home:["Thinkr | Learn from someone who just aced it.","Learn from someone who just aced it. Online tutoring in Miami from high school and college students who recently took your course and earned a top grade in it. 5th grade through college."],
@@ -2140,8 +1979,7 @@ body[data-view="plus"] #v-plus .btn.primary::before{display:none}
     find:["Find a Tutor | Book Now | Thinkr | Miami","Book a free 10-minute call and we will choose the right tutor together, or book a tutor directly. Takes about two minutes."],
     ambassadors:["Become a Thinkr Ambassador | Thinkr","Students who share Thinkr with families and friends, one or two per school. Apply to be an ambassador, or log in to your ambassador portal."],
     about:["About Us | Thinkr | Miami","Thinkr's mission, why it started, how tutors are chosen, our student ambassadors and how to reach us by email or Instagram."],
-    study:["Study Network | Thinkr","A monthly membership for study partners."],
-    plus:["Thinkr+ | Thinkr","Thinkr+ membership starts with the Vault of study guides made by Thinkr. Founding members pay $7.99 a month or $69 a year. Founding access opens December 30, 2026. Nothing to pay today."]
+    study:["Study Network | Thinkr","A monthly membership for study partners."]
   };
   // Mobile menu
   var menuBtn=document.querySelector(".menubtn"), menu=document.getElementById("mobilemenu");
@@ -2159,7 +1997,7 @@ body[data-view="plus"] #v-plus .btn.primary::before{display:none}
   // Gentle fade-in as sections scroll into view
   if("IntersectionObserver" in window && window.matchMedia("(prefers-reduced-motion: no-preference)").matches){
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("seen");io.unobserve(e.target);}})},{rootMargin:"0px 0px -8% 0px"});
-    document.querySelectorAll(".view .head,.svc,.whycard,.splitcard,.faq details,.compare,.class-card,.price,.steps li,.safe > div,.point,.endcta .box,.ctaband .wrap > *,#v-plus .plus-offer,#v-plus .plus-shelf,#v-plus .plus-close .wrap").forEach(function(el){ if(el.closest(".hero")||el.closest(".plus-hero")) return; el.classList.add("reveal"); io.observe(el); });
+    document.querySelectorAll(".view .head,.svc,.whycard,.splitcard,.faq details,.compare,.class-card,.price,.steps li,.safe > div,.point,.endcta .box,.ctaband .wrap > *").forEach(function(el){ if(el.closest(".hero")) return; el.classList.add("reveal"); io.observe(el); });
   }
   if(STUDY_NETWORK_ON) views.push("study");
   function show(){
@@ -2172,7 +2010,6 @@ body[data-view="plus"] #v-plus .btn.primary::before{display:none}
     if(h==="pay"){h="pricing"}
     if(h==="classes"){anchor="classes";h="pricing"}
     if(h==="parents"||h==="safety"){anchor="safety";h="how"}
-    if(h==="plusjoin"){anchor="plusjoin";h="plus"}
     if(views.indexOf(h)<0) h="home";
     document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.dataset.view===h)});
     document.body.setAttribute("data-view",h);
@@ -2182,34 +2019,11 @@ body[data-view="plus"] #v-plus .btn.primary::before{display:none}
     document.querySelectorAll("nav.links a,.mobilemenu a").forEach(function(a){
       if(a.getAttribute("href")==="#"+h) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
     });
-    if(h==="plus") rollPlus();
   }
-  function rollDigits(el){
-    if(el.dataset.ready) return;
-    el.dataset.ready="1";
-    var n=String(el.getAttribute("data-to")||"100");
-    var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.textContent="";
-    for(var i=0;i<n.length;i++){
-      (function(d,i){
-        var col=document.createElement("span"); col.className="plus-dig";
-        var strip=document.createElement("span"); strip.className="plus-dig-strip";
-        for(var k=0;k<=9;k++){ var ii=document.createElement("i"); ii.textContent=String(k); strip.appendChild(ii); }
-        col.appendChild(strip); el.appendChild(col);
-        strip.style.transform="translateY(-9em)";
-        if(reduce){ strip.style.transform="translateY("+(-d)+"em)"; return; }
-        requestAnimationFrame(function(){ requestAnimationFrame(function(){
-          strip.style.transition="transform .9s cubic-bezier(.16,1,.3,1) "+(i*90)+"ms";
-          strip.style.transform="translateY("+(-d)+"em)";
-        }); });
-      })(Number(n.charAt(i)),i);
-    }
-  }
-  function rollPlus(){ document.querySelectorAll("#v-plus .plus-roll").forEach(rollDigits); }
   window.addEventListener("hashchange",function(){
     show();
     if(location.hash==="#meet"){location.replace("/portal/#ourtutors");return;}
-    var JUMP={"#request":"book","#book":"book","#help":"concernform","#pay":"pay","#contact":"contact","#where":"where","#classes":"classes","#parents":"safety","#safety":"safety","#plusjoin":"plusjoin"};
+    var JUMP={"#request":"book","#book":"book","#help":"concernform","#pay":"pay","#contact":"contact","#where":"where","#classes":"classes","#parents":"safety","#safety":"safety"};
     var jt=JUMP[location.hash]&&document.getElementById(JUMP[location.hash]);
     if(jt) jt.scrollIntoView(); else window.scrollTo(0,0);
   });
@@ -2219,7 +2033,6 @@ body[data-view="plus"] #v-plus .btn.primary::before{display:none}
   if(location.hash==="#pay"){var p0=document.getElementById("pay");if(p0)p0.scrollIntoView();}
   if(location.hash==="#contact"){var k0=document.getElementById("contact");if(k0)k0.scrollIntoView();}
   if({"#classes":1,"#parents":1,"#safety":1,"#where":1}[location.hash]){var j0=document.getElementById({"#classes":"classes","#where":"where"}[location.hash]||"safety");if(j0)j0.scrollIntoView();}
-  if(location.hash==="#plusjoin"){var pj0=document.getElementById("plusjoin");if(pj0)pj0.scrollIntoView();}
 
   // ---- Settings Cami fills in before publishing ----
   // CALENDLY_URL: the link to the free 10-minute call in Calendly, e.g. "https://calendly.com/your-name/free-call"
@@ -2881,30 +2694,6 @@ body[data-view="plus"] #v-plus .btn.primary::before{display:none}
   })();
   wire("applyform","applydone",function(){if(window.THINKR_APPLY_DONE)window.THINKR_APPLY_DONE()});
   wire("concernform","concerndone");
-  (function(){
-    var form=document.getElementById("plusform");
-    if(!form) return;
-    form.addEventListener("submit",function(e){
-      e.preventDefault();
-      var err=form.querySelector("[data-err]");
-      var email=form.querySelector('input[name="email"]');
-      var role=form.querySelector('[name="role"]');
-      var done=document.getElementById("plusdone");
-      if(!email.value.trim()||!/^\S+@\S+\.\S+$/.test(email.value)||!role.value){
-        err.textContent="Please add your email and choose student or parent.";
-        err.hidden=false;
-        (email.value.trim()?role:email).focus();
-        return;
-      }
-      err.hidden=true;
-      if(!LIVE){ form.hidden=true; done.hidden=false; return; }
-      var btn=form.querySelector('button[type="submit"]');
-      btn.disabled=true;
-      fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(new FormData(form)).toString()})
-        .then(function(r){ if(!r.ok) throw new Error(r.status); form.hidden=true; done.hidden=false; })
-        .catch(function(){ btn.disabled=false; err.textContent="Something went wrong and your spot was not saved. Please try again in a moment."; err.hidden=false; });
-    });
-  })();
   // School dropdown on the tutor and ambassador applications: schools Thinkr ambassadors already go to,
   // plus "Other, type it in". If the list doesn't load, the plain text box stays as it was.
   (function(){
@@ -2999,7 +2788,7 @@ body[data-view="plus"] #v-plus .btn.primary::before{display:none}
     var btn=document.querySelector(".searchbtn"), wrap=document.getElementById("srch"), q=document.getElementById("srchq"), out=document.getElementById("srchres");
     if(!btn||!wrap||!q||!out) return;
     var SYN={cost:"price",costs:"price",prices:"price",pricing:"price",fee:"price",fees:"price",rate:"price",rates:"price",refund:"cancel",refunds:"cancel",cancellation:"cancel",zoom:"meet",video:"meet",call:"meet",job:"tutor",jobs:"tutor",work:"tutor",safe:"safety",safety:"safe",kid:"student",child:"student",son:"student",daughter:"student",tip:"tip",tips:"tip",pay:"pay",payment:"pay",group:"class",classes:"class"};
-    var POP=[["How it works","how"],["Pricing","pricing"],["Book now","book"],["Find a tutor","find"],["Why Thinkr","why"],["Thinkr+","plus"],["Parents and safety","parents"],["About us","about"],["Become a tutor","tutors"]];
+    var POP=[["How it works","how"],["Pricing","pricing"],["Book now","book"],["Find a tutor","find"],["Why Thinkr","why"],["Parents and safety","parents"],["About us","about"],["Become a tutor","tutors"]];
     var items=[], sel=-1, hits=[];
     function norm(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim()}
     function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
