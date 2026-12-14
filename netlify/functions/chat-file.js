@@ -86,7 +86,7 @@ async function handler(event, { env = process.env, fetchFn = fetch } = {}) {
   const up = await fetchFn(`${SUPABASE_URL}/storage/v1/object/session-files/${encPath(path)}`, {
     method: "POST", headers: svcHeaders(key, { "Content-Type": kind, "x-upsert": "false" }), body: buf });
   if (!up.ok) return reply(502, { ok: false, error: "That file didn't upload. Try again in a minute." });
-  const sent = await rpc("portal_chat_send2", { p_request: reqId, p_token: token, p_body: body, p_file: { path, name, size: buf.length, kind } }, jwt, fetchFn);
+  const sent = await rpc("portal_chat_send3", { p_request: reqId, p_token: token, p_body: body, p_file: { path, name, size: buf.length, kind }, p_email: b.email === true }, jwt, fetchFn);
   if (!sent || (!sent.ok && !sent.blocked)) {
     await fetchFn(`${SUPABASE_URL}/storage/v1/object/session-files/${encPath(path)}`, { method: "DELETE", headers: svcHeaders(key) }).catch(() => {});
     return reply(200, { ok: false, error: (sent && sent.error) || "That didn't send. Try again in a minute." });

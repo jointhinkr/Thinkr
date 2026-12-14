@@ -208,21 +208,19 @@
         ev.preventDefault(); err.hidden = true;
         const body = ta.value.trim(); if (!body && !file) return;
         const btn = f.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = file ? "Sending file…" : "Sending…";
+        // Dec 14 (Cami, "Build the fix"): the email choice goes with the message in one step.
+        const wantEmail = !!(em && (em.checked || emailPick.get(chatKey)));
         let out = null;
         try {
-          if (file) out = await post({ action: "upload", name: file.name, data: await readBase64(file), body });
-          else { const r = await opts.sb.rpc("portal_chat_send2", { ...target, p_body: body, p_file: null }); out = r.error ? null : r.data; }
+          if (file) out = await post({ action: "upload", name: file.name, data: await readBase64(file), body, email: wantEmail });
+          else { const r = await opts.sb.rpc("portal_chat_send3", { ...target, p_body: body, p_file: null, p_email: wantEmail }); out = r.error ? null : r.data; }
         } catch (_) { out = null; }
         btn.disabled = false; btn.textContent = "Send";
         if (!out) return fail("That didn't send. Try again in a minute.");
         if (out.error) return fail(out.error);
-        const wantEmail = !!(em && (em.checked || emailPick.get(chatKey)));
         emailPick.set(chatKey, false);
-        if (wantEmail && !out.blocked && out.id) {
-          // Dec 14: Thinkr emails it to the student and family once the chat check passes. The tutor never sees their address.
-          const r = await opts.sb.rpc("portal_chat_email_request", { p_id: out.id }).catch(() => ({ error: true }));
-          if (r.error || r.data !== true) keepErr = "Your message is in the chat, but the email didn't get set up. Send it again with the box ticked.";
-        }
+        // Thinkr emails it to the student and family once the chat check passes. The tutor never sees their address.
+        if (wantEmail && !out.blocked && out.email !== true) keepErr = "Your message is in the chat, but the email didn't get set up. Send it again with the box ticked.";
         ta.value = ""; file = null; showChosen();
         if (!out.blocked) ping();
         sig = ""; load();
