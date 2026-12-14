@@ -45,10 +45,17 @@ function details(r) {
     ["Tutor", r.tutor_type && !/^homework help/i.test(r.tutor_type) ? r.tutor_type : ""],
     ["Language", r.language && r.language !== "English" ? r.language : ""],
     ["Times that work", r.availability],
-    ["First session", r.preferred_time],
+    [r.fixed_time ? "Session time" : "First session", r.preferred_time],
+    ["All sessions", r.all_times && r.all_times.length > 1 ? r.all_times.join("; ") : ""],
     ["Short notice", r.last_minute ? "Yes, within the next 24 hours" : ""],
     ["Thinkr Gold", r.gold ? "Yes, this family booked 10 or more sessions last month, so their request is at the top of the board" : ""],
   ].filter((x) => x[1]);
+}
+
+// Exact-time bookings (Dec 14, 2026): each time is its own card, claimed at that exact time.
+function slotNote(r) {
+  return (r.all_times && r.all_times.length > 1 ? "Each time is its own card on the session board, so you can claim the ones you can teach. " : "")
+    + "The family picked this exact time. Claim it only if you can teach then, or use Offer a different time.";
 }
 
 function textBody(name, r) {
@@ -59,6 +66,7 @@ function textBody(name, r) {
     "",
     ...details(r).map(([k, v]) => `${k}: ${v}`),
     "",
+    ...(r.fixed_time ? [slotNote(r), ""] : []),
     nextStep(r),
     BOARD,
     "",
@@ -72,6 +80,7 @@ function htmlBody(name, r) {
 <p>${name ? `Hi ${esc(name)},` : "Hi,"}</p>
 <p>${r.requested_tutor ? "A new student asked for you on Thinkr. Only you can see this booking." : "A new student just asked for a tutor on Thinkr."}</p>
 <p>${details(r).map(([k, v]) => `<strong>${esc(k)}:</strong> ${esc(v)}`).join("<br>")}</p>
+${r.fixed_time ? `<p>${esc(slotNote(r))}</p>` : ""}
 <p>${esc(nextStep(r))}</p>
 <p><a href="${BOARD}" style="display:inline-block;background:#2B3FD6;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Open the session board</a></p>
 <p>Thank you,<br>The Thinkr team<br><a href="https://thinkr.social">thinkr.social</a></p>
@@ -82,13 +91,18 @@ function htmlBody(name, r) {
 async function alertTutors({ requestId, token, bearer, resendKey, dryRun }) {
   const h = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${bearer}`, "Content-Type": "application/json" };
   const where = requestId ? `id=eq.${encodeURIComponent(requestId)}` : `family_token=eq.${encodeURIComponent(token)}`;
-  const cols = "id,status,request_type,tutor_type,price_key,course,second_course,student_grade,session_minutes,hours_requested,language,availability,preferred_time,last_minute,tutors_alerted_at,requested_tutor";
+  const cols = "id,status,request_type,tutor_type,price_key,course,second_course,student_grade,session_minutes,hours_requested,language,availability,preferred_time,last_minute,tutors_alerted_at,requested_tutor,booking_group,slot_count,fixed_time";
   const got = await fetch(`${SUPABASE_URL}/rest/v1/session_requests?${where}&select=${cols}`, { headers: h });
   if (!got.ok) return { ok: false, error: `Couldn't read the request (${got.status}).` };
   const r = (await got.json())[0];
   if (!r) return { ok: false, error: "No such request." };
   if (r.status !== "open") return { ok: false, error: "This request isn't open anymore." };
   if (r.tutors_alerted_at) return { ok: true, already: true, sent: 0 };
+  if (r.booking_group && r.slot_count > 1) {
+    const gq = await fetch(`${SUPABASE_URL}/rest/v1/session_requests?booking_group=eq.${r.booking_group}&status=eq.open&select=preferred_time,slot_no&order=slot_no`, { headers: h }).catch(() => null);
+    const rows = gq && gq.ok ? await gq.json().catch(() => []) : [];
+    r.all_times = rows.map((x) => String(x.preferred_time || "").trim()).filter(Boolean);
+  }
   // Thinkr Gold (10+ paid sessions last month): the email says so in the subject and details. If the check fails, it goes out as usual.
   const gg = await fetch(`${SUPABASE_URL}/rest/v1/rpc/thinkr_request_gold`, { method: "POST", headers: h, body: JSON.stringify({ p_request: r.id }) }).catch(() => null);
   r.gold = gg && gg.ok ? (await gg.json().catch(() => false)) === true : false;
@@ -117,6 +131,10 @@ async function alertTutors({ requestId, token, bearer, resendKey, dryRun }) {
   });
   const marked = mark.ok ? await mark.json().catch(() => []) : [];
   if (!marked.length) return { ok: true, already: true, sent: 0 };
+  // One email covers the whole booking, so the other sessions in it count as sent too.
+  if (r.booking_group) await fetch(`${SUPABASE_URL}/rest/v1/session_requests?booking_group=eq.${r.booking_group}&tutors_alerted_at=is.null`, {
+    method: "PATCH", headers: h, body: JSON.stringify({ tutors_alerted_at: new Date().toISOString() }),
+  }).catch(() => null);
 
   const subject = `${r.requested_tutor ? "A student asked for you" : r.gold ? "Thinkr Gold request" : "New student request"}: ${String(r.course).replace(/[\r\n]/g, " ").slice(0, 80)}`;
   const batch = tutors.map((t) => ({
@@ -133,7 +151,7 @@ async function alertTutors({ requestId, token, bearer, resendKey, dryRun }) {
   }
   if (!sent) {
     // Nothing went out, so let Admin try again.
-    await fetch(`${SUPABASE_URL}/rest/v1/session_requests?id=eq.${r.id}`, { method: "PATCH", headers: h, body: JSON.stringify({ tutors_alerted_at: null }) });
+    await fetch(`${SUPABASE_URL}/rest/v1/session_requests?${r.booking_group ? `booking_group=eq.${r.booking_group}` : `id=eq.${r.id}`}`, { method: "PATCH", headers: h, body: JSON.stringify({ tutors_alerted_at: null }) });
     return { ok: false, error: "The emails didn't send." };
   }
   return { ok: true, sent };

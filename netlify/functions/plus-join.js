@@ -14,7 +14,7 @@ const json = (statusCode, body) => ({ statusCode, headers: { "Content-Type": "ap
 const esc = (v) => String(v == null ? "" : v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 function welcome(r, plan) {
-  const price = plan === "yearly" ? "$69 a year" : "$7.99 a month";
+  const price = plan === "yearly" ? "$85 a year" : "$7.99 a month";
   const n = typeof r.left === "number" ? 100 - r.left : null;
   const founding = !!r.founding;
   const lines = founding
@@ -25,7 +25,7 @@ function welcome(r, plan) {
       ]
     : [
         "You're on the Thinkr+ list.",
-        "All 100 founding spots are taken, so we'll email you when Thinkr+ opens. It will be $10.99 a month or $99 a year.",
+        "All 100 founding spots are taken, so we'll email you when Thinkr+ opens. It will be $10.99 a month or $120 a year.",
       ];
   const soon = "Coming in early 2027: Thinkr Arena, trivia games built around your classes, and Study Hall, live study rooms with a shared focus timer. Both are part of Thinkr+.";
   const free = "Want something to study with now? Our Geometry right triangles and trig guide is free to open:";

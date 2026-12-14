@@ -1136,7 +1136,8 @@ function classSize(r, reqs){
 }
 async function renderEarnings(){
   app.innerHTML = `<p class="eyebrow">Earnings</p><h1>Your earnings</h1><p class="muted">Loading…</p>`;
-  const { data, error } = await sb.rpc("portal_my_earnings");
+  const [{ data, error }, ns] = await Promise.all([sb.rpc("portal_my_earnings"), sb.rpc("portal_my_no_shows").then(x => x, () => ({}))]);
+  const noShows = (ns && ns.data) || [];
   if (S.tab !== "earnings") return;
   if (error) { app.innerHTML = `<p class="eyebrow">Earnings</p><h1>Your earnings</h1><p class="msg bad">Your earnings didn't load: ${esc(error.message)}</p>${payExplainHTML()}`; return; }
   const d = data || {sessions:[], tips:[], ambassador:null};
@@ -1154,6 +1155,8 @@ async function renderEarnings(){
   let sent = 0, coming = 0, waiting = 0, needRec = 0, nNeed = 0;
   sessions.forEach(x => { const c = x.tutor_cents || 0; if (!x.paid) waiting += c; else if (x.payout_sent_at) sent += c; else if (recNeeded(x)) { needRec += c; nNeed++; } else coming += c; });
   tips.forEach(t => { if (t.payout_sent_at) sent += t.tutor_cents || 0; else coming += t.tutor_cents || 0; });
+  const nsDue = noShows.filter(n => !n.applied_at).reduce((a, n) => a + (n.cents || 0), 0);
+  coming = Math.max(0, coming - nsDue);
   const status = x => !x.paid ? `<span class="pill wait">Waiting on family</span>`
     : recNeeded(x) ? `<span class="pill wait">Add the recording to get paid</span><br><button class="btn small" data-addrec="${esc(x.record.id)}" style="margin-top:6px">Add recording</button>`
     : (x.payout_sent_at ? `<span class="pill go">Paid out</span><br><span class="muted" style="font-size:.85rem">${esc(new Date(x.payout_sent_at).toLocaleDateString())}</span>`
@@ -1177,9 +1180,12 @@ async function renderEarnings(){
     <p class="lead">Each session shows up here once it ends, with the date, time, any tip and what you make from it.</p>
     <div class="grid3" style="margin:22px 0 30px">
       <div class="card soft"><p class="eyebrow" style="margin:0">Paid out to you</p><p class="earn-num">${dollars(sent)}</p><p class="muted" style="margin:0;font-size:.9rem">Sent by the Thinkr team.</p></div>
-      <div class="card soft"><p class="eyebrow" style="margin:0">On the way</p><p class="earn-num">${dollars(coming)}</p><p class="muted" style="margin:0;font-size:.9rem">The family paid. Your pay is next.</p></div>
+      <div class="card soft"><p class="eyebrow" style="margin:0">On the way</p><p class="earn-num">${dollars(coming)}</p><p class="muted" style="margin:0;font-size:.9rem">The family paid. Your pay is next.${nsDue ? ` This is after ${dollars(nsDue)} for a missed session.` : ""}</p></div>
       <div class="card soft"><p class="eyebrow" style="margin:0">Waiting on families</p><p class="earn-num">${dollars(waiting)}</p><p class="muted" style="margin:0;font-size:.9rem">Finished sessions the family hasn't paid for yet.</p></div>
     </div>
+    ${noShows.length ? `<div class="card soft" style="margin:0 0 26px"><p style="margin:0 0 6px"><strong>Missed sessions</strong></p>
+      <p class="muted" style="margin:0 0 8px;font-size:.9rem">When a tutor claims a session and doesn't teach it, 15% of that session's pay comes off their next payout.</p>
+      ${noShows.map(n => `<p style="margin:0;font-size:.92rem">${esc(n.course || "A session")}${n.session_start ? ", " + esc(fmtDay(new Date(n.session_start))) : ""}: ${dollars(n.cents || 0)} ${n.applied_at ? "taken off your payout" : "comes off your next payout"}</p>`).join("")}</div>` : ""}
     <h2>Your sessions</h2>
     ${nNeed ? `<p class="msg" style="margin:10px 0 0"><strong>${nNeed === 1 ? "1 session needs" : nNeed + " sessions need"} the Google Meet recording or transcript.</strong> Add it with the Add recording button, and ${dollars(needRec)} moves to On the way.</p>` : ""}
     ${sessions.length || otherTips ? `<div class="scroll" style="margin:10px 0 34px"><table class="list"><thead><tr><th>When</th><th>Session</th><th>Session price</th><th>You make</th><th>Tip</th><th>Status</th></tr></thead><tbody>${rows}${otherTips}</tbody></table></div>`
@@ -1836,7 +1842,8 @@ async function renderBoard(){
   }
   app.innerHTML = `<p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1><p class="muted">Loading…</p>`;
   // Thinkr Gold first (Dec 10, Cami: "Do 1"): v5 adds gold and puts Gold families' requests on top. v4 if v5 fails.
-  let { data, error } = await sb.rpc("portal_board_v5");
+  let { data, error } = await sb.rpc("portal_board_v6");
+  if (error) ({ data, error } = await sb.rpc("portal_board_v5"));
   if (error) ({ data, error } = await sb.rpc("portal_board_v4"));
   // Loyal families (10+ paid hours). Tutors see a badge on their own students' cards only.
   sb.rpc("portal_loyal_requests").then(({ data: ly }) => { S.loyal = new Set(ly || []); if (S.loyal.size && S.tab === "board") drawBoard(); });
@@ -1928,11 +1935,14 @@ function drawBoard(){
   matched.forEach(loadContact);
 }
 
+const PENALTY_NOTE = "Claim only if you can teach at this time. If you claim a session and don't teach it, 15% of that session's pay comes off your next payout. Times were getting moved around when other tutors could have taken them, so this keeps things fair for families.";
 function reqCard(r){
   const asked = askedFor(r.tutor_type);
   const call = /call/i.test(r.request_type || "");
   const badges = [r.gold && r.status === "open" ? `<span class="pill gold" title="This family booked 10 or more sessions last month">Thinkr Gold</span>` : "",
     r.last_minute ? `<span class="pill wait">Within 24 hours</span>` : "",
+    r.fixed_time && r.status === "open" ? `<span class="pill">Exact time</span>` : "",
+    r.slot_count > 1 ? `<span class="pill">Session ${esc(r.slot_no || 1)} of ${esc(r.slot_count)}</span>` : "",
     S.loyal && S.loyal.has(r.id) ? `<span class="pill go">Loyal family</span>` : "",
     r.asked_me && r.status === "open" ? `<span class="pill go">They asked for you</span>` : "",
     r.test_date ? `<span class="pill wait">Test ${esc(testDay(r.test_date))}</span>` : "",
@@ -1943,7 +1953,21 @@ function reqCard(r){
     r.status === "matched" && r.paid ? `<span class="pill go">Paid</span>` : ""].join("");
   let action = "";
   const hw = /^homework help/i.test(r.tutor_type || "");
-  if (r.status === "open" && S.tutor && r.auto) action = `
+  if (r.status === "open" && S.tutor && r.auto && r.fixed_time && r.wanted_at) action = `
+    <div data-pickbox hidden style="display:grid;gap:8px">
+      <p style="margin:0">The family booked <strong>${esc(fmtDay(new Date(r.wanted_at)))}, ${esc(fmtTime(new Date(r.wanted_at)))}</strong> (your time zone).</p>
+      <input type="hidden" data-start value="${localInput(r.wanted_at)}">
+      <label>Note for the Thinkr team <small>Optional</small><textarea data-note maxlength="400"></textarea></label>
+      <p class="muted" style="margin:0;font-size:.88rem">Claiming emails the family their pay link. Thinkr makes the Google Meet link and adds it here.</p>
+      <div class="row"><button class="btn primary small" data-take>Claim this session</button><button class="btn small quiet" data-cancel>Cancel</button></div>
+    </div>
+    <div data-offerbox hidden style="display:grid;gap:8px">
+      <label>A time you can teach <small>Your time zone. The family gets an email to approve it. Until they do, the booking stays on the board at their time.</small><input type="datetime-local" data-newstart ${r.test_date ? `max="${testMax(r.test_date)}"` : ""} required></label>
+      <div class="row"><button class="btn primary small" data-sendnew>Send to the family</button><button class="btn small quiet" data-offcancel>Cancel</button></div>
+    </div>
+    <div class="row" data-btns><button class="btn primary small" data-pick>Claim</button><button class="btn small" data-offer>Offer a different time</button>${r.asked_me ? `<button class="btn small quiet" data-pass>I can't take it</button>` : ""}</div>
+    <p class="muted" style="margin:0;font-size:.85rem">${PENALTY_NOTE}</p>`;
+  else if (r.status === "open" && S.tutor && r.auto) action = `
     <div data-pickbox hidden style="display:grid;gap:8px">
       <label>First session <small>${r.wanted_at ? "This is the time the family picked. Keep it unless Thinkr agreed another with them." : "Pick a time from the ones the family gave."} Your time zone.${r.test_date ? ` It has to be on or before their test, ${esc(testDay(r.test_date))}.` : ""}</small><input type="datetime-local" data-start ${r.test_date ? `max="${testMax(r.test_date)}"` : ""} ${r.wanted_at ? `value="${localInput(r.wanted_at)}"` : ""} required></label>
       ${hw ? "" : `<label class="check"><input type="checkbox" data-weekly> <span>Every week at this time</span></label>`}
@@ -1999,8 +2023,24 @@ function reqCard(r){
 function wireReqs(){
   app.querySelectorAll(".req").forEach(card => {
     const id = card.id.slice(4), box = card.querySelector("[data-pickbox]"), pick = card.querySelector("[data-pick]");
-    if (pick) pick.onclick = () => { box.hidden = false; pick.hidden = true; box.querySelector("textarea").focus(); };
-    const cancel = card.querySelector("[data-cancel]"); if (cancel) cancel.onclick = () => { box.hidden = true; pick.hidden = false; };
+    const btns = card.querySelector("[data-btns]"), obox = card.querySelector("[data-offerbox]");
+    if (pick) pick.onclick = () => { box.hidden = false; if (btns) btns.hidden = true; else pick.hidden = true; box.querySelector("textarea").focus(); };
+    const cancel = card.querySelector("[data-cancel]"); if (cancel) cancel.onclick = () => { box.hidden = true; if (btns) btns.hidden = false; else pick.hidden = false; };
+    const offer = card.querySelector("[data-offer]");
+    if (offer) offer.onclick = () => { obox.hidden = false; btns.hidden = true; obox.querySelector("input").focus(); };
+    const offc = card.querySelector("[data-offcancel]"); if (offc) offc.onclick = () => { obox.hidden = true; btns.hidden = false; };
+    const sendnew = card.querySelector("[data-sendnew]");
+    if (sendnew) sendnew.onclick = async () => {
+      obox.querySelectorAll(".msg").forEach(x => x.remove());
+      const bad = m => obox.insertAdjacentHTML("beforeend", `<p class="msg bad" style="margin:0">${esc(m)}</p>`);
+      const sv = obox.querySelector("[data-newstart]").value, at = sv ? new Date(sv) : null;
+      if (!at || isNaN(at)) return bad("Pick the day and time you can teach.");
+      if (at < new Date(Date.now() + 60 * 6e4)) return bad("Pick a time at least an hour from now.");
+      sendnew.disabled = true;
+      const out = await offerAnswer({id, action:"newtime", start:at.toISOString()});
+      if (!out.ok) { sendnew.disabled = false; return bad(out.error || "That didn't go through. Try again."); }
+      obox.innerHTML = `<p class="msg ok" style="margin:0">Sent. The family gets an email to approve ${esc(fmtDay(at))}, ${esc(fmtTime(at))}. If they approve, the session is yours and it shows here.</p>`;
+    };
     const take = card.querySelector("[data-take]");
     if (take) take.onclick = async () => {
       box.querySelectorAll(".msg").forEach(x => x.remove());
@@ -2566,6 +2606,9 @@ async function renderRequestsAdmin(tutors){
     sb.from("session_meets").select("*"),
     sb.from("stripe_unmatched_payments").select("*").is("resolved_at", null).order("created_at")
   ]);
+  let noShows = [];
+  try { const ns = await sb.rpc("portal_admin_no_shows"); noShows = ns.data || []; } catch (_) {}
+  const nsOf = id => noShows.find(n => n.request_id === id);
   if (error) { box.innerHTML = `<p class="msg bad">Session requests didn't load: ${esc(error.message)}</p>`; return; }
   const cOf = id => (contacts || []).find(c => c.request_id === id) || {};
   const tName = uid => { const t = (tutors || []).find(x => x.user_id === uid); return t ? `${t.first_name} ${t.last_initial}.` : "A tutor"; };
@@ -2646,7 +2689,12 @@ async function renderRequestsAdmin(tutors){
     <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Course</th><th>When</th><th>Family</th><th>Posted</th><th></th></tr></thead><tbody>
       ${openLive.length ? openLive.map(r => `<tr data-req="${r.id}"><td><strong>${esc(classesOf(r))}</strong><br><span class="muted" style="font-size:.85rem">${esc(r.session_minutes === 30 ? "30 min homework help" : hrsText(r.hours_requested))} · ${esc(r.student_grade || "")}${r.last_minute ? " · within 24 hours" : ""}</span>${r.test_date ? `<br><span class="pill wait">Test ${esc(testDay(r.test_date))}</span>` : ""}</td>
         <td style="font-size:.9rem">${when(r)}</td><td style="font-size:.9rem">${fam(r)}</td>
-        <td style="font-size:.85rem">${esc(new Date(r.created_at).toLocaleDateString())}${unclaimed.includes(r) ? `<br><span class="pill wait">Nobody yet</span>` : ""}<br><span class="muted">${r.tutors_alerted_at ? "Tutors emailed" : "Tutors not emailed"}</span></td><td><div class="row">${r.tutors_alerted_at ? "" : `<button class="btn small" data-alert>Email tutors</button>`}<button class="btn small quiet" data-copy>Copy family link</button><button class="btn small quiet" data-close>Close</button></div></td></tr>`).join("")
+        <td style="font-size:.85rem">${esc(new Date(r.created_at).toLocaleDateString())}${unclaimed.includes(r) ? `<br><span class="pill wait">Nobody yet</span>` : ""}<br><span class="muted">${r.tutors_alerted_at ? "Tutors emailed" : "Tutors not emailed"}</span></td><td><div class="row">${r.tutors_alerted_at ? "" : `<button class="btn small" data-alert>Email tutors</button>`}<button class="btn small" data-assignopen>Assign a tutor</button><button class="btn small quiet" data-copy>Copy family link</button><button class="btn small quiet" data-close>Close</button></div>
+          <div data-assignbox hidden style="display:grid;gap:6px;margin-top:8px;min-width:220px">
+            <select data-assigntutor aria-label="Tutor"><option value="">Pick a tutor</option>${(tutors || []).filter(t => t.active).sort((a, b) => String(a.first_name).localeCompare(b.first_name)).map(t => `<option value="${esc(t.user_id)}">${esc(t.first_name)} ${esc(t.last_initial || "")}.${t.level ? " · " + esc(t.level) : ""}</option>`).join("")}</select>
+            <label style="font-size:.85rem">Time <small>${r.wanted_at ? "The family's time unless you change it" : "Your time zone"}</small><input type="datetime-local" data-assignstart ${r.wanted_at ? `value="${localInput(r.wanted_at)}"` : ""}></label>
+            <button class="btn small primary" data-assigngo>Assign and email both</button>
+          </div></td></tr>`).join("")
         : `<tr><td colspan="5" class="muted">Nothing open.</td></tr>`}</tbody></table></div>
 
     <h3>Confirmed matches (${matched.length})</h3>
@@ -2658,14 +2706,15 @@ async function renderRequestsAdmin(tutors){
         <td>${paidCell(r)}</td>
         <td><div class="row"><button class="btn small" data-markpaid>${paysOf(r.id).length ? "Add a payment" : "Mark paid"}</button>
           <button class="btn small quiet" data-email>${r.family_emailed_at ? "Email again" : "Email family"}</button><button class="btn small quiet" data-copy>Copy family link</button>
-          <button class="btn small quiet" data-reopen>Back to the board</button><button class="btn small quiet" data-close>Close</button></div></td></tr>
+          <button class="btn small quiet" data-reopen>Back to the board</button><button class="btn small quiet" data-close>Close</button>
+          ${r.claimed_by && r.session_start && new Date(r.session_start) < new Date() ? (nsOf(r.id) ? (nsOf(r.id).applied_at ? `<span class="pill wait">No-show, taken off pay</span>` : `<span class="pill wait">No-show: ${dollars(nsOf(r.id).cents)} off next payout</span><button class="btn small quiet" data-noshow="off">Undo no-show</button>`) : `<button class="btn small quiet" data-noshow="on">Mark no-show</button>`) : ""}</div></td></tr>
         ${r.session_start ? meetRow(r) : ""}`).join("")
         : `<tr><td colspan="7" class="muted">None yet.</td></tr>`}</tbody></table></div>
     <p class="muted" style="font-size:.9rem;margin:-12px 0 24px">Payments from the family page show up here by themselves once Stripe is connected to the site. Use Mark paid for anything paid another way, like Zelle or cash. Each payment unlocks the Meet link on the family's page.</p>
     ${closed.length ? `<p class="muted" style="font-size:.9rem">${closed.length} closed request${closed.length === 1 ? "" : "s"} hidden.</p>` : ""}
     ${expired.length ? `<p class="muted" style="font-size:.9rem">${expired.length} request${expired.length === 1 ? "" : "s"} hidden because the student's test date passed with nothing booked. ${expired.length === 1 ? "It's" : "They're"} still saved.</p>` : ""}
     ${unmatchedHTML(unmatched || [], (reqs || []).filter(r => r.status === "matched"), cOf)}
-    ${payoutsHTML(pays, reqs || [], tName, tipRows || [], tutors || [], ((settings || []).find(x => x.key === "tip_link") || {}).value || "")}
+    ${payoutsHTML(pays, reqs || [], tName, tipRows || [], tutors || [], ((settings || []).find(x => x.key === "tip_link") || {}).value || "", noShows)}
 
     <details class="card soft" style="margin:6px 0 40px"><summary style="cursor:pointer;font-weight:600">Add a request yourself</summary>
       <p class="muted" style="margin:10px 0 0;font-size:.92rem">For families who reach you by Instagram or email. It goes on the board like a site booking.</p>
@@ -2717,6 +2766,29 @@ async function renderRequestsAdmin(tutors){
       const note = prompt("How did they pay? (Optional, like Zelle or cash)", "") || null;
       const { error } = await sb.rpc("portal_admin_record_payment", {p_request:id, p_amount:cents, p_note: note ? note.slice(0, 300) : null});
       if (error) return fail(el, error.message); renderAdmin(); };
+    const ao = el.querySelector("[data-assignopen]"), abox = el.querySelector("[data-assignbox]");
+    if (ao) ao.onclick = () => { abox.hidden = !abox.hidden; };
+    const ag = el.querySelector("[data-assigngo]");
+    if (ag) ag.onclick = async () => {
+      const tutor = el.querySelector("[data-assigntutor]").value, sv = el.querySelector("[data-assignstart]").value;
+      if (!tutor) return fail(abox, "Pick the tutor first.");
+      const at = sv ? new Date(sv) : null; if (!at || isNaN(at)) return fail(abox, "Pick the time.");
+      ag.disabled = true; ag.textContent = "Assigning…";
+      let out = {};
+      try { const { data: { session } } = await sb.auth.getSession();
+        const res = await fetch("/.netlify/functions/offer-tutor", {method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer " + session.access_token},
+          body: JSON.stringify({id, action:"assign", tutor, start: at.toISOString()})}); out = await res.json(); } catch (_) { out = {error:"Check your connection and try again."}; }
+      if (!out.ok) { ag.disabled = false; ag.textContent = "Assign and email both"; return fail(abox, out.error || "That didn't save."); }
+      ADMIN_FLASH = out.emailed ? `Assigned ${out.tutor}. They and the family got an email.` : `Assigned ${out.tutor}, but an email didn't send${out.familyError ? ": " + out.familyError : ""}. Use Email family to try again.`;
+      renderAdmin();
+    };
+    const nsb = el.querySelector("[data-noshow]");
+    if (nsb) nsb.onclick = async () => {
+      const on = nsb.dataset.noshow === "on";
+      if (on && !confirm("Mark this session as a no-show? 15% of the tutor's pay for it comes off their next payout.")) return;
+      nsb.disabled = true;
+      const { error } = await sb.rpc("portal_admin_no_show", {p_request:id, p_on:on});
+      if (error) { nsb.disabled = false; return fail(el, error.message); } renderAdmin(); };
     const ro = el.querySelector("[data-reopen]");
     if (ro) ro.onclick = async () => { const { error } = await sb.rpc("portal_admin_request", {p_id:id, p_action:"reopen"}); if (error) return fail(el, error.message); renderAdmin(); };
     const cl = el.querySelector("[data-close]");
@@ -2925,7 +2997,10 @@ function moneyHTML(pays, tips, yr){
       all.tips ? row("Tips, all to tutors", "tips") : ""].join("")
       : `<tr><td colspan="${cols ? 3 : 2}" class="muted">No paid sessions yet.</td></tr>`}</tbody></table></div>`;
 }
-function payoutsHTML(pays, reqs, tName, tips, tutors, tipLink){
+function payoutsHTML(pays, reqs, tName, tips, tutors, tipLink, noShows){
+  // No-shows (Dec 14, 2026): 15% of that session's pay comes off the tutor's next payout.
+  const nsPending = {}; (noShows || []).filter(n => !n.applied_at).forEach(n => { nsPending[n.tutor_id] = (nsPending[n.tutor_id] || 0) + n.cents; });
+  const nsShown = new Set();
   // A package is one row per session. A package session counts toward the tutor's pay once it has been taught.
   const now = Date.now(), byReq = {}, allPays = pays.slice();
   pays.forEach(p => (byReq[p.request_id] = byReq[p.request_id] || []).push(p));
@@ -2956,7 +3031,8 @@ function payoutsHTML(pays, reqs, tName, tips, tutors, tipLink){
     if (p.payout_sent_at) { if (new Date(p.payout_sent_at).getFullYear() === yr) y.sent += (p.tutor_share_cents - (p.amb_cut_cents || 0)); } else y.owed += (p.tutor_share_cents - (p.amb_cut_cents || 0)); });
   tips.forEach(p => { if (!p.tutor_id) return; const y = years[p.tutor_id] = years[p.tutor_id] || {sent:0, owed:0};
     if (p.payout_sent_at) { if (new Date(p.payout_sent_at).getFullYear() === yr) y.sent += p.tutor_share_cents; } else y.owed += p.tutor_share_cents; });
-  const owedTotal = rows.filter(r => !r.sent).reduce((a, r) => a + r.owed, 0) + tips.filter(t => t.tutor_id && !t.payout_sent_at).reduce((a, t) => a + t.tutor_share_cents, 0);
+  rows.forEach(g => { if (!g.sent && g.tutor && nsPending[g.tutor] && !nsShown.has(g.tutor)) { g.ded = nsPending[g.tutor]; nsShown.add(g.tutor); } });
+  const owedTotal = rows.filter(r => !r.sent).reduce((a, r) => a + Math.max(0, r.owed - (r.ded || 0)), 0) + tips.filter(t => t.tutor_id && !t.payout_sent_at).reduce((a, t) => a + t.tutor_share_cents, 0);
   return `<h2 id="payouts" style="margin-top:34px">Payouts to tutors</h2>
     <p class="muted">One-on-one sessions follow the Loyalty Ladder, counted in hours (a 30-minute session counts as 0.5): the tutor keeps 70% of the regular price for their first 3 paid hours, 80% for hours 4 to 9 and 85% from hour 10 on, before Stripe's fee. 30-minute homework help is a flat 70/30 split ($17.50 of the $25), and Thinkr keeps the $5 fee. If an ambassador brought the tutor in, 10% of the tutor's share of their first paid session goes to the ambassador, and the tutor's pay below already has it taken out. Each payment row below already has the right amount for that tutor's step. Packages are 5, 10 or 20 sessions at the regular price with one $5 Thinkr fee per package. Classes pay the tutor $50 for 3 students plus $8 per extra student. Tips are 100% the tutor's and are listed separately below. The $5 Thinkr fee on one-on-one payments goes to Thinkr and is not part of tutor pay. Pay tutors yourself by Zelle, Venmo or PayPal, then mark the week as sent.${owedTotal ? ` <strong>You owe ${dollars(owedTotal)} right now.</strong>` : ""}</p>
     <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Tutor</th><th>Week of</th><th>Paid sessions</th><th>Families paid</th><th>Tutor's pay</th><th></th></tr></thead><tbody>
@@ -2964,9 +3040,9 @@ function payoutsHTML(pays, reqs, tName, tips, tutors, tipLink){
       <td><strong>${esc(who(g.tutor))}</strong></td>
       <td style="font-size:.9rem">${esc(new Date(g.week + "T12:00:00").toLocaleDateString([], {month:"short", day:"numeric", year:"numeric"}))}</td>
       <td style="font-size:.9rem">${g.items.map(p => `${esc(course(p.request_id))}, ${p.package_size > 1 ? `session ${pkgNo(p)} of a ${p.package_size}-session package, taught ${esc(new Date(dueAt(p)).toLocaleDateString([], {month:"short", day:"numeric"}))}` : esc(new Date(p.paid_at).toLocaleDateString([], {month:"short", day:"numeric"}))}${p.note ? ` <span class="muted">(${esc(p.note)})</span>` : ""}${recBtn(p)}${undoBtn(p)}`).join("<br>")}</td>
-      <td>${dollars(g.paid)}</td><td><strong>${dollars(g.owed)}</strong></td>
+      <td>${dollars(g.paid)}</td><td><strong>${dollars(g.ded ? Math.max(0, g.owed - g.ded) : g.owed)}</strong>${g.ded ? `<br><span class="muted" style="font-size:.85rem">${dollars(g.owed)} minus ${dollars(g.ded)} for a no-show</span>` : ""}</td>
       <td>${g.sent ? `<span class="pill go">Sent</span> <span style="font-size:.85rem">${esc(new Date(g.sentAt).toLocaleDateString())}${g.method ? " by " + esc(g.method) : ""}</span> <button class="btn small quiet" data-unsend>Undo</button>`
-        : `<div class="row" style="flex-wrap:nowrap"><select data-method aria-label="How you paid"><option>Zelle</option><option>Venmo</option><option>PayPal</option><option>Cash</option><option>Other</option></select><button class="btn small primary" data-send>Mark sent</button></div>`}</td></tr>`).join("")
+        : `<div class="row" style="flex-wrap:nowrap"><select data-method aria-label="How you paid"><option>Zelle</option><option>Venmo</option><option>PayPal</option><option>Cash</option><option>Other</option></select><button class="btn small primary" data-send ${g.ded ? `data-nstutor="${esc(g.tutor)}"` : ""}>Mark sent</button></div>`}</td></tr>`).join("")
       : `<tr><td colspan="6" class="muted">No paid sessions yet.</td></tr>`}</tbody></table></div>
     ${waitRec.length ? `<h3>Waiting on the tutor's recording</h3>
       <p class="muted" style="font-size:.92rem">Tutors are paid for a session once they add its Google Meet recording or transcript. Each one moves into the table above once it's in. If you have the recording yourself, add it here.</p>
@@ -3028,7 +3104,9 @@ function bindPayouts(box){
     const send = row.querySelector("[data-send]");
     if (send) send.onclick = async () => { send.disabled = true;
       const { error } = await sb.from("session_payments").update({payout_sent_at: new Date().toISOString(), payout_method: row.querySelector("[data-method]").value}).in("id", ids);
-      if (error) { send.disabled = false; return err(row.lastElementChild, error.message); } renderAdmin(); };
+      if (error) { send.disabled = false; return err(row.lastElementChild, error.message); }
+      if (send.dataset.nstutor) { const { error: ne } = await sb.rpc("portal_admin_apply_no_shows", {p_tutor: send.dataset.nstutor}); if (ne) ADMIN_FLASH = "Marked sent, but the no-show deduction didn't save: " + ne.message; }
+      renderAdmin(); };
     const un = row.querySelector("[data-unsend]");
     if (un) un.onclick = async () => { const { error } = await sb.from("session_payments").update({payout_sent_at: null, payout_method: null}).in("id", ids);
       if (error) return err(row.lastElementChild, error.message); renderAdmin(); };

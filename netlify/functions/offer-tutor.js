@@ -2,6 +2,8 @@
 //  - action "offer": save the tutor and first session time she picked, and email that tutor to
 //    approve it on their session board,
 //  - action "send": once the tutor approved, send it to the family, who approve on their family page.
+//  - action "assign" (Dec 14, 2026): put a tutor on a booking straight away, at the family's time or one she picks.
+//    The tutor gets the "you're on" email and the family gets the "session is set" email with the pay link.
 // Needs RESEND_API_KEY in Netlify. If an email fails, the step is still saved and Admin says so.
 const M = require("../lib/offer-mail");
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -47,6 +49,20 @@ exports.handler = async (event) => {
       };
       const sent = await M.send(key, c.email, `Approve ${v.tutor} for ${v.student ? v.student + "'s" : "your"} ${v.course}`, M.familyOfferEmail(v));
       return json(200, { ok: true, emailed: sent.ok });
+    }
+    if (b.action === "assign") {
+      const tutor = String(b.tutor || ""), start = b.start ? new Date(String(b.start)) : null;
+      if (!UUID.test(tutor) || (start && isNaN(start))) return json(400, { error: "Choose a tutor." });
+      const save = await M.rpc("portal_admin_assign", { p_id: id, p_tutor: tutor, p_start: start ? start.toISOString() : null }, jwt);
+      if (!save.ok) return json(save.status === 401 ? 403 : 400, { error: await errMsg(save, "Couldn't assign it.") });
+      const [r] = await M.sbGet(`session_requests?id=eq.${id}&select=course,second_course,session_start,price_key,session_minutes,hours_requested`, jwt);
+      const [t] = await M.sbGet(`portal_tutors?user_id=eq.${tutor}&select=first_name,email`, jwt);
+      const name = M.firstName(t && t.first_name);
+      if (!key) return json(200, { ok: true, tutor: name || "the tutor", emailed: false });
+      const tSent = t && r ? await M.send(key, t.email, `You're tutoring ${M.course(r)}`, M.tutorConfirmedEmail(name, r, true)) : { ok: false };
+      let fam = { error: "not sent" };
+      try { fam = await require("./match-email").sendMatchEmail(id, jwt, key); } catch (e) { console.log("Assign family email failed:", e && e.message); }
+      return json(200, { ok: true, tutor: name || "the tutor", emailed: tSent.ok && !fam.error, familyError: fam.error || "" });
     }
     return json(400, { error: "Unknown action." });
   } catch (err) {

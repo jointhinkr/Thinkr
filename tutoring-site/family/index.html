@@ -435,11 +435,11 @@ function render(v){
     if (of) {
       const at = new Date(of.start);
       app.innerHTML = head + `<div class="fsteps">
-        ${step(1, `Approve ${esc(of.first_name)} as your tutor`, `<p>${ch.requested && ch.requested !== of.first_name ? `${esc(ch.requested)} isn't free for this booking, so we found another tutor who can do it.` : "We found a tutor for this booking."} Nothing is booked until you approve.</p>
+        ${step(1, of.booked_at ? `Approve the new time with ${esc(of.first_name)}` : `Approve ${esc(of.first_name)} as your tutor`, `<p>${of.booked_at ? `${esc(of.first_name)} would like to tutor this session but can't make ${esc(whenText(new Date(of.booked_at)))}, so they offered another time. If you say no, your booking stays at the time you picked and another tutor can claim it.` : ch.requested && ch.requested !== of.first_name ? `${esc(ch.requested)} isn't free for this booking, so we found another tutor who can do it.` : "We found a tutor for this booking."} Nothing is booked until you approve.</p>
           <dl class="diff" style="margin:0 0 14px">
             <div><dt>Tutor</dt><dd><strong>${esc(of.first_name)}</strong>${of.level ? `, ${esc(String(of.level).toLowerCase())} tutor` : ""}${of.one_line ? `<br>${esc(of.one_line)}` : ""}</dd></div>
             ${Array.isArray(of.classes) && of.classes.length ? `<div><dt>Classes</dt><dd>${esc(of.classes.slice(0, 8).map(c => c && typeof c === "object" ? c.course : c).filter(Boolean).join(", "))}</dd></div>` : ""}
-            <div><dt>First session</dt><dd>${esc(whenText(at))}</dd></div>
+            <div><dt>${of.booked_at ? "New time" : "First session"}</dt><dd>${esc(whenText(at))}</dd></div>
             <div><dt>Length</dt><dd>${lenText(of.minutes || 60)}</dd></div>
           </dl>
           <div class="row" style="gap:10px"><button class="btn primary" data-approve>Approve ${esc(of.first_name)}</button><button class="btn quiet" data-decline>Say no</button></div>

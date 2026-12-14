@@ -161,7 +161,7 @@ const SUPABASE_URL = "https://annjjvxxpfkxqzznwlcv.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFubmpqdnh4cGZreHF6em53bGN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwNDU1NzMsImV4cCI6MjA5NjYyMTU3M30.UZ_K_WFRf5ceplC1k6CqDJiY2zFpxVwKMbi9G2cTDAM";
 const BOARD_FIELDS = ["request_type", "tutor_type", "student_grade", "course", "curriculum", "needs", "language",
   "availability", "preferred_time", "last_minute", "hours", "second_course", "parent_name", "email", "student_first_name", "call_with", "phone", "wanted_at", "test_date",
-  "booker_role", "student_age", "student_email", "guardian_name", "guardian_email", "guardian_phone"];
+  "booker_role", "student_age", "student_email", "guardian_name", "guardian_email", "guardian_phone", "student_13"];
 
 // Optional "which ambassador told you about us" box on both forms.
 // Saved to ambassador_referrals through submit_referral, which the anon key can
@@ -312,7 +312,7 @@ function addDetails(p, data) {
   if (nick) p.nickname = nick; else delete p.nickname;
 }
 
-async function addToBoard(data) {
+async function addToBoard(data, extra) {
   const p = {};
   for (const k of BOARD_FIELDS) if (data[k] != null && String(data[k]).trim() !== "") p[k] = String(data[k]).trim();
   // Session packages (3, 5, 10 or 20 sessions) ride along on the tutor type, so the
@@ -329,6 +329,7 @@ async function addToBoard(data) {
   const heard = heardFrom(data);
   if (heard) p.heard_from = heard;
   addDetails(p, data);
+  if (extra) Object.assign(p, extra);
   if (!p.course) return null;
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/portal_submit_request`, {
@@ -343,6 +344,63 @@ async function addToBoard(data) {
     console.log("Session board: request not added:", err && err.message);
     return null;
   }
+}
+
+// Exact-time booking (Dec 14, 2026). A direct one-on-one booking (not homework help, not a package) is
+// booked at the exact time the family picked. When they pick more than one time, each time becomes its
+// own request, so tutors claim each session on its own card. The rows share one booking_group.
+function isSlotBooking(data) {
+  return /direct/i.test(String(data.request_type || "")) && String(data.hours || "") !== "0.5"
+    && !/^(3|5|10|20) sessions$/.test(String(data.package || "").trim());
+}
+function parseSlots(data, now = Date.now()) {
+  let list = [];
+  try { list = JSON.parse(String(data.slots || "[]")); } catch (e) { list = []; }
+  if (!Array.isArray(list)) list = [];
+  const seen = new Set(), out = [];
+  for (const x of list.slice(0, 20)) {
+    const at = new Date(x && x.at);
+    if (isNaN(at) || at.getTime() < now - 36e5 || at.getTime() > now + 366 * 864e5 || seen.has(at.getTime())) continue;
+    seen.add(at.getTime());
+    out.push({ at: at.toISOString(), label: cleanText(x.label, 80) || at.toISOString() });
+  }
+  return out.sort((a, b) => a.at.localeCompare(b.at));
+}
+async function addBooking(data, newId = () => require("crypto").randomUUID()) {
+  if (!isSlotBooking(data)) return { tokens: [await addToBoard(data)].filter(Boolean), slots: [] };
+  const slots = parseSlots(data);
+  if (slots.length < 2) {
+    const tok = await addToBoard(data, String(data.wanted_at || "").trim() ? { fixed: "yes" } : null);
+    return { tokens: [tok].filter(Boolean), slots: [] };
+  }
+  const group = newId(), tokens = [];
+  for (let i = 0; i < slots.length; i++) {
+    const tok = await addToBoard({ ...data, wanted_at: slots[i].at, preferred_time: slots[i].label },
+      { booking_group: group, slot_no: String(i + 1), slot_count: String(slots.length), fixed: "yes" });
+    if (tok) tokens.push(tok);
+  }
+  return { tokens, slots };
+}
+
+// A parent can add the student's email (Dec 14, 2026). The student gets the same booking emails, and a
+// student 13 or older also gets a Thinkr login with it (Cami: 13 and up log in themselves, under 13 their
+// parent logs in for them). The login is made by the portal-login-help function, which emails them a
+// "set your password" link.
+function studentCopy(data) {
+  const se = String(data.student_email || "").trim(), pe = String(data.email || "").trim();
+  if (!EMAIL_RE.test(se) || se.toLowerCase() === pe.toLowerCase()) return null;
+  return { email: se, login: String(data.student_13 || "") === "yes" && !/^student$/i.test(String(data.booker_role || "")) };
+}
+async function makeStudentLogin(email, fetchFn = fetch) {
+  try {
+    const res = await fetchFn(`${SUPABASE_URL}/functions/v1/portal-login-help`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, for: "family" }),
+    });
+    if (!res.ok) console.log("Student login not made. Status:", res.status);
+    return res.ok;
+  } catch (err) { console.log("Student login not made:", err && err.message); return false; }
 }
 
 // New requests: email active tutors so they know to check the board (Dec 4, 2026). Reading the
@@ -369,15 +427,22 @@ const PORTAL = "https://thinkr.social/portal/?for=family";
 
 // The booking thank-you. Never holds a password: the account part points to the
 // separate "set your password" email and the log-in page.
-function familySections(first, student, course, direct, token, email, isNew) {
+function familySections(first, student, course, direct, token, email, isNew, slots, forStudent) {
   const who = student ? `${student}'s` : "your";
   return {
     hi: first ? `Hi ${first},` : "Hi,",
     open: `Thank you so much for choosing Thinkr! We got your request for ${who} ${course || "class"}, and we're really glad you're here.`,
     next: direct
-      ? "We've sent your request to our tutors. As soon as one of them takes it, we email you the session time and your payment link. Your Google Meet link shows once you've paid."
+      ? (slots && slots.length > 1
+        ? `We've sent your ${slots.length} sessions to our tutors. Each one is booked at the time you picked. As soon as a tutor claims a session, we email you who your tutor is, the price and your payment link. Your Google Meet link shows once you've paid.`
+        : "We've sent your booking to our tutors. As soon as a tutor claims it, we email you who your tutor is, the price and your payment link. Your Google Meet link shows once you've paid.")
       : "If you already picked a time for your free 10-minute call, you're all set. Calendly sends you a separate email with the Google Meet link. If you didn't get to pick a time, just reply to this email and we'll set it up.",
-    account: `Log in at ${PORTAL} with this email address${email ? ` (${email})` : ""}. That's where you see your sessions, pay and message your tutor.` + (isNew === false ? "" : ` We sent you a separate email with a link to set your password. If that link has expired, tap "Email me the link" on the log-in page and we'll send you a new one.`),
+    account: forStudent === "copy"
+      ? "Your parent booked this for you, and you get the same updates by email. Your parent logs in to Thinkr for you."
+      : forStudent === "login"
+      ? `Your parent booked this for you, and you get the same updates by email. You can log in at ${PORTAL} with this email address${email ? ` (${email})` : ""}. We sent you a separate email with a link to set your password.`
+      : `Log in at ${PORTAL} with this email address${email ? ` (${email})` : ""}. That's where you see your sessions, pay and message your tutor.` + (isNew === false ? "" : ` We sent you a separate email with a link to set your password. If that link has expired, tap "Email me the link" on the log-in page and we'll send you a new one.`),
+    sessions: slots && slots.length > 1 ? slots.map((x) => x.label) : [],
     family: token ? familyLink(token) : "",
     good: [
       "Payment is due before each session, by secure link. Your Google Meet link shows once you've paid.",
@@ -389,10 +454,11 @@ function familySections(first, student, course, direct, token, email, isNew) {
   };
 }
 
-function familyText(first, student, course, direct, token, email, isNew) {
-  const t = familySections(first, student, course, direct, token, email, isNew);
+function familyText(first, student, course, direct, token, email, isNew, slots, forStudent) {
+  const t = familySections(first, student, course, direct, token, email, isNew, slots, forStudent);
   return [
     t.hi, "", t.open, "",
+    ...(t.sessions.length ? ["YOUR SESSIONS", ...t.sessions.map((x) => "- " + x), ""] : []),
     "WHAT HAPPENS NEXT", t.next, "",
     "YOUR THINKR ACCOUNT", t.account, "",
     ...(t.family ? ["Your family page shows this request and, once it's set, your session details: " + t.family, ""] : []),
@@ -401,8 +467,8 @@ function familyText(first, student, course, direct, token, email, isNew) {
   ].join("\n");
 }
 
-function familyHtml(first, student, course, direct, token, email, isNew) {
-  const t = familySections(esc(first), esc(student), esc(course), direct, token, esc(email), isNew);
+function familyHtml(first, student, course, direct, token, email, isNew, slots, forStudent) {
+  const t = familySections(esc(first), esc(student), esc(course), direct, token, esc(email), isNew, slots, forStudent);
   const h = (x) => `<p style="margin:22px 0 6px;font-weight:bold;color:#1d2b53">${x}</p>`;
   const acct = t.account.replace(PORTAL, `<a href="${PORTAL}">thinkr.social/portal</a>`);
   const good = t.good.map((g) => `<li style="margin:0 0 6px">${g
@@ -410,6 +476,7 @@ function familyHtml(first, student, course, direct, token, email, isNew) {
     .replace("@jointhinkr.", '<a href="https://www.instagram.com/jointhinkr/">@jointhinkr</a>.')}</li>`).join("");
   return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1a1a1a;max-width:560px">` +
     `<p>${t.hi}</p><p>${t.open}</p>` +
+    (t.sessions.length ? h("Your sessions") + `<ul style="margin:0;padding-left:18px">${t.sessions.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "") +
     h("What happens next") + `<p style="margin:0">${t.next}</p>` +
     h("Your Thinkr account") + `<p style="margin:0">${acct}</p>` +
     (t.family ? `<p style="margin:12px 0 0"><a href="${t.family}">Open your family page</a> to see this request and, once it's set, your session details.</p>` : "") +
@@ -418,7 +485,7 @@ function familyHtml(first, student, course, direct, token, email, isNew) {
     `<p style="margin-top:24px">Thank you again,<br>The Thinkr team<br><a href="https://thinkr.social">thinkr.social</a></p></div>`;
 }
 
-async function emailFamily(data, token) {
+async function emailFamily(data, token, slots) {
   const to = String(data.email || "").trim();
   if (!EMAIL_RE.test(to)) return;
   const key = process.env.RESEND_API_KEY;
@@ -428,7 +495,13 @@ async function emailFamily(data, token) {
   const course = clip(data.course, 80);
   const direct = /direct/i.test(String(data.request_type || ""));
   const isNew = String(data.account_status || "") !== "existing";
-  await send(key, to, "Thank you for choosing Thinkr!", familyText(first, student, course, direct, token, to, isNew), familyHtml(first, student, course, direct, token, to, isNew), "Family");
+  await send(key, to, "Thank you for choosing Thinkr!", familyText(first, student, course, direct, token, to, isNew, slots), familyHtml(first, student, course, direct, token, to, isNew, slots), "Family");
+  // The student's own copy, when the parent added their email. The family page link stays in the parent's email only.
+  const sc = studentCopy(data);
+  if (!sc) return;
+  const mode = sc.login ? "login" : "copy";
+  if (sc.login) await makeStudentLogin(sc.email);
+  await send(key, sc.email, `${first || "Your parent"} booked Thinkr tutoring for you`, familyText(student, "", course, direct, null, sc.email, true, slots, mode), familyHtml(student, "", course, direct, null, sc.email, true, slots, mode), "Student copy");
 }
 
 // Students under 18 who book themselves (Dec 6, 2026): the parent or guardian they listed gets a link
@@ -530,8 +603,9 @@ exports.handler = async (event) => {
     // "diagnostic-call" is a free 10-minute call request; "tutor-request" is a direct booking. Both go on the board.
     if (payload.form_name === "diagnostic-call" || payload.form_name === "tutor-request") {
       await saveReferral("family", payload.data || {});
-      const token = await addToBoard(payload.data || {});
-      await emailFamily(payload.data || {}, token);
+      const { tokens, slots } = await addBooking(payload.data || {});
+      const token = tokens[0] || null;
+      await emailFamily(payload.data || {}, token, slots);
       await emailGuardianConsent(payload.data || {}, token);
       await emailTutors(token);
       return { statusCode: 200 };
@@ -577,3 +651,4 @@ exports.handler = async (event) => {
 };
 
 exports._guardian = { guardianLink, guardianConsentText, guardianConsentHtml, emailGuardianConsent };
+exports._booking = { addBooking, parseSlots, isSlotBooking, studentCopy, familyText, familyHtml };
