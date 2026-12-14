@@ -186,6 +186,22 @@ function chatEmail(m) {
   });
 }
 
+// Dec 14 (Cami, "Both"): once Thinkr emails a tutor's chat message, a short "sent" notice goes to the tutor and
+// to the Thinkr team. The tutor's notice names the student only, never the family's address.
+function chatSentNotice(m, forTeam, count, at) {
+  const tutor = firstName(m.tutor_first_name) || "The tutor", student = firstName(m.student_first_name) || "the student";
+  const first = String(m.body || "").split(/\n+/).map((l) => l.trim()).filter(Boolean)[0] || "";
+  return render({
+    hi: forTeam ? "Hi," : (m.tutor_first_name ? `Hi ${firstName(m.tutor_first_name)},` : "Hi,"),
+    lines: [forTeam
+      ? `${tutor}'s chat message to ${student} was emailed to the family (${count} ${count === 1 ? "address" : "addresses"}) at ${timeText(at)}.`
+      : `Your Thinkr chat message to ${student} was emailed to ${student}'s family at ${timeText(at)}.`,
+      first ? `"${oneLine(first, 200)}"` : ""].filter(Boolean),
+    after: forTeam ? [] : ["You'll also see \"Emailed\" under the message in your portal chat. Replies come back in Thinkr chat."],
+    button: forTeam ? { label: "Open Admin", url: ADMIN } : { label: "Open your chats", url: "https://thinkr.social/portal/?for=tutor#messages" },
+  });
+}
+
 async function rpc(name, body, key, fetchFn) {
   const res = await fetchFn(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
     method: "POST",
@@ -263,7 +279,7 @@ async function run({ env = process.env, fetchFn = fetch } = {}) {
       console.log("Recording email error:", e.message);
     }
   }
-  const chats = await rpc("chat_email_due", {}, keys.service, fetchFn).catch((e) => { console.log("Chat email list failed:", e.message); return []; });
+  const chats = await rpc("chat_email_due2", {}, keys.service, fetchFn).catch((e) => { console.log("Chat email list failed:", e.message); return []; });
   let chatEmails = 0;
   for (const m of Array.isArray(chats) ? chats : []) {
     try {
@@ -272,7 +288,15 @@ async function run({ env = process.env, fetchFn = fetch } = {}) {
       if (!to.length) continue;
       if ((await rpc("chat_email_mark", { p_id: m.id }, keys.service, fetchFn)) !== true) continue;
       const subject = `New message from ${firstName(m.tutor_first_name) || "your tutor"} on Thinkr`;
-      for (const a of to) if (await sendMail(keys.resend, a, subject, chatEmail(m), fetchFn)) chatEmails++;
+      let out = 0;
+      for (const a of to) if (await sendMail(keys.resend, a, subject, chatEmail(m), fetchFn)) out++;
+      chatEmails += out;
+      if (out) {
+        const at = new Date().toISOString(), student = firstName(m.student_first_name) || "your student";
+        const tutorTo = String(m.tutor_email || "").trim().toLowerCase();
+        if (EMAIL_RE.test(tutorTo)) await sendMail(keys.resend, tutorTo, `Sent: your message to ${student} was emailed`, chatSentNotice(m, false, out, at), fetchFn);
+        await sendMail(keys.resend, TEAM, `Sent: ${firstName(m.tutor_first_name) || "A tutor"}'s chat message to ${firstName(m.student_first_name) || "a student"} was emailed`, chatSentNotice(m, true, out, at), fetchFn);
+      }
     } catch (e) {
       console.log("Chat email error:", e.message);
     }
