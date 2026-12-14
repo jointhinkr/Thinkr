@@ -23,6 +23,7 @@
 .tc-fname{font-weight:600;overflow-wrap:anywhere}
 .tc-fmeta{font-size:.8rem;color:var(--ink-2)}
 .tc-warn{font-size:.85rem;color:var(--warn);margin-top:4px}
+.tc-mail{font-size:.8rem;color:var(--ink-2);margin-top:4px}
 .tc-adm{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .tc-adm .btn{font-size:.8rem;padding:4px 10px}
 .tc-form{flex-wrap:wrap}
@@ -56,6 +57,8 @@
     if (m.held) notes.push(admin ? `<div class="tc-warn">AI flag: ${esc(m.ai_flag || "flagged")}. Hidden until you decide.</div>` : `<div class="tc-warn">The Thinkr team is checking this message before it's delivered.</div>`);
     else if (m.hidden) notes.push(admin ? `<div class="tc-warn">Hidden from the chat${m.ai_flag ? `. AI flag: ${esc(m.ai_flag)}` : ""}.</div>` : `<div class="tc-warn">Removed by the Thinkr team.</div>`);
     else if (admin && m.flag_status === "dismissed") notes.push(`<div class="tc-fmeta">AI flag dismissed${m.ai_flag ? `: ${esc(m.ai_flag)}` : ""}.</div>`);
+    // Dec 14 (Cami, "Add the tag"): the tutor sees whether Thinkr is emailing their message. Only a status, never an address.
+    if (m.email) notes.push(`<div class="tc-mail">${m.email === "sent" ? "Emailed ✓" : m.email === "stopped" ? "Not emailed" : "Email going out"}</div>`);
     let ctl = "";
     if (admin && !m.blocked) {
       ctl = m.held ? `<button type="button" class="btn small" data-mod="confirm">Confirm flag</button><button type="button" class="btn small" data-mod="dismiss">Dismiss flag</button>`
@@ -121,10 +124,13 @@
     return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).replace(/^data:[^,]*,/, "")); r.onerror = () => rej(r.error); r.readAsDataURL(file); });
   }
 
+  const emailPick = new Map(); // chat -> "Also email it" ticked, kept while the page is open
   // opts: { sb, request, token, admin, isActive(), header(c) -> html, onData(c) }
   function mount(box, opts) {
     addCss();
     let timer = null, sig = "", dead = false, file = null;
+    let keepErr = "";
+    const chatKey = opts.token || opts.request || "";
     const target = { p_request: opts.token ? null : opts.request, p_token: opts.token || null };
     async function authHeader() {
       try { const s = await opts.sb.auth.getSession(); const t = s && s.data && s.data.session && s.data.session.access_token; return t ? { Authorization: "Bearer " + t } : {}; } catch (_) { return {}; }
@@ -144,7 +150,7 @@
       if (!error && !data && opts.onClosed) { sig = ""; opts.onClosed(); schedule(); return; }
       if (error || !data) { if (!sig) box.innerHTML = `<p class="muted" style="margin:0">This chat didn't load. Reload the page in a minute.</p>`; schedule(); return; }
       if (opts.onData) opts.onData(data);
-      const s = JSON.stringify([data.state, data.can_write, data.meet_link, data.needs, (data.messages || []).map((m) => [m.id, m.blocked, m.held, m.hidden, m.flag_status])]);
+      const s = JSON.stringify([data.state, data.can_write, data.meet_link, data.needs, (data.messages || []).map((m) => [m.id, m.blocked, m.held, m.hidden, m.flag_status, m.email])]);
       if (s !== sig) draw(data, s);
       schedule();
     }
@@ -182,6 +188,10 @@
       });
       const f = box.querySelector(".chatform"); if (!f) return;
       const ta = f.querySelector("textarea"); ta.value = draft; if (focused) ta.focus();
+      // Dec 14: the "Also email it" tick used to drop whenever the chat refreshed, so a message went without the email.
+      const em = f.querySelector('input[name="alsoemail"]');
+      if (em) { em.checked = !!emailPick.get(chatKey); em.onchange = () => emailPick.set(chatKey, em.checked); }
+      if (keepErr) { fail(keepErr); keepErr = ""; }
       const input = f.querySelector('input[type="file"]'), chosen = box.querySelector(".tc-chosen");
       const showChosen = () => { chosen.hidden = !file; if (file) chosen.querySelector("span").textContent = "File: " + file.name + " (" + size(file.size) + ")"; };
       showChosen();
@@ -206,12 +216,12 @@
         btn.disabled = false; btn.textContent = "Send";
         if (!out) return fail("That didn't send. Try again in a minute.");
         if (out.error) return fail(out.error);
-        const em = f.querySelector('input[name="alsoemail"]');
-        if (em && em.checked && !out.blocked && out.id) {
+        const wantEmail = !!(em && (em.checked || emailPick.get(chatKey)));
+        emailPick.set(chatKey, false);
+        if (wantEmail && !out.blocked && out.id) {
           // Dec 14: Thinkr emails it to the student and family once the chat check passes. The tutor never sees their address.
           const r = await opts.sb.rpc("portal_chat_email_request", { p_id: out.id }).catch(() => ({ error: true }));
-          if (r.error || r.data !== true) fail("Your message is in the chat, but the email didn't get set up. Send it again with the box ticked.");
-          em.checked = false;
+          if (r.error || r.data !== true) keepErr = "Your message is in the chat, but the email didn't get set up. Send it again with the box ticked.";
         }
         ta.value = ""; file = null; showChosen();
         if (!out.blocked) ping();
