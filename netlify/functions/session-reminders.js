@@ -8,6 +8,7 @@
 //
 // Needs SUPABASE_SERVICE_ROLE_KEY and RESEND_API_KEY.
 const { SUPABASE_URL, render, firstName, oneLine } = require("../lib/offer-mail");
+const { runAutoMeet } = require("../lib/auto-meet");
 
 const FROM = "Thinkr <hello@thinkr.social>";
 const REPLY_TO = "jointhinkr@gmail.com";
@@ -219,6 +220,9 @@ async function remind(s, side, addresses, subject, body, keys, fetchFn) {
 async function run({ env = process.env, fetchFn = fetch } = {}) {
   const keys = { service: env.SUPABASE_SERVICE_ROLE_KEY, resend: env.RESEND_API_KEY };
   if (!keys.service || !keys.resend) return { skipped: "missing keys" };
+  // Automatic Meet links first (off until the Google setup is in Netlify), so reminders carry the new link.
+  const meets = await runAutoMeet(env, (n, b) => rpc(n, b, keys.service, fetchFn), fetchFn)
+    .catch((e) => { console.log("Auto Meet failed:", e.message); return { failed: true }; });
   // The 30-minute emails go first, then the day-before ones (20 to 26 hours ahead), each side claimed once.
   const due = await rpc("reminders_due", {}, keys.service, fetchFn);
   const tomorrow = await rpc("reminders_due_day_before", {}, keys.service, fetchFn).catch((e) => { console.log("Day-before list failed:", e.message); return []; });
@@ -273,7 +277,7 @@ async function run({ env = process.env, fetchFn = fetch } = {}) {
       console.log("Chat email error:", e.message);
     }
   }
-  return { due: Array.isArray(due) ? due.length : 0, tomorrow: Array.isArray(tomorrow) ? tomorrow.length : 0, sent, alerts, pay, recAsks, chatEmails };
+  return { due: Array.isArray(due) ? due.length : 0, tomorrow: Array.isArray(tomorrow) ? tomorrow.length : 0, sent, alerts, pay, recAsks, chatEmails, meets };
 }
 
 exports.handler = async () => {
