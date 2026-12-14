@@ -272,12 +272,12 @@ const PKG = {
 };
 // $5 Thinkr fee per one-on-one session (Dec 3, 2026). Classes have no fee. It goes to Thinkr, not the tutor.
 const FEE = k => (k === "group" || k === "class") ? 0 : 500;
-// 30-minute homework help (Dec 5, 2026): a last-minute session with any available tutor, $25 plus a $5 Thinkr fee = $30.
-// The fee is never waived for half-hour sessions. Tutor gets 70% of the $25.
-const PAY_HW = "https://buy.stripe.com/28EfZh2bH55e1wogWF2cg0V"; // $30
-const HW_PRICE = 2500, HW_FEE = 500;
-// Half-hour packages are off until new Stripe links exist (old $153/$303/$603 links used the $3 fee).
-const HW_PKG = {};
+// 30-minute homework help (Dec 14, 2026, Cami: "its 30+3"): a last-minute session with any available tutor, $30 plus a $3 Thinkr fee = $33.
+// The fee is never waived for half-hour sessions. Tutor gets 70% of the $30.
+const PAY_HW = "https://buy.stripe.com/14A6oHdUp0OY8YQgWF2cg0R"; // $33 ($30 + $3 fee), checked Dec 14
+const HW_PRICE = 3000, HW_FEE = 300;
+// Homework help packages: 5, 10 or 20 half-hour sessions with one $3 fee ($153, $303, $603), links checked Dec 14.
+const HW_PKG = {5:"bJe7sL2bHapyb6Y35P2cg0S", 10:"4gM14n17DbtC8YQbCl2cg0T", 20:"dRm00j5nTdBK3Ew8q92cg0U"};
 // Loyal families: after 10 paid hours the $5 Thinkr fee is waived on one-hour and longer sessions,
 // so they pay with the no-fee links below (Dec 5, 2026; was after 5 sessions).
 const PAY_NOFEE = {hs:'https://buy.stripe.com/4gM28rdUp1T27UM0XH2cg0I', college:'https://buy.stripe.com/8x2bJ17w1eFO5ME49T2cg0J', grad:'https://buy.stripe.com/00wbJ117D55e4IAgWF2cg0K'};     // $50, $65, $75 per hour, Qty = hours
@@ -297,7 +297,7 @@ function hwPkgHTML(intro){
   if (!HW_PKG[5]) return "";
   return `<div class="pkgs"><p style="margin:0 0 10px">${intro}</p><div class="pkgrow">${[5, 10, 20].map(n =>
     `<a class="btn small" href="${esc("https://buy.stripe.com/" + HW_PKG[n] + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">${n} sessions, ${money(HW_PRICE * n + HW_FEE)}</a>`).join("")}</div>
-    <p class="muted" style="margin:10px 0 0;font-size:.9rem">A homework help package pays the $5 Thinkr fee just once. The first session pays for this booking, and the rest wait for your next homework help bookings, with any tutor. This page shows how many you have left.</p></div>`;
+    <p class="muted" style="margin:10px 0 0;font-size:.9rem">A homework help package pays the $3 Thinkr fee just once. The first session pays for this booking, and the rest wait for your next homework help bookings, with any tutor. This page shows how many you have left.</p></div>`;
 }
 function pkgHTML(v, intro){
   const links = PKG[v.price_key];
@@ -462,7 +462,7 @@ function render(v){
     app.innerHTML = head + `<div class="fsteps">
       ${step(1, "We have your request", isHW(v)
         ? `<p>Your homework help request went to every Thinkr tutor. The first one who's free claims it and sets the time.</p>
-        <p class="muted" style="margin:0">We'll email you as soon as a tutor claims it. This page will then show the time, a button to pay $30 ($25 plus the $5 Thinkr fee), your Google Meet link and your tutor.${v.hw_left > 0 ? ` You have ${v.hw_left} homework help ${v.hw_left === 1 ? "session" : "sessions"} left on your package, so this one is already covered.` : ""}</p>`
+        <p class="muted" style="margin:0">We'll email you as soon as a tutor claims it. This page will then show the time, a button to pay $33 ($30 plus the $3 Thinkr fee), your Google Meet link and your tutor.${v.hw_left > 0 ? ` You have ${v.hw_left} homework help ${v.hw_left === 1 ? "session" : "sessions"} left on your package, so this one is already covered.` : ""}</p>`
         : `<p>${/^any available/i.test(v.tutor_type || "") ? "Your request went to every Thinkr tutor, and the first one to claim it is your tutor." : "We're finding a tutor who took this class recently and is free at the times you gave us" + (v.availability ? ` (${esc(v.availability)})` : "") + "."}</p>
         ${(CHOICE || {}).requested ? `<p>You asked for ${esc(CHOICE.requested)}, so your booking went only to them. If ${esc(CHOICE.requested)} isn't free, we'll suggest another tutor here, and nothing is booked until you approve.</p>` : ""}
         ${v.recording_ok === false ? `<p>Because you're under 18, your parent or guardian also has to agree to recording before you can pay. We emailed them a link.</p>` : ""}
@@ -500,7 +500,7 @@ function render(v){
       ${later ? `<div><dt>This week's session</dt><dd>${esc(whenText(thisStart))}</dd></div>`
         : start ? `<div><dt>First session</dt><dd>${esc(whenText(start))}${v.weekly ? "<br>Then every week at the same time" : ""}</dd></div>` : ""}
       <div><dt>Length</dt><dd>${lenText(mins)}${hw ? ", homework help" : ""}${v.second_course ? `, covering ${classesText(v)}` : ""}</dd></div>
-      ${isHW(v) ? `<div><dt>Price</dt><dd><strong>${money(HW_PRICE + HW_FEE)}</strong> · Homework help with any available tutor, $25 for 30 minutes + $5 Thinkr fee</dd></div>` : ""}
+      ${isHW(v) ? `<div><dt>Price</dt><dd><strong>${money(HW_PRICE + HW_FEE)}</strong> · Homework help with any available tutor, $30 for 30 minutes + $3 Thinkr fee</dd></div>` : ""}
       ${pay ? `<div><dt>Price</dt><dd>${total != null ? `<strong>${money(total)}</strong> · ` : ""}${esc(pay.label)}, ${money(v.hourly_cents)} per ${pay.unit}${hw ? ", half price for 30 minutes" : ""}${fee ? ` + ${money(fee)} Thinkr fee <span class="muted" style="font-size:.88rem">(helps run Thinkr, matching, scheduling, payments, support and our student ambassadors)</span>` : ""}${!fee && v.fee_waived && FEE(v.price_key) ? `<br><span class="muted" style="font-size:.88rem">No Thinkr fee. Your family has paid for 10 hours of sessions with us, so the fee is waived on one-hour and longer sessions from now on.</span>` : ""}</dd></div>` : ""}
     </dl>`;
   let payBody;

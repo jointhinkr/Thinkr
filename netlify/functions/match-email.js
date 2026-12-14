@@ -13,7 +13,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const FROM = "Thinkr <hello@thinkr.social>";
 const REPLY_TO = "jointhinkr@gmail.com";
 const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
-const PRICE = { hs: 5000, college: 6500, grad: 7500, group: 3000, class: 3000, hw: 5000 };
+const PRICE = { hs: 5000, college: 6500, grad: 7500, group: 3000, class: 3000, hw: 6000 };
 
 const json = (statusCode, body) => ({ statusCode, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 const esc = (v) => String(v || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -44,7 +44,7 @@ const FEE_WHY = "The Thinkr fee helps keep Thinkr running: the website and tutor
 // The price in words: "$105 ($100 for 2 hours with a college tutor at $50 an hour, plus the $5 Thinkr fee)".
 function priceWords(pk, minutes, fee) {
   const len = minutes % 60 ? minutes + " minutes" : minutes === 60 ? "1 hour" : minutes / 60 + " hours";
-  if (pk === "hw") { const c = Math.round(5000 * minutes / 60); return fee ? `${money(c + fee)} (${money(c)} for 30-minute homework help, plus the ${money(fee)} Thinkr fee)` : money(c); }
+  if (pk === "hw") { const c = Math.round(6000 * minutes / 60); return fee ? `${money(c + fee)} (${money(c)} for 30-minute homework help, plus the ${money(fee)} Thinkr fee)` : money(c); }
   const lv = LEVEL[pk]; if (!lv) return "";
   const c = Math.round(lv[1] * minutes / 60);
   return `${money(c + fee)} (${money(c)} for ${len} with ${lv[0]} at ${money(lv[1])} an hour${fee ? `, plus the ${money(fee)} Thinkr fee` : ", Thinkr fee waived"})`;
@@ -103,7 +103,7 @@ async function sendMatchEmail(id, reader, key) {
 
   const minutes = r.session_minutes || 60;
   const cents = PRICE[r.price_key] ? Math.round((PRICE[r.price_key] * minutes) / 60) : 0;
-  // The family page decides the Thinkr fee (homework help $5, loyal families have it waived on one-hour and longer sessions) and whether it's paid already.
+  // The family page decides the Thinkr fee (homework help $3, loyal families have it waived on one-hour and longer sessions) and whether it's paid already.
   let fv = {};
   try { const f = await rpc("portal_family_view", { p_token: r.family_token }, SUPABASE_ANON_KEY); if (f.ok) fv = (await f.json()) || {}; } catch (_) {}
   const isClass = r.price_key === "group" || r.price_key === "class";
