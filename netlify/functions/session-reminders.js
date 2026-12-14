@@ -171,6 +171,20 @@ function recordingAsk(s) {
   });
 }
 
+// Dec 14 (Cami): a tutor's chat message, sent as an email too when they tick "Also email it". Thinkr sends it
+// to the student and family, so the tutor never sees their addresses. Replies go through the family page.
+function chatEmail(m) {
+  const tutor = firstName(m.tutor_first_name) || "Your tutor", student = firstName(m.student_first_name);
+  const text = String(m.body || "").slice(0, 2000);
+  return render({
+    hi: student ? `Hi ${student},` : "Hi,",
+    lines: [`${tutor}, your Thinkr tutor, sent you a message in Thinkr chat:`, ...text.split(/\n+/).map((l) => l.trim()).filter(Boolean).slice(0, 30).map((l) => `"${l}"`)],
+    after: [m.file_name && m.file_name !== m.body ? `They also sent a file (${oneLine(m.file_name, 120)}). Open it on your family page.` : "",
+      "To reply, open your family page and write back in Thinkr chat. Replies to this email go to the Thinkr team, not your tutor."].filter(Boolean),
+    button: { label: "Open Thinkr chat", url: m.family_link },
+  });
+}
+
 async function rpc(name, body, key, fetchFn) {
   const res = await fetchFn(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
     method: "POST",
@@ -245,7 +259,21 @@ async function run({ env = process.env, fetchFn = fetch } = {}) {
       console.log("Recording email error:", e.message);
     }
   }
-  return { due: Array.isArray(due) ? due.length : 0, tomorrow: Array.isArray(tomorrow) ? tomorrow.length : 0, sent, alerts, pay, recAsks };
+  const chats = await rpc("chat_email_due", {}, keys.service, fetchFn).catch((e) => { console.log("Chat email list failed:", e.message); return []; });
+  let chatEmails = 0;
+  for (const m of Array.isArray(chats) ? chats : []) {
+    try {
+      if (!/^https:\/\/thinkr\.social\/family\/#[A-Za-z0-9_-]+$/.test(String(m.family_link || ""))) continue;
+      const to = [...new Set([m.family_email, m.student_email].map((a) => String(a || "").trim().toLowerCase()).filter((a) => EMAIL_RE.test(a)))];
+      if (!to.length) continue;
+      if ((await rpc("chat_email_mark", { p_id: m.id }, keys.service, fetchFn)) !== true) continue;
+      const subject = `New message from ${firstName(m.tutor_first_name) || "your tutor"} on Thinkr`;
+      for (const a of to) if (await sendMail(keys.resend, a, subject, chatEmail(m), fetchFn)) chatEmails++;
+    } catch (e) {
+      console.log("Chat email error:", e.message);
+    }
+  }
+  return { due: Array.isArray(due) ? due.length : 0, tomorrow: Array.isArray(tomorrow) ? tomorrow.length : 0, sent, alerts, pay, recAsks, chatEmails };
 }
 
 exports.handler = async () => {
@@ -264,3 +292,4 @@ exports.familyReminder = familyReminder;
 exports.teamAlert = teamAlert;
 exports.payReminder = payReminder;
 exports.recordingAsk = recordingAsk;
+exports.chatEmail = chatEmail;

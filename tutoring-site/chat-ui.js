@@ -105,6 +105,7 @@
         <textarea id="chatIn" name="body" rows="2" maxlength="2000" placeholder="${admin ? "Write as the Thinkr team" : "Write a message"}"></textarea>
         <div class="tc-actions">
           <label class="btn small tc-attach">Add a file<input type="file" accept="${ACCEPT}" hidden></label>
+          ${c.role === "tutor" ? `<label class="tc-email" style="display:inline-flex;gap:6px;align-items:center;font-size:.88rem"><input type="checkbox" name="alsoemail"> Also email it to ${esc(other)}</label>` : ""}
           <button class="btn primary small" type="submit">Send</button>
         </div>
       </form>
@@ -205,6 +206,13 @@
         btn.disabled = false; btn.textContent = "Send";
         if (!out) return fail("That didn't send. Try again in a minute.");
         if (out.error) return fail(out.error);
+        const em = f.querySelector('input[name="alsoemail"]');
+        if (em && em.checked && !out.blocked && out.id) {
+          // Dec 14: Thinkr emails it to the student and family once the chat check passes. The tutor never sees their address.
+          const r = await opts.sb.rpc("portal_chat_email_request", { p_id: out.id }).catch(() => ({ error: true }));
+          if (r.error || r.data !== true) fail("Your message is in the chat, but the email didn't get set up. Send it again with the box ticked.");
+          em.checked = false;
+        }
         ta.value = ""; file = null; showChosen();
         if (!out.blocked) ping();
         sig = ""; load();
