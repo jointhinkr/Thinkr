@@ -287,6 +287,7 @@ footer{border-top:1px solid var(--rule);padding-block:24px;font-size:.9rem;color
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="/chat-ui.js?v=20261215a"></script>
+<script src="/review-thinkr.js?v=20261215a"></script>
 <script>
 const SUPABASE_URL = "https://annjjvxxpfkxqzznwlcv.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFubmpqdnh4cGZreHF6em53bGN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwNDU1NzMsImV4cCI6MjA5NjYyMTU3M30.UZ_K_WFRf5ceplC1k6CqDJiY2zFpxVwKMbi9G2cTDAM";
@@ -617,7 +618,7 @@ function setTabs(tabs, badge){
 function buildTabs(){
   const mine = S.family.length ? [["mysessions","My sessions"]] : [];
   if (FAM_ONLY()) return setTabs([["mysessions","My sessions"],["ourtutors","Our tutors"],["studybank","Study bank"],["book","Book a tutor"],["vault","Thinkr+ Vault"],["signout","Sign out"]], "Students and families");
-  if (AMB_ONLY()) return setTabs([["amb","Home"],["ambhow","How it works"],["ourtutors","Our tutors"], ...mine, ["studybank","Study bank"], ["signout","Sign out"]], "Ambassador portal");
+  if (AMB_ONLY()) return setTabs([["amb","Home"],["ambhow","How it works"],["ourtutors","Our tutors"], ...mine, ["studybank","Study bank"], ["likethinkr","Review Thinkr"], ["signout","Sign out"]], "Ambassador portal");
   const tabs = [["home","Home"], ["board","Session board"], ["studybank","Study bank"]];
   if (S.tutor || S.admin) tabs.push(["messages","Messages"]);
   if (S.tutor) tabs.push(["earnings","Earnings"],["recordings","Recordings"]);
@@ -625,6 +626,7 @@ function buildTabs(){
   if (S.tutor) tabs.push(["profile","My profile"]);
   tabs.push(["guide","Guide"],["guidelines","Guidelines"],["training","Training"],["templates","Templates"]);
   if (S.admin) tabs.push(["admintutors","Tutors"],["admin","Admin"]);
+  if (S.tutor || S.amb) tabs.push(["likethinkr","Review Thinkr"]);
   tabs.push(...mine, ["signout","Sign out"]);
   setTabs(tabs, "Tutor portal");
 }
@@ -635,7 +637,8 @@ function go(tab){
   tabsEl.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === t ? "page" : "false"));
   window.scrollTo(0,0);
   if (FAM_ONLY() && !["mysessions","ourtutors","studybank"].includes(t)) return go("mysessions");
-  if (AMB_ONLY() && !["amb","ambhow","mysessions","ourtutors","studybank"].includes(t)) return go("amb");
+  if (AMB_ONLY() && !["amb","ambhow","mysessions","ourtutors","studybank","likethinkr"].includes(t)) return go("amb");
+  if (t === "likethinkr" && !S.tutor && !S.amb) return go(FAM_ONLY() ? "mysessions" : "home");
   if (t === "notes" && !S.tutor && !S.admin) return go("home");
   if (!AMB_ONLY() && t === "ambhow") return go("amb");
   if (t === "amb" && !S.amb) return go("home");
@@ -643,7 +646,7 @@ function go(tab){
   if (t === "admintutors" && !S.admin) return go("home");
   if (t === "recordings" && !S.tutor) return go("home");
   ({amb:renderAmbassador, ambhow:renderAmbHow, home:renderHome, board:renderBoard, profile:renderProfile, guide:renderReading, guidelines:renderReading, training:renderReading,
-    templates:renderTemplates, admin:renderAdmin, earnings:renderEarnings, recordings:renderRecordings, messages:renderMessages, mysessions:renderMySessions, ourtutors:renderOurTutors, admintutors:renderAdminTutors, studybank:renderStudyBank, notes:renderNotes}[t] || renderHome)();
+    templates:renderTemplates, likethinkr:renderLikeThinkr, admin:renderAdmin, earnings:renderEarnings, recordings:renderRecordings, messages:renderMessages, mysessions:renderMySessions, ourtutors:renderOurTutors, admintutors:renderAdminTutors, studybank:renderStudyBank, notes:renderNotes}[t] || renderHome)();
 }
 window.addEventListener("hashchange", () => { if (S.user && (S.content.length || FAM_ONLY())) { const t = location.hash.slice(1); if (t && t !== S.tab + (S.page[S.tab] ? "/" + S.page[S.tab] : "")) go(t); } });
 
@@ -753,6 +756,24 @@ function tutorCardFromPublic(r){
 }
 // Ambassadors see the same list (Dec 8, 2026, Cami: "make it so thay ambassadors see the tutors as well").
 // Only the public card fields: first name, level, classes, languages, availability. No phones, emails or photos.
+// "Review Thinkr" (Dec 15, 2026, Cami): tutors and ambassadors rate Thinkr with a smiley face. Only admins see the ratings.
+function renderLikeThinkr(){
+  app.innerHTML = `<p class="eyebrow">Review Thinkr</p><h1>How's Thinkr working for you?</h1>
+    <p class="lead">Your rating goes to the Thinkr team only. It helps us make Thinkr better for tutors, ambassadors and students.</p>
+    <div class="card" id="likeBox" style="max-width:560px"></div>`;
+  window.ThinkrReview && ThinkrReview.mount(document.getElementById("likeBox"),
+    {sb, role: S.tutor ? "tutor" : "ambassador", title: "Like Thinkr?", sub: "Pick a face. It takes a few seconds!"});
+}
+async function siteReviewsAdm(){
+  const box = document.getElementById("likeAdm"); if (!box) return;
+  const { data, error } = await sb.rpc("admin_site_reviews");
+  if (error || !Array.isArray(data)) { box.innerHTML = ""; return; }
+  const faces = ["", "😞", "😕", "😐", "🙂", "😄"], who = {visitor:"Website visitor", family:"Student or family", tutor:"Tutor", ambassador:"Ambassador"};
+  const avg = data.length ? (data.reduce((a, r) => a + r.rating, 0) / data.length).toFixed(1) : "";
+  box.innerHTML = `<div class="card soft" style="margin:0 0 28px"><strong>Thinkr ratings</strong>
+    <p class="muted" style="margin:4px 0 10px">${data.length ? `${data.length} rating${data.length === 1 ? "" : "s"}, average ${avg} out of 5. From the website pop-up and the Review Thinkr tab.` : "No ratings yet. They come from the website pop-up and the Review Thinkr tab."}</p>
+    ${data.slice(0, 30).map(r => `<div style="padding:8px 0;border-top:1px solid var(--rule)"><span style="font-size:1.3rem">${faces[r.rating] || ""}</span> <strong>${esc(who[r.role] || r.role)}</strong> <span class="muted">${esc(new Date(r.at).toLocaleDateString("en-US", {month:"short", day:"numeric"}))}</span>${r.note ? `<div>${esc(r.note)}</div>` : ""}</div>`).join("")}</div>`;
+}
 async function renderOurTutors(){
   if (S.amb && !FAM_ONLY()) return renderAmbTutors();
   app.innerHTML = `
@@ -3771,11 +3792,12 @@ async function renderAdmin(){
       <p class="muted" style="margin:0">Puts every tutor whose profile you've approved in Our tutors (the families' portal) and every active ambassador on thinkr.social right away, with ambassador photos. Tutor photos stay private: only families who have paid for a session with that tutor see them. It changes what the pages show without a new site deploy. To hide one person after, untick Show next to them.</p>
       <div class="row"><button class="btn primary small" id="siteUpdBtn">Update website</button></div><div id="siteUpdMsg"></div></div>
     <div id="alertAdm"></div>
+    <div id="likeAdm"></div>
     <div id="newApps"></div>
     <div id="waitLogin"></div>
     <div id="bkAdm"></div><div id="sbAdm"></div>
     <div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="revAdm"></div><div id="plusAdm"></div>`;
-  renderPhonesAdmin(); renderBirthdaysAdmin(); renderReviewsAdmin(); renderPlusAdmin(); renderAlertSetting(); wireAdminJump(); renderAdminStats(); wireAdminFind();
+  renderPhonesAdmin(); renderBirthdaysAdmin(); renderReviewsAdmin(); renderPlusAdmin(); renderAlertSetting(); siteReviewsAdm(); wireAdminJump(); renderAdminStats(); wireAdminFind();
   S.ambReady = renderAmbassadors();
   adminScrollTo();
   renderPending();
