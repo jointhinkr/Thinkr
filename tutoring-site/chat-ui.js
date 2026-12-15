@@ -8,6 +8,9 @@
   const MOD_FN = "/.netlify/functions/chat-moderate-now";
   const ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.docx,.pptx";
   const MAX = 4 * 1024 * 1024;
+  // Thinkr's Google review link (Cami pastes it from the Business Profile). Empty: the Google button stays hidden.
+  const GOOGLE_REVIEW = "";
+  const GOOGLE_RE = /^https:\/\/(g\.page\/r\/[A-Za-z0-9_-]+(\/review)?|search\.google\.com\/local\/writereview\?placeid=[A-Za-z0-9_-]+)$/;
 
   const css = `
 .tc-pin{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1.5px solid var(--pen);border-radius:14px;background:var(--paper-2);margin:0 0 12px}
@@ -15,6 +18,7 @@
 .tc-when{font-size:.88rem;color:var(--ink-2)}
 .tc-note{font-size:.92rem;padding:10px 12px;border-radius:12px;background:var(--paper-2);border:1px solid var(--rule);margin:0 0 12px}
 .tc-rec{border-color:var(--warn,#c2410c)}
+.tc-review{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .tc-state{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;font-size:.92rem}
 .cmsg.held{border-style:dashed;border-color:var(--warn)}
 .cmsg.hid{opacity:.72;border-style:dashed}
@@ -50,7 +54,7 @@
     return c.student_name ? c.student_name + "'s parent" : "Parent";
   }
 
-  function msgHTML(c, m, admin) {
+  function msgHTML(c, m, admin, tok) {
     const showBody = !(m.file && m.body === m.file.name);
     const notes = [];
     if (m.blocked) notes.push(`<div class="cnote">${admin && !m.mine ? "Blocked" : "Not sent"}: it looked like ${esc(m.reason || "contact info")}. Thinkr chat doesn't allow contact info, links or outside payment apps.</div>`);
@@ -65,6 +69,11 @@
         : m.hidden ? `<button type="button" class="btn small" data-mod="show">Show again</button>`
         : `<button type="button" class="btn small" data-mod="hide">Hide</button>`;
       ctl = `<div class="tc-adm">${ctl}</div>`;
+    }
+    // Dec 15 (Cami): the review nudge Thinkr posts after a session. Only the family's own chat gets the buttons.
+    if (m.kind === "review" && m.sender === "admin" && !admin && /^[0-9a-f]{48}$/.test(tok || "")) {
+      const rate = "/family/#" + tok;
+      notes.push(`<div class="tc-review"><a class="btn primary small" href="${esc(rate)}" data-rate>Rate your session</a>${GOOGLE_RE.test(GOOGLE_REVIEW) ? `<a class="btn small" href="${esc(GOOGLE_REVIEW)}" target="_blank" rel="noopener">Review us on Google</a>` : ""}</div>`);
     }
     return `<div class="cmsg ${m.mine ? "mine" : ""} ${m.blocked ? "blocked" : ""} ${m.sender === "admin" ? "team" : ""} ${m.held ? "held" : ""} ${m.hidden ? "hid" : ""}" data-id="${esc(m.id)}">
       <div class="cmeta">${esc(nameOf(c, m))} · ${esc(when(m.at))}</div>
@@ -89,9 +98,9 @@
     return `<p class="tc-note">Thinkr makes the Google Meet link and pins it here before the session.</p>`;
   }
 
-  function threadHTML(c, admin) {
+  function threadHTML(c, admin, tok) {
     const other = c.side === "tutor" ? (c.student_name || "your student") : (c.tutor_name || "your tutor");
-    const msgs = (c.messages || []).map((m) => msgHTML(c, m, admin)).join("");
+    const msgs = (c.messages || []).map((m) => msgHTML(c, m, admin, tok)).join("");
     const notes = [];
     if (admin) {
       const st = c.state || "open";
@@ -161,11 +170,16 @@
       const focused = document.activeElement && document.activeElement.id === "chatIn";
       const oldLog = box.querySelector(".chatlog");
       const atBottom = !oldLog || oldLog.scrollHeight - oldLog.scrollTop - oldLog.clientHeight < 60;
-      box.innerHTML = (opts.header ? opts.header(c) : "") + threadHTML(c, !!opts.admin && c.role === "admin");
+      box.innerHTML = (opts.header ? opts.header(c) : "") + threadHTML(c, !!opts.admin && c.role === "admin", opts.token);
       sig = s;
       const log = box.querySelector(".chatlog"); if (atBottom) log.scrollTop = log.scrollHeight;
       const err = box.querySelector(".chaterr");
       const fail = (m) => { err.textContent = m; err.hidden = false; };
+      // On the family page itself, the rate button scrolls to the rating box instead of reloading.
+      box.querySelectorAll("[data-rate]").forEach((a) => a.onclick = (e) => {
+        const r = document.getElementById("rate");
+        if (location.pathname.startsWith("/family") && r && !r.hidden) { e.preventDefault(); r.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      });
       box.querySelectorAll("[data-file]").forEach((b) => b.onclick = async () => {
         err.hidden = true;
         const w = window.open("", "_blank");

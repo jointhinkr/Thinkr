@@ -41,6 +41,24 @@ function reviewEmail(s) {
   });
 }
 
+// Dec 15 (Cami: "after a session is over can a thing be sent to the thinkr chat"): the same nudge also goes
+// in the family's Thinkr chat, from the Thinkr team. kind 'review' makes the family's chat show the buttons.
+function chatNudge(s) {
+  const tutor = firstName(s.tutor_first_name);
+  return `Hope your session${tutor ? " with " + tutor : ""} was a great one! 🌟 Could you help us out with a quick review? It takes under a minute and helps more students find Thinkr. Thank you!`;
+}
+async function postNudge(s, key, fetchFn) {
+  try {
+    const res = await fetchFn(`${SUPABASE_URL}/rest/v1/thinkr_chat`, {
+      method: "POST",
+      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ request_id: s.request_id, sender: "admin", kind: "review", body: chatNudge(s), ai_checked_at: new Date().toISOString() }),
+    });
+    if (!res.ok) console.log("Review chat note not posted. Status:", res.status);
+    return res.ok;
+  } catch (e) { console.log("Review chat note not posted:", e.message); return false; }
+}
+
 async function rpc(name, body, key, fetchFn) {
   const res = await fetchFn(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
     method: "POST",
@@ -64,7 +82,7 @@ async function run({ env = process.env, fetchFn = fetch } = {}) {
   const keys = { service: env.SUPABASE_SERVICE_ROLE_KEY, resend: env.RESEND_API_KEY };
   if (!keys.service || !keys.resend) return { skipped: "missing keys" };
   const due = await rpc("review_emails_due", {}, keys.service, fetchFn);
-  let sent = 0;
+  let sent = 0, posted = 0;
   for (const s of Array.isArray(due) ? due : []) {
     try {
       const to = String(s.to_email || "").trim().toLowerCase();
@@ -73,13 +91,13 @@ async function run({ env = process.env, fetchFn = fetch } = {}) {
       if (claimed !== true) continue;
       const tutor = firstName(s.tutor_first_name);
       const ok = await sendMail(keys.resend, to, tutor ? `How was your session with ${tutor}?` : "How was your Thinkr session?", reviewEmail(s), fetchFn);
-      if (ok) sent++;
+      if (ok) { sent++; if (await postNudge(s, keys.service, fetchFn)) posted++; }
       else await rpc("review_email_unclaim", { p_request: s.request_id, p_session_no: s.session_no }, keys.service, fetchFn).catch(() => {});
     } catch (e) {
       console.log("Review email error:", e.message);
     }
   }
-  return { due: Array.isArray(due) ? due.length : 0, sent };
+  return { due: Array.isArray(due) ? due.length : 0, sent, posted };
 }
 
 exports.handler = async () => {
@@ -93,4 +111,5 @@ exports.handler = async () => {
   }
 };
 exports.run = run;
+exports._chatNudge = chatNudge;
 exports.reviewEmail = reviewEmail;
