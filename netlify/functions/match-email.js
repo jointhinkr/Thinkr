@@ -143,13 +143,14 @@ async function sendMatchEmail(id, reader, key) {
     prepaid,
     link: "https://thinkr.social/family/#" + r.family_token,
   };
-  // The student gets a copy when the parent added their email.
-  const se = String((c && c.student_email) || "").trim();
-  const cc = EMAIL_RE.test(se) && se.toLowerCase() !== to.toLowerCase() ? se : "";
+  // The student gets a copy when the parent added their email, and the parent gets one when a student
+  // under 18 booked (Dec 15, 2026).
+  const cc = [...new Set([c && c.student_email, c && c.guardian_email].map((a) => String(a || "").trim().toLowerCase())
+    .filter((a) => EMAIL_RE.test(a) && a !== to.toLowerCase()))];
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: FROM, to: [to], ...(cc ? { cc: [cc] } : {}), reply_to: REPLY_TO, subject: v.student ? `${v.student}'s tutoring session is set` : "Your tutoring session is set", text: buildText(v), html: buildHtml(v) }),
+    body: JSON.stringify({ from: FROM, to: [to], ...(cc.length ? { cc } : {}), reply_to: REPLY_TO, subject: v.student ? `${v.student}'s tutoring session is set` : "Your tutoring session is set", text: buildText(v), html: buildHtml(v) }),
   });
   if (!res.ok) return { status: 502, error: "The email didn't send. Resend status " + res.status + "." };
   await fetch(`${SUPABASE_URL}/rest/v1/session_requests?id=eq.${id}`, {

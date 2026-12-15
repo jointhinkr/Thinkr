@@ -24,7 +24,7 @@ async function newTime(jwt, id, startRaw) {
     const key = process.env.RESEND_API_KEY, svc = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (!key || !svc) return json(200, { ok: true, emailed: false });
     const [r] = await M.sbGet(`session_requests?id=eq.${id}&select=course,second_course,wanted_at,suggested_start,suggested_tutor,session_minutes,family_token`, svc);
-    const [c] = await M.sbGet(`session_request_contacts?request_id=eq.${id}&select=parent_name,student_first_name,email`, svc);
+    const [c] = await M.sbGet(`session_request_contacts?request_id=eq.${id}&select=parent_name,student_first_name,email,guardian_email`, svc);
     const [t] = r ? await M.sbGet(`portal_tutors?user_id=eq.${r.suggested_tutor}&select=first_name`, svc) : [];
     if (!r || !c) return json(200, { ok: true, emailed: false });
     const v = {
@@ -32,7 +32,10 @@ async function newTime(jwt, id, startRaw) {
       tutor: M.firstName(t && t.first_name) || "A Thinkr tutor", oldWhen: M.whenText(r.wanted_at), when: M.whenText(r.suggested_start),
       length: minutesText(r.session_minutes || 60), link: "https://thinkr.social/family/#" + r.family_token,
     };
+    // A student under 18 booked: their parent gets a copy (Dec 15, 2026).
     const sent = await M.send(key, c.email, `${v.tutor} offered a new time for ${v.student ? v.student + "'s" : "your"} ${v.course} session`, M.familyNewTimeEmail(v));
+    const ge = String(c.guardian_email || "").trim();
+    if (/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(ge) && ge.toLowerCase() !== String(c.email || "").trim().toLowerCase()) await M.send(key, ge, `${v.tutor} offered a new time for ${v.student ? v.student + "'s" : "your"} ${v.course} session`, M.familyNewTimeEmail(v));
     await M.send(key, M.TEAM, `New time offered: ${v.course}`, M.teamEmail(`${v.tutor} can't make ${v.oldWhen} for ${v.course} and offered ${v.when}. The family was asked to approve it on their family page.`));
     return json(200, { ok: true, emailed: sent.ok });
   } catch (err) {

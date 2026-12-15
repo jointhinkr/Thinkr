@@ -9,6 +9,7 @@
 // Needs SUPABASE_SERVICE_ROLE_KEY and RESEND_API_KEY.
 const { SUPABASE_URL, render, firstName, oneLine } = require("../lib/offer-mail");
 const { runAutoMeet } = require("../lib/auto-meet");
+const { guardianEmails } = require("../lib/guardian-copy");
 
 const FROM = "Thinkr <hello@thinkr.social>";
 const REPLY_TO = "jointhinkr@gmail.com";
@@ -111,9 +112,10 @@ function teamNote(lines) {
 async function payPass(keys, fetchFn) {
   let sent = 0;
   const due = await rpc("pay_due", {}, keys.service, fetchFn).catch((e) => { console.log("Pay list failed:", e.message); return []; });
+  const g = await guardianEmails((Array.isArray(due) ? due : []).map((s) => s.request_id), keys.service, fetchFn);
   for (const s of Array.isArray(due) ? due : []) {
     try {
-      const fam = [s.family_email, s.student_email];
+      const fam = [s.family_email, s.student_email, g.get(String(s.request_id))];
       if (s.stage === "pay_remind") {
         s.session_no = s.round;
         sent += await remind(s, "pay_remind", fam, `Please pay by ${timeText(s.pay_by)} to keep your Thinkr session`, payReminder(s), keys, fetchFn);
@@ -243,13 +245,14 @@ async function run({ env = process.env, fetchFn = fetch } = {}) {
   const due = await rpc("reminders_due", {}, keys.service, fetchFn);
   const tomorrow = await rpc("reminders_due_day_before", {}, keys.service, fetchFn).catch((e) => { console.log("Day-before list failed:", e.message); return []; });
   let sent = 0;
+  const g = await guardianEmails([...(Array.isArray(due) ? due : []), ...(Array.isArray(tomorrow) ? tomorrow : [])].map((s) => s.request_id), keys.service, fetchFn);
   const pass = async (list, soon) => {
     for (const s of Array.isArray(list) ? list : []) {
       try {
         const subject = soon ? `Your Thinkr session starts at ${timeText(s.session_at)}` : `Tomorrow: your Thinkr session at ${timeText(s.session_at)}`;
         const t = soon ? "tutor" : "tutor_day", f = soon ? "family" : "family_day";
         if (!s.tutor_sent) sent += await remind(s, t, [s.tutor_email], subject, tutorReminder(s, soon), keys, fetchFn);
-        if (!s.family_sent) sent += await remind(s, f, [s.family_email, s.student_email], subject, familyReminder(s, soon), keys, fetchFn);
+        if (!s.family_sent) sent += await remind(s, f, [s.family_email, s.student_email, g.get(String(s.request_id))], subject, familyReminder(s, soon), keys, fetchFn);
       } catch (e) {
         console.log("Reminder error:", e.message);
       }
@@ -281,10 +284,11 @@ async function run({ env = process.env, fetchFn = fetch } = {}) {
   }
   const chats = await rpc("chat_email_due2", {}, keys.service, fetchFn).catch((e) => { console.log("Chat email list failed:", e.message); return []; });
   let chatEmails = 0;
+  const gc = await guardianEmails((Array.isArray(chats) ? chats : []).map((m) => m.request_id), keys.service, fetchFn);
   for (const m of Array.isArray(chats) ? chats : []) {
     try {
       if (!/^https:\/\/thinkr\.social\/family\/#[A-Za-z0-9_-]+$/.test(String(m.family_link || ""))) continue;
-      const to = [...new Set([m.family_email, m.student_email].map((a) => String(a || "").trim().toLowerCase()).filter((a) => EMAIL_RE.test(a)))];
+      const to = [...new Set([m.family_email, m.student_email, gc.get(String(m.request_id))].map((a) => String(a || "").trim().toLowerCase()).filter((a) => EMAIL_RE.test(a)))];
       if (!to.length) continue;
       if ((await rpc("chat_email_mark", { p_id: m.id }, keys.service, fetchFn)) !== true) continue;
       const subject = `New message from ${firstName(m.tutor_first_name) || "your tutor"} on Thinkr`;

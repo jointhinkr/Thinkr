@@ -35,7 +35,7 @@ exports.handler = async (event) => {
       const save = await M.rpc("admin_send_offer", { p_id: id }, jwt);
       if (!save.ok) return json(save.status === 401 ? 403 : 400, { error: await errMsg(save, "Couldn't send it.") });
       const [r] = await M.sbGet(`session_requests?id=eq.${id}&select=course,second_course,requested_tutor,suggested_tutor,suggested_start,family_token,price_key,session_minutes,hours_requested`, jwt);
-      const [c] = await M.sbGet(`session_request_contacts?request_id=eq.${id}&select=parent_name,student_first_name,email`, jwt);
+      const [c] = await M.sbGet(`session_request_contacts?request_id=eq.${id}&select=parent_name,student_first_name,email,guardian_email`, jwt);
       const ids = [r.suggested_tutor, r.requested_tutor].filter(Boolean).join(",");
       const tutors = await M.sbGet(`portal_tutors?user_id=in.(${ids})&select=user_id,first_name,level,one_line`, jwt);
       const t = tutors.find((x) => x.user_id === r.suggested_tutor) || {};
@@ -47,7 +47,10 @@ exports.handler = async (event) => {
         asked: asked ? M.firstName(asked.first_name) : "", when: M.whenText(r.suggested_start), length: M.lengthText(r),
         link: "https://thinkr.social/family/#" + r.family_token,
       };
+      // A student under 18 booked: their parent gets a copy (Dec 15, 2026).
       const sent = await M.send(key, c.email, `Approve ${v.tutor} for ${v.student ? v.student + "'s" : "your"} ${v.course}`, M.familyOfferEmail(v));
+      const ge = String(c.guardian_email || "").trim();
+      if (/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(ge) && ge.toLowerCase() !== String(c.email || "").trim().toLowerCase()) await M.send(key, ge, `Approve ${v.tutor} for ${v.student ? v.student + "'s" : "your"} ${v.course}`, M.familyOfferEmail(v));
       return json(200, { ok: true, emailed: sent.ok });
     }
     if (b.action === "assign") {
