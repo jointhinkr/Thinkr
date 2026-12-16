@@ -122,6 +122,10 @@ footer .wrap span{min-width:0;overflow-wrap:anywhere}
 .chatform textarea{min-height:52px;flex:1;min-width:0}
 .privnote{font-size:.88rem;color:var(--ink-2);margin:0}
 .tpriv .avatar{font-weight:700}
+.ntc-wrap{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:color-mix(in srgb,var(--ink) 45%,transparent)}
+.ntc{position:relative;width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:var(--r);padding:26px 24px 22px;display:grid;gap:12px}
+.ntc h2{margin:0;padding-right:36px}.ntc h3{margin:8px 0 0;font-size:1rem}.ntc p,.ntc ul{margin:0}.ntc ul{padding-left:20px;display:grid;gap:4px}
+.ntc-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:999px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);font-size:1.2rem;line-height:1;cursor:pointer}
 .ladder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 10px}
 .ladder div{border:1px solid var(--rule);border-radius:var(--r);padding:12px 14px;background:var(--paper)}
 .ladder div.on{border-color:var(--pen);box-shadow:0 0 0 1px var(--pen)}
@@ -457,6 +461,36 @@ async function loadMe(){
   buildTabs();
   const startTab = location.hash.replace("#","");
   go(startTab && !startTab.includes("=") ? startTab : AMB_ONLY() ? "amb" : (S.ready ? "board" : "home"));
+  if (S.tutor) showNotices();
+}
+
+// Updates notices for tutors (Dec 16, 2026): each one shows until the tutor closes it with "OK, I read this" or the X.
+// Body: blank line = new paragraph, "## " = small heading, "- " = list item. Plain text, escaped.
+function noticeHTML(body){
+  return String(body || "").split(/\n\s*\n/).map(b => { const ls = b.split("\n").map(l => l.trim()).filter(Boolean);
+    return ls.map(l => l.startsWith("## ") ? `<h3>${esc(l.slice(3))}</h3>` : l.startsWith("- ") ? `<li>${esc(l.slice(2))}</li>` : `<p>${esc(l)}</p>`).join("")
+      .replace(/(<li>.*?<\/li>)+/g, m => `<ul>${m}</ul>`); }).join("");
+}
+async function showNotices(){
+  const { data, error } = await sb.rpc("portal_my_notices");
+  const list = !error && Array.isArray(data) ? data : [];
+  const next = () => { const n = list.shift(); if (!n) return;
+    const w = document.createElement("div"); w.className = "ntc-wrap";
+    w.innerHTML = `<div class="ntc" role="dialog" aria-modal="true" aria-labelledby="ntcT"><button type="button" class="ntc-x" data-how="x" aria-label="Close">×</button>
+      <h2 id="ntcT">${esc(n.title)}</h2>${noticeHTML(n.body)}<div class="row" style="margin-top:6px"><button type="button" class="btn primary" data-how="ok">OK, I read this</button></div></div>`;
+    document.body.appendChild(w);
+    w.querySelectorAll("[data-how]").forEach(b => b.onclick = async () => { w.remove(); await sb.rpc("portal_notice_read", {p_notice: n.id, p_how: b.dataset.how}); next(); });
+    w.querySelector("[data-how=ok]").focus(); };
+  next();
+}
+async function renderNoticesAdmin(){
+  const box = document.getElementById("ntcAdm"); if (!box) return;
+  const { data, error } = await sb.rpc("portal_admin_notices");
+  if (error || !Array.isArray(data) || !data.length) { box.innerHTML = ""; return; }
+  const when = t => new Date(t).toLocaleString("en-US", {timeZone:"America/New_York", month:"short", day:"numeric", hour:"numeric", minute:"2-digit"});
+  box.innerHTML = `<div class="card soft" style="display:grid;gap:12px;margin:0 0 28px"><strong>Tutor updates</strong>${data.map(n => { const ts = n.tutors || [], read = ts.filter(t => t.how).length;
+    return `<details><summary>${esc(n.title)} · ${when(n.posted_at)} · ${read} of ${ts.length} tutors read it</summary><ul style="margin:8px 0 0;padding-left:20px">${ts.map(t =>
+      `<li>${esc(t.name)}: ${t.how ? `${t.how === "ok" ? "pressed OK, I read this" : "closed it with the X"} on ${when(t.read_at)}` : "not yet"}</li>`).join("")}</ul></details>`; }).join("")}</div>`;
 }
 
 // A phone counts with the area code: 10 to 15 digits (US or international).
@@ -3841,8 +3875,8 @@ async function renderAdmin(){
     <div id="newApps"></div>
     <div id="waitLogin"></div>
     <div id="bkAdm"></div><div id="sbAdm"></div>
-    <div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="revAdm"></div><div id="plusAdm"></div>`;
-  renderPhonesAdmin(); renderBirthdaysAdmin(); renderReviewsAdmin(); renderPlusAdmin(); renderAlertSetting(); siteReviewsAdm(); wireAdminJump(); renderAdminStats(); wireAdminFind();
+    <div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="revAdm"></div><div id="plusAdm"></div><div id="ntcAdm"></div>`;
+  renderPhonesAdmin(); renderBirthdaysAdmin(); renderNoticesAdmin(); renderReviewsAdmin(); renderPlusAdmin(); renderAlertSetting(); siteReviewsAdm(); wireAdminJump(); renderAdminStats(); wireAdminFind();
   S.ambReady = renderAmbassadors();
   adminScrollTo();
   renderPending();
