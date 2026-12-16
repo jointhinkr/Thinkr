@@ -20,7 +20,7 @@ Thinkr is close to breaking even, but we're still paying high costs to keep ever
 - Record every session and add the link on the Recordings tab. We email you a button after each session, and the session is paid once its recording is in.
 
 ## Messages and privacy
-- You can message students you've already tutored and send it as an email from Thinkr. You'll see when it was emailed.
+- You can message students you've already tutored and send it as an email from Thinkr.
 - If a student is under 18, their parent gets a copy of booking, reminder and chat emails.
 - Families never see your email or phone number, and you never see theirs.
 
