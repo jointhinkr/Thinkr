@@ -24,11 +24,11 @@ async function newTime(jwt, id, startRaw) {
     const key = process.env.RESEND_API_KEY, svc = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (!key || !svc) return json(200, { ok: true, emailed: false });
     const [r] = await M.sbGet(`session_requests?id=eq.${id}&select=course,second_course,wanted_at,suggested_start,suggested_tutor,session_minutes,family_token`, svc);
-    const [c] = await M.sbGet(`session_request_contacts?request_id=eq.${id}&select=parent_name,student_first_name,email,guardian_email`, svc);
+    const [c] = await M.sbGet(`session_request_contacts?request_id=eq.${id}&select=parent_name,parent_title,booker_role,student_first_name,email,guardian_email`, svc);
     const [t] = r ? await M.sbGet(`portal_tutors?user_id=eq.${r.suggested_tutor}&select=first_name`, svc) : [];
     if (!r || !c) return json(200, { ok: true, emailed: false });
     const v = {
-      parent: M.firstName(c.parent_name), student: M.firstName(c.student_first_name), course: M.course(r),
+      parent: M.firstName(c.parent_name), hello: require("../lib/brand-mail").familyHello(c), student: M.firstName(c.student_first_name), course: M.course(r),
       tutor: M.firstName(t && t.first_name) || "A Thinkr tutor", oldWhen: M.whenText(r.wanted_at), when: M.whenText(r.suggested_start),
       length: minutesText(r.session_minutes || 60), link: "https://thinkr.social/family/#" + r.family_token,
     };

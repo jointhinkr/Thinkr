@@ -29,8 +29,13 @@ function reviewEmail(s) {
   const course = oneLine(s.course, 200);
   const whose = s.to_student ? "your" : student ? `${student}'s` : "your";
   const greet = firstName(s.greet_name);
+  const B = require("../lib/brand-mail");
+  const hi = s.to_student ? (greet ? `Hi ${greet},` : "Hi,")
+    : s.to_guardian ? B.guardianHello(s.guardian_title, s.greet_name)
+    : B.familyHello({ parent_name: s.greet_name, parent_title: s.parent_title, booker_role: s.booker_role });
   return render({
-    hi: greet ? `Hi ${greet},` : "Hi,",
+    brand: { title: "How did it go?", subtitle: `Your session with ${tutor}, ${dayText(s.session_at)}.` },
+    hi,
     lines: [
       `How did ${whose} ${course ? course + " " : ""}session with ${tutor} go on ${dayText(s.session_at)}?`,
       `It takes under a minute. Pick 1 to 5 stars, and if you'd like, send ${tutor} an emoji or a short thank-you.`,

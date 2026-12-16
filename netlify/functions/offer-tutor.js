@@ -35,14 +35,14 @@ exports.handler = async (event) => {
       const save = await M.rpc("admin_send_offer", { p_id: id }, jwt);
       if (!save.ok) return json(save.status === 401 ? 403 : 400, { error: await errMsg(save, "Couldn't send it.") });
       const [r] = await M.sbGet(`session_requests?id=eq.${id}&select=course,second_course,requested_tutor,suggested_tutor,suggested_start,family_token,price_key,session_minutes,hours_requested`, jwt);
-      const [c] = await M.sbGet(`session_request_contacts?request_id=eq.${id}&select=parent_name,student_first_name,email,guardian_email`, jwt);
+      const [c] = await M.sbGet(`session_request_contacts?request_id=eq.${id}&select=parent_name,parent_title,booker_role,student_first_name,email,guardian_email`, jwt);
       const ids = [r.suggested_tutor, r.requested_tutor].filter(Boolean).join(",");
       const tutors = await M.sbGet(`portal_tutors?user_id=in.(${ids})&select=user_id,first_name,level,one_line`, jwt);
       const t = tutors.find((x) => x.user_id === r.suggested_tutor) || {};
       const asked = r.requested_tutor && r.requested_tutor !== r.suggested_tutor ? tutors.find((x) => x.user_id === r.requested_tutor) : null;
       if (!key || !c) return json(200, { ok: true, emailed: false });
       const v = {
-        parent: M.firstName(c.parent_name), student: M.firstName(c.student_first_name), course: M.course(r),
+        parent: M.firstName(c.parent_name), hello: require("../lib/brand-mail").familyHello(c), student: M.firstName(c.student_first_name), course: M.course(r),
         tutor: M.firstName(t.first_name) || "a Thinkr tutor", level: M.oneLine(t.level, 30), oneLine: M.oneLine(t.one_line, 200),
         asked: asked ? M.firstName(asked.first_name) : "", when: M.whenText(r.suggested_start), length: M.lengthText(r),
         link: "https://thinkr.social/family/#" + r.family_token,

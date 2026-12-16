@@ -18,6 +18,7 @@ const PRICE = { hs: 5000, college: 6500, grad: 7500, group: 3000, class: 3000, h
 const json = (statusCode, body) => ({ statusCode, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 const esc = (v) => String(v || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const firstName = (n) => String(n || "").trim().split(/\s+/)[0].replace(/[<>&"]/g, "").slice(0, 40);
+const B = require("../lib/brand-mail");
 const money = (c) => "$" + (c / 100).toFixed(c % 100 ? 2 : 0);
 
 async function sbGet(path, jwt) {
@@ -52,7 +53,8 @@ function priceWords(pk, minutes, fee) {
 
 function buildText(v) {
   return [
-    v.parent ? `Hi ${v.parent},` : "Hi,",
+    v.student ? `${v.student}'s session is set` : "Your session is set", "",
+    v.hello || (v.parent ? `Hi ${v.parent},` : "Hi,"),
     "",
     `${v.student ? v.student + "'s" : "Your student's"} ${v.first ? "first " : ""}${v.course} session${v.slot ? ` (${v.slot})` : ""} is set${v.tutor ? ` with ${v.tutor}` : ""}${v.levelNote}.`,
     "",
@@ -74,20 +76,23 @@ function buildText(v) {
   ].join("\n");
 }
 
+// Branded like the approval emails (Dec 16, 2026, Cami: "that same exact layout").
 function buildHtml(v) {
-  const e = { ...v, parent: esc(v.parent), student: esc(v.student), course: esc(v.course), tutor: esc(v.tutor) };
-  return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a">
-<p>${e.parent ? `Hi ${e.parent},` : "Hi,"}</p>
-<p>${e.student ? e.student + "'s" : "Your student's"} ${v.first ? "first " : ""}${e.course} session${v.slot ? ` (${esc(v.slot)})` : ""} is set${e.tutor ? ` with ${e.tutor}` : ""}${esc(v.levelNote)}.</p>
-<p><strong>When:</strong> ${esc(v.when)}, ${v.length}${v.weekly ? ", then every week at the same time" : ""}${v.total ? `<br><strong>Price:</strong> ${esc(v.total)}` : ""}</p>
-${v.feeWhy ? `<p style="color:#555;font-size:14px">${esc(v.feeWhy)}</p>` : ""}
-${v.group.length ? `<p style="margin-bottom:6px"><strong>Your sessions in this booking</strong></p><ul style="margin-top:0;padding-left:18px">${v.group.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>${v.due ? `<p>Due now for the sessions that have a tutor: <strong>${esc(v.due)}</strong>. Pay for each one on <a href="${v.link}">your family page</a>.</p>` : ""}` : ""}
-<p>${v.prepaid ? "This session is already paid with your homework help package. The Google Meet link is on your family page." : "To finish booking, open your family page and pay with Stripe. Once you have paid, the Google Meet link appears on the same page, along with a little about your tutor."}</p>
-<p><a href="${v.link}" style="display:inline-block;background:#2B3FD6;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Open your family page</a></p>
-${v.prepaid ? "" : "<p>Please pay before the session. If you need to cancel, let us know at least 24 hours ahead for a full refund.</p>"}
-<p>If you have a question, just reply to this email or write to <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>.</p>
-<p>Thank you,<br>The Thinkr team<br><a href="https://thinkr.social">thinkr.social</a></p>
-</div>`;
+  const e = { ...v, student: esc(v.student), course: esc(v.course), tutor: esc(v.tutor) };
+  const rows = [["When", `${v.when}, ${v.length}${v.weekly ? ", then every week at the same time" : ""}`], ...(v.total ? [["Price", v.total]] : [])];
+  const list = v.group.length ? `<p style="margin:12px 0 4px 0;font-weight:700">Your sessions in this booking</p><ul style="margin:0;padding-left:20px">${v.group.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>` +
+    (v.due ? `<p style="margin:10px 0 0 0">Due now for the sessions that have a tutor: <b>${esc(v.due)}</b>.</p>` : "") : "";
+  const inner =
+    B.p(esc(v.hello || (v.parent ? `Hi ${v.parent},` : "Hi,"))) +
+    B.p(`${e.student ? e.student + "'s" : "Your student's"} ${v.first ? "first " : ""}${e.course} session${v.slot ? ` (${esc(v.slot)})` : ""} is set${e.tutor ? ` with ${e.tutor}` : ""}${esc(v.levelNote)}.`, true) +
+    B.box("Your session", rows, list) +
+    (v.feeWhy ? B.small(esc(v.feeWhy)) : "") +
+    B.p(v.prepaid ? "This session is already paid with your homework help package. The Google Meet link is on your family page." : "To finish booking, open your family page and pay with Stripe. Once you have paid, the Google Meet link appears on the same page, along with a little about your tutor.", true) +
+    B.button("Open your family page", v.link) +
+    (v.prepaid ? "" : B.p("Please pay before the session. If you need to cancel, let us know at least 24 hours ahead for a full refund.", true)) +
+    B.p(`If you have a question, just reply to this email or write to <a href="mailto:jointhinkr@gmail.com" style="color:${B.BLUE}">jointhinkr@gmail.com</a>.`, true) +
+    B.signoff();
+  return B.frame({ title: "Your session is set!", subtitle: e.tutor ? `With ${v.tutor}, ${v.when}.` : v.when, inner });
 }
 
 // The "session is set" email with the family page link (pay, then Meet link). reader: an admin's
@@ -136,7 +141,7 @@ async function sendMatchEmail(id, reader, key) {
     slot, group, due: due ? money(due) : "", first: !slot && !r.fixed_time,
     levelNote: t && LEVEL[r.price_key] ? `, ${LEVEL[r.price_key][0]}` : "",
     feeWhy: fee && !isClass && !prepaid ? FEE_WHY : "",
-    parent: firstName(c.parent_name), student: firstName(c.student_first_name), course: [r.course, r.second_course].filter(Boolean).join(" and ").slice(0, 250),
+    parent: firstName(c.parent_name), hello: B.familyHello(c), student: firstName(c.student_first_name), course: [r.course, r.second_course].filter(Boolean).join(" and ").slice(0, 250),
     tutor: t ? firstName(t.first_name) : "", when: whenText(r.session_start), minutes, length: minutes % 60 ? minutes + " minutes" : minutes === 60 ? "1 hour" : minutes / 60 + " hours", weekly: !!r.weekly,
     total: !cents || prepaid ? "" : isClass ? money(cents) + " per student"
       : priceWords(r.price_key, minutes, fee) || (fee ? `${money(cents + fee)} (${money(cents)} for the session plus the ${money(fee)} Thinkr fee)` : `${money(cents)} (Thinkr fee waived)`),

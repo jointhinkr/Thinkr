@@ -35,9 +35,17 @@ function lengthText(r) {
 const course = (r) => [r.course, r.second_course].filter(Boolean).join(" and ").replace(/[\r\n]+/g, " ").slice(0, 200);
 
 // One email: lines of text, rows of details, one button.
-function render({ hi, lines, rows = [], after = [], button, links = [] }) {
-  const text = [hi, "", ...lines.flatMap((l) => [l, ""]), ...rows.map(([k, v]) => `${k}: ${v}`), ...(rows.length ? [""] : []),
+// brand: { title, subtitle } puts it in the Thinkr layout (Dec 16, 2026: every email to families and customers).
+function render({ hi, lines, rows = [], after = [], button, links = [], brand }) {
+  const text = [...(brand && brand.title ? [brand.title, ...(brand.subtitle ? [brand.subtitle] : []), ""] : []), hi, "", ...lines.flatMap((l) => [l, ""]), ...rows.map(([k, v]) => `${k}: ${v}`), ...(rows.length ? [""] : []),
     ...after.flatMap((l) => [l, ""]), button ? `${button.label}: ${button.url}` : "", "", ...links.flatMap((k) => [`${k.before} ${k.label}: ${k.url}`, ""]), "Thank you,", "The Thinkr team", "https://thinkr.social"].join("\n");
+  if (brand) {
+    const B = require("./brand-mail");
+    const inner = B.p(esc(hi)) + lines.map((l) => B.p(esc(l))).join("") + B.box(brand.box || "", rows) +
+      after.map((l) => B.p(esc(l))).join("") + (button ? B.button(button.label, button.url) : "") +
+      links.map((k) => B.p(`${esc(k.before)} <a href="${esc(k.url)}" style="color:${B.BLUE}">${esc(k.label)}</a>`)).join("") + B.signoff();
+    return { text, html: B.frame({ title: brand.title, subtitle: brand.subtitle, inner }) };
+  }
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a">
 <p>${esc(hi)}</p>
 ${lines.map((l) => `<p>${esc(l)}</p>`).join("\n")}
@@ -76,7 +84,8 @@ function tutorOfferEmail(tutorFirst, r) {
 function familyOfferEmail(v) {
   const who = v.student ? `${v.student}'s` : "your";
   return render({
-    hi: v.parent ? `Hi ${v.parent},` : "Hi,",
+    brand: { title: "We found your tutor!", subtitle: `${v.tutor} can teach ${v.course}.`, box: "Your session" },
+    hi: v.hello || (v.parent ? `Hi ${v.parent},` : "Hi,"),
     lines: [v.asked ? `${v.asked} isn't free for ${who} ${v.course} booking, so we found another tutor who can do it.` : `We found a tutor for ${who} ${v.course} booking.`],
     rows: [["Tutor", v.tutor + (v.level ? `, ${v.level.toLowerCase()} tutor` : "")], ["First session", v.when], ["Length", v.length]],
     after: [v.oneLine ? `About ${v.tutor}: ${v.oneLine}` : "", "Nothing is booked until you approve. Open your family page to approve or say no. Once you approve, we'll email you the payment link right away. If you say no, we'll find someone else."].filter(Boolean),
@@ -88,7 +97,8 @@ function familyOfferEmail(v) {
 function familyNewTimeEmail(v) {
   const who = v.student ? `${v.student}'s` : "your";
   return render({
-    hi: v.parent ? `Hi ${v.parent},` : "Hi,",
+    brand: { title: "A new time for you", subtitle: `${v.tutor} offered another time.`, box: "The new time" },
+    hi: v.hello || (v.parent ? `Hi ${v.parent},` : "Hi,"),
     lines: [`${v.tutor} would like to tutor ${who} ${v.course} session, but can't make ${v.oldWhen}. They offered another time instead.`],
     rows: [["Tutor", v.tutor], ["New time", v.when], ["Length", v.length]],
     after: ["Nothing changes until you approve. Open your family page to approve the new time or say no. If you say no, your booking stays at the time you picked and another tutor can claim it."],

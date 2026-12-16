@@ -10,6 +10,7 @@
 const { SUPABASE_URL, render, firstName, oneLine } = require("../lib/offer-mail");
 const { runAutoMeet } = require("../lib/auto-meet");
 const { guardianEmails } = require("../lib/guardian-copy");
+const { familyHello } = require("../lib/brand-mail");
 
 const FROM = "Thinkr <hello@thinkr.social>";
 const REPLY_TO = "jointhinkr@gmail.com";
@@ -49,7 +50,8 @@ function familyReminder(s, soon = true) {
   const link = goodLink(s.meet_link);
   const tutor = firstName(s.tutor_first_name);
   return render({
-    hi: s.parent_name ? `Hi ${firstName(s.parent_name)},` : "Hi,",
+    brand: { title: soon ? "See you soon!" : "Your session is tomorrow", subtitle: soon ? `Starts at ${timeText(s.session_at)}.` : `${dayText(s.session_at)} at ${timeText(s.session_at)}.`, box: "Your session" },
+    hi: familyHello(s),
     lines: [startLine(s, tutor, soon)],
     rows: [["Class", oneLine(s.course, 200)], ["When", `${dayText(s.session_at)} at ${timeText(s.session_at)}`], ["Google Meet", link || "on your family page"]],
     after: [link ? "Join from a computer or phone a couple of minutes early. You can also find the link on your family page." : "The Meet link will be on your family page. Reply to this email if you can't find it."],
@@ -79,7 +81,8 @@ const atText = (iso) => `${dayText(iso)} at ${timeText(iso)}`;
 function payReminder(s) {
   const tutor = firstName(s.tutor_first_name);
   return render({
-    hi: s.parent_name ? `Hi ${firstName(s.parent_name)},` : "Hi,",
+    brand: { title: "Your tutor said yes!", subtitle: `Please pay by ${atText(s.pay_by)} to keep this time.`, box: "To keep your time" },
+    hi: familyHello(s),
     lines: [`${tutor || "A Thinkr tutor"} accepted your ${oneLine(s.course, 120)} session on ${atText(s.session_at)}. Please pay by ${atText(s.pay_by)} to keep this time.`],
     rows: [["Price", money(s.price_cents)], ["Pay by", atText(s.pay_by)]],
     after: ["If it isn't paid by then, we give the time back to the tutor, and nothing is charged. Your Google Meet link shows on your family page once it's paid."],
@@ -89,7 +92,8 @@ function payReminder(s) {
 
 function releasedFamily(s, closed) {
   return render({
-    hi: s.parent_name ? `Hi ${firstName(s.parent_name)},` : "Hi,",
+    brand: { title: "This time was released", subtitle: "Nothing was charged." },
+    hi: familyHello(s),
     lines: [`Your ${oneLine(s.course, 120)} session on ${atText(s.session_at)} wasn't paid by ${timeText(s.pay_by)}, so we gave the time back to the tutor. Nothing was charged.`],
     after: [closed ? "We've closed this booking. You're welcome to book again any time at thinkr.social." : "Your request is still open, and we'll email you as soon as another tutor accepts it."],
     button: closed ? { label: "Book again", url: "https://thinkr.social/#book" } : { label: "Open your family page", url: s.family_link },
@@ -180,6 +184,7 @@ function chatEmail(m) {
   const tutor = firstName(m.tutor_first_name) || "Your tutor", student = firstName(m.student_first_name);
   const text = String(m.body || "").slice(0, 2000);
   return render({
+    brand: { title: "A message from your tutor", subtitle: `${tutor} wrote to you in Thinkr chat.` },
     hi: student ? `Hi ${student},` : "Hi,",
     lines: [`${tutor}, your Thinkr tutor, sent you a message in Thinkr chat:`, ...text.split(/\n+/).map((l) => l.trim()).filter(Boolean).slice(0, 30).map((l) => `"${l}"`)],
     after: [m.file_name && m.file_name !== m.body ? `They also sent a file (${oneLine(m.file_name, 120)}). Open it on your family page.` : "",
