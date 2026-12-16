@@ -1,20 +1,21 @@
 // The Thinkr email look (Dec 16, 2026, Cami: every email to parents and customers gets "that same exact
 // layout" as the approval emails: soft blue background, white card, gold star, blue headline, banner logo).
-// Also the formal greeting: parents are greeted as Mr., Ms. or Dr. and their last name. Thinkr never guesses
+// Also the formal greeting: parents are greeted as Mr., Mrs., Ms., Miss, Mx., Dr. or Prof. and their last name
+// (Dec 16, Cami: "Add them now"). Thinkr never guesses
 // a title from a name: it comes from the booking form. With no title, the parent's full name is used.
 // A student who booked for themselves is greeted by first name.
 
 const BANNER = "https://thinkr.social/email/thinkr-banner.png";
 const BLUE = "#2b3fd6", INK = "#1c1f3a", SOFT = "#4a4f6e";
-const TITLES = ["Mr.", "Ms.", "Dr."];
+const TITLES = ["Mr.", "Mrs.", "Ms.", "Miss", "Mx.", "Dr.", "Prof."];
 
 const esc = (v) => String(v == null ? "" : v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const tidy = (v, n = 120) => String(v || "").replace(/[<>&"\r\n]/g, "").replace(/\s+/g, " ").trim().slice(0, n);
 
-// "Mr", "mr.", "MS" -> "Mr." / "Ms." / "Dr."; anything else -> "".
+// "Mr", "mrs.", "MX", "miss" -> "Mr." / "Mrs." / "Mx." / "Miss"; anything else -> "".
 function cleanTitle(t) {
   const k = String(t || "").trim().toLowerCase().replace(/\.$/, "");
-  return ({ mr: "Mr.", ms: "Ms.", dr: "Dr." })[k] || "";
+  return ({ mr: "Mr.", mrs: "Mrs.", ms: "Ms.", miss: "Miss", mx: "Mx.", dr: "Dr.", prof: "Prof." })[k] || "";
 }
 
 // Last name, keeping particles: "Laura de la Nuez" -> "de la Nuez", "Ana Gomez-Peralta" -> "Gomez-Peralta".

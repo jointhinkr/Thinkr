@@ -47,7 +47,11 @@ const startLine = (s, who, m) => {
 function tutorReminder(s, m = true) {
   const link = goodLink(s.meet_link);
   const student = firstName(s.student_first_name);
+  const mode = modeOf(m), word = whenWord(s, mode);
   return render({
+    brand: mode === "soon"
+      ? { title: "Almost time!", subtitle: `Your session starts at ${timeText(s.session_at)}.`, box: "Your session" }
+      : { title: `You're teaching ${word}`, subtitle: word === "today" ? `Starts at ${timeText(s.session_at)}.` : `${dayText(s.session_at)} at ${timeText(s.session_at)}.`, box: "Your session" },
     hi: s.tutor_first_name ? `Hi ${firstName(s.tutor_first_name)},` : "Hi,",
     lines: [startLine(s, student, m)],
     rows: [["Class", oneLine(s.course, 200)], ["When", `${dayText(s.session_at)} at ${timeText(s.session_at)}`], ["Google Meet", link || "on your session board"]],
@@ -114,6 +118,7 @@ function releasedFamily(s, closed) {
 
 function releasedTutor(s) {
   return render({
+    brand: { title: "This time was released", subtitle: "It's off your schedule." },
     hi: s.tutor_first_name ? `Hi ${firstName(s.tutor_first_name)},` : "Hi,",
     lines: [`The ${oneLine(s.course, 120)} session on ${atText(s.session_at)} wasn't paid in time, so it's off your schedule. You don't need to do anything.`],
     after: ["Thank you for picking it up. New requests show on your session board."],
@@ -182,6 +187,7 @@ function recordingAsk(s) {
   const tutor = firstName(s.tutor_first_name), student = firstName(s.student_first_name);
   const id = UUID_RE.test(String(s.payment_id || "")) ? String(s.payment_id) : "";
   return render({
+    brand: { title: "Thanks for teaching!", subtitle: "One last step: add the recording.", box: "The session" },
     hi: tutor ? `Hi ${tutor},` : "Hi,",
     lines: [`Thanks for teaching ${student || "your student"} today. Please add the session's Google Meet recording so it counts as complete and your pay goes out.`],
     rows: [["Class", oneLine(s.course, 200)], ["When", atText(s.session_at)]],
