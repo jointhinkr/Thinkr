@@ -16,7 +16,7 @@ const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 const LINK_RE = /^https:\/\/thinkr\.social\/family\/\?review#[0-9a-f]{48}$/;
 // Dec 9 (Cami): Thinkr's public Google review link, from the Business Profile's "Ask for reviews" share button.
 // Left empty, the email simply leaves the Google line out.
-const GOOGLE_REVIEW_URL = "";
+const GOOGLE_REVIEW_URL = "https://g.page/r/CRr1alS5YFR2EBI/review";
 const GOOGLE_RE = /^https:\/\/(g\.page\/r\/[A-Za-z0-9_-]+(\/review)?|search\.google\.com\/local\/writereview\?placeid=[A-Za-z0-9_-]+)$/;
 
 function dayText(iso) {

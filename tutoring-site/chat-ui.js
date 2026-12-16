@@ -9,7 +9,7 @@
   const ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.docx,.pptx";
   const MAX = 4 * 1024 * 1024;
   // Thinkr's Google review link (Cami pastes it from the Business Profile). Empty: the Google button stays hidden.
-  const GOOGLE_REVIEW = "";
+  const GOOGLE_REVIEW = "https://g.page/r/CRr1alS5YFR2EBI/review";
   const GOOGLE_RE = /^https:\/\/(g\.page\/r\/[A-Za-z0-9_-]+(\/review)?|search\.google\.com\/local\/writereview\?placeid=[A-Za-z0-9_-]+)$/;
 
   const css = `

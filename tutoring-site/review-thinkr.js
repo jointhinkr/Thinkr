@@ -6,7 +6,7 @@
   const SB_URL = "https://annjjvxxpfkxqzznwlcv.supabase.co";
   const SB_KEY = "sb_publishable_dK08uph5F6d0qx146CJi4g_VUDM-pHD";
   // Thinkr's Google review link (from the Business Profile). Empty: the Google button stays hidden.
-  const GOOGLE_REVIEW = "";
+  const GOOGLE_REVIEW = "https://g.page/r/CRr1alS5YFR2EBI/review";
   const GOOGLE_RE = /^https:\/\/(g\.page\/r\/[A-Za-z0-9_-]+(\/review)?|search\.google\.com\/local\/writereview\?placeid=[A-Za-z0-9_-]+)$/;
   const DONE = "thinkr-like-done", LAST = "thinkr-like-last", WEEK = 7 * 24 * 3600 * 1000;
   const FACES = [["😞", "Not great"], ["😕", "Could be better"], ["😐", "Okay"], ["🙂", "Good"], ["😄", "Love it"]];
