@@ -617,8 +617,8 @@ function setTabs(tabs, badge){
 }
 function buildTabs(){
   const mine = S.family.length ? [["mysessions","My sessions"]] : [];
-  if (FAM_ONLY()) return setTabs([["mysessions","My sessions"],["ourtutors","Our tutors"],["studybank","Study bank"],["book","Book a tutor"],["vault","Thinkr+ Vault"],["signout","Sign out"]], "Students and families");
-  if (AMB_ONLY()) return setTabs([["amb","Home"],["ambhow","How it works"],["ourtutors","Our tutors"], ...mine, ["studybank","Study bank"], ["likethinkr","Review Thinkr"], ["signout","Sign out"]], "Ambassador portal");
+  if (FAM_ONLY()) return setTabs([["mysessions","My sessions"],["ourtutors","Our tutors"],["studybank","Study bank"],["book","Book a tutor"],["vault","Thinkr+ Vault"],["account","Account"],["signout","Sign out"]], "Students and families");
+  if (AMB_ONLY()) return setTabs([["amb","Home"],["ambhow","How it works"],["ourtutors","Our tutors"], ...mine, ["studybank","Study bank"], ["likethinkr","Review Thinkr"], ["account","Account"], ["signout","Sign out"]], "Ambassador portal");
   const tabs = [["home","Home"], ["board","Session board"], ["studybank","Study bank"]];
   if (S.tutor || S.admin) tabs.push(["messages","Messages"]);
   if (S.tutor) tabs.push(["earnings","Earnings"],["recordings","Recordings"]);
@@ -627,7 +627,7 @@ function buildTabs(){
   tabs.push(["guide","Guide"],["guidelines","Guidelines"],["training","Training"],["templates","Templates"]);
   if (S.admin) tabs.push(["admintutors","Tutors"],["admin","Admin"]);
   if (S.tutor || S.amb) tabs.push(["likethinkr","Review Thinkr"]);
-  tabs.push(...mine, ["signout","Sign out"]);
+  tabs.push(...mine, ["account","Account"], ["signout","Sign out"]);
   setTabs(tabs, "Tutor portal");
 }
 function go(tab){
@@ -636,8 +636,8 @@ function go(tab){
   history.replaceState(null, "", "#" + tab);
   tabsEl.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === t ? "page" : "false"));
   window.scrollTo(0,0);
-  if (FAM_ONLY() && !["mysessions","ourtutors","studybank"].includes(t)) return go("mysessions");
-  if (AMB_ONLY() && !["amb","ambhow","mysessions","ourtutors","studybank","likethinkr"].includes(t)) return go("amb");
+  if (FAM_ONLY() && !["mysessions","ourtutors","studybank","account"].includes(t)) return go("mysessions");
+  if (AMB_ONLY() && !["amb","ambhow","mysessions","ourtutors","studybank","likethinkr","account"].includes(t)) return go("amb");
   if (t === "likethinkr" && !S.tutor && !S.amb) return go(FAM_ONLY() ? "mysessions" : "home");
   if (t === "notes" && !S.tutor && !S.admin) return go("home");
   if (!AMB_ONLY() && t === "ambhow") return go("amb");
@@ -646,7 +646,7 @@ function go(tab){
   if (t === "admintutors" && !S.admin) return go("home");
   if (t === "recordings" && !S.tutor) return go("home");
   ({amb:renderAmbassador, ambhow:renderAmbHow, home:renderHome, board:renderBoard, profile:renderProfile, guide:renderReading, guidelines:renderReading, training:renderReading,
-    templates:renderTemplates, likethinkr:renderLikeThinkr, admin:renderAdmin, earnings:renderEarnings, recordings:renderRecordings, messages:renderMessages, mysessions:renderMySessions, ourtutors:renderOurTutors, admintutors:renderAdminTutors, studybank:renderStudyBank, notes:renderNotes}[t] || renderHome)();
+    templates:renderTemplates, likethinkr:renderLikeThinkr, account:renderAccount, admin:renderAdmin, earnings:renderEarnings, recordings:renderRecordings, messages:renderMessages, mysessions:renderMySessions, ourtutors:renderOurTutors, admintutors:renderAdminTutors, studybank:renderStudyBank, notes:renderNotes}[t] || renderHome)();
 }
 window.addEventListener("hashchange", () => { if (S.user && (S.content.length || FAM_ONLY())) { const t = location.hash.slice(1); if (t && t !== S.tab + (S.page[S.tab] ? "/" + S.page[S.tab] : "")) go(t); } });
 
@@ -757,6 +757,51 @@ function tutorCardFromPublic(r){
 // Ambassadors see the same list (Dec 8, 2026, Cami: "make it so thay ambassadors see the tutors as well").
 // Only the public card fields: first name, level, classes, languages, availability. No phones, emails or photos.
 // "Review Thinkr" (Dec 15, 2026, Cami): tutors and ambassadors rate Thinkr with a smiley face. Only admins see the ratings.
+// Account tab (Dec 15, 2026, Cami): login email, change password, sign out and Delete my account.
+// Deleting erases the name, email, phone, birthday and city and closes the login; bookings, payments and chats stay as
+// records. It waits while an upcoming paid session or unpaid tutor pay exists. Cami gets an email each time.
+function renderAccount(){
+  const role = S.tutor ? "tutor" : S.amb ? "ambassador" : "family";
+  app.innerHTML = `<p class="eyebrow">Account</p><h1>Your account</h1>
+    <div class="card" style="max-width:560px"><strong>Login email</strong><p style="margin:4px 0 14px">${esc(S.user?.email || "")}</p>
+      <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn small" id="acPw">Change my password</button><button class="btn small" id="acOut">Sign out</button></div>
+      <div id="acPwMsg" style="margin-top:10px"></div></div>
+    ${S.admin ? "" : `<div class="card" style="max-width:560px"><strong>Delete my account</strong>
+      <p class="muted" style="margin:4px 0 14px">This closes your login and erases your name, email, phone number, birthday and city from Thinkr. Your past sessions, payments and chats stay in Thinkr's records under "Deleted account". This can't be undone.</p>
+      <div id="acDel"><button class="btn small" id="acDelGo" style="color:var(--bad);border-color:var(--bad)">Delete my account</button></div></div>`}`;
+  document.getElementById("acOut").onclick = () => sb.auth.signOut();
+  document.getElementById("acPw").onclick = async e => {
+    const btn = e.target, m = document.getElementById("acPwMsg"), email = S.user?.email || ""; btn.disabled = true;
+    let { error } = await sb.functions.invoke("portal-login-help", {body: {email, for: role}});
+    if (error) ({ error } = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + "/portal/?for=" + role}));
+    btn.disabled = false;
+    m.innerHTML = error ? `<p class="msg bad">That didn't go through. Message the Thinkr team at jointhinkr@gmail.com.</p>`
+      : `<p class="msg ok">We sent a link to ${esc(email)}. Open it to set a new password.</p>`;
+  };
+  const del = document.getElementById("acDel"); if (!del) return;
+  document.getElementById("acDelGo").onclick = async () => {
+    const { data } = await sb.rpc("account_delete_check");
+    const why = {upcoming: "You have an upcoming paid session. You can delete your account once it's over, or message the Thinkr team at jointhinkr@gmail.com to cancel it.",
+      pay: "Thinkr still owes you tutor pay. You can delete your account once it's paid out.", admin: "Admin accounts can't be deleted here."};
+    if (data && !data.ok && why[data.reason]) { del.innerHTML = `<p class="msg info" style="margin:0">${why[data.reason]}</p>`; return; }
+    del.innerHTML = `<p style="margin:0 0 10px"><strong>Are you sure?</strong> Your login will stop working right away.</p>
+      <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn small" id="acYes" style="background:var(--bad);color:#fff;border-color:var(--bad)">Yes, delete my account</button><button class="btn small" id="acNo">Cancel</button></div><div id="acDelMsg" style="margin-top:10px"></div>`;
+    document.getElementById("acNo").onclick = renderAccount;
+    document.getElementById("acYes").onclick = async e => {
+      e.target.disabled = true; const m = document.getElementById("acDelMsg");
+      let out = {ok: false};
+      try {
+        const { data: s } = await sb.auth.getSession();
+        const r = await fetch("/.netlify/functions/account-delete", {method: "POST", headers: {Authorization: "Bearer " + (s.session?.access_token || "")}});
+        out = await r.json();
+      } catch (_) {}
+      if (!out.ok) { e.target.disabled = false; m.innerHTML = `<p class="msg bad">${esc(out.error || "That didn't go through. Try again, or message the Thinkr team at jointhinkr@gmail.com.")}</p>`; return; }
+      app.innerHTML = `<p class="eyebrow">Account</p><h1>Your account was deleted</h1><p class="lead">Thanks for being part of Thinkr. If you ever want to come back, you're always welcome.</p>`;
+      tabsEl.hidden = true;
+      setTimeout(() => sb.auth.signOut(), 4000);
+    };
+  };
+}
 function renderLikeThinkr(){
   app.innerHTML = `<p class="eyebrow">Review Thinkr</p><h1>How's Thinkr working for you?</h1>
     <p class="lead">Your rating goes to the Thinkr team only. It helps us make Thinkr better for tutors, ambassadors and students.</p>
