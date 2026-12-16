@@ -762,8 +762,13 @@ function kudosAnon(course, grade){
   const g = /^college$/i.test(grade) ? "in college" : grade;
   const s = course ? course + " student" + (g ? (g === "in college" ? " " : ", ") + g : "") : g ? (g === "in college" ? "College" : g) + " student" : "";
   return s ? ` <span class="muted">${esc(s)}</span>` : ""; }
+// Founding tutor (Dec 16, Cami): its own status, shown next to the Ladder title (Rising, Trusted or Star).
+let FOUNDING = null;
+const foundingIds = () => FOUNDING || (FOUNDING = sb.rpc("public_founding_tutor_ids")
+  .then(r => new Set((Array.isArray(r.data) ? r.data : []).map(x => typeof x === "string" ? x : x && x.public_founding_tutor_ids).filter(Boolean)), () => new Set()));
+const FOUNDING_LINE = "Founding tutors were among Thinkr's first tutors and helped build it from the start.";
 function privateCardHTML(p){
-  return `<div class="tcard"><div class="top"><span>${p.title ? esc(p.title) + " tutor" : "Thinkr tutor"}</span>${p.last_minute ? `<span class="pill go">Last-minute OK</span>` : `<span>${esc(p.level || "")}</span>`}</div>
+  return `<div class="tcard"><div class="top"><span>${p.founding ? `<span class="pill gold" title="${esc(FOUNDING_LINE)}">Founding tutor</span> ` : ""}${p.title ? esc(p.title) + " tutor" : "Thinkr tutor"}</span>${p.last_minute ? `<span class="pill go">Last-minute OK</span>` : `<span>${esc(p.level || "")}</span>`}</div>
     <div class="body">
       <div class="who"><div class="avatar">${esc((p.first_name||"?")[0])}</div>
         <div><strong style="font-size:1.1rem">${esc(p.first_name || "Tutor")}</strong>${p.pronouns ? ` <span class="muted" style="font-size:.9rem">(${esc(p.pronouns)})</span>` : ""}<br><span class="muted" style="font-size:.92rem">${esc(p.level ? p.level + " tutor" : "Thinkr tutor")}</span></div></div>
@@ -862,16 +867,16 @@ async function renderOurTutors(){
     <div class="card soft row" style="justify-content:space-between"><span><strong>Like someone here?</strong> <span class="muted">Tap Book with them. Your booking goes only to that tutor, and it works if they're free. If they aren't, we'll suggest someone else, and nothing is booked until you approve them.</span></span><a class="btn primary small" href="/?anyone=1#book">Book with anyone available</a></div>`;
   // Ranked list: Star, then Trusted, then Rising tutors. Falls back to the plain list if it isn't there.
   // Approved student reviews show on the card with their stars, the class and the student's grade, never their name (Dec 8, 2026).
-  const revP = sb.rpc("public_tutor_reviews").then(x => x, () => ({})), pronP = loadTutorPronouns();
+  const revP = sb.rpc("public_tutor_reviews").then(x => x, () => ({})), pronP = loadTutorPronouns(), fndP = foundingIds();
   let { data, error } = await sb.rpc("public_tutor_cards_ranked");
   if (error) ({ data, error } = await sb.rpc("public_tutor_cards"));
-  const rev = await revP, pron = await pronP;
+  const rev = await revP, pron = await pronP, fnd = await fndP;
   if (S.tab !== "ourtutors") return;
   const kudos = new Map((Array.isArray(rev && rev.data) ? rev.data : []).map(x => [x.id, Array.isArray(x.compliments) ? x.compliments.filter(k => k && k.text) : []]));
   const tg = document.getElementById("tg");
   const rows = Array.isArray(data) ? data : [];
   tg.innerHTML = error ? `<p class="msg bad">The tutor list didn't load. Reload the page to try again.</p>`
-    : rows.length ? rows.map(r => privateCardHTML(Object.assign(tutorCardFromPublic(r), {compliments: kudos.get(r.id) || [], pronouns: pron.get(r.id) || ""}))).join("")
+    : rows.length ? rows.map(r => privateCardHTML(Object.assign(tutorCardFromPublic(r), {compliments: kudos.get(r.id) || [], pronouns: pron.get(r.id) || "", founding: fnd.has(r.id)}))).join("")
     : `<p class="muted">New tutors are being approved now. Check back soon, or book and we'll match you.</p>`;
 }
 
@@ -882,10 +887,10 @@ async function renderAmbTutors(){
     <div class="tgrid" id="tg"><p class="muted">Loading…</p></div>
     <div class="card soft" style="margin-bottom:40px"><p style="margin:0"><strong>Know a family who needs help?</strong> <span class="muted">Send them to thinkr.social and ask them to write your full name in the ambassador box when they book.</span></p></div>`;
   const revP = sb.rpc("public_tutor_reviews").then(x => x, () => ({}));
-  const ambP = sb.rpc("portal_my_ambassador").then(x => x, () => ({})), pronP = loadTutorPronouns();
+  const ambP = sb.rpc("portal_my_ambassador").then(x => x, () => ({})), pronP = loadTutorPronouns(), fndP = foundingIds();
   let { data, error } = await sb.rpc("public_tutor_cards_ranked");
   if (error) ({ data, error } = await sb.rpc("public_tutor_cards"));
-  const [rev, amb, pron] = await Promise.all([revP, ambP, pronP]);
+  const [rev, amb, pron, fnd] = await Promise.all([revP, ambP, pronP, fndP]);
   if (S.tab !== "ourtutors") return;
   const kudos = new Map((Array.isArray(rev && rev.data) ? rev.data : []).map(x => [x.id, Array.isArray(x.compliments) ? x.compliments.filter(k => k && k.text) : []]));
   const rows = Array.isArray(data) ? data : [];
@@ -897,7 +902,7 @@ async function renderAmbTutors(){
   tg.innerHTML = error ? `<p class="msg bad">The tutor list didn't load. Reload the page to try again.</p>`
     : rows.length ? rows.map(r => {
         const k = first(r.first_name), mine = yours.has(k) && count[k] === 1;
-        const html = privateCardHTML(Object.assign(tutorCardFromPublic(r), {compliments: kudos.get(r.id) || [], noBook: true, pronouns: pron.get(r.id) || ""}));
+        const html = privateCardHTML(Object.assign(tutorCardFromPublic(r), {compliments: kudos.get(r.id) || [], noBook: true, pronouns: pron.get(r.id) || "", founding: fnd.has(r.id)}));
         return mine ? html.replace('<div class="tcard">', '<div class="tcard mine">').replace('<div class="body">', '<div class="body"><span class="pill go" style="justify-self:start">You brought them in</span>') : html;
       }).join("")
     : `<p class="muted">New tutors are being approved now. Check back soon.</p>`;
@@ -1155,6 +1160,7 @@ function renderHome(){
   app.innerHTML = `
     <p class="eyebrow">Tutor portal</p>
     <h1>Hi${t ? ", " + esc(t.first_name) : ""}.</h1>
+    <p id="fndHome" hidden></p>
     <p class="lead">${t ? (S.ready ? "Your checklist is done. Pick students on the session board." : "Here's what's left before you can pick students on the session board.") : "You're signed in as an admin. The Admin tab is where you add tutors, review profiles and confirm matches."}</p>
     ${t && S.ready ? `<div class="card soft row" style="justify-content:space-between;margin-bottom:22px"><span><strong>Your session board is open.</strong> <span class="muted">Families looking for a tutor, by subject and time.</span></span><button class="btn primary small" data-go="board">Open the board</button></div>` : ""}
     ${t ? `<div class="grid2" style="align-items:start">
@@ -1170,6 +1176,12 @@ function renderHome(){
       </div></div><div id="kindW"></div>` : `<button class="btn primary" data-go="admin">Open Admin</button>`}`;
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
   if (t) renderKindWords();
+  if (t && S.user) foundingIds().then(set => {
+    const el = document.getElementById("fndHome");
+    if (!el || S.tab !== "home" || !set.has(S.user.id)) return;
+    el.innerHTML = `<span class="pill gold">Founding tutor</span> <span class="muted">${esc(FOUNDING_LINE)} Your founding status shows next to your Ladder title, and your Earnings page shows your founding Ladder.</span>`;
+    el.hidden = false;
+  });
 }
 
 // Kind words (Dec 5, 2026): thank-you notes students sent after a session, once the Thinkr team approved them,
@@ -1281,6 +1293,7 @@ async function renderEarnings(){
   app.innerHTML = `
     <p class="eyebrow">Earnings</p><h1>Your earnings</h1>
     <p class="lead">Each session shows up here once it ends, with the date, time, any tip and what you make from it.</p>
+    ${S.ladder && S.ladder.founding ? `<div class="card soft row" style="gap:10px;align-items:center;margin:14px 0 0"><span class="pill gold">Founding tutor</span><span class="pill">${ladderTitle(S.ladder.done)} tutor</span><span class="muted" style="font-size:.92rem">You were one of Thinkr's first tutors. Your founding status is yours for good, it sits next to your Ladder title, and families see it on your card. It also keeps you on the founding Ladder, up to 90%.</span></div>` : ""}
     <div class="grid3" style="margin:22px 0 30px">
       <div class="card soft"><p class="eyebrow" style="margin:0">Paid out to you</p><p class="earn-num">${dollars(sent)}</p><p class="muted" style="margin:0;font-size:.9rem">Sent by the Thinkr team.</p></div>
       <div class="card soft"><p class="eyebrow" style="margin:0">On the way</p><p class="earn-num">${dollars(coming)}</p><p class="muted" style="margin:0;font-size:.9rem">The family paid. Your pay is next.${nsDue ? ` This is after ${dollars(nsDue)} for a missed session.` : ""}</p></div>

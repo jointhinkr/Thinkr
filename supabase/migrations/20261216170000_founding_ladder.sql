@@ -101,3 +101,15 @@ begin
   if (length(d) - length(replace(d, a, ''))) / length(a) <> 1 then raise exception 'admin notices patch'; end if;
   execute replace(d, a, 'where t.active and t.created_at <= n.posted_at and (n.only_user is null or t.user_id = n.only_user))');
 end $$;
+
+-- Founding tutor status (Dec 16, Cami): "he gets founding tutor and then that combined with it". A badge of its own,
+-- shown next to the tutor's Ladder title (Rising, Trusted or Star). Only the ids of active, published founding tutors
+-- are public: who they are already shows on Our tutors. Their founding top step and note stay private.
+create or replace function public.public_founding_tutor_ids()
+returns setof uuid language sql stable security definer set search_path to '' as $$
+  select f.user_id from public.portal_founding_tutors f
+  join public.portal_tutors t on t.user_id = f.user_id
+  where t.active and t.published;
+$$;
+revoke all on function public.public_founding_tutor_ids() from public;
+grant execute on function public.public_founding_tutor_ids() to anon, authenticated;
