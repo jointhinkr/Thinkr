@@ -315,6 +315,9 @@ legend{font-weight:600;margin-bottom:6px;padding:0}
 .revgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
 .revcard{border:1px solid var(--rule);border-radius:var(--r);background:var(--paper);padding:18px;display:grid;gap:10px;align-content:start;min-width:0;margin:0}
 .revcard .stars{color:var(--amb);letter-spacing:.12em;font-size:1.05rem;line-height:1}
+.thinkr-rating{margin:0 0 16px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;font-size:1rem}
+.thinkr-rating .stars{color:var(--amb);letter-spacing:.12em;font-size:1.1rem}
+.thinkr-rating #trText{color:var(--mute,#5b6077)}
 .revcard blockquote{margin:0;font-size:1.05rem;line-height:1.5;overflow-wrap:anywhere}
 .revcard figcaption{font-size:.9rem;color:var(--ink-2)}
 .revcard figcaption strong{color:var(--ink);font-weight:600}
@@ -823,6 +826,7 @@ body.srch-open{overflow:hidden}
        name shows. Stays hidden until there is at least one. -->
   <section id="reviewsSec" hidden aria-label="Reviews from students"><div class="wrap">
     <div class="head"><p class="eyebrow">From students</p><h2>What students say after a session.</h2></div>
+    <p class="thinkr-rating" id="thinkrRating" hidden><span class="stars" aria-hidden="true" id="trStars"></span> <strong id="trAvg"></strong> <span id="trText"></span></p>
     <div class="revgrid" id="revGrid"></div>
     <p class="hint" style="margin:14px 0 0">Notes students sent after a paid Thinkr session. We never share a student's name.</p>
   </div></section>
@@ -2442,6 +2446,23 @@ body.srch-open{overflow:hidden}
           g.appendChild(fig);
         });
         sec.hidden=false;
+      }).catch(function(){});
+    // Thinkr rating (Dec 16, 2026, Cami: "add it to the website"): the average of the "Like Thinkr?" ratings from the
+    // website pop-up and the Review Thinkr tab, with how many there are and who gave them. Notes and names stay private.
+    fetch(SB_URL+"/rest/v1/rpc/public_thinkr_rating",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:"{}"})
+      .then(function(r){return r.ok?r.json():null})
+      .then(function(t){
+        var el=document.getElementById("thinkrRating"),sec=document.getElementById("reviewsSec");
+        if(!el||!sec||!t||!(Number(t.count)>0))return;
+        var c=Number(t.count),a=Number(t.avg)||0,k=Math.max(0,Math.min(5,Math.round(a)));
+        document.getElementById("trStars").textContent="\u2605".repeat(k)+"\u2606".repeat(5-k);
+        document.getElementById("trAvg").textContent=a.toFixed(1)+" out of 5";
+        var who=[],add=function(x,one,many){x=Number(x)||0;if(x)who.push(x+" "+(x===1?one:many));};
+        add(t.families,"family","families");add(t.tutors,"tutor","tutors");add(t.ambassadors,"ambassador","ambassadors");
+        var from=who.length>1?who.slice(0,-1).join(", ")+" and "+who[who.length-1]:(who[0]||"");
+        document.getElementById("trText").textContent="\u00B7 "+c+" Thinkr "+(c===1?"rating":"ratings")+(from?", from "+from:"");
+        el.setAttribute("aria-label","Thinkr is rated "+a.toFixed(1)+" out of 5 from "+c+(c===1?" rating":" ratings"));
+        el.hidden=false;sec.hidden=false;
       }).catch(function(){});
     // Live tutor count (Dec 8, 2026): About us counts the tutors on Our tutors, so it goes up each time a tutor is approved.
     fetch(SB_URL+"/rest/v1/rpc/public_tutor_count",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:"{}"})
