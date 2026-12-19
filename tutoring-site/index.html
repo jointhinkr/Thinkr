@@ -2073,7 +2073,7 @@ body.srch-open{overflow:hidden}
           <label>City <span class="req" aria-hidden="true">*</span><input name="city" id="ap-city" maxlength="60" autocomplete="address-level2" required aria-required="true" placeholder="Miami"></label>
         </div>
         <p class="hint">So we know your time zone. Only the Thinkr team sees where you live.</p>
-        <label>School<input name="school" placeholder="Your current school"></label>
+        <label>School <span class="req" aria-hidden="true">*</span><input name="school" required aria-required="true" placeholder="Your current school"></label>
         <p class="hint">Use the birthday on your legal government ID. Checking it against your ID is one of our vetting steps. Only the Thinkr team sees your birthday, and it never shows on your profile.</p>
         <div class="bkgroup" id="ap-guardian" hidden>
           <p class="hint">Applicants under 18 need a parent or guardian's consent. We email them a short consent form, and they sign the tutor agreement with you.</p>
@@ -2098,13 +2098,14 @@ body.srch-open{overflow:hidden}
         <label>Report card, transcript or score report (optional now, needed before approval)<input type="file" name="grades_file" id="ap-file" accept=".pdf,.png,.jpg,.jpeg,.heic"></label>
         <p class="hint">PDF or photo, up to 5 MB. Cover any student ID number first.</p>
         <div class="two">
-          <label>Languages you can tutor in<input name="languages" placeholder="English, Spanish"></label>
+          <label>Languages you can tutor in <span class="req" aria-hidden="true">*</span><input name="languages" required aria-required="true" placeholder="English, Spanish"></label>
           <label>Teach classes of 3 to 30 students too?<select name="classes"><option>Maybe</option><option>Yes</option><option>No, private tutoring only</option></select></label>
         </div>
       </div>
 
       <div class="bkstep" data-step="3" hidden>
         <h3>When you can tutor</h3>
+        <p class="hint">Pick at least one.</p>
         <div class="checks" data-for="ap-avail">
           <label><input type="checkbox" value="Weekday afternoons"> Weekday afternoons</label>
           <label><input type="checkbox" value="Weekday evenings"> Weekday evenings</label>
@@ -2129,7 +2130,7 @@ body.srch-open{overflow:hidden}
         <label>Profile photo <span class="req" aria-hidden="true">*</span><input type="file" name="profile_photo" accept=".png,.jpg,.jpeg,.heic" required aria-required="true"></label>
         <p class="hint">No one sees your photo until a family books and pays for a session with you. Then only that family and the Thinkr team see it. Other tutors and visitors to the site never do. Use a clear photo of your face that you have the right to share, up to 2 MB, with no school logos.</p>
         <details class="apmore"><summary>Add tutoring experience (optional)</summary>
-          <label>Tutoring experience<textarea name="profile_experience" maxlength="400" placeholder="For example: tutored 6th grade math through my school's peer tutoring program for a year."></textarea></label>
+          <label>Tutoring experience <span class="req" aria-hidden="true">*</span><textarea name="profile_experience" maxlength="400" required aria-required="true" placeholder="For example: tutored 6th grade math through my school's peer tutoring program for a year. If you haven't tutored yet, write None yet and how you've helped classmates."></textarea></label>
         </details>
       </div>
 
@@ -2140,16 +2141,20 @@ body.srch-open{overflow:hidden}
 
       <div class="bkstep" data-step="6" hidden>
         <h3>Last step</h3>
-        <label>How did you hear about Thinkr? (optional)<select name="heard_from" id="ap-heard"><option value="">Choose one</option><option>Instagram</option><option>TikTok</option><option>LinkedIn</option><option>Google</option><option>The Thinkr website</option><option>A Thinkr ambassador</option><option>A friend</option><option>An email from my school or a club</option><option>Other</option></select></label>
-        <label id="ap-heardwrap" hidden>Where did you hear about us?<input name="heard_other" id="ap-heardother" maxlength="80"></label>
-        <label>Did a Thinkr ambassador tell you about us? Write their full name (optional).<input name="ambassador" maxlength="120" autocomplete="off" placeholder="First and last name" list="amb-names"></label>
-        <label class="check"><input type="checkbox" id="ap-amb"> <span>I'd also like to be a Thinkr ambassador.</span></label>
-        <div id="ap-ambinfo" hidden style="display:grid;gap:10px">
-          <p class="hint" style="margin:0">Ambassadors tell families and friends about Thinkr, and we pick one or two at each school. You earn a bonus for families and tutors who join through you, and you see it all in your portal. Each month, at least 3 families book and at least 3 tutors apply with your name. They can be from anywhere.</p>
-          <div><button type="button" class="btn" id="ap-ambyes">Yes, apply</button></div>
-        </div>
+        <label>How did you hear about Thinkr? <span class="req" aria-hidden="true">*</span><select name="heard_from" id="ap-heard" required aria-required="true"><option value="">Choose one</option><option>Instagram</option><option>TikTok</option><option>LinkedIn</option><option>Google</option><option>The Thinkr website</option><option>A Thinkr ambassador</option><option>A friend</option><option>An email from my school or a club</option><option>Other</option></select></label>
+        <label id="ap-heardwrap" hidden>Where did you hear about us? <span class="req" aria-hidden="true">*</span><input name="heard_other" id="ap-heardother" maxlength="80"></label>
+        <fieldset class="bkgroup" style="border:0;padding:0;margin:0"><legend style="font-weight:600;margin-bottom:6px">Did a Thinkr ambassador tell you about us? <span class="req" aria-hidden="true">*</span></legend>
+          <label class="check"><input type="radio" name="referred_by_ambassador" value="Yes" required> <span>Yes</span></label>
+          <label class="check"><input type="radio" name="referred_by_ambassador" value="No"> <span>No</span></label>
+        </fieldset>
+        <label id="ap-refwrap" hidden>Their first and last name <span class="req" aria-hidden="true">*</span><input name="ambassador" id="ap-refname" maxlength="120" autocomplete="off" placeholder="First and last name" list="amb-names"></label>
+        <fieldset class="bkgroup" style="border:0;padding:0;margin:0"><legend style="font-weight:600;margin-bottom:6px">Do you also want to be a Thinkr ambassador? <span class="req" aria-hidden="true">*</span></legend>
+          <p class="hint" style="margin:0 0 6px">Ambassadors tell families and friends about Thinkr, and we pick one or two at each school. You earn a bonus for families and tutors who join through you, and you see it all in your portal. Each month, at least 3 families book and at least 3 tutors apply with your name. They can be from anywhere.</p>
+          <label class="check"><input type="radio" name="ambassador_choice" value="Yes" required> <span>Yes, I want to apply to be an ambassador too</span></label>
+          <label class="check"><input type="radio" name="ambassador_choice" value="No"> <span>No, just tutoring</span></label>
+        </fieldset>
+        <input type="hidden" name="wants_ambassador" id="ap-wants" value="no">
         <div id="ap-ambform" hidden style="display:grid;gap:14px">
-          <input type="hidden" name="wants_ambassador" id="ap-wants" value="">
           <label>Two-sentence bio<textarea name="ambassador_bio" id="ap-ambbio" maxlength="500" placeholder="For example: Lal Yolbulan is Thinkr's ambassador for NSU University School. She helps connect local students and families with tutors, and she's joining as a tutor too."></textarea></label>
           <p class="hint" style="margin:0"><button class="linkbtn" type="button" id="ap-ambwrite">Write it for me</button> You can also use AI for this one, as long as it's true.</p>
           <label>Why should you be one of the one or two ambassadors from your school?<textarea name="ambassador_why" maxlength="1500" placeholder="A few sentences is enough."></textarea></label>
@@ -2176,7 +2181,7 @@ body.srch-open{overflow:hidden}
     </form>
     <script>(function(){document.querySelectorAll("select[data-pron]").forEach(function(sel){var w=document.getElementById(sel.getAttribute("data-pron"));if(!w)return;sel.addEventListener("change",function(){var i=w.querySelector("input");w.hidden=sel.value!=="Other";i.required=!w.hidden;if(w.hidden)i.value="";});});})();</script>
     <script>(function(){var h=document.getElementById("bk-heard"),w=document.getElementById("bk-heardwrap");if(h&&w)h.addEventListener("change",function(){w.hidden=h.value!=="Other";if(w.hidden)document.getElementById("bk-heardother").value="";});})();</script>
-    <script>(function(){var h=document.getElementById("ap-heard"),w=document.getElementById("ap-heardwrap");if(h&&w)h.addEventListener("change",function(){w.hidden=h.value!=="Other";if(w.hidden)document.getElementById("ap-heardother").value="";});})();</script>
+    <script>(function(){var h=document.getElementById("ap-heard"),w=document.getElementById("ap-heardwrap");if(h&&w)h.addEventListener("change",function(){var o=document.getElementById("ap-heardother");w.hidden=h.value!=="Other";o.required=!w.hidden;if(w.hidden)o.value="";});})();</script>
     <div class="done" id="applydone" hidden>
       <h3>Thank you for applying to Thinkr.</h3>
       <p class="note">Here's what happens next.</p>
@@ -2740,14 +2745,21 @@ body.srch-open{overflow:hidden}
     $("bk-cur").value=/^AP /.test(sub)?"AP":/^IB /.test(sub)?"IB":/SAT|ACT/.test(sub)?"SAT or ACT prep":g==="College"?"College course":"Not sure";
     if(location.hash==="#book"){var el=$("book");if(el)el.scrollIntoView()}
   })});
-  // Tutor application: optional ambassador part. Its fields are required only after "Yes, apply".
+  // Tutor application (Dec 18, 2026): two required Yes/No questions, so Admin always sees a clear answer.
+  // Ambassador: Yes shows the bio, why and goal box (all required); No hides and clears them, and sends wants_ambassador=no.
+  // Referral: Yes asks for the ambassador's full name (required); No clears it.
   (function(){
-    var box=$("ap-amb"),info=$("ap-ambinfo"),fm=$("ap-ambform"),yes=$("ap-ambyes");
-    if(!box) return;
-    var form=$("applyform"),need=["ambassador_bio","ambassador_why","ambassador_quota_ack"];
-    function setReq(on){need.forEach(function(n){form.elements[n].required=on});$("ap-wants").value=on?"yes":""}
-    box.addEventListener("change",function(){info.hidden=!box.checked||!fm.hidden;if(!box.checked){fm.hidden=true;setReq(false)}});
-    yes.addEventListener("click",function(){info.hidden=true;fm.hidden=false;setReq(true);form.elements.ambassador_bio.focus()});
+    var form=$("applyform"),fm=$("ap-ambform");
+    if(!form||!fm) return;
+    var need=["ambassador_bio","ambassador_why","ambassador_quota_ack"];
+    form.querySelectorAll('input[name="ambassador_choice"]').forEach(function(r){r.addEventListener("change",function(){
+      var on=r.value==="Yes"&&r.checked;fm.hidden=!on;$("ap-wants").value=on?"yes":"no";
+      need.forEach(function(n){var f=form.elements[n];f.required=on;if(!on){if(f.type==="checkbox")f.checked=false;else f.value=""}});
+      if(on)form.elements.ambassador_bio.focus();
+    })});
+    form.querySelectorAll('input[name="referred_by_ambassador"]').forEach(function(r){r.addEventListener("change",function(){
+      var on=r.value==="Yes"&&r.checked,n=$("ap-refname");$("ap-refwrap").hidden=!on;n.required=on;if(!on)n.value="";else n.focus();
+    })});
   })();
   if($("ambform")) wire("ambform","ambdone");
   if($("amb-go")) $("amb-go").addEventListener("click",function(){$("ambform").scrollIntoView({behavior:"smooth"})});
@@ -2948,8 +2960,9 @@ body.srch-open{overflow:hidden}
         var miss=null;chosen.forEach(function(c,i){if(!miss&&!c.grade.trim())miss=i});
         if(miss!==null)return fail("Please add the grade or score you earned in "+chosen[miss].name+".",$("ap-cchosen").querySelectorAll("input")[miss]);
       }
-      box.querySelectorAll("[required]").forEach(function(f){if(bad||f.closest("[hidden]"))return;if(f.type==="checkbox"?!f.checked:!String(f.value).trim())bad=f});
-      if(bad)return fail(bad.type==="checkbox"?"Please tick the box to go on.":bad.type==="file"?"Please add a profile photo. Every tutor needs one.":"Please fill in the required fields.",bad);
+      if(n===3&&!box.querySelector('.checks input[type="checkbox"]:checked'))return fail("Please pick at least one time you can tutor.",box.querySelector('.checks input'));
+      box.querySelectorAll("[required]").forEach(function(f){if(bad||f.closest("[hidden]"))return;if(f.type==="radio"?!form.querySelector('input[name="'+f.name+'"]:checked'):f.type==="checkbox"?!f.checked:!String(f.value).trim())bad=f});
+      if(bad)return fail(bad.type==="radio"?"Please answer Yes or No to every question.":bad.type==="checkbox"?"Please tick the box to go on.":bad.type==="file"?"Please add a profile photo. Every tutor needs one.":"Please fill in the required fields.",bad);
       var em=null;box.querySelectorAll('input[type="email"]').forEach(function(f){if(!em&&f.value.trim()&&!/^\S+@\S+\.\S+$/.test(f.value.trim()))em=f});
       if(em)return fail("Please check that email address.",em);
       var tel=box.querySelector('input[type="tel"][required]');
