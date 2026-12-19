@@ -2519,7 +2519,7 @@ body.srch-open{overflow:hidden}
           var name=String(a.name||"").trim();if(!name)return "";
           var ph=a.photo?(/^\/img\/[A-Za-z0-9._-]+$/.test(a.photo)?a.photo:photoUrl(a.photo)):"";
           return '<div class="tcard"><div class="top"><span>Thinkr ambassador</span></div><div class="body">'+
-            '<div class="who"><div class="avatar" style="width:64px;height:64px">'+(ph?'<img src="'+e(ph)+'" alt="'+e(name)+'" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">':e(name.charAt(0)))+'</div>'+
+            '<div class="who"><div class="avatar" style="width:64px;height:64px;overflow:hidden">'+(ph?'<img src="'+e(ph)+'" alt="'+e(name)+'" loading="lazy" style="display:block;width:64px;height:64px;object-fit:cover;border-radius:50%">':e(name.charAt(0)))+'</div>'+
             '<div><strong style="font-size:1.1rem">'+e(name)+'</strong>'+(a.school?'<br><span style="font-size:.92rem;color:var(--ink-2)">'+e(a.school)+'</span>':'')+'</div></div>'+
             (a.bio?'<p style="margin:0">'+e(a.bio)+'</p>':'')+'</div></div>';
         }).join("");
