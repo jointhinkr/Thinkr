@@ -123,13 +123,13 @@
     var reflow=function(){ place(btns.filter(function(b){return b.getAttribute("aria-pressed")==="true"})[0]) };
     addEventListener("resize",reflow); return reflow;
   }
-  var PRICES={monthly:["$7.99","a month","$10.99"],yearly:["$85","a year","$120"]};
+  var PRICES={monthly:["$14.99","a month",""],yearly:["$149.99","a year",""]};
   function setPrice(plan){
     var amt=$("[data-amt]",view),per=$("[data-per]",view),was=$("[data-was]",view),p=PRICES[plan]; if(!amt) return;
-    if(RM){amt.textContent=p[0];per.textContent=p[1];was.textContent=p[2];return}
+    if(RM){amt.textContent=p[0];per.textContent=p[1];if(was)was.textContent=p[2];return}
     var olds=$$(".ch",amt); if(!olds.length){amt.innerHTML=amt.textContent.split("").map(function(c){return '<span class="ch">'+c+'</span>'}).join("");olds=$$(".ch",amt)}
     olds.forEach(function(c,i){ setTimeout(function(){c.classList.add("out")},i*35) });
-    setTimeout(function(){ amt.innerHTML=p[0].split("").map(function(c){return '<span class="ch out">'+c+'</span>'}).join(""); per.textContent=p[1]; was.textContent=p[2];
+    setTimeout(function(){ amt.innerHTML=p[0].split("").map(function(c){return '<span class="ch out">'+c+'</span>'}).join(""); per.textContent=p[1]; if(was) was.textContent=p[2];
       $$(".ch",amt).forEach(function(c,i){ setTimeout(function(){c.classList.remove("out")},30+i*45) }); },260);
   }
 
@@ -150,14 +150,13 @@
       if(f.website&&f.website.value) return;
       var v=(em.value||"").trim();
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)||v.length>254){ err.textContent="Enter a real email address."; err.hidden=false; em.focus(); return; }
-      go.disabled=true; var label=go.textContent; go.textContent="Saving your spot…";
+      go.disabled=true; var label=go.textContent; go.textContent="Saving…";
       fetch("/.netlify/functions/plus-join",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:v,who:state.who,plan:state.plan})}).then(function(res){return res.json().catch(function(){throw new Error("x")})}).then(function(r){
         if(!r||r.ok===false){ throw new Error((r&&r.error)||"x"); }
         if(typeof r.left==="number") setLeft(r.left);
         var t=$("[data-donetitle]",view), p=$("[data-donetext]",view);
-        if(r.status==="already"){ t.textContent="You're already on the list."; p.textContent=r.founding?"Your founding spot is saved. We'll email you on December 30.":"We'll email you when Thinkr+ opens."; }
-        else if(r.founding){ var nth=MAX-(typeof r.left==="number"?r.left:MAX-1); t.textContent="Spot saved. You're founding member "+nth+" of 100."; p.textContent="We'll email "+v+" when founding access opens on December 30. Your price stays "+(state.plan==="yearly"?"$85 a year":"$7.99 a month")+" for as long as you're a member."; }
-        else { t.textContent="You're on the list."; p.textContent="All 100 founding spots are taken, so we'll email "+v+" when Thinkr+ opens."; }
+        if(r.status==="already"){ t.textContent="You're already on the list."; p.textContent="We'll email you when Thinkr+ opens on December 30."; }
+        else { t.textContent="You're on the list."; p.textContent="We'll email "+v+" when Thinkr+ opens on December 30. It's $14.99 a month or $149.99 a year, and you decide then."; }
         f.hidden=true; done.hidden=false; try{done.focus({preventScroll:true})}catch(x){} burst(f.parentElement||view);
       }).catch(function(x){
         err.textContent=(x&&x.message&&/email/i.test(x.message))?x.message:"That didn't go through. Check your connection and try again."; err.hidden=false;

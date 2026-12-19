@@ -58,8 +58,8 @@
     var p=$("[data-vlevel]",box); if(!p||!info) return;
     var t="";
     if(info.level==="member") t="You have the whole Vault.";
-    else if(!info.founding_open) t=info.founder?"You're a founding member. Your whole Vault opens December 30.":"Founding access opens December 30. Then a free account can download one guide a week.";
-    else if(info.founder) t="You're a founding member. Start your membership from the link we emailed you to open the whole Vault.";
+    else if(!info.founding_open) t=info.founder?"You're on the Thinkr+ list. Your whole Vault opens December 30.":"Thinkr+ opens December 30. Then a free account can download one guide a week.";
+    else if(info.founder) t="You're on the Thinkr+ list. Start your membership from the link we emailed you to open the whole Vault.";
     else if(!info.next_free_at) t="You can download 1 free guide this week.";
     else t="You've used this week's free guide. Your next one opens "+day(info.next_free_at)+".";
     p.textContent=t;

@@ -1,4 +1,4 @@
-// Thinkr+ founding list (Dec 10, 2026). The Thinkr+ page posts an email here. We save it with
+// Thinkr+ list (Dec 10, 2026; founding pricing removed Dec 19, 2026: Thinkr+ is $14.99 a month or $149.99 a year). The Thinkr+ page posts an email here. We save it with
 // thinkr_plus_join (emails are admin-only in the database) and send one short welcome email.
 // Someone already on the list gets no second email. Needs RESEND_API_KEY in Netlify's environment.
 // Every welcome carries a leave link (/thinkr-plus/leave, see plus-leave.js) and says they can reply STOP.
@@ -14,19 +14,10 @@ const json = (statusCode, body) => ({ statusCode, headers: { "Content-Type": "ap
 const esc = (v) => String(v == null ? "" : v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 function welcome(r, plan) {
-  const price = plan === "yearly" ? "$85 a year" : "$7.99 a month";
-  const n = typeof r.left === "number" ? 100 - r.left : null;
-  const founding = !!r.founding;
-  const lines = founding
-    ? [
-        n ? `Your Thinkr+ founding spot is saved. You're founding member ${n} of 100.` : "Your Thinkr+ founding spot is saved.",
-        `Your price is ${price}, and it stays that way for as long as you're a member.`,
-        "You don't pay anything now. On December 30, we'll email you a link to start.",
-      ]
-    : [
-        "You're on the Thinkr+ list.",
-        "All 100 founding spots are taken, so we'll email you when Thinkr+ opens. It will be $10.99 a month or $120 a year.",
-      ];
+  const lines = [
+    "You're on the Thinkr+ list.",
+    "Thinkr+ is $14.99 a month or $149.99 a year. You don't pay anything now. On December 30, we'll email you a link to start, and you decide then.",
+  ];
   const soon = "Coming in early 2027: Thinkr Arena, trivia games built around your classes, and Study Hall, live study rooms with a shared focus timer. Both are part of Thinkr+.";
   const free = "Want something to study with now? Our Geometry right triangles and trig guide is free to open:";
   const freeUrl = "https://thinkr.social/free-worksheet";
@@ -45,7 +36,7 @@ ${lines.map((l) => `<p style="margin:0 0 14px">${esc(l)}</p>`).join("\n")}
 <p style="margin:0 0 14px;color:#B9B3A3;font-size:13px">${esc(foot)} ${out ? `To leave the list, reply STOP or <a href="${out}" style="color:#E9C46A">click here</a>.` : "To leave the list, reply STOP."}</p>
 <p style="margin:0;color:#B9B3A3">The Thinkr team<br><a href="https://thinkr.social/#plus" style="color:#E9C46A">thinkr.social</a></p>
 </div></div>`;
-  return { subject: founding ? "Your Thinkr+ founding spot is saved" : "You're on the Thinkr+ list", text, html, out };
+  return { subject: "You're on the Thinkr+ list", text, html, out };
 }
 
 async function handler(event, deps = {}) {
