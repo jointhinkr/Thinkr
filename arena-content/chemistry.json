@@ -1,0 +1,1147 @@
+{
+ "class": "Chemistry (high school)",
+ "slug": "chemistry",
+ "made": "2026-12-20",
+ "status": "draft",
+ "thinkrillion": [
+  {
+   "ladder": 1,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "What is the charge of a proton?",
+     "options": [
+      "Positive",
+      "Negative",
+      "Neutral",
+      "It varies"
+     ],
+     "answer": 0,
+     "why": "Protons are +1. Electrons are −1 and neutrons have no charge.",
+     "hint": "P for positive.",
+     "unit": "Atomic Structure",
+     "source": "NGSS HS-PS1-1 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "An element's atomic number tells you its number of...",
+     "options": [
+      "Neutrons",
+      "Protons",
+      "Mass units",
+      "Valence electrons"
+     ],
+     "answer": 1,
+     "why": "Atomic number is the number of protons, which defines the element.",
+     "hint": "It sets the element's identity.",
+     "unit": "Atomic Structure",
+     "source": "NGSS HS-PS1-1 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "What is the chemical formula of water?",
+     "options": [
+      "H₂O₂",
+      "HO₂",
+      "H₂O",
+      "H₃O"
+     ],
+     "answer": 2,
+     "why": "Two hydrogens and one oxygen. H₂O₂ is hydrogen peroxide.",
+     "hint": "Two H, one O.",
+     "unit": "Chemical Bonding",
+     "source": "NGSS HS-PS1-2 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "A solution has a pH of 3. It is...",
+     "options": [
+      "Basic",
+      "Neutral",
+      "Acidic",
+      "Impossible to tell"
+     ],
+     "answer": 2,
+     "why": "pH below 7 is acidic, 7 is neutral and above 7 is basic.",
+     "hint": "Below 7.",
+     "unit": "Acids and Bases",
+     "source": "Typical HS chemistry course (NGSS HS-PS1)",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "Which element is a noble gas?",
+     "options": [
+      "Neon",
+      "Nitrogen",
+      "Sodium",
+      "Oxygen"
+     ],
+     "answer": 0,
+     "why": "Neon is in Group 18 with a full outer shell.",
+     "hint": "Group 18.",
+     "unit": "Periodic Table",
+     "source": "NGSS HS-PS1-1 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "Which coefficients balance H₂ + O₂ → H₂O?",
+     "options": [
+      "1, 1, 1",
+      "2, 1, 2",
+      "1, 2, 2",
+      "2, 2, 1"
+     ],
+     "answer": 1,
+     "why": "2H₂ + O₂ → 2H₂O gives 4 H and 2 O on each side.",
+     "hint": "Balance oxygen first.",
+     "unit": "Chemical Reactions",
+     "source": "NGSS HS-PS1-7 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "What is the molar mass of CO₂? (C = 12, O = 16)",
+     "options": [
+      "28 g/mol",
+      "32 g/mol",
+      "40 g/mol",
+      "44 g/mol"
+     ],
+     "answer": 3,
+     "why": "12 + 2(16) = 44 g/mol. 28 is CO.",
+     "hint": "Count the oxygen twice.",
+     "unit": "Stoichiometry",
+     "source": "NGSS HS-PS1-7 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "What kind of bond holds Na and Cl together in table salt?",
+     "options": [
+      "Covalent",
+      "Metallic",
+      "Ionic",
+      "Hydrogen"
+     ],
+     "answer": 2,
+     "why": "Na gives an electron to Cl, making Na⁺ and Cl⁻ ions that attract.",
+     "hint": "Metal plus nonmetal.",
+     "unit": "Chemical Bonding",
+     "source": "NGSS HS-PS1-2 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "Isotopes of the same element have different numbers of...",
+     "options": [
+      "Neutrons",
+      "Protons",
+      "Electrons",
+      "Atomic number"
+     ],
+     "answer": 0,
+     "why": "Isotopes share proton count but differ in neutrons, so their mass numbers differ.",
+     "hint": "Same element, different mass.",
+     "unit": "Atomic Structure",
+     "source": "NGSS HS-PS1-1 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "CaCO₃ → CaO + CO₂ is what type of reaction?",
+     "options": [
+      "Synthesis",
+      "Single replacement",
+      "Decomposition",
+      "Combustion"
+     ],
+     "answer": 2,
+     "why": "One compound breaks into two simpler substances.",
+     "hint": "One reactant, two products.",
+     "unit": "Chemical Reactions",
+     "source": "NGSS HS-PS1-2 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "How many moles are in 36 g of water? (H₂O = 18 g/mol)",
+     "options": [
+      "0.5 mol",
+      "2 mol",
+      "18 mol",
+      "648 mol"
+     ],
+     "answer": 1,
+     "why": "36 g ÷ 18 g/mol = 2 mol. Multiplying gives 648, the wrong way.",
+     "hint": "Divide mass by molar mass.",
+     "unit": "Stoichiometry",
+     "source": "NGSS HS-PS1-7 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "A gas at 1.0 atm in 2.0 L is squeezed to 0.50 L at constant temperature. What is the new pressure?",
+     "options": [
+      "0.25 atm",
+      "2.0 atm",
+      "4.0 atm",
+      "0.50 atm"
+     ],
+     "answer": 2,
+     "why": "Boyle's law: P₁V₁ = P₂V₂, so P₂ = (1.0)(2.0)/0.50 = 4.0 atm.",
+     "hint": "Smaller volume, higher pressure.",
+     "unit": "Gases",
+     "source": "Typical HS chemistry course (NGSS HS-PS1)",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "Why does atomic radius get smaller going left to right across a period?",
+     "options": [
+      "More energy levels are added",
+      "More protons pull the same shell in",
+      "Electrons repel each other more",
+      "Neutrons add mass"
+     ],
+     "answer": 1,
+     "why": "Across a period, protons increase but electrons stay in the same shell, so the nucleus pulls them closer.",
+     "hint": "Same shell, stronger nucleus.",
+     "unit": "Periodic Table",
+     "source": "NGSS HS-PS1-1 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "4 mol H₂ reacts with 1 mol O₂ (2H₂ + O₂ → 2H₂O). How many moles of water form?",
+     "options": [
+      "4 mol",
+      "1 mol",
+      "5 mol",
+      "2 mol"
+     ],
+     "answer": 3,
+     "why": "1 mol O₂ uses only 2 mol H₂, so O₂ is limiting and makes 2 mol H₂O.",
+     "hint": "Find the limiting reactant.",
+     "unit": "Stoichiometry",
+     "source": "NGSS HS-PS1-7 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "How many atoms are in 0.50 mol of helium?",
+     "options": [
+      "6.02 × 10²³",
+      "3.01 × 10²³",
+      "1.20 × 10²⁴",
+      "2"
+     ],
+     "answer": 1,
+     "why": "0.50 × 6.02 × 10²³ = 3.01 × 10²³ atoms.",
+     "hint": "Half of Avogadro's number.",
+     "unit": "Stoichiometry",
+     "source": "NGSS HS-PS1-7 (Matter and Its Interactions)",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 2,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "What is the smallest unit of an element that keeps its properties?",
+     "options": [
+      "Molecule",
+      "Atom",
+      "Electron",
+      "Compound"
+     ],
+     "answer": 1,
+     "why": "An atom is the smallest piece that is still that element.",
+     "hint": "Everything is made of these.",
+     "unit": "Atomic Structure",
+     "source": "NGSS HS-PS1-1 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "Which of these is a physical change?",
+     "options": [
+      "Burning wood",
+      "Rusting iron",
+      "Melting ice",
+      "Baking a cake"
+     ],
+     "answer": 2,
+     "why": "Melting changes state, not identity. It is still water.",
+     "hint": "No new substance forms.",
+     "unit": "Matter",
+     "source": "NGSS HS-PS1-2 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "Where are electrons found in an atom?",
+     "options": [
+      "In the nucleus",
+      "Inside protons",
+      "Only in the outermost shell",
+      "In orbitals around the nucleus"
+     ],
+     "answer": 3,
+     "why": "Electrons occupy orbitals outside the nucleus. Protons and neutrons are in the nucleus.",
+     "hint": "Outside the center.",
+     "unit": "Atomic Structure",
+     "source": "NGSS HS-PS1-1 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "What are the Group 1 elements (except hydrogen) called?",
+     "options": [
+      "Halogens",
+      "Alkali metals",
+      "Noble gases",
+      "Transition metals"
+     ],
+     "answer": 1,
+     "why": "Li, Na, K and the rest of Group 1 are the alkali metals.",
+     "hint": "Very reactive soft metals.",
+     "unit": "Periodic Table",
+     "source": "NGSS HS-PS1-1 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "Bases turn red litmus paper...",
+     "options": [
+      "Blue",
+      "Green",
+      "Clear",
+      "Yellow"
+     ],
+     "answer": 0,
+     "why": "Bases turn red litmus blue. Acids turn blue litmus red.",
+     "hint": "B for base, B for blue.",
+     "unit": "Acids and Bases",
+     "source": "Typical HS chemistry course (NGSS HS-PS1)",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "How many valence electrons does oxygen have?",
+     "options": [
+      "2",
+      "8",
+      "6",
+      "16"
+     ],
+     "answer": 2,
+     "why": "Oxygen is in Group 16, so it has 6 valence electrons. 8 is its atomic number.",
+     "hint": "Look at the group number.",
+     "unit": "Periodic Table",
+     "source": "NGSS HS-PS1-1 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "In a closed system, 10 g of reactants form how much total product?",
+     "options": [
+      "Exactly 10 g",
+      "Less than 10 g",
+      "More than 10 g",
+      "It depends on the reaction"
+     ],
+     "answer": 0,
+     "why": "Conservation of mass: atoms are rearranged, not created or destroyed.",
+     "hint": "Nothing escapes.",
+     "unit": "Chemical Reactions",
+     "source": "NGSS HS-PS1-7 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "What does a catalyst do?",
+     "options": [
+      "Gets used up",
+      "Raises the activation energy",
+      "Lowers the activation energy",
+      "Shifts equilibrium toward products"
+     ],
+     "answer": 2,
+     "why": "A catalyst gives a lower-energy path, speeding up the reaction without being used up.",
+     "hint": "Lowers the hill.",
+     "unit": "Reaction Rates and Equilibrium",
+     "source": "NGSS HS-PS1-5 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "An exothermic reaction...",
+     "options": [
+      "Absorbs heat",
+      "Releases heat",
+      "Has no energy change",
+      "Only happens in water"
+     ],
+     "answer": 1,
+     "why": "Exo means out: energy leaves the system, so the surroundings warm up.",
+     "hint": "Exo means exit.",
+     "unit": "Thermochemistry",
+     "source": "NGSS HS-PS1-4 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "What is the shape of a methane (CH₄) molecule?",
+     "options": [
+      "Linear",
+      "Trigonal planar",
+      "Bent",
+      "Tetrahedral"
+     ],
+     "answer": 3,
+     "why": "Four bonding pairs spread out evenly to about 109.5° apart: tetrahedral.",
+     "hint": "Four bonds, no lone pairs.",
+     "unit": "Chemical Bonding",
+     "source": "NGSS HS-PS1-3 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "0.50 mol of NaCl is dissolved to make 250 mL of solution. What is the molarity?",
+     "options": [
+      "0.125 M",
+      "2.0 M",
+      "0.50 M",
+      "125 M"
+     ],
+     "answer": 1,
+     "why": "M = mol/L = 0.50/0.250 = 2.0 M. Convert mL to L first.",
+     "hint": "Use liters, not milliliters.",
+     "unit": "Solutions",
+     "source": "Typical HS chemistry course (NGSS HS-PS1)",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "A gas fills 2.0 L at 300 K. At constant pressure it is heated to 450 K. What is the new volume?",
+     "options": [
+      "3.0 L",
+      "1.3 L",
+      "4.5 L",
+      "2.0 L"
+     ],
+     "answer": 0,
+     "why": "Charles's law: V₂ = 2.0 × 450/300 = 3.0 L.",
+     "hint": "Hotter gas expands.",
+     "unit": "Gases",
+     "source": "Typical HS chemistry course (NGSS HS-PS1)",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "For N₂ + 3H₂ ⇌ 2NH₃ at equilibrium, adding more N₂ shifts the reaction...",
+     "options": [
+      "Left",
+      "Right",
+      "Nowhere",
+      "To a stop"
+     ],
+     "answer": 1,
+     "why": "Le Chatelier: the system uses up the added N₂ by making more NH₃.",
+     "hint": "It works to use up what you added.",
+     "unit": "Reaction Rates and Equilibrium",
+     "source": "NGSS HS-PS1-6 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "Which substance has hydrogen bonding between its molecules?",
+     "options": [
+      "CH₄",
+      "CO₂",
+      "H₂",
+      "H₂O"
+     ],
+     "answer": 3,
+     "why": "Hydrogen bonding needs H bonded to N, O or F. Only water has that.",
+     "hint": "H attached to O, N or F.",
+     "unit": "Chemical Bonding",
+     "source": "NGSS HS-PS1-3 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "What is an alpha particle?",
+     "options": [
+      "An electron",
+      "A photon",
+      "A helium nucleus",
+      "A neutron"
+     ],
+     "answer": 2,
+     "why": "An alpha particle is 2 protons and 2 neutrons, the same as a helium-4 nucleus.",
+     "hint": "Mass number 4.",
+     "unit": "Nuclear Chemistry",
+     "source": "NGSS HS-PS1-8 (Matter and Its Interactions)",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 3,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "Which state of matter has a definite volume but no definite shape?",
+     "options": [
+      "Solid",
+      "Liquid",
+      "Gas",
+      "Plasma"
+     ],
+     "answer": 1,
+     "why": "Liquids keep their volume but take the shape of their container.",
+     "hint": "Think of pouring water.",
+     "unit": "Matter",
+     "source": "NGSS HS-PS1-3 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "What is the chemical symbol for sodium?",
+     "options": [
+      "S",
+      "So",
+      "Na",
+      "Sd"
+     ],
+     "answer": 2,
+     "why": "Na comes from natrium, sodium's Latin name. S is sulfur.",
+     "hint": "From its Latin name.",
+     "unit": "Periodic Table",
+     "source": "NGSS HS-PS1-1 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "Salt water is an example of a...",
+     "options": [
+      "Mixture",
+      "Compound",
+      "Element",
+      "Pure substance"
+     ],
+     "answer": 0,
+     "why": "Salt and water are physically mixed and can be separated, so it is a mixture.",
+     "hint": "Can you boil off the water?",
+     "unit": "Matter",
+     "source": "NGSS HS-PS1-3 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "In a solution, the substance that gets dissolved is the...",
+     "options": [
+      "Solvent",
+      "Solution",
+      "Precipitate",
+      "Solute"
+     ],
+     "answer": 3,
+     "why": "The solute dissolves in the solvent. In salt water, salt is the solute.",
+     "hint": "The smaller part.",
+     "unit": "Solutions",
+     "source": "Typical HS chemistry course (NGSS HS-PS1)",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "An atom's mass number equals...",
+     "options": [
+      "Protons + electrons",
+      "Protons + neutrons",
+      "Neutrons only",
+      "Protons only"
+     ],
+     "answer": 1,
+     "why": "Mass number counts the particles in the nucleus: protons plus neutrons.",
+     "hint": "What's in the nucleus?",
+     "unit": "Atomic Structure",
+     "source": "NGSS HS-PS1-1 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "What ion does magnesium usually form?",
+     "options": [
+      "Mg⁺",
+      "Mg²⁻",
+      "Mg²⁺",
+      "Mg⁻"
+     ],
+     "answer": 2,
+     "why": "Mg is in Group 2 and loses its 2 valence electrons, becoming Mg²⁺.",
+     "hint": "Metals lose electrons.",
+     "unit": "Chemical Bonding",
+     "source": "NGSS HS-PS1-1 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "What percent of water's mass is hydrogen? (H = 1, O = 16)",
+     "options": [
+      "5.6%",
+      "11.1%",
+      "33.3%",
+      "88.9%"
+     ],
+     "answer": 1,
+     "why": "2 g H out of 18 g total = 11.1%. 33.3% counts atoms, not mass.",
+     "hint": "2 out of 18.",
+     "unit": "Stoichiometry",
+     "source": "NGSS HS-PS1-7 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "What is the formula of the compound made from Al³⁺ and O²⁻?",
+     "options": [
+      "AlO",
+      "Al₃O₂",
+      "AlO₃",
+      "Al₂O₃"
+     ],
+     "answer": 3,
+     "why": "Charges must cancel: 2(+3) + 3(−2) = 0, so Al₂O₃.",
+     "hint": "Criss-cross the charges.",
+     "unit": "Chemical Bonding",
+     "source": "NGSS HS-PS1-2 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "Which change usually speeds up a reaction?",
+     "options": [
+      "Raising the temperature",
+      "Lowering the temperature",
+      "Using bigger chunks of solid",
+      "Diluting the reactants"
+     ],
+     "answer": 0,
+     "why": "Hotter particles move faster and collide harder and more often.",
+     "hint": "Faster particles collide more.",
+     "unit": "Reaction Rates and Equilibrium",
+     "source": "NGSS HS-PS1-5 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "What does HCl + NaOH produce?",
+     "options": [
+      "NaH + HClO",
+      "Na + Cl₂ + H₂",
+      "NaO + H₂Cl",
+      "NaCl + H₂O"
+     ],
+     "answer": 3,
+     "why": "Acid plus base gives a salt and water: neutralization.",
+     "hint": "Acid + base → salt + ?",
+     "unit": "Acids and Bases",
+     "source": "Typical HS chemistry course (NGSS HS-PS1)",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "Using 22.4 L/mol at STP, how many moles are in 44.8 L of gas?",
+     "options": [
+      "1 mol",
+      "2 mol",
+      "0.5 mol",
+      "22.4 mol"
+     ],
+     "answer": 1,
+     "why": "44.8 L ÷ 22.4 L/mol = 2 mol.",
+     "hint": "Divide by 22.4.",
+     "unit": "Gases",
+     "source": "Typical HS chemistry course (NGSS HS-PS1)",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "2H₂ + O₂ → 2H₂O. How many grams of water form from 4.0 g of H₂ with plenty of O₂? (H₂ = 2.0, H₂O = 18 g/mol)",
+     "options": [
+      "18 g",
+      "72 g",
+      "36 g",
+      "4.0 g"
+     ],
+     "answer": 2,
+     "why": "4.0 g H₂ = 2.0 mol. The 2:2 ratio gives 2.0 mol H₂O = 36 g.",
+     "hint": "Grams to moles, ratio, moles to grams.",
+     "unit": "Stoichiometry",
+     "source": "NGSS HS-PS1-7 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "Why do ionic compounds like NaCl have high melting points?",
+     "options": [
+      "Weak forces between molecules",
+      "Strong attractions between ions in a lattice",
+      "They contain metallic bonds",
+      "Their shared electron pairs are long"
+     ],
+     "answer": 1,
+     "why": "Each ion is pulled on by many oppositely charged neighbors, so it takes lots of energy to break the lattice.",
+     "hint": "Think about charges in a crystal.",
+     "unit": "Chemical Bonding",
+     "source": "NGSS HS-PS1-3 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "What is the electron configuration of sodium (11 electrons)?",
+     "options": [
+      "1s² 2s² 2p⁶ 3s¹",
+      "1s² 2s² 2p⁷",
+      "1s² 2s² 2p⁶ 3p¹",
+      "1s² 2s⁸ 3s¹"
+     ],
+     "answer": 0,
+     "why": "2p holds at most 6 and s at most 2. The 11th electron goes into 3s before 3p.",
+     "hint": "3s fills before 3p.",
+     "unit": "Atomic Structure",
+     "source": "NGSS HS-PS1-1 (Matter and Its Interactions)",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "An 80 g sample has a half-life of 3 days. How much is left after 9 days?",
+     "options": [
+      "40 g",
+      "26.7 g",
+      "10 g",
+      "20 g"
+     ],
+     "answer": 2,
+     "why": "9 days = 3 half-lives: 80 → 40 → 20 → 10 g. 26.7 g wrongly divides by 3.",
+     "hint": "Halve it three times.",
+     "unit": "Nuclear Chemistry",
+     "source": "NGSS HS-PS1-8 (Matter and Its Interactions)",
+     "status": "draft"
+    }
+   ]
+  }
+ ],
+ "terminal": [
+  {
+   "word": "PROTON",
+   "clue": "Positively charged particle in the nucleus.",
+   "unit": "Atomic Structure",
+   "status": "draft"
+  },
+  {
+   "word": "NEUTRON",
+   "clue": "Particle in the nucleus with no charge.",
+   "unit": "Atomic Structure",
+   "status": "draft"
+  },
+  {
+   "word": "ELECTRON",
+   "clue": "Tiny negatively charged particle in orbitals around the nucleus.",
+   "unit": "Atomic Structure",
+   "status": "draft"
+  },
+  {
+   "word": "ISOTOPE",
+   "clue": "Atoms of the same element with different numbers of neutrons.",
+   "unit": "Atomic Structure",
+   "status": "draft"
+  },
+  {
+   "word": "MOLE",
+   "clue": "The SI unit equal to 6.02 × 10²³ particles.",
+   "unit": "Stoichiometry",
+   "status": "draft"
+  },
+  {
+   "word": "CATALYST",
+   "clue": "Substance that speeds up a reaction without being used up.",
+   "unit": "Reaction Rates and Equilibrium",
+   "status": "draft"
+  },
+  {
+   "word": "SOLUTE",
+   "clue": "The substance that gets dissolved in a solution.",
+   "unit": "Solutions",
+   "status": "draft"
+  },
+  {
+   "word": "MOLECULE",
+   "clue": "Two or more atoms held together by covalent bonds.",
+   "unit": "Chemical Bonding",
+   "status": "draft"
+  },
+  {
+   "word": "VALENCE",
+   "clue": "Describes the outermost electrons that take part in bonding.",
+   "unit": "Chemical Bonding",
+   "status": "draft"
+  },
+  {
+   "word": "ALLOY",
+   "clue": "A mixture of metals, like bronze or steel.",
+   "unit": "Matter",
+   "status": "draft"
+  },
+  {
+   "word": "ACID",
+   "clue": "Substance with a pH below 7 that donates H⁺ ions.",
+   "unit": "Acids and Bases",
+   "status": "draft"
+  },
+  {
+   "word": "HALOGEN",
+   "clue": "Any element in Group 17, like chlorine or fluorine.",
+   "unit": "Periodic Table",
+   "status": "draft"
+  },
+  {
+   "word": "COVALENT",
+   "clue": "Bond type where atoms share pairs of electrons.",
+   "unit": "Chemical Bonding",
+   "status": "draft"
+  },
+  {
+   "word": "MOLARITY",
+   "clue": "Concentration in moles of solute per liter of solution.",
+   "unit": "Solutions",
+   "status": "draft"
+  }
+ ],
+ "links": [
+  {
+   "groups": [
+    {
+     "name": "Noble gases",
+     "words": [
+      "HELIUM",
+      "NEON",
+      "ARGON",
+      "XENON"
+     ],
+     "why": "Group 18 elements."
+    },
+    {
+     "name": "Halogens",
+     "words": [
+      "FLUORINE",
+      "CHLORINE",
+      "BROMINE",
+      "IODINE"
+     ],
+     "why": "Group 17 elements."
+    },
+    {
+     "name": "Alkali metals",
+     "words": [
+      "LITHIUM",
+      "SODIUM",
+      "POTASSIUM",
+      "RUBIDIUM"
+     ],
+     "why": "Group 1 metals."
+    },
+    {
+     "name": "One-letter symbols",
+     "words": [
+      "HYDROGEN",
+      "CARBON",
+      "NITROGEN",
+      "OXYGEN"
+     ],
+     "why": "H, C, N and O. Fluorine, iodine and potassium also have one-letter symbols, but they belong to their groups."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Kinds of bonds",
+     "words": [
+      "IONIC",
+      "COVALENT",
+      "METALLIC",
+      "HYDROGEN"
+     ],
+     "why": "Ways particles are held together. HYDROGEN looks like just an element."
+    },
+    {
+     "name": "States of matter",
+     "words": [
+      "SOLID",
+      "LIQUID",
+      "GAS",
+      "PLASMA"
+     ],
+     "why": "The states of matter."
+    },
+    {
+     "name": "Phase changes",
+     "words": [
+      "MELTING",
+      "FREEZING",
+      "SUBLIMATION",
+      "CONDENSATION"
+     ],
+     "why": "Changes from one state to another."
+    },
+    {
+     "name": "Reaction types",
+     "words": [
+      "SYNTHESIS",
+      "DECOMPOSITION",
+      "COMBUSTION",
+      "REPLACEMENT"
+     ],
+     "why": "Classes of chemical reactions."
+    }
+   ],
+   "status": "draft",
+   "flag": "CONDENSATION is also a reaction type in later chemistry; the split still works because it is the only fourth phase change."
+  },
+  {
+   "groups": [
+    {
+     "name": "Lab glassware",
+     "words": [
+      "BEAKER",
+      "BURET",
+      "FLASK",
+      "PIPETTE"
+     ],
+     "why": "Containers and tools for measuring liquids."
+    },
+    {
+     "name": "SI and lab units",
+     "words": [
+      "MOLE",
+      "LITER",
+      "GRAM",
+      "KELVIN"
+     ],
+     "why": "Units used in chemistry. Kelvin was also a scientist."
+    },
+    {
+     "name": "Gas law names",
+     "words": [
+      "BOYLE",
+      "CHARLES",
+      "AVOGADRO",
+      "GAY-LUSSAC"
+     ],
+     "why": "Scientists with gas laws named for them."
+    },
+    {
+     "name": "___ acid",
+     "words": [
+      "HYDROCHLORIC",
+      "SULFURIC",
+      "NITRIC",
+      "ACETIC"
+     ],
+     "why": "Common acids."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Acid and base words",
+     "words": [
+      "PH",
+      "BUFFER",
+      "TITRATION",
+      "INDICATOR"
+     ],
+     "why": "Terms from acid and base labs."
+    },
+    {
+     "name": "Energy words",
+     "words": [
+      "EXOTHERMIC",
+      "ENDOTHERMIC",
+      "ENTHALPY",
+      "ACTIVATION"
+     ],
+     "why": "Terms for energy in reactions."
+    },
+    {
+     "name": "Solution words",
+     "words": [
+      "SOLUTE",
+      "SOLVENT",
+      "SATURATED",
+      "DILUTE"
+     ],
+     "why": "Terms for solutions."
+    },
+    {
+     "name": "Nuclear chemistry",
+     "words": [
+      "ALPHA",
+      "BETA",
+      "GAMMA",
+      "HALF-LIFE"
+     ],
+     "why": "Radiation types and decay timing."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Speeds up a reaction",
+     "words": [
+      "HEATING",
+      "CATALYST",
+      "CRUSHING",
+      "STIRRING"
+     ],
+     "why": "Each raises the rate of collisions or lowers the energy needed."
+    },
+    {
+     "name": "Separating mixtures",
+     "words": [
+      "FILTRATION",
+      "DISTILLATION",
+      "EVAPORATION",
+      "CHROMATOGRAPHY"
+     ],
+     "why": "Physical ways to separate mixtures. EVAPORATION also sounds like a phase change."
+    },
+    {
+     "name": "Signs of a chemical change",
+     "words": [
+      "BUBBLES",
+      "PRECIPITATE",
+      "COLOR CHANGE",
+      "ODOR"
+     ],
+     "why": "Clues that a new substance formed."
+    },
+    {
+     "name": "Atomic model scientists",
+     "words": [
+      "DALTON",
+      "THOMSON",
+      "RUTHERFORD",
+      "BOHR"
+     ],
+     "why": "People who shaped the model of the atom."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "___ number",
+     "words": [
+      "ATOMIC",
+      "MASS",
+      "AVOGADRO'S",
+      "OXIDATION"
+     ],
+     "why": "Numbers used in chemistry."
+    },
+    {
+     "name": "Polyatomic ions",
+     "words": [
+      "SULFATE",
+      "NITRATE",
+      "AMMONIUM",
+      "HYDROXIDE"
+     ],
+     "why": "Ions made of several atoms. OXIDATION looks like an ion name too."
+    },
+    {
+     "name": "Metalloids",
+     "words": [
+      "BORON",
+      "SILICON",
+      "ARSENIC",
+      "GERMANIUM"
+     ],
+     "why": "Elements along the staircase line."
+    },
+    {
+     "name": "Molecular shapes",
+     "words": [
+      "LINEAR",
+      "BENT",
+      "TETRAHEDRAL",
+      "PYRAMIDAL"
+     ],
+     "why": "VSEPR shapes."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Chemistry pioneers",
+     "words": [
+      "MENDELEEV",
+      "CURIE",
+      "LAVOISIER",
+      "PAULING"
+     ],
+     "why": "Famous chemists. CURIE is also a unit of radioactivity."
+    },
+    {
+     "name": "Alloys",
+     "words": [
+      "BRONZE",
+      "BRASS",
+      "STEEL",
+      "PEWTER"
+     ],
+     "why": "Mixtures of metals."
+    },
+    {
+     "name": "Precious metals",
+     "words": [
+      "GOLD",
+      "SILVER",
+      "PLATINUM",
+      "PALLADIUM"
+     ],
+     "why": "Rare, valuable metal elements. They are elements, not alloys."
+    },
+    {
+     "name": "Measurement words",
+     "words": [
+      "ACCURACY",
+      "PRECISION",
+      "SIG FIGS",
+      "UNCERTAINTY"
+     ],
+     "why": "Terms for how good a measurement is."
+    }
+   ],
+   "status": "draft"
+  }
+ ]
+}
