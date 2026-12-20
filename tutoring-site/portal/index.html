@@ -1586,8 +1586,10 @@ function renderReading(){
         ${cur.quiz && cur.quiz.length ? `<div class="quiz" id="quiz">${cur.quiz.map((q,i) => `
           <div class="q" data-i="${i}"><p>${esc(q.q)}</p><div class="opts">${q.options.map((o,j) => `<button data-j="${j}">${esc(o)}</button>`).join("")}</div><div class="why" hidden></div></div>`).join("")}</div>` : ""}
         <div class="row" style="margin-top:28px">
-          ${S.tutor ? `<button class="btn ${isDone ? "quiet" : "primary"}" id="markBtn" ${cur.quiz?.length && !isDone ? "disabled" : ""}>${isDone ? "Done ✓" : sec === "training" ? "Mark module complete" : "I've read this"}</button>` : ""}
-          ${next ? `<button class="btn quiet" id="nextBtn">Next: ${esc(next.title)}</button>` : ""}
+          ${S.tutor && !isDone ? `<button class="btn primary" id="markBtn" ${cur.quiz?.length ? "disabled" : ""}>${next ? (sec === "training" ? "Complete and go to the next module" : "I've read this, next page") : (sec === "training" ? "Complete this module" : "I've read this")}</button>` : ""}
+          ${S.tutor && isDone ? `<span class="muted" style="align-self:center">Done ✓</span>` : ""}
+          ${next ? `<button class="btn ${S.tutor && isDone ? "primary" : "quiet"}" id="nextBtn">Next: ${esc(next.title)}</button>` : ""}
+          ${S.tutor && cur.quiz?.length && !isDone ? `<span class="muted" style="align-self:center;font-size:.9rem">Answer every question to finish this module.</span>` : ""}
         </div>
         ${lastGuideline && S.tutor ? `<div class="card soft" style="margin-top:28px;display:grid;gap:12px">
           <strong>Confirm the guidelines</strong>
@@ -1600,12 +1602,17 @@ function renderReading(){
   app.querySelectorAll(".side button").forEach(b => b.onclick = () => go(sec + "/" + b.dataset.slug));
   const nb = document.getElementById("nextBtn"); if (nb) nb.onclick = () => go(sec + "/" + next.slug);
   const mb = document.getElementById("markBtn");
-  if (mb) mb.onclick = async () => {
-    if (S.progress.has(cur.slug)) return;
-    mb.disabled = true;
+  // Dec 19, 2026: one button marks the page done AND moves on, so tutors don't have to click twice.
+  // A quiz module marks itself done once every answer is right; the Next button then lights up.
+  const complete = async (andNext) => {
+    if (S.progress.has(cur.slug)) { if (andNext && next) go(sec + "/" + next.slug); return; }
+    if (mb) mb.disabled = true;
     const { error } = await sb.from("portal_progress").insert({user_id:S.user.id, slug:cur.slug});
-    if (!error) { S.progress.add(cur.slug); renderReading(); } else mb.disabled = false;
+    if (error) { if (mb) mb.disabled = false; return; }
+    S.progress.add(cur.slug);
+    if (andNext && next) go(sec + "/" + next.slug); else renderReading();
   };
+  if (mb) mb.onclick = () => complete(true);
   const ab = document.getElementById("agreeBtn");
   if (ab) ab.onclick = async () => {
     ab.disabled = true;
@@ -1624,7 +1631,7 @@ function renderReading(){
         if (j === q.answer) { b.classList.add("right"); why.textContent = "That's right. " + q.why; answered.add(qel.dataset.i); }
         else { b.classList.add("wrong"); why.textContent = "Not quite. Try again."; }
         why.hidden = false;
-        if (mb && !S.progress.has(cur.slug)) mb.disabled = answered.size < cur.quiz.length;
+        if (S.tutor && !S.progress.has(cur.slug) && answered.size === cur.quiz.length) setTimeout(() => complete(false), 1200);
       });
     });
   }
