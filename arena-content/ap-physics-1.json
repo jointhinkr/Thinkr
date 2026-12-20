@@ -1,0 +1,1150 @@
+{
+ "class": "AP Physics 1",
+ "slug": "ap-physics-1",
+ "made": "2026-12-20",
+ "status": "draft",
+ "thinkrillion": [
+  {
+   "ladder": 1,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "What is the SI unit of force?",
+     "options": [
+      "Joule",
+      "Newton",
+      "Watt",
+      "Pascal"
+     ],
+     "answer": 1,
+     "why": "1 newton = 1 kg·m/s².",
+     "hint": "Named for the laws of motion guy.",
+     "unit": "Force and Translational Dynamics",
+     "source": "College Board AP Physics 1 CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "A car travels 100 m in 5 s at constant speed. What is its speed?",
+     "options": [
+      "500 m/s",
+      "0.05 m/s",
+      "95 m/s",
+      "20 m/s"
+     ],
+     "answer": 3,
+     "why": "Speed = distance / time = 100 / 5 = 20 m/s.",
+     "hint": "Divide.",
+     "unit": "Kinematics",
+     "source": "College Board AP Physics 1 CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "You push a wall with 50 N. The wall pushes on you with...",
+     "options": [
+      "50 N in the opposite direction",
+      "0 N",
+      "50 N in the same direction",
+      "Less than 50 N"
+     ],
+     "answer": 0,
+     "why": "Newton's third law: forces come in equal and opposite pairs.",
+     "hint": "Third law.",
+     "unit": "Force and Translational Dynamics",
+     "source": "College Board AP Physics 1 CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "Ignoring air resistance, an object in free fall near Earth accelerates at...",
+     "options": [
+      "0 m/s²",
+      "A rate that depends on its mass",
+      "About 10 m/s² downward",
+      "A rate that grows as it falls"
+     ],
+     "answer": 2,
+     "why": "All objects fall with the same acceleration g ≈ 9.8 m/s², whatever their mass.",
+     "hint": "Mass doesn't matter.",
+     "unit": "Kinematics",
+     "source": "College Board AP Physics 1 CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "Which expression gives kinetic energy?",
+     "options": [
+      "mv",
+      "½mv²",
+      "mgh",
+      "ma"
+     ],
+     "answer": 1,
+     "why": "K = ½mv². mv is momentum, mgh is gravitational potential energy, ma is net force.",
+     "hint": "Has a square.",
+     "unit": "Work, Energy, and Power",
+     "source": "College Board AP Physics 1 CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "A 2 kg object accelerates at 3 m/s². What is the net force on it?",
+     "options": [
+      "1.5 N",
+      "5 N",
+      "6 N",
+      "0.67 N"
+     ],
+     "answer": 2,
+     "why": "F = ma = 2 × 3 = 6 N.",
+     "hint": "Newton's second law.",
+     "unit": "Force and Translational Dynamics",
+     "source": "College Board AP Physics 1 CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "A ball is thrown straight up. At the very top, its velocity and acceleration are...",
+     "options": [
+      "Both zero",
+      "v = 0, a = 0 until it falls",
+      "v at maximum, a = 0",
+      "v = 0, a = g downward"
+     ],
+     "answer": 3,
+     "why": "It stops for an instant, but gravity still accelerates it downward the whole time.",
+     "hint": "Gravity never turns off.",
+     "unit": "Kinematics",
+     "source": "College Board AP Physics 1 CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "What is the momentum of a 3 kg cart moving at 4 m/s?",
+     "options": [
+      "12 kg·m/s",
+      "7 kg·m/s",
+      "24 kg·m/s",
+      "48 kg·m/s"
+     ],
+     "answer": 0,
+     "why": "p = mv = 3 × 4 = 12 kg·m/s. (24 is its kinetic energy in joules.)",
+     "hint": "Mass times velocity.",
+     "unit": "Linear Momentum",
+     "source": "College Board AP Physics 1 CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "A 10 N force pushes a box 3 m in the direction of the force. How much work is done?",
+     "options": [
+      "3.3 J",
+      "13 J",
+      "0 J",
+      "30 J"
+     ],
+     "answer": 3,
+     "why": "W = Fd = 10 × 3 = 30 J when force and displacement line up.",
+     "hint": "Force times distance.",
+     "unit": "Work, Energy, and Power",
+     "source": "College Board AP Physics 1 CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "For small swings, the period of a simple pendulum depends on its...",
+     "options": [
+      "Mass of the bob",
+      "Length",
+      "Amplitude",
+      "Starting push"
+     ],
+     "answer": 1,
+     "why": "T = 2π√(L/g): only length and g matter for small angles.",
+     "hint": "Look at T = 2π√(L/g).",
+     "unit": "Oscillations",
+     "source": "College Board AP Physics 1 CED, Unit 7",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "A 1 kg ball is dropped from 5 m. Using g = 10 m/s², how fast is it going just before it lands?",
+     "options": [
+      "10 m/s",
+      "50 m/s",
+      "100 m/s",
+      "5 m/s"
+     ],
+     "answer": 0,
+     "why": "mgh = ½mv², so v = √(2gh) = √100 = 10 m/s.",
+     "hint": "Energy is conserved.",
+     "unit": "Work, Energy, and Power",
+     "source": "College Board AP Physics 1 CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "A 2 kg cart at 3 m/s hits a resting 1 kg cart and they stick. What is their final speed?",
+     "options": [
+      "3 m/s",
+      "1.5 m/s",
+      "2 m/s",
+      "6 m/s"
+     ],
+     "answer": 2,
+     "why": "Momentum is conserved: 2 × 3 = (2 + 1)v, so v = 2 m/s.",
+     "hint": "Total momentum before = after.",
+     "unit": "Linear Momentum",
+     "source": "College Board AP Physics 1 CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "The mass on a spring is made 4 times larger. Its period of oscillation...",
+     "options": [
+      "Quadruples",
+      "Halves",
+      "Doubles",
+      "Stays the same"
+     ],
+     "answer": 2,
+     "why": "T = 2π√(m/k), so 4 times the mass gives √4 = 2 times the period.",
+     "hint": "Square root of mass.",
+     "unit": "Oscillations",
+     "source": "College Board AP Physics 1 CED, Unit 7",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "The buoyant force on an object in a fluid equals...",
+     "options": [
+      "The weight of the object",
+      "The volume of the object",
+      "The object's density times g",
+      "The weight of the fluid it displaces"
+     ],
+     "answer": 3,
+     "why": "Archimedes' principle: buoyant force = weight of the displaced fluid.",
+     "hint": "Archimedes.",
+     "unit": "Fluids",
+     "source": "College Board AP Physics 1 CED, Unit 8",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "Water flows from a pipe into a section with half the cross-sectional area. Its speed...",
+     "options": [
+      "Halves",
+      "Doubles",
+      "Quadruples",
+      "Stays the same"
+     ],
+     "answer": 1,
+     "why": "Continuity: A₁v₁ = A₂v₂, so half the area means twice the speed.",
+     "hint": "Same volume per second.",
+     "unit": "Fluids",
+     "source": "College Board AP Physics 1 CED, Unit 8",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 2,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "Which of these is a vector?",
+     "options": [
+      "Speed",
+      "Mass",
+      "Velocity",
+      "Time"
+     ],
+     "answer": 2,
+     "why": "Velocity has size and direction; the others are scalars.",
+     "hint": "Needs a direction.",
+     "unit": "Kinematics",
+     "source": "College Board AP Physics 1 CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "What is the SI unit of energy?",
+     "options": [
+      "Joule",
+      "Newton",
+      "Watt",
+      "kg·m/s"
+     ],
+     "answer": 0,
+     "why": "Energy and work are measured in joules (N·m).",
+     "hint": "Same as work.",
+     "unit": "Work, Energy, and Power",
+     "source": "College Board AP Physics 1 CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "An object moves at constant velocity. The net force on it is...",
+     "options": [
+      "Equal to its weight",
+      "In the direction of motion",
+      "Increasing",
+      "Zero"
+     ],
+     "answer": 3,
+     "why": "Newton's first law: no acceleration means zero net force.",
+     "hint": "No acceleration.",
+     "unit": "Force and Translational Dynamics",
+     "source": "College Board AP Physics 1 CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "The slope of a position vs. time graph gives...",
+     "options": [
+      "Acceleration",
+      "Velocity",
+      "Displacement",
+      "Force"
+     ],
+     "answer": 1,
+     "why": "Change in position over change in time is velocity.",
+     "hint": "Rise over run.",
+     "unit": "Kinematics",
+     "source": "College Board AP Physics 1 CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "Power is...",
+     "options": [
+      "The total work done",
+      "Force times time",
+      "Mass times speed",
+      "The rate of doing work"
+     ],
+     "answer": 3,
+     "why": "P = W/t, measured in watts.",
+     "hint": "How fast.",
+     "unit": "Work, Energy, and Power",
+     "source": "College Board AP Physics 1 CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "Using g = 10 m/s², what is the weight of a 5 kg mass?",
+     "options": [
+      "50 N",
+      "5 N",
+      "0.5 N",
+      "500 N"
+     ],
+     "answer": 0,
+     "why": "Weight = mg = 5 × 10 = 50 N.",
+     "hint": "mg.",
+     "unit": "Force and Translational Dynamics",
+     "source": "College Board AP Physics 1 CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "The area under a velocity vs. time graph gives...",
+     "options": [
+      "Acceleration",
+      "Displacement",
+      "Speed",
+      "Force"
+     ],
+     "answer": 1,
+     "why": "Velocity × time = displacement.",
+     "hint": "Multiply the axes.",
+     "unit": "Kinematics",
+     "source": "College Board AP Physics 1 CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "Impulse equals the change in an object's...",
+     "options": [
+      "Kinetic energy",
+      "Mass",
+      "Momentum",
+      "Position"
+     ],
+     "answer": 2,
+     "why": "Impulse-momentum theorem: FΔt = Δp.",
+     "hint": "FΔt.",
+     "unit": "Linear Momentum",
+     "source": "College Board AP Physics 1 CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "Using g = 10 m/s², what is the gravitational potential energy of 2 kg raised 3 m?",
+     "options": [
+      "60 J",
+      "6 J",
+      "30 J",
+      "20 J"
+     ],
+     "answer": 0,
+     "why": "U = mgh = 2 × 10 × 3 = 60 J.",
+     "hint": "mgh.",
+     "unit": "Work, Energy, and Power",
+     "source": "College Board AP Physics 1 CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "An object moves in a circle at constant speed. Its acceleration points...",
+     "options": [
+      "Along the tangent",
+      "Away from the center",
+      "Nowhere; it is zero",
+      "Toward the center"
+     ],
+     "answer": 3,
+     "why": "The direction of velocity keeps changing, so there is centripetal acceleration toward the center.",
+     "hint": "Direction is changing.",
+     "unit": "Force and Translational Dynamics",
+     "source": "College Board AP Physics 1 CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "A ball rolls off a 20 m cliff horizontally at 5 m/s. Using g = 10 m/s², how long until it lands?",
+     "options": [
+      "4 s",
+      "0.25 s",
+      "2 s",
+      "1 s"
+     ],
+     "answer": 2,
+     "why": "Vertical motion alone sets the time: 20 = ½(10)t², so t = 2 s. The 5 m/s doesn't matter.",
+     "hint": "Only vertical motion counts.",
+     "unit": "Kinematics",
+     "source": "College Board AP Physics 1 CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "A spring with k = 200 N/m is compressed 0.1 m. How much energy does it store?",
+     "options": [
+      "2 J",
+      "1 J",
+      "10 J",
+      "20 J"
+     ],
+     "answer": 1,
+     "why": "U = ½kx² = ½ × 200 × 0.01 = 1 J.",
+     "hint": "Square the 0.1 first.",
+     "unit": "Work, Energy, and Power",
+     "source": "College Board AP Physics 1 CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "A spinning skater pulls her arms in. Her rotational kinetic energy...",
+     "options": [
+      "Increases",
+      "Decreases",
+      "Stays the same",
+      "Drops to zero"
+     ],
+     "answer": 0,
+     "why": "L is conserved and K = L²/(2I). I shrinks, so K grows; her muscles do the work.",
+     "hint": "Same L, smaller I.",
+     "unit": "Energy and Momentum of Rotating Systems",
+     "source": "College Board AP Physics 1 CED, Unit 6",
+     "status": "draft",
+     "flag": "Many students expect KE to stay the same; check this is fair for the niche rung."
+    },
+    {
+     "rung": 14,
+     "q": "A box weighing 100 N sits on a floor with μs = 0.5. You push it with 30 N and it doesn't move. Friction is...",
+     "options": [
+      "50 N",
+      "30 N",
+      "0 N",
+      "100 N"
+     ],
+     "answer": 1,
+     "why": "Static friction only matches what's needed, up to μsN = 50 N. Here it balances the 30 N push.",
+     "hint": "Static friction adjusts.",
+     "unit": "Force and Translational Dynamics",
+     "source": "College Board AP Physics 1 CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "In a still liquid, the pressure at a depth depends on...",
+     "options": [
+      "The container's shape",
+      "The total volume of liquid",
+      "The area of the bottom",
+      "Depth, fluid density and g, not the container's shape"
+     ],
+     "answer": 3,
+     "why": "P = P₀ + ρgh. Shape and total volume don't matter.",
+     "hint": "P = P₀ + ρgh.",
+     "unit": "Fluids",
+     "source": "College Board AP Physics 1 CED, Unit 8",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 3,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "What is the SI unit of power?",
+     "options": [
+      "Joule",
+      "Newton",
+      "Hertz",
+      "Watt"
+     ],
+     "answer": 3,
+     "why": "1 watt = 1 joule per second.",
+     "hint": "Light bulbs.",
+     "unit": "Work, Energy, and Power",
+     "source": "College Board AP Physics 1 CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "An object's tendency to resist changes in its motion is called...",
+     "options": [
+      "Momentum",
+      "Inertia",
+      "Friction",
+      "Impulse"
+     ],
+     "answer": 1,
+     "why": "Inertia depends on mass: more mass, harder to speed up or slow down.",
+     "hint": "First law.",
+     "unit": "Force and Translational Dynamics",
+     "source": "College Board AP Physics 1 CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "A car speeds up from 0 to 20 m/s in 4 s. What is its average acceleration?",
+     "options": [
+      "80 m/s²",
+      "0.2 m/s²",
+      "5 m/s²",
+      "20 m/s²"
+     ],
+     "answer": 2,
+     "why": "a = Δv / Δt = 20 / 4 = 5 m/s².",
+     "hint": "Change in v over time.",
+     "unit": "Kinematics",
+     "source": "College Board AP Physics 1 CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "The normal force on an object always points...",
+     "options": [
+      "Perpendicular to the surface",
+      "Parallel to the surface",
+      "Straight up",
+      "Toward Earth's center"
+     ],
+     "answer": 0,
+     "why": "Normal means perpendicular. On a ramp it tilts with the surface, not straight up.",
+     "hint": "Think of a ramp.",
+     "unit": "Force and Translational Dynamics",
+     "source": "College Board AP Physics 1 CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "Total mechanical energy of a system stays constant when...",
+     "options": [
+      "Only conservative forces like gravity do work",
+      "Friction acts on it",
+      "It moves at constant speed",
+      "The net force is zero"
+     ],
+     "answer": 0,
+     "why": "Nonconservative forces like friction turn mechanical energy into thermal energy.",
+     "hint": "No friction.",
+     "unit": "Work, Energy, and Power",
+     "source": "College Board AP Physics 1 CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "A 20 N force acts perpendicular to a wrench 0.5 m from the bolt. What is the torque?",
+     "options": [
+      "40 N·m",
+      "20.5 N·m",
+      "0.025 N·m",
+      "10 N·m"
+     ],
+     "answer": 3,
+     "why": "τ = rF = 0.5 × 20 = 10 N·m.",
+     "hint": "Force times lever arm.",
+     "unit": "Torque and Rotational Dynamics",
+     "source": "College Board AP Physics 1 CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "In a perfectly elastic collision, which quantities are conserved?",
+     "options": [
+      "Only momentum",
+      "Only kinetic energy",
+      "Momentum and kinetic energy",
+      "Neither"
+     ],
+     "answer": 2,
+     "why": "Momentum is conserved in every isolated collision; elastic ones also keep kinetic energy.",
+     "hint": "Elastic keeps one extra.",
+     "unit": "Linear Momentum",
+     "source": "College Board AP Physics 1 CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "A mass on a spring has its maximum what at the equilibrium position?",
+     "options": [
+      "Acceleration",
+      "Speed",
+      "Spring force",
+      "Displacement"
+     ],
+     "answer": 1,
+     "why": "At equilibrium the spring force is zero, so all energy is kinetic and speed is greatest.",
+     "hint": "Where is K biggest?",
+     "unit": "Oscillations",
+     "source": "College Board AP Physics 1 CED, Unit 7",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "A 2 kg object has a volume of 0.001 m³. What is its density?",
+     "options": [
+      "0.002 kg/m³",
+      "500 kg/m³",
+      "2000 kg/m³",
+      "2 kg/m³"
+     ],
+     "answer": 2,
+     "why": "ρ = m / V = 2 / 0.001 = 2000 kg/m³.",
+     "hint": "Mass over volume.",
+     "unit": "Fluids",
+     "source": "College Board AP Physics 1 CED, Unit 8",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "Which quantity plays the role of mass in rotational motion?",
+     "options": [
+      "Rotational inertia",
+      "Torque",
+      "Angular velocity",
+      "Angular momentum"
+     ],
+     "answer": 0,
+     "why": "Rotational inertia measures resistance to changes in rotation, like mass does for straight-line motion.",
+     "hint": "Resists spinning up.",
+     "unit": "Torque and Rotational Dynamics",
+     "source": "College Board AP Physics 1 CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "Forces of 3 N east and 4 N north act on a 1 kg object. What is the size of its acceleration?",
+     "options": [
+      "7 m/s²",
+      "5 m/s²",
+      "1 m/s²",
+      "12 m/s²"
+     ],
+     "answer": 1,
+     "why": "Net force = √(3² + 4²) = 5 N, so a = 5 / 1 = 5 m/s².",
+     "hint": "Pythagorean theorem.",
+     "unit": "Force and Translational Dynamics",
+     "source": "College Board AP Physics 1 CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "The distance between two masses is doubled. The gravitational force between them becomes...",
+     "options": [
+      "Half as large",
+      "Twice as large",
+      "Four times as large",
+      "One fourth as large"
+     ],
+     "answer": 3,
+     "why": "Gravity follows an inverse square law: 1/2² = 1/4.",
+     "hint": "Inverse square.",
+     "unit": "Force and Translational Dynamics",
+     "source": "College Board AP Physics 1 CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "A car rounds a flat curve without skidding. Which force supplies the centripetal force?",
+     "options": [
+      "Kinetic friction",
+      "Static friction",
+      "The normal force",
+      "Centrifugal force"
+     ],
+     "answer": 1,
+     "why": "Tires grip without sliding, so static friction points toward the center.",
+     "hint": "Tires aren't sliding.",
+     "unit": "Force and Translational Dynamics",
+     "source": "College Board AP Physics 1 CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "A block slides down a ramp at constant velocity. The net work done on it is...",
+     "options": [
+      "Zero",
+      "Positive, equal to mgh",
+      "Negative",
+      "Equal to the work done by friction"
+     ],
+     "answer": 0,
+     "why": "Kinetic energy doesn't change, so net work is zero. Gravity's positive work cancels friction's negative work.",
+     "hint": "Work-energy theorem.",
+     "unit": "Work, Energy, and Power",
+     "source": "College Board AP Physics 1 CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "A solid sphere and a hoop of equal mass and radius roll without slipping down the same ramp. Which reaches the bottom first?",
+     "options": [
+      "The hoop",
+      "They tie",
+      "The solid sphere",
+      "It depends on the mass"
+     ],
+     "answer": 2,
+     "why": "The sphere has less rotational inertia for its mass, so more energy goes to moving forward.",
+     "hint": "Less mass far from the axis.",
+     "unit": "Energy and Momentum of Rotating Systems",
+     "source": "College Board AP Physics 1 CED, Unit 6",
+     "status": "draft"
+    }
+   ]
+  }
+ ],
+ "terminal": [
+  {
+   "word": "INERTIA",
+   "clue": "Resistance to a change in motion.",
+   "unit": "Force and Translational Dynamics",
+   "status": "draft"
+  },
+  {
+   "word": "MOMENTUM",
+   "clue": "Mass times velocity.",
+   "unit": "Linear Momentum",
+   "status": "draft"
+  },
+  {
+   "word": "IMPULSE",
+   "clue": "Force times the time it acts; equals change in momentum.",
+   "unit": "Linear Momentum",
+   "status": "draft"
+  },
+  {
+   "word": "TORQUE",
+   "clue": "The twisting effect of a force about an axis.",
+   "unit": "Torque and Rotational Dynamics",
+   "status": "draft"
+  },
+  {
+   "word": "FRICTION",
+   "clue": "A force that opposes sliding between surfaces.",
+   "unit": "Force and Translational Dynamics",
+   "status": "draft"
+  },
+  {
+   "word": "VELOCITY",
+   "clue": "Speed with a direction.",
+   "unit": "Kinematics",
+   "status": "draft"
+  },
+  {
+   "word": "NEWTON",
+   "clue": "SI unit of force, equal to 1 kg·m/s².",
+   "unit": "Force and Translational Dynamics",
+   "status": "draft"
+  },
+  {
+   "word": "JOULE",
+   "clue": "SI unit of energy and work.",
+   "unit": "Work, Energy, and Power",
+   "status": "draft"
+  },
+  {
+   "word": "PERIOD",
+   "clue": "Time for one full cycle of an oscillation.",
+   "unit": "Oscillations",
+   "status": "draft"
+  },
+  {
+   "word": "DENSITY",
+   "clue": "Mass per unit volume.",
+   "unit": "Fluids",
+   "status": "draft"
+  },
+  {
+   "word": "BUOYANCY",
+   "clue": "The upward push a fluid gives an object in it.",
+   "unit": "Fluids",
+   "status": "draft"
+  },
+  {
+   "word": "PRESSURE",
+   "clue": "Force per unit area.",
+   "unit": "Fluids",
+   "status": "draft"
+  },
+  {
+   "word": "AMPLITUDE",
+   "clue": "Maximum displacement from equilibrium in an oscillation.",
+   "unit": "Oscillations",
+   "status": "draft"
+  },
+  {
+   "word": "VECTOR",
+   "clue": "A quantity with both size and direction.",
+   "unit": "Kinematics",
+   "status": "draft"
+  }
+ ],
+ "links": [
+  {
+   "groups": [
+    {
+     "name": "Vectors",
+     "words": [
+      "VELOCITY",
+      "FORCE",
+      "MOMENTUM",
+      "DISPLACEMENT"
+     ],
+     "why": "Quantities with direction."
+    },
+    {
+     "name": "Scalars",
+     "words": [
+      "SPEED",
+      "MASS",
+      "ENERGY",
+      "TIME"
+     ],
+     "why": "Quantities with size only. ENERGY looks like it fits the energy group."
+    },
+    {
+     "name": "SI units",
+     "words": [
+      "JOULE",
+      "WATT",
+      "NEWTON",
+      "PASCAL"
+     ],
+     "why": "Units for energy, power, force and pressure."
+    },
+    {
+     "name": "Forms of energy",
+     "words": [
+      "KINETIC",
+      "POTENTIAL",
+      "THERMAL",
+      "ROTATIONAL"
+     ],
+     "why": "Kinds of energy a system can store."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Oscillation words",
+     "words": [
+      "PERIOD",
+      "FREQUENCY",
+      "AMPLITUDE",
+      "EQUILIBRIUM"
+     ],
+     "why": "Describing simple harmonic motion."
+    },
+    {
+     "name": "Fluids",
+     "words": [
+      "DENSITY",
+      "PRESSURE",
+      "BUOYANCY",
+      "FLOW RATE"
+     ],
+     "why": "Ideas from the fluids unit."
+    },
+    {
+     "name": "Reading a motion graph",
+     "words": [
+      "SLOPE",
+      "AREA",
+      "INTERCEPT",
+      "TANGENT LINE"
+     ],
+     "why": "What you use on position or velocity graphs. AREA could look like a fluids word."
+    },
+    {
+     "name": "Lab tools",
+     "words": [
+      "STOPWATCH",
+      "METER STICK",
+      "FORCE SENSOR",
+      "PHOTOGATE"
+     ],
+     "why": "Equipment for measuring time, distance and force."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Rotation",
+     "words": [
+      "TORQUE",
+      "LEVER ARM",
+      "PIVOT",
+      "AXIS"
+     ],
+     "why": "Words for turning about an axis."
+    },
+    {
+     "name": "Circular motion",
+     "words": [
+      "CENTRIPETAL",
+      "RADIUS",
+      "ORBIT",
+      "TANGENTIAL"
+     ],
+     "why": "Moving along a circle. RADIUS looks like LEVER ARM."
+    },
+    {
+     "name": "Projectile motion",
+     "words": [
+      "TRAJECTORY",
+      "PARABOLA",
+      "RANGE",
+      "LAUNCH ANGLE"
+     ],
+     "why": "Describing a launched object's path."
+    },
+    {
+     "name": "Momentum",
+     "words": [
+      "IMPULSE",
+      "RECOIL",
+      "COLLISION",
+      "CENTER OF MASS"
+     ],
+     "why": "Ideas from the momentum unit."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Kinds of friction",
+     "words": [
+      "STATIC",
+      "KINETIC",
+      "ROLLING",
+      "AIR DRAG"
+     ],
+     "why": "Forces that resist motion. KINETIC also looks like kinetic energy."
+    },
+    {
+     "name": "Contact forces",
+     "words": [
+      "TENSION",
+      "FRICTION",
+      "NORMAL FORCE",
+      "BUOYANT FORCE"
+     ],
+     "why": "Forces from touching something."
+    },
+    {
+     "name": "Zero when moving at constant velocity",
+     "words": [
+      "NET FORCE",
+      "ACCELERATION",
+      "NET IMPULSE",
+      "NET WORK"
+     ],
+     "why": "Nothing about the motion changes. Individual forces like FRICTION can still be nonzero."
+    },
+    {
+     "name": "Measured in meters",
+     "words": [
+      "HEIGHT",
+      "AMPLITUDE",
+      "LEVER ARM",
+      "RADIUS"
+     ],
+     "why": "Lengths."
+    }
+   ],
+   "status": "draft",
+   "flag": "KINETIC could be read as kinetic energy, and AIR DRAG is fluid resistance rather than surface friction; check both are clear."
+  },
+  {
+   "groups": [
+    {
+     "name": "___ equilibrium",
+     "words": [
+      "STABLE",
+      "ROTATIONAL",
+      "TRANSLATIONAL",
+      "STATIC"
+     ],
+     "why": "Kinds of equilibrium."
+    },
+    {
+     "name": "Measured in seconds",
+     "words": [
+      "PERIOD",
+      "TIME OF FLIGHT",
+      "COLLISION TIME",
+      "REACTION TIME"
+     ],
+     "why": "Time quantities."
+    },
+    {
+     "name": "Conserved in an isolated system",
+     "words": [
+      "MOMENTUM",
+      "ENERGY",
+      "MASS",
+      "ANG. MOMENTUM"
+     ],
+     "why": "Totals that stay constant with no outside push."
+    },
+    {
+     "name": "Words from Newton's laws",
+     "words": [
+      "INERTIA",
+      "NET FORCE",
+      "ACTION",
+      "REACTION"
+     ],
+     "why": "First, second and third law ideas. REACTION looks like REACTION TIME."
+    }
+   ],
+   "status": "draft",
+   "flag": "STABLE equilibrium may not be named in the current CED; check it is fair."
+  },
+  {
+   "groups": [
+    {
+     "name": "Constant for a falling ball (no air)",
+     "words": [
+      "ACCELERATION",
+      "MASS",
+      "WEIGHT",
+      "TOTAL ENERGY"
+     ],
+     "why": "These don't change as it falls."
+    },
+    {
+     "name": "Changes for a falling ball",
+     "words": [
+      "SPEED",
+      "HEIGHT",
+      "MOMENTUM",
+      "KINETIC ENERGY"
+     ],
+     "why": "These change as it falls."
+    },
+    {
+     "name": "Shapes in rotational inertia problems",
+     "words": [
+      "DISK",
+      "HOOP",
+      "SOLID SPHERE",
+      "ROD"
+     ],
+     "why": "Common rigid bodies."
+    },
+    {
+     "name": "Lab data analysis",
+     "words": [
+      "BEST-FIT LINE",
+      "UNCERTAINTY",
+      "LINEARIZE",
+      "ERROR BARS"
+     ],
+     "why": "Making sense of measured data."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Laws or principles named for people",
+     "words": [
+      "BERNOULLI",
+      "ARCHIMEDES",
+      "PASCAL",
+      "HOOKE"
+     ],
+     "why": "Each has a law or principle in the course."
+    },
+    {
+     "name": "Can provide a centripetal force",
+     "words": [
+      "TENSION",
+      "GRAVITY",
+      "FRICTION",
+      "NORMAL FORCE"
+     ],
+     "why": "Real forces that can point toward the center."
+    },
+    {
+     "name": "Diagrams in AP Physics 1",
+     "words": [
+      "FREE-BODY",
+      "MOTION MAP",
+      "ENERGY BAR",
+      "MOMENTUM BAR"
+     ],
+     "why": "Ways to represent a situation. GRAVITY looks like a force diagram word."
+    },
+    {
+     "name": "Types of motion",
+     "words": [
+      "TRANSLATION",
+      "ROTATION",
+      "OSCILLATION",
+      "FREE FALL"
+     ],
+     "why": "Kinds of motion studied."
+    }
+   ],
+   "status": "draft",
+   "flag": "PASCAL's principle and HOOKE's law are less central in the current CED; check this group."
+  }
+ ]
+}
