@@ -22,7 +22,7 @@ Work top to bottom. A class is done when its file exists and passes the checklis
 - [x] ap-physics-1: AP Physics 1
 - [x] algebra-2: Algebra 2
 - [x] geometry: Geometry
-- [ ] precalculus: Precalculus
+- [x] precalculus: Precalculus
 - [ ] chemistry: Chemistry (high school)
 - [ ] biology: Biology (high school)
 - [ ] algebra-1: Algebra 1

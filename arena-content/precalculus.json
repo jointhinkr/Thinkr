@@ -1,0 +1,1148 @@
+{
+ "class": "Precalculus",
+ "slug": "precalculus",
+ "made": "2026-12-20",
+ "status": "draft",
+ "thinkrillion": [
+  {
+   "ladder": 1,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "What is sin 30°?",
+     "options": [
+      "1/2",
+      "√3/2",
+      "√2/2",
+      "1"
+     ],
+     "answer": 0,
+     "why": "On the unit circle, 30° lands at (√3/2, 1/2). Sine is the y-coordinate.",
+     "hint": "Sine is the y-value.",
+     "unit": "Trigonometric Functions",
+     "source": "Common Core State Standards, HS Functions (F-TF)",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "What is 180° in radians?",
+     "options": [
+      "π/2",
+      "2π",
+      "π",
+      "π/4"
+     ],
+     "answer": 2,
+     "why": "A half turn is π radians. A full turn is 2π.",
+     "hint": "Half of a full circle.",
+     "unit": "Trigonometric Functions",
+     "source": "Common Core State Standards, HS Functions (F-TF)",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "If f(x) = 2x + 3, what is f(4)?",
+     "options": [
+      "8",
+      "11",
+      "10",
+      "14"
+     ],
+     "answer": 1,
+     "why": "f(4) = 2(4) + 3 = 11.",
+     "hint": "Plug in 4 for x.",
+     "unit": "Functions",
+     "source": "Common Core State Standards, HS Functions (F-IF)",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "What is log₁₀ 1000?",
+     "options": [
+      "100",
+      "30",
+      "3",
+      "4"
+     ],
+     "answer": 2,
+     "why": "10³ = 1000, so the log is 3.",
+     "hint": "10 to what power is 1000?",
+     "unit": "Exponential and Logarithmic Functions",
+     "source": "Common Core State Standards, HS Functions (F-LE)",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "What is the period of y = sin x?",
+     "options": [
+      "π",
+      "2π",
+      "π/2",
+      "1"
+     ],
+     "answer": 1,
+     "why": "Sine repeats every 2π radians.",
+     "hint": "One full trip around the unit circle.",
+     "unit": "Trigonometric Functions",
+     "source": "Common Core State Standards, HS Functions (F-TF)",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "What is the inverse of f(x) = 3x − 6?",
+     "options": [
+      "(x + 6)/3",
+      "3x + 6",
+      "x/3 − 6",
+      "1/(3x − 6)"
+     ],
+     "answer": 0,
+     "why": "Swap x and y: x = 3y − 6, so y = (x + 6)/3. 1/f(x) is not the inverse.",
+     "hint": "Undo the steps in reverse order.",
+     "unit": "Functions",
+     "source": "Common Core State Standards, HS Functions (F-BF)",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "What is the horizontal asymptote of y = (2x² + 1)/(x² − 4)?",
+     "options": [
+      "y = 0",
+      "y = 2",
+      "x = 2",
+      "y = 1/2"
+     ],
+     "answer": 1,
+     "why": "Degrees match, so divide leading coefficients: 2/1 = 2. x = 2 is a vertical asymptote.",
+     "hint": "Compare leading terms.",
+     "unit": "Polynomial and Rational Functions",
+     "source": "Common Core State Standards, HS Functions (F-IF)",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "What is cos(2π/3)?",
+     "options": [
+      "1/2",
+      "−√3/2",
+      "√3/2",
+      "−1/2"
+     ],
+     "answer": 3,
+     "why": "2π/3 is 120°, in Quadrant II, reference angle 60°. Cosine is negative there: −1/2.",
+     "hint": "Which quadrant is 120° in?",
+     "unit": "Trigonometric Functions",
+     "source": "Common Core State Standards, HS Functions (F-TF)",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "Solve 2^(x + 1) = 32.",
+     "options": [
+      "5",
+      "16",
+      "4",
+      "3"
+     ],
+     "answer": 2,
+     "why": "32 = 2⁵, so x + 1 = 5 and x = 4.",
+     "hint": "Write 32 as a power of 2.",
+     "unit": "Exponential and Logarithmic Functions",
+     "source": "Common Core State Standards, HS Functions (F-LE)",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "What is the amplitude of y = −3 sin(2x) + 1?",
+     "options": [
+      "−3",
+      "2",
+      "3",
+      "4"
+     ],
+     "answer": 2,
+     "why": "Amplitude is |−3| = 3. The negative sign only flips the graph.",
+     "hint": "Amplitude is never negative.",
+     "unit": "Trigonometric Functions",
+     "source": "Common Core State Standards, HS Functions (F-TF)",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "If f(x) = x² and g(x) = x − 5, what is f(g(2))?",
+     "options": [
+      "9",
+      "−1",
+      "−9",
+      "−21"
+     ],
+     "answer": 0,
+     "why": "g(2) = −3, then f(−3) = 9. Doing g(f(2)) instead gives −1.",
+     "hint": "Work from the inside out.",
+     "unit": "Functions",
+     "source": "Common Core State Standards, HS Functions (F-BF)",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "What is the sum of the infinite series 12 + 6 + 3 + 1.5 + ...?",
+     "options": [
+      "21",
+      "24",
+      "36",
+      "Diverges"
+     ],
+     "answer": 1,
+     "why": "Geometric with r = 1/2: sum = a/(1 − r) = 12/(1/2) = 24.",
+     "hint": "a divided by (1 − r).",
+     "unit": "Sequences and Series",
+     "source": "Common Core State Standards, HS Algebra (A-SSE)",
+     "status": "draft",
+     "flag": "Infinite geometric series are standard in precalc but CCSS A-SSE.4 only names finite sums."
+    },
+    {
+     "rung": 13,
+     "q": "What is the range of y = sin⁻¹(x)?",
+     "options": [
+      "[0, π]",
+      "[−π/2, π/2]",
+      "[−1, 1]",
+      "(−π/2, π/2)"
+     ],
+     "answer": 1,
+     "why": "Sine is restricted to [−π/2, π/2] to make it invertible. [0, π] is the range of cos⁻¹. [−1, 1] is the domain.",
+     "hint": "Quadrants I and IV, endpoints included.",
+     "unit": "Trigonometric Functions",
+     "source": "Common Core State Standards, HS Functions (F-TF)",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "What is the determinant of the matrix with rows (3, 2) and (1, 4)?",
+     "options": [
+      "14",
+      "10",
+      "5",
+      "−10"
+     ],
+     "answer": 1,
+     "why": "ad − bc = 3·4 − 2·1 = 12 − 2 = 10.",
+     "hint": "Main diagonal minus the other diagonal.",
+     "unit": "Vectors and Matrices",
+     "source": "Common Core State Standards, HS Number and Quantity (N-VM, +)",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "Which is 1 + i√3 written in polar (trig) form?",
+     "options": [
+      "2(cos π/3 + i sin π/3)",
+      "2(cos π/6 + i sin π/6)",
+      "4(cos π/3 + i sin π/3)",
+      "√2(cos π/4 + i sin π/4)"
+     ],
+     "answer": 0,
+     "why": "Modulus √(1 + 3) = 2. The angle has tan θ = √3 in Quadrant I, so θ = π/3.",
+     "hint": "Find r first, then the angle.",
+     "unit": "Complex Numbers",
+     "source": "Common Core State Standards, HS Number and Quantity (N-CN, +)",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 2,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "What is the domain of f(x) = √(x − 2)?",
+     "options": [
+      "x > 2",
+      "x ≥ 2",
+      "x ≥ 0",
+      "All real numbers"
+     ],
+     "answer": 1,
+     "why": "The inside of a square root can't be negative: x − 2 ≥ 0, so x ≥ 2.",
+     "hint": "When is x − 2 not negative?",
+     "unit": "Functions",
+     "source": "Common Core State Standards, HS Functions (F-IF)",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "What is 60° in radians?",
+     "options": [
+      "π/6",
+      "π/4",
+      "π/2",
+      "π/3"
+     ],
+     "answer": 3,
+     "why": "60° × π/180° = π/3.",
+     "hint": "Multiply by π/180.",
+     "unit": "Trigonometric Functions",
+     "source": "Common Core State Standards, HS Functions (F-TF)",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "What is e⁰?",
+     "options": [
+      "0",
+      "e",
+      "1",
+      "Undefined"
+     ],
+     "answer": 2,
+     "why": "Any nonzero number to the power 0 is 1.",
+     "hint": "Same rule as 5⁰.",
+     "unit": "Exponential and Logarithmic Functions",
+     "source": "Common Core State Standards, HS Functions (F-LE)",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "Which function is odd?",
+     "options": [
+      "f(x) = x²",
+      "f(x) = x³",
+      "f(x) = |x|",
+      "f(x) = cos x"
+     ],
+     "answer": 1,
+     "why": "Odd means f(−x) = −f(x). (−x)³ = −x³. The others are even.",
+     "hint": "Odd functions have origin symmetry.",
+     "unit": "Functions",
+     "source": "Common Core State Standards, HS Functions (F-BF)",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "What is tan 45°?",
+     "options": [
+      "√3",
+      "0",
+      "Undefined",
+      "1"
+     ],
+     "answer": 3,
+     "why": "At 45°, sine and cosine are equal, so their ratio is 1.",
+     "hint": "sin/cos with equal values.",
+     "unit": "Trigonometric Functions",
+     "source": "Common Core State Standards, HS Functions (F-TF)",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "Solve ln x = 2.",
+     "options": [
+      "e²",
+      "2e",
+      "ln 2",
+      "√e"
+     ],
+     "answer": 0,
+     "why": "ln x = 2 means e² = x.",
+     "hint": "ln is log base e.",
+     "unit": "Exponential and Logarithmic Functions",
+     "source": "Common Core State Standards, HS Functions (F-LE)",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Where does y = (x + 1)/((x − 3)(x + 1)) have a vertical asymptote?",
+     "options": [
+      "x = −1 only",
+      "x = 3 and x = −1",
+      "x = 3 only",
+      "None"
+     ],
+     "answer": 2,
+     "why": "The (x + 1) factor cancels, leaving a hole at x = −1. Only x = 3 is an asymptote.",
+     "hint": "Cancel common factors first.",
+     "unit": "Polynomial and Rational Functions",
+     "source": "Common Core State Standards, HS Functions (F-IF)",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "What is the vertex of y = (x − 2)² + 5?",
+     "options": [
+      "(−2, 5)",
+      "(2, 5)",
+      "(2, −5)",
+      "(5, 2)"
+     ],
+     "answer": 1,
+     "why": "y = (x − h)² + k has vertex (h, k), so (2, 5).",
+     "hint": "Watch the sign inside the parentheses.",
+     "unit": "Functions",
+     "source": "Common Core State Standards, HS Functions (F-BF)",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "If sin θ = 3/5 and θ is in Quadrant II, what is cos θ?",
+     "options": [
+      "4/5",
+      "−3/5",
+      "−4/5",
+      "3/4"
+     ],
+     "answer": 2,
+     "why": "sin² + cos² = 1 gives cos θ = ±4/5. Cosine is negative in Quadrant II.",
+     "hint": "Pythagorean identity, then check the sign.",
+     "unit": "Trigonometric Functions",
+     "source": "Common Core State Standards, HS Functions (F-TF)",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "What is log₂ 8 + log₂ 4?",
+     "options": [
+      "5",
+      "6",
+      "log₂ 12",
+      "32"
+     ],
+     "answer": 0,
+     "why": "log₂ 8 = 3 and log₂ 4 = 2, so the sum is 5 (which is log₂ 32).",
+     "hint": "Adding logs multiplies the insides.",
+     "unit": "Exponential and Logarithmic Functions",
+     "source": "Common Core State Standards, HS Functions (F-LE)",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "How many solutions does sin x = 1/2 have on [0, 2π)?",
+     "options": [
+      "1",
+      "2",
+      "4",
+      "Infinitely many"
+     ],
+     "answer": 1,
+     "why": "x = π/6 and x = 5π/6. Sine is positive in Quadrants I and II.",
+     "hint": "Sine is positive in two quadrants.",
+     "unit": "Trigonometric Functions",
+     "source": "Common Core State Standards, HS Functions (F-TF)",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "A 200 g sample has a half-life of 5 years. How much is left after 15 years?",
+     "options": [
+      "50 g",
+      "66.7 g",
+      "12.5 g",
+      "25 g"
+     ],
+     "answer": 3,
+     "why": "15 years is 3 half-lives: 200 → 100 → 50 → 25 g.",
+     "hint": "Count the half-lives.",
+     "unit": "Exponential and Logarithmic Functions",
+     "source": "Common Core State Standards, HS Functions (F-LE)",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "Which expression equals cos(A − B)?",
+     "options": [
+      "cos A cos B − sin A sin B",
+      "cos A cos B + sin A sin B",
+      "sin A cos B − cos A sin B",
+      "cos A − cos B"
+     ],
+     "answer": 1,
+     "why": "cos(A − B) = cos A cos B + sin A sin B. The cosine formula flips the sign.",
+     "hint": "For cosine, the sign is the opposite of the one in the angle.",
+     "unit": "Trigonometric Functions",
+     "source": "Common Core State Standards, HS Functions (F-TF)",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "Describe the end behavior of f(x) = −2x⁵ + x².",
+     "options": [
+      "Falls left, rises right",
+      "Both ends go down",
+      "Both ends go up",
+      "Rises left, falls right"
+     ],
+     "answer": 3,
+     "why": "Odd degree with a negative leading coefficient: up on the left, down on the right.",
+     "hint": "Look only at −2x⁵.",
+     "unit": "Polynomial and Rational Functions",
+     "source": "Common Core State Standards, HS Functions (F-IF)",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "Which matrix (written by rows) has no inverse?",
+     "options": [
+      "[[2, 4], [1, 2]]",
+      "[[2, 4], [1, 3]]",
+      "[[1, 0], [0, 1]]",
+      "[[3, 1], [1, 3]]"
+     ],
+     "answer": 0,
+     "why": "A matrix is invertible only if its determinant isn't 0. 2·2 − 4·1 = 0.",
+     "hint": "Find each determinant.",
+     "unit": "Vectors and Matrices",
+     "source": "Common Core State Standards, HS Number and Quantity (N-VM, +)",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 3,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "What is the slope of the line through (1, 2) and (3, 8)?",
+     "options": [
+      "2",
+      "3",
+      "6",
+      "1/3"
+     ],
+     "answer": 1,
+     "why": "(8 − 2)/(3 − 1) = 6/2 = 3.",
+     "hint": "Rise over run.",
+     "unit": "Functions",
+     "source": "Common Core State Standards, HS Functions (F-IF)",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "The graph of an even function is symmetric about...",
+     "options": [
+      "The y-axis",
+      "The x-axis",
+      "The origin",
+      "The line y = x"
+     ],
+     "answer": 0,
+     "why": "Even means f(−x) = f(x), so the graph mirrors across the y-axis.",
+     "hint": "Think of y = x².",
+     "unit": "Functions",
+     "source": "Common Core State Standards, HS Functions (F-BF)",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "What is cos 0?",
+     "options": [
+      "0",
+      "−1",
+      "1",
+      "Undefined"
+     ],
+     "answer": 2,
+     "why": "Angle 0 is at (1, 0) on the unit circle. Cosine is the x-coordinate: 1.",
+     "hint": "Cosine is the x-value.",
+     "unit": "Trigonometric Functions",
+     "source": "Common Core State Standards, HS Functions (F-TF)",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "What is 3π/2 radians in degrees?",
+     "options": [
+      "135°",
+      "270°",
+      "540°",
+      "300°"
+     ],
+     "answer": 1,
+     "why": "3π/2 × 180°/π = 270°.",
+     "hint": "Multiply by 180/π.",
+     "unit": "Trigonometric Functions",
+     "source": "Common Core State Standards, HS Functions (F-TF)",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "In y = 5(1.08)^t, what is the growth rate?",
+     "options": [
+      "108%",
+      "5%",
+      "0.08%",
+      "8%"
+     ],
+     "answer": 3,
+     "why": "The factor 1.08 means 1 + 0.08, so it grows 8% per period.",
+     "hint": "Subtract 1 from the factor.",
+     "unit": "Exponential and Logarithmic Functions",
+     "source": "Common Core State Standards, HS Functions (F-LE)",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "ln 12 − ln 3 equals...",
+     "options": [
+      "ln 9",
+      "ln 36",
+      "ln 4",
+      "4"
+     ],
+     "answer": 2,
+     "why": "Subtracting logs divides the insides: ln(12/3) = ln 4.",
+     "hint": "Subtraction becomes division.",
+     "unit": "Exponential and Logarithmic Functions",
+     "source": "Common Core State Standards, HS Functions (F-LE)",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "What is the period of y = cos(4x)?",
+     "options": [
+      "π/2",
+      "4π",
+      "π/4",
+      "8π"
+     ],
+     "answer": 0,
+     "why": "Period = 2π/4 = π/2.",
+     "hint": "Divide 2π by the coefficient.",
+     "unit": "Trigonometric Functions",
+     "source": "Common Core State Standards, HS Functions (F-TF)",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "A function and its inverse are reflections across...",
+     "options": [
+      "The x-axis",
+      "The y-axis",
+      "The line y = x",
+      "The origin"
+     ],
+     "answer": 2,
+     "why": "An inverse swaps x and y, which reflects across y = x.",
+     "hint": "Inputs and outputs trade places.",
+     "unit": "Functions",
+     "source": "Common Core State Standards, HS Functions (F-BF)",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "What is the remainder when x³ − 2x + 4 is divided by x − 2?",
+     "options": [
+      "0",
+      "4",
+      "8",
+      "−8"
+     ],
+     "answer": 2,
+     "why": "Remainder Theorem: f(2) = 8 − 4 + 4 = 8.",
+     "hint": "Plug in x = 2.",
+     "unit": "Polynomial and Rational Functions",
+     "source": "Common Core State Standards, HS Algebra (A-APR)",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "What are the solutions of x² + 4 = 0?",
+     "options": [
+      "±2",
+      "±2i",
+      "±4i",
+      "No solutions of any kind"
+     ],
+     "answer": 1,
+     "why": "x² = −4, so x = ±√(−4) = ±2i.",
+     "hint": "√(−1) = i.",
+     "unit": "Complex Numbers",
+     "source": "Common Core State Standards, HS Number and Quantity (N-CN)",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "A triangle has sides 5 and 7 with a 60° angle between them. How long is the third side?",
+     "options": [
+      "√39",
+      "√74",
+      "√109",
+      "12"
+     ],
+     "answer": 0,
+     "why": "Law of Cosines: c² = 25 + 49 − 2(5)(7)(1/2) = 39.",
+     "hint": "c² = a² + b² − 2ab cos C.",
+     "unit": "Triangle Trigonometry",
+     "source": "Common Core State Standards, HS Geometry (G-SRT, +)",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "What is the exact value of sin 75°?",
+     "options": [
+      "(√6 − √2)/4",
+      "(√6 + √2)/4",
+      "(√3 + 1)/2",
+      "√3/2 + √2/2"
+     ],
+     "answer": 1,
+     "why": "sin(45° + 30°) = sin45 cos30 + cos45 sin30 = (√6 + √2)/4.",
+     "hint": "75° = 45° + 30°.",
+     "unit": "Trigonometric Functions",
+     "source": "Common Core State Standards, HS Functions (F-TF)",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "A sinusoid has a maximum of 10 and a minimum of 2. What is its midline?",
+     "options": [
+      "y = 4",
+      "y = 8",
+      "y = 12",
+      "y = 6"
+     ],
+     "answer": 3,
+     "why": "Midline is the average of max and min: (10 + 2)/2 = 6. The amplitude is 4.",
+     "hint": "Average the max and min.",
+     "unit": "Trigonometric Functions",
+     "source": "Common Core State Standards, HS Functions (F-TF)",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "Besides x = 0, what asymptote does y = (x² + 1)/x have?",
+     "options": [
+      "Horizontal at y = 1",
+      "Horizontal at y = 0",
+      "Slant at y = x",
+      "None"
+     ],
+     "answer": 2,
+     "why": "(x² + 1)/x = x + 1/x. As x grows, 1/x → 0, so the graph nears y = x.",
+     "hint": "Divide each term by x.",
+     "unit": "Polynomial and Rational Functions",
+     "source": "Common Core State Standards, HS Functions (F-IF)",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "What is the coefficient of x² in (x + 2)⁵?",
+     "options": [
+      "10",
+      "40",
+      "80",
+      "32"
+     ],
+     "answer": 2,
+     "why": "Term is C(5,2)·x²·2³ = 10 · 8 = 80. 40 is the x³ coefficient.",
+     "hint": "Binomial Theorem: C(5,2) times 2³.",
+     "unit": "Polynomial and Rational Functions",
+     "source": "Common Core State Standards, HS Algebra (A-APR.5, +)",
+     "status": "draft"
+    }
+   ]
+  }
+ ],
+ "terminal": [
+  {
+   "word": "SINE",
+   "clue": "On the unit circle, the y-coordinate of the point at angle θ.",
+   "unit": "Trigonometric Functions",
+   "status": "draft"
+  },
+  {
+   "word": "COSINE",
+   "clue": "On the unit circle, the x-coordinate of the point at angle θ.",
+   "unit": "Trigonometric Functions",
+   "status": "draft"
+  },
+  {
+   "word": "TANGENT",
+   "clue": "Trig ratio of opposite over adjacent.",
+   "unit": "Trigonometric Functions",
+   "status": "draft"
+  },
+  {
+   "word": "RADIAN",
+   "clue": "Angle unit where one full turn equals 2π.",
+   "unit": "Trigonometric Functions",
+   "status": "draft"
+  },
+  {
+   "word": "PERIOD",
+   "clue": "The horizontal length of one full cycle of a repeating function.",
+   "unit": "Trigonometric Functions",
+   "status": "draft"
+  },
+  {
+   "word": "ASYMPTOTE",
+   "clue": "A line a graph gets closer and closer to as x or y grows without bound.",
+   "unit": "Polynomial and Rational Functions",
+   "status": "draft"
+  },
+  {
+   "word": "LOGARITHM",
+   "clue": "The exponent you put on a base to get a given number.",
+   "unit": "Exponential and Logarithmic Functions",
+   "status": "draft"
+  },
+  {
+   "word": "INVERSE",
+   "clue": "A function that undoes another; its graph reflects across y = x.",
+   "unit": "Functions",
+   "status": "draft"
+  },
+  {
+   "word": "VECTOR",
+   "clue": "A quantity with both magnitude and direction.",
+   "unit": "Vectors and Matrices",
+   "status": "draft"
+  },
+  {
+   "word": "MATRIX",
+   "clue": "A rectangular array of numbers in rows and columns.",
+   "unit": "Vectors and Matrices",
+   "status": "draft"
+  },
+  {
+   "word": "AMPLITUDE",
+   "clue": "Half the distance between a sinusoid's maximum and minimum.",
+   "unit": "Trigonometric Functions",
+   "status": "draft"
+  },
+  {
+   "word": "DOMAIN",
+   "clue": "The set of all allowed input values of a function.",
+   "unit": "Functions",
+   "status": "draft"
+  },
+  {
+   "word": "PARABOLA",
+   "clue": "The U-shaped graph of a quadratic function.",
+   "unit": "Functions",
+   "status": "draft"
+  },
+  {
+   "word": "POLAR",
+   "clue": "Coordinate system that uses a distance r and an angle θ.",
+   "unit": "Complex Numbers",
+   "status": "draft"
+  }
+ ],
+ "links": [
+  {
+   "groups": [
+    {
+     "name": "Trig functions",
+     "words": [
+      "SINE",
+      "COSINE",
+      "TANGENT",
+      "SECANT"
+     ],
+     "why": "Four of the six trig functions."
+    },
+    {
+     "name": "Conic sections",
+     "words": [
+      "CIRCLE",
+      "ELLIPSE",
+      "PARABOLA",
+      "HYPERBOLA"
+     ],
+     "why": "Shapes made by slicing a cone."
+    },
+    {
+     "name": "Graph transformations",
+     "words": [
+      "SHIFT",
+      "STRETCH",
+      "REFLECTION",
+      "COMPRESSION"
+     ],
+     "why": "Ways to move or reshape a parent graph."
+    },
+    {
+     "name": "Kinds of functions",
+     "words": [
+      "EVEN",
+      "ODD",
+      "PERIODIC",
+      "INVERTIBLE"
+     ],
+     "why": "Labels for how a function behaves. TANGENT also means a line touching a circle, but it goes with trig."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Log rules",
+     "words": [
+      "PRODUCT",
+      "QUOTIENT",
+      "POWER",
+      "CHANGE OF BASE"
+     ],
+     "why": "Properties used to rewrite logarithms."
+    },
+    {
+     "name": "Parts of a sinusoid",
+     "words": [
+      "AMPLITUDE",
+      "PERIOD",
+      "MIDLINE",
+      "PHASE SHIFT"
+     ],
+     "why": "Features of a sine or cosine graph."
+    },
+    {
+     "name": "Parts of a parabola",
+     "words": [
+      "VERTEX",
+      "FOCUS",
+      "DIRECTRIX",
+      "AXIS"
+     ],
+     "why": "Features of a parabola as a conic."
+    },
+    {
+     "name": "Kinds of numbers",
+     "words": [
+      "REAL",
+      "RATIONAL",
+      "INTEGER",
+      "WHOLE"
+     ],
+     "why": "Number sets. RATIONAL also names a function type, and POWER a function too."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Vector words",
+     "words": [
+      "MAGNITUDE",
+      "DIRECTION",
+      "COMPONENT",
+      "RESULTANT"
+     ],
+     "why": "Terms for describing and adding vectors."
+    },
+    {
+     "name": "Matrix words",
+     "words": [
+      "DETERMINANT",
+      "IDENTITY",
+      "ROW",
+      "COLUMN"
+     ],
+     "why": "Terms for matrices. IDENTITY also sounds like a trig identity."
+    },
+    {
+     "name": "Kinds of sequences",
+     "words": [
+      "ARITHMETIC",
+      "GEOMETRIC",
+      "RECURSIVE",
+      "EXPLICIT"
+     ],
+     "why": "Ways to describe or define a sequence."
+    },
+    {
+     "name": "Complex number words",
+     "words": [
+      "MODULUS",
+      "ARGUMENT",
+      "CONJUGATE",
+      "IMAGINARY"
+     ],
+     "why": "Terms for complex numbers and their polar form."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Exponential models",
+     "words": [
+      "GROWTH",
+      "DECAY",
+      "HALF-LIFE",
+      "COMPOUND"
+     ],
+     "why": "Words from exponential growth and decay problems."
+    },
+    {
+     "name": "Polynomial graph features",
+     "words": [
+      "ZERO",
+      "TURNING POINT",
+      "Y-INTERCEPT",
+      "END BEHAVIOR"
+     ],
+     "why": "Things you look for on a polynomial graph."
+    },
+    {
+     "name": "Quadrant sign mnemonic",
+     "words": [
+      "ALL",
+      "STUDENTS",
+      "TAKE",
+      "CALCULUS"
+     ],
+     "why": "All Students Take Calculus: which trig functions are positive in Quadrants I to IV."
+    },
+    {
+     "name": "Inverse trig functions",
+     "words": [
+      "ARCSIN",
+      "ARCCOS",
+      "ARCTAN",
+      "ARCSEC"
+     ],
+     "why": "Inverse trig functions. CALCULUS looks like a course name, not a mnemonic word."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "___ function",
+     "words": [
+      "EXPONENTIAL",
+      "LOGARITHMIC",
+      "RATIONAL",
+      "PIECEWISE"
+     ],
+     "why": "Families of functions."
+    },
+    {
+     "name": "Conic features",
+     "words": [
+      "FOCUS",
+      "VERTEX",
+      "MAJOR AXIS",
+      "ECCENTRICITY"
+     ],
+     "why": "Terms for ellipses and other conics."
+    },
+    {
+     "name": "Kinds of trig identities",
+     "words": [
+      "PYTHAGOREAN",
+      "RECIPROCAL",
+      "QUOTIENT",
+      "DOUBLE ANGLE"
+     ],
+     "why": "Identity families. RECIPROCAL could also go before function."
+    },
+    {
+     "name": "Greek letters in precalc",
+     "words": [
+      "THETA",
+      "PI",
+      "SIGMA",
+      "DELTA"
+     ],
+     "why": "Theta for angles, pi for radians, sigma for sums, delta for change."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Kinds of sequences",
+     "words": [
+      "ARITHMETIC",
+      "GEOMETRIC",
+      "FIBONACCI",
+      "HARMONIC"
+     ],
+     "why": "Named sequence types."
+    },
+    {
+     "name": "Function behavior",
+     "words": [
+      "INCREASING",
+      "DECREASING",
+      "CONCAVE UP",
+      "CONSTANT"
+     ],
+     "why": "Ways to describe a graph on an interval."
+    },
+    {
+     "name": "Matrix operations",
+     "words": [
+      "ADD",
+      "MULTIPLY",
+      "SCALE",
+      "INVERT"
+     ],
+     "why": "Things you can do to matrices."
+    },
+    {
+     "name": "Polar graphs",
+     "words": [
+      "ROSE",
+      "CARDIOID",
+      "LIMACON",
+      "LEMNISCATE"
+     ],
+     "why": "Named polar curves. ROSE also reads like rising, a function behavior."
+    }
+   ],
+   "status": "draft",
+   "flag": "Polar graph names are common in precalc but not named in CCSS; LIMACON is written without its accent."
+  },
+  {
+   "groups": [
+    {
+     "name": "Angle words",
+     "words": [
+      "COTERMINAL",
+      "REFERENCE",
+      "TERMINAL SIDE",
+      "INITIAL SIDE"
+     ],
+     "why": "Terms for angles in standard position."
+    },
+    {
+     "name": "Things with a base",
+     "words": [
+      "LOGARITHM",
+      "EXPONENTIAL",
+      "TRIANGLE",
+      "CYLINDER"
+     ],
+     "why": "Each has a base."
+    },
+    {
+     "name": "Interval types",
+     "words": [
+      "OPEN",
+      "CLOSED",
+      "HALF-OPEN",
+      "UNBOUNDED"
+     ],
+     "why": "Ways to describe an interval."
+    },
+    {
+     "name": "Where f(x) = 0",
+     "words": [
+      "ROOT",
+      "ZERO",
+      "X-INTERCEPT",
+      "SOLUTION"
+     ],
+     "why": "Four names for the same idea. ROOT also sounds like a base word."
+    }
+   ],
+   "status": "draft"
+  }
+ ]
+}
