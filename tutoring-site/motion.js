@@ -21,7 +21,7 @@
     gov:"government",econ:"economics",lit:"literature",lang:"language",precalc:"precalculus",stats:"statistics",act:"test prep"};
 
   function buildWall(){
-    var home = $("#v-home"), proof = $("#v-home .proof"); if(!home||!proof) return;
+    var home = $("#v-home"), proof = $("#v-home #homeTiles") || $("#v-home .proof"); if(!home||!proof) return;
     var sec = document.createElement("section"); sec.className = "wallsec";
     sec.innerHTML = '<div class="wrap"><div class="head"><div><p class="eyebrow">Classes our tutors teach</p><h2>Every class our tutors teach.</h2></div>'+
       '<label class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'+
