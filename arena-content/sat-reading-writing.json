@@ -1,0 +1,1148 @@
+{
+ "class": "SAT Reading and Writing",
+ "slug": "sat-reading-writing",
+ "made": "2026-12-20",
+ "status": "draft",
+ "thinkrillion": [
+  {
+   "ladder": 1,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "Which choice completes the sentence? \"The team ___ practicing since noon.\"",
+     "options": [
+      "have been",
+      "has been",
+      "were",
+      "are being"
+     ],
+     "answer": 1,
+     "why": "\"Team\" is a single collective noun, so in standard American English it takes the singular verb \"has.\"",
+     "hint": "Is \"team\" one thing or many?",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft",
+     "flag": "Collective noun: British English allows \"have been.\" SAT expects singular. Confirm wording is fair."
+    },
+    {
+     "rung": 2,
+     "q": "Which choice completes the sentence? \"___ going to the museum after class.\"",
+     "options": [
+      "Their",
+      "There",
+      "They're",
+      "Theyre"
+     ],
+     "answer": 2,
+     "why": "\"They're\" is short for \"they are,\" which is what the sentence needs.",
+     "hint": "Try saying \"they are.\"",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "Which transition fits? \"The trail was steep. ___, the hikers reached the top by noon.\"",
+     "options": [
+      "Nevertheless",
+      "Therefore",
+      "For example",
+      "Similarly"
+     ],
+     "answer": 0,
+     "why": "Reaching the top despite a steep trail is a contrast, so \"Nevertheless\" fits.",
+     "hint": "Is the second idea a surprise?",
+     "unit": "Expression of Ideas",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Expression of Ideas",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "Which sentence uses a colon correctly to introduce a list?",
+     "options": [
+      "I bought: three things eggs, milk, and bread.",
+      "I bought three things; eggs, milk, and bread.",
+      "I bought three things, eggs; milk; and bread.",
+      "I bought three things: eggs, milk, and bread."
+     ],
+     "answer": 3,
+     "why": "A colon can introduce a list after a complete sentence (\"I bought three things\").",
+     "hint": "What comes before a colon must stand alone.",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "\"The scientist's claim was sound.\" As used here, \"sound\" most nearly means:",
+     "options": [
+      "noisy",
+      "reasonable",
+      "healthy",
+      "asleep"
+     ],
+     "answer": 1,
+     "why": "A sound claim is one that is well reasoned. The other meanings fit bodies or noises, not claims.",
+     "hint": "What makes a claim good?",
+     "unit": "Craft and Structure",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Craft and Structure",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "Which choice completes the sentence? \"The list of supplies ___ on the desk.\"",
+     "options": [
+      "are",
+      "were",
+      "is",
+      "have been"
+     ],
+     "answer": 2,
+     "why": "The subject is \"list,\" not \"supplies,\" so the verb is singular: \"is.\"",
+     "hint": "Cross out \"of supplies.\"",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Which choice completes the sentence? \"Neither the coach nor the players ___ ready.\"",
+     "options": [
+      "was",
+      "were",
+      "is",
+      "has been"
+     ],
+     "answer": 1,
+     "why": "With \"neither...nor,\" the verb agrees with the closer subject, \"players,\" so it's plural: \"were.\"",
+     "hint": "Look at the noun closest to the verb.",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "Which choice completes the sentence? \"The rain ___ game resumed.\"",
+     "options": [
+      "stopped, the",
+      "stopped; the",
+      "stopped the",
+      "stopped, and, the"
+     ],
+     "answer": 1,
+     "why": "Two complete sentences can be joined with a semicolon. A comma alone makes a comma splice.",
+     "hint": "Both halves are full sentences.",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "Which transition fits? \"Many plants need full sun. Ferns, ___, grow well in shade.\"",
+     "options": [
+      "in contrast",
+      "for instance",
+      "as a result",
+      "in addition"
+     ],
+     "answer": 0,
+     "why": "Ferns differ from sun-loving plants, so the sentence needs a contrast.",
+     "hint": "Are ferns like the other plants?",
+     "unit": "Expression of Ideas",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Expression of Ideas",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "Which choice completes the sentence? \"Walking to school, ___.\"",
+     "options": [
+      "the rain soaked Maya's shoes",
+      "Maya's shoes got soaked",
+      "Maya got caught in the rain",
+      "the bus passed by Maya"
+     ],
+     "answer": 2,
+     "why": "The person walking must come right after the comma. Only \"Maya\" is doing the walking.",
+     "hint": "Who is walking?",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "Which choice completes the sentence? \"The ___ nests were built high in the trees.\" (many birds)",
+     "options": [
+      "birds",
+      "bird's",
+      "birds'",
+      "birds's"
+     ],
+     "answer": 2,
+     "why": "For a plural noun ending in s, add only an apostrophe to show possession: birds'.",
+     "hint": "Plural first, then possessive.",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "Which choice completes the sentence? \"By the time the guests arrived, the cake ___.\"",
+     "options": [
+      "had been eaten",
+      "has been eaten",
+      "is eaten",
+      "will be eaten"
+     ],
+     "answer": 0,
+     "why": "The eating happened before another past event (arriving), so it needs the past perfect: \"had been.\"",
+     "hint": "Which past event happened first?",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "\"The fossil ___ one of the oldest ever found ___ is now on display.\" Which punctuation pair fits?",
+     "options": [
+      "a dash, then a comma",
+      "a comma, then a dash",
+      "two dashes",
+      "a colon, then a dash"
+     ],
+     "answer": 2,
+     "why": "An interrupting phrase must open and close with the same mark: two dashes, two commas, or two parentheses.",
+     "hint": "The marks around an interruption must match.",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "Which sentence says that only the students who finish early may leave?",
+     "options": [
+      "Students, who finish early, may leave.",
+      "Students who finish early, may leave.",
+      "Students, who finish early may leave.",
+      "Students who finish early may leave."
+     ],
+     "answer": 3,
+     "why": "A clause that limits which students are meant takes no commas. Commas would make it extra information about all students.",
+     "hint": "Is the clause needed to know which students?",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "Which choice completes the sentence? \"___ students signed up this year than last year.\"",
+     "options": [
+      "Less",
+      "Lesser",
+      "Littler",
+      "Fewer"
+     ],
+     "answer": 3,
+     "why": "Use \"fewer\" for things you can count (students) and \"less\" for amounts (water, time).",
+     "hint": "Can you count students?",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 2,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "Which choice completes the sentence? \"The cat licked ___ paw.\"",
+     "options": [
+      "it's",
+      "its'",
+      "it is",
+      "its"
+     ],
+     "answer": 3,
+     "why": "\"Its\" is the possessive. \"It's\" always means \"it is\" or \"it has.\"",
+     "hint": "Would \"it is\" make sense?",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "Which choice completes the sentence? \"The book is ___ than the movie.\"",
+     "options": [
+      "more better",
+      "gooder",
+      "better",
+      "best"
+     ],
+     "answer": 2,
+     "why": "\"Better\" is the comparative of \"good.\" Never add \"more\" to it.",
+     "hint": "Comparing two things.",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "Which transition fits? \"She studied every night. ___, she earned an A.\"",
+     "options": [
+      "As a result",
+      "However",
+      "In contrast",
+      "Meanwhile"
+     ],
+     "answer": 0,
+     "why": "Studying caused the A, so the sentence needs a cause-and-effect transition.",
+     "hint": "Did one thing lead to the other?",
+     "unit": "Expression of Ideas",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Expression of Ideas",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "Which choice correctly joins the two ideas about the bell?",
+     "options": [
+      "The bell rang, everyone left.",
+      "The bell rang everyone left.",
+      "The bell rang, and everyone left.",
+      "The bell rang and, everyone left."
+     ],
+     "answer": 2,
+     "why": "Two complete sentences can be joined by a comma plus a conjunction like \"and.\"",
+     "hint": "A comma alone can't join two sentences.",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "\"The coach was candid about the team's weaknesses.\" As used here, \"candid\" most nearly means:",
+     "options": [
+      "honest",
+      "angry",
+      "quiet",
+      "unsure"
+     ],
+     "answer": 0,
+     "why": "Being candid means speaking openly and honestly.",
+     "hint": "Think \"candid camera.\"",
+     "unit": "Craft and Structure",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Craft and Structure",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "Which choice completes the sentence? \"One of my friends ___ a drummer.\"",
+     "options": [
+      "are",
+      "is",
+      "were",
+      "be"
+     ],
+     "answer": 1,
+     "why": "The subject is \"one,\" so the verb is singular: \"is.\"",
+     "hint": "Cross out \"of my friends.\"",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Which choice completes the sentence? \"The teacher gave the award to Sam and ___.\"",
+     "options": [
+      "I",
+      "myself",
+      "me",
+      "mine"
+     ],
+     "answer": 2,
+     "why": "After \"to,\" use the object pronoun. Drop \"Sam and\": \"gave the award to me.\"",
+     "hint": "Remove \"Sam and\" and listen.",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "Which transition fits? \"The museum is free on Sundays. ___, it offers free tours.\"",
+     "options": [
+      "In addition",
+      "Instead",
+      "Nonetheless",
+      "In other words"
+     ],
+     "answer": 0,
+     "why": "The second sentence adds another perk, so \"In addition\" fits.",
+     "hint": "Is the second idea more of the same?",
+     "unit": "Expression of Ideas",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Expression of Ideas",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "Which choice completes the sentence? \"The ___ jerseys were washed.\" (jerseys of many women)",
+     "options": [
+      "womens'",
+      "women's",
+      "womans",
+      "womens"
+     ],
+     "answer": 1,
+     "why": "\"Women\" is already plural without an s, so add 's: women's.",
+     "hint": "Is \"women\" already plural?",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "Which choice completes the sentence? \"She likes hiking, swimming, and ___.\"",
+     "options": [
+      "to bike",
+      "she bikes",
+      "bike",
+      "biking"
+     ],
+     "answer": 3,
+     "why": "Items in a list should match in form. All the others end in -ing.",
+     "hint": "Match the other items.",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "\"The plan was novel.\" As used here, \"novel\" most nearly means:",
+     "options": [
+      "long",
+      "new",
+      "fictional",
+      "boring"
+     ],
+     "answer": 1,
+     "why": "As an adjective, \"novel\" means new or original. \"Fictional\" is a trap from the noun \"novel.\"",
+     "hint": "Think of \"novelty.\"",
+     "unit": "Craft and Structure",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Craft and Structure",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "\"We visited Austin, Texas___ Denver, Colorado___ and Reno, Nevada.\" Which marks go in the blanks?",
+     "options": [
+      "semicolons",
+      "commas",
+      "colons",
+      "dashes"
+     ],
+     "answer": 0,
+     "why": "When list items already contain commas, separate the items with semicolons.",
+     "hint": "The items already have commas inside.",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "Which choice completes the sentence? \"The number of entries ___ grown each year.\"",
+     "options": [
+      "have",
+      "has",
+      "are",
+      "were"
+     ],
+     "answer": 1,
+     "why": "\"The number\" is singular, so it takes \"has.\" (\"A number of\" would take a plural verb.)",
+     "hint": "\"The number\" or \"a number\"?",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "Which sentence about the girl in the red coat is punctuated correctly?",
+     "options": [
+      "The girl in the red coat, is my sister.",
+      "The girl, in the red coat is my sister.",
+      "The girl in the red coat is my sister.",
+      "The girl in, the red coat is my sister."
+     ],
+     "answer": 2,
+     "why": "Don't put a single comma between a subject and its verb, even when the subject is long.",
+     "hint": "Find the subject and the verb.",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "Which choice completes the sentence? \"Yesterday the dog ___ in the sun for hours.\"",
+     "options": [
+      "laid",
+      "lied",
+      "lay",
+      "lain"
+     ],
+     "answer": 2,
+     "why": "The past tense of \"lie\" (to recline) is \"lay.\" \"Laid\" is the past of \"lay,\" which needs an object.",
+     "hint": "Is the dog putting something down?",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 3,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "Which choice completes the sentence? \"___ going to love this song.\"",
+     "options": [
+      "Your",
+      "Youre",
+      "You're",
+      "Yore"
+     ],
+     "answer": 2,
+     "why": "\"You're\" means \"you are,\" which is what the sentence needs.",
+     "hint": "Try \"you are.\"",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "Which choice completes the sentence? \"Everyone came ___ Jordan.\"",
+     "options": [
+      "accept",
+      "expect",
+      "excepted",
+      "except"
+     ],
+     "answer": 3,
+     "why": "\"Except\" means \"other than.\" \"Accept\" means to receive or agree to.",
+     "hint": "Everyone other than Jordan.",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "Which transition fits? \"Bats are not blind. ___, many see quite well.\"",
+     "options": [
+      "In fact",
+      "However",
+      "Otherwise",
+      "Similarly"
+     ],
+     "answer": 0,
+     "why": "The second sentence backs up and strengthens the first, so \"In fact\" fits.",
+     "hint": "Does the second idea agree with the first?",
+     "unit": "Expression of Ideas",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Expression of Ideas",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "Which choice completes the sentence? \"Last summer, we ___ to the coast.\"",
+     "options": [
+      "drive",
+      "have drove",
+      "drove",
+      "driven"
+     ],
+     "answer": 2,
+     "why": "\"Last summer\" is a finished past time, so use the simple past: \"drove.\"",
+     "hint": "When did it happen?",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "\"The lecture was so dry that half the class dozed off.\" As used here, \"dry\" most nearly means:",
+     "options": [
+      "dull",
+      "not wet",
+      "thirsty",
+      "rude"
+     ],
+     "answer": 0,
+     "why": "A lecture that puts people to sleep is dull, not literally dry.",
+     "hint": "Why did they doze off?",
+     "unit": "Craft and Structure",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Craft and Structure",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "Which sentence about going outside after lunch is punctuated correctly?",
+     "options": [
+      "After lunch we, went outside.",
+      "After lunch, we went outside.",
+      "After, lunch we went outside.",
+      "After lunch we went, outside."
+     ],
+     "answer": 1,
+     "why": "A comma can follow an introductory phrase. The other commas split words that belong together.",
+     "hint": "Where does the intro phrase end?",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Which choice completes the sentence? \"There ___ two dogs in the yard.\"",
+     "options": [
+      "is",
+      "was",
+      "are",
+      "has"
+     ],
+     "answer": 2,
+     "why": "In \"there is/are\" sentences, the subject comes after the verb. \"Dogs\" is plural, so use \"are.\"",
+     "hint": "What is the real subject?",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "Which transition fits? \"First, preheat the oven. ___, mix the batter.\"",
+     "options": [
+      "Next",
+      "However",
+      "In conclusion",
+      "For example"
+     ],
+     "answer": 0,
+     "why": "These are steps in order, so \"Next\" fits.",
+     "hint": "This is a sequence.",
+     "unit": "Expression of Ideas",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Expression of Ideas",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "Which choice completes the sentence? \"The company changed ___ logo.\"",
+     "options": [
+      "their",
+      "it's",
+      "there",
+      "its"
+     ],
+     "answer": 3,
+     "why": "A company is one thing, so the SAT expects the singular possessive \"its.\"",
+     "hint": "Is the company one or many?",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft",
+     "flag": "\"Their\" for a company is common in speech and British English. SAT style expects \"its.\" Confirm."
+    },
+    {
+     "rung": 10,
+     "q": "Which choice is the most concise?",
+     "options": [
+      "She returned home.",
+      "She returned back home.",
+      "She went and returned back home.",
+      "She returned home again back."
+     ],
+     "answer": 0,
+     "why": "\"Returned\" already means went back, so \"back\" is redundant.",
+     "hint": "Cut words that repeat meaning.",
+     "unit": "Expression of Ideas",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Expression of Ideas",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "Which sentence about the recipe uses a colon correctly?",
+     "options": [
+      "The recipe needs: flour, sugar, and eggs.",
+      "The recipe needs three items: flour, sugar, and eggs.",
+      "The recipe: needs flour, sugar, and eggs.",
+      "The recipe needs three items; flour, sugar, and eggs."
+     ],
+     "answer": 1,
+     "why": "A colon must follow a complete sentence. \"The recipe needs\" isn't complete; \"The recipe needs three items\" is.",
+     "hint": "Is the part before the colon a full sentence?",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "\"The witness's account was corroborated by video footage.\" As used here, \"corroborated\" most nearly means:",
+     "options": [
+      "contradicted",
+      "recorded",
+      "confirmed",
+      "questioned"
+     ],
+     "answer": 2,
+     "why": "To corroborate is to support or confirm with evidence.",
+     "hint": "Video backed up the story.",
+     "unit": "Craft and Structure",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Craft and Structure",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "Which choice completes the sentence? \"The author, ___ novel won the prize, spoke today.\"",
+     "options": [
+      "who's",
+      "whose",
+      "who",
+      "whom"
+     ],
+     "answer": 1,
+     "why": "\"Whose\" shows possession (the author's novel). \"Who's\" means \"who is.\"",
+     "hint": "The novel belongs to the author.",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "Which choice completes the sentence? \"The ___ owners were proud.\" (owners of one company)",
+     "options": [
+      "companies",
+      "companys'",
+      "companies's",
+      "company's"
+     ],
+     "answer": 3,
+     "why": "For one company, add 's: company's. \"Companies\" is just the plural.",
+     "hint": "One company, so singular possessive.",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "Which sentence uses \"however\" with correct punctuation?",
+     "options": [
+      "It rained, however, we played.",
+      "It rained; however, we played.",
+      "It rained however; we played.",
+      "It rained, however we played."
+     ],
+     "answer": 1,
+     "why": "\"However\" can't join two sentences with just commas. Use a semicolon before it and a comma after.",
+     "hint": "Two full sentences are being joined.",
+     "unit": "Standard English Conventions",
+     "source": "College Board SAT Suite Assessment Framework, Reading and Writing: Standard English Conventions",
+     "status": "draft"
+    }
+   ]
+  }
+ ],
+ "terminal": [
+  {
+   "word": "CLAUSE",
+   "clue": "A group of words with a subject and a verb.",
+   "unit": "Standard English Conventions",
+   "status": "draft"
+  },
+  {
+   "word": "COLON",
+   "clue": "Two stacked dots that can introduce a list or explanation.",
+   "unit": "Standard English Conventions",
+   "status": "draft"
+  },
+  {
+   "word": "SEMICOLON",
+   "clue": "Mark that joins two closely related complete sentences.",
+   "unit": "Standard English Conventions",
+   "status": "draft"
+  },
+  {
+   "word": "TRANSITION",
+   "clue": "A word like \"however\" or \"therefore\" that links ideas.",
+   "unit": "Expression of Ideas",
+   "status": "draft"
+  },
+  {
+   "word": "PRONOUN",
+   "clue": "A word like \"she,\" \"it\" or \"they\" that stands in for a noun.",
+   "unit": "Standard English Conventions",
+   "status": "draft"
+  },
+  {
+   "word": "CONTEXT",
+   "clue": "The surrounding words that help you figure out a word's meaning.",
+   "unit": "Craft and Structure",
+   "status": "draft"
+  },
+  {
+   "word": "EVIDENCE",
+   "clue": "Facts, data or quotes that support an argument.",
+   "unit": "Information and Ideas",
+   "status": "draft"
+  },
+  {
+   "word": "CLAIM",
+   "clue": "A statement an author argues is true.",
+   "unit": "Information and Ideas",
+   "status": "draft"
+  },
+  {
+   "word": "INFERENCE",
+   "clue": "A logical conclusion drawn from what a text suggests.",
+   "unit": "Information and Ideas",
+   "status": "draft"
+  },
+  {
+   "word": "MODIFIER",
+   "clue": "A word or phrase that describes another part of the sentence.",
+   "unit": "Standard English Conventions",
+   "status": "draft"
+  },
+  {
+   "word": "TONE",
+   "clue": "An author's attitude toward the subject, like hopeful or critical.",
+   "unit": "Craft and Structure",
+   "status": "draft"
+  },
+  {
+   "word": "SYNONYM",
+   "clue": "A word that means the same or nearly the same as another.",
+   "unit": "Craft and Structure",
+   "status": "draft"
+  },
+  {
+   "word": "APOSTROPHE",
+   "clue": "Mark used for possession and contractions.",
+   "unit": "Standard English Conventions",
+   "status": "draft"
+  },
+  {
+   "word": "PARALLEL",
+   "clue": "Describes a list whose items share the same grammatical form.",
+   "unit": "Standard English Conventions",
+   "status": "draft"
+  }
+ ],
+ "links": [
+  {
+   "groups": [
+    {
+     "name": "Punctuation marks",
+     "words": [
+      "COMMA",
+      "COLON",
+      "SEMICOLON",
+      "DASH"
+     ],
+     "why": "Marks tested on the SAT."
+    },
+    {
+     "name": "Contrast transitions",
+     "words": [
+      "HOWEVER",
+      "YET",
+      "STILL",
+      "INSTEAD"
+     ],
+     "why": "Words that signal a contrast."
+    },
+    {
+     "name": "Adding transitions",
+     "words": [
+      "ALSO",
+      "FURTHERMORE",
+      "MOREOVER",
+      "BESIDES"
+     ],
+     "why": "Words that add another point."
+    },
+    {
+     "name": "Result transitions",
+     "words": [
+      "THUS",
+      "HENCE",
+      "THEREFORE",
+      "CONSEQUENTLY"
+     ],
+     "why": "Words that signal a result."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Parts of speech",
+     "words": [
+      "NOUN",
+      "VERB",
+      "ADJECTIVE",
+      "ADVERB"
+     ],
+     "why": "Word categories."
+    },
+    {
+     "name": "Pronouns",
+     "words": [
+      "THEY",
+      "IT",
+      "WHOM",
+      "OURS"
+     ],
+     "why": "Words that stand in for nouns."
+    },
+    {
+     "name": "Verb tense words",
+     "words": [
+      "PAST",
+      "PRESENT",
+      "FUTURE",
+      "PERFECT"
+     ],
+     "why": "Words in tense names like \"past perfect.\" PRESENT can be a noun too."
+    },
+    {
+     "name": "Tone words",
+     "words": [
+      "IRONIC",
+      "HOPEFUL",
+      "SOLEMN",
+      "NOSTALGIC"
+     ],
+     "why": "Words for an author's attitude."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Kinds of evidence",
+     "words": [
+      "DATA",
+      "QUOTATION",
+      "EXAMPLE",
+      "STATISTIC"
+     ],
+     "why": "Things a writer uses to support a claim."
+    },
+    {
+     "name": "SAT passage subjects",
+     "words": [
+      "LITERATURE",
+      "HUMANITIES",
+      "SCIENCE",
+      "SOCIAL STUDIES"
+     ],
+     "why": "Subject areas the SAT draws texts from."
+    },
+    {
+     "name": "Means \"says\"",
+     "words": [
+      "ASSERTS",
+      "CLAIMS",
+      "ARGUES",
+      "CONTENDS"
+     ],
+     "why": "Verbs for stating a position."
+    },
+    {
+     "name": "Means \"weakens\"",
+     "words": [
+      "UNDERMINES",
+      "REFUTES",
+      "CHALLENGES",
+      "CONTRADICTS"
+     ],
+     "why": "Verbs for hurting an argument. CHALLENGES might look like \"argues,\" but it's here."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Has a confusing twin",
+     "words": [
+      "AFFECT",
+      "ACCEPT",
+      "COMPLEMENT",
+      "PRINCIPLE"
+     ],
+     "why": "Often mixed up with effect, except, compliment and principal."
+    },
+    {
+     "name": "Literary devices",
+     "words": [
+      "METAPHOR",
+      "SIMILE",
+      "IRONY",
+      "ALLITERATION"
+     ],
+     "why": "Techniques writers use."
+    },
+    {
+     "name": "Narrator points of view",
+     "words": [
+      "FIRST PERSON",
+      "SECOND PERSON",
+      "THIRD PERSON",
+      "OMNISCIENT"
+     ],
+     "why": "Ways a story can be told."
+    },
+    {
+     "name": "Text structures",
+     "words": [
+      "CHRONOLOGICAL",
+      "COMPARISON",
+      "CAUSE",
+      "PROBLEM"
+     ],
+     "why": "First words of common structures: chronological order, comparison, cause and effect, problem and solution."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Means happy",
+     "words": [
+      "ELATED",
+      "JUBILANT",
+      "CONTENT",
+      "ECSTATIC"
+     ],
+     "why": "Words for joy or satisfaction. CONTENT can also be a noun."
+    },
+    {
+     "name": "Means sad",
+     "words": [
+      "SOMBER",
+      "MOROSE",
+      "DEJECTED",
+      "GLUM"
+     ],
+     "why": "Words for gloom."
+    },
+    {
+     "name": "Means brief",
+     "words": [
+      "TERSE",
+      "CONCISE",
+      "SUCCINCT",
+      "LACONIC"
+     ],
+     "why": "Words for using few words."
+    },
+    {
+     "name": "Means stubborn",
+     "words": [
+      "OBSTINATE",
+      "ADAMANT",
+      "INFLEXIBLE",
+      "HEADSTRONG"
+     ],
+     "why": "Words for refusing to change."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "FANBOYS conjunctions",
+     "words": [
+      "FOR",
+      "AND",
+      "NOR",
+      "BUT"
+     ],
+     "why": "Coordinating conjunctions. FOR is also a preposition, but this group needs it."
+    },
+    {
+     "name": "Prepositions",
+     "words": [
+      "ABOVE",
+      "DURING",
+      "AMONG",
+      "BESIDE"
+     ],
+     "why": "Words that show position or time."
+    },
+    {
+     "name": "Relative pronouns",
+     "words": [
+      "WHO",
+      "WHICH",
+      "THAT",
+      "WHOSE"
+     ],
+     "why": "Words that start relative clauses."
+    },
+    {
+     "name": "Parts of a sentence",
+     "words": [
+      "SUBJECT",
+      "PREDICATE",
+      "CLAUSE",
+      "PHRASE"
+     ],
+     "why": "Building blocks of sentences."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Means support",
+     "words": [
+      "BOLSTER",
+      "CORROBORATE",
+      "VALIDATE",
+      "REINFORCE"
+     ],
+     "why": "Words for strengthening a claim."
+    },
+    {
+     "name": "Means doubtful",
+     "words": [
+      "SKEPTICAL",
+      "WARY",
+      "DUBIOUS",
+      "INCREDULOUS"
+     ],
+     "why": "Words for not believing easily."
+    },
+    {
+     "name": "Means common",
+     "words": [
+      "UBIQUITOUS",
+      "PREVALENT",
+      "WIDESPREAD",
+      "RAMPANT"
+     ],
+     "why": "Words for being found everywhere."
+    },
+    {
+     "name": "Means short-lived",
+     "words": [
+      "FLEETING",
+      "EPHEMERAL",
+      "TRANSIENT",
+      "BRIEF"
+     ],
+     "why": "Words for lasting a short time. BRIEF looks like it means concise, but no such group here."
+    }
+   ],
+   "status": "draft"
+  }
+ ]
+}
