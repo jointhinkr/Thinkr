@@ -272,6 +272,7 @@ table.list th{font:500 .75rem var(--font-mono);text-transform:uppercase;letter-s
 .famextra{display:grid;gap:10px;margin-top:6px}
 .famextra details summary{cursor:pointer}
 footer{border-top:1px solid var(--rule);padding-block:24px;font-size:.9rem;color:var(--ink-2)}
+.unwrap{display:flex;align-items:center;gap:0;border:1px solid var(--line,#d9dce8);border-radius:12px;background:#fff;padding-left:12px;margin-top:6px}.unwrap span{font-weight:700;color:var(--muted,#666)}.unwrap input{border:0!important;box-shadow:none!important;margin:0!important;flex:1;min-width:0;background:transparent}
 </style>
 </head>
 <body>
@@ -454,6 +455,7 @@ async function loadMe(){
   if (!(await phoneOnFile())) return showPhone();
   if (S.tutor && !(await birthdayOnFile())) return showBirthday();
   if (!(await locationOnFile())) return showLocation();
+  if ((S.tutor || S.amb) && !(await usernameOnFile())) return showUsername();
   const [c, p] = await Promise.all([
     sb.from("portal_content").select("*").order("sort"),
     sb.from("portal_progress").select("slug").eq("user_id", uid)
@@ -605,6 +607,59 @@ function showLocation(){
     e.preventDefault();
     if (!(await saveLocation(e.target, document.getElementById("locMsg")))) return;
     S.locDone = true;
+    loadMe();
+  };
+}
+
+// Usernames (Dec 19, 2026, Cami: "lets make all tutors and ambassadors create usernames"). One per login, used across
+// Thinkr: Arena leaderboards, Think Tanks and Study Hall. Tutors and ambassadors pick one at their next login.
+async function usernameOnFile(){
+  if (S.unDone) return true;
+  const { data, error } = await sb.rpc("portal_username_needed");
+  return !!error || data !== true; // if the check fails, don't lock anyone out
+}
+function usernameSuggest(){
+  const n = (S.tutor && (S.tutor.first_name || S.tutor.full_name)) || (S.amb && S.amb.me && (S.amb.me.first_name || S.amb.me.full_name)) || "";
+  const parts = String(n).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z ]/g, "").trim().split(/\s+/).filter(Boolean);
+  return parts.length ? (parts[0] + (S.tutor && S.tutor.last_initial ? "." + String(S.tutor.last_initial).toLowerCase().replace(/[^a-z]/g, "") : "")).replace(/\.$/, "").slice(0, 20) : "";
+}
+function usernameFieldHTML(val){
+  return `<label>Username<div class="unwrap"><span aria-hidden="true">@</span><input name="username" id="unIn" maxlength="21" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(val || "")}" placeholder="sofia.r" required></div></label>
+    <p class="muted" style="margin:-4px 0 0;font-size:.88rem">3 to 20 characters: letters, numbers, dots and underscores. Keep it school-friendly, and don't use your last name or your school's name.</p>
+    <div id="unCheck" aria-live="polite" style="min-height:1.4em;font-size:.92rem"></div>`;
+}
+function wireUsernameField(form){
+  const inp = form.querySelector("#unIn"), out = form.querySelector("#unCheck"); let t = null, seq = 0;
+  const check = async () => {
+    const v = inp.value.trim(); if (!v) { out.innerHTML = ""; return; }
+    const my = ++seq; const { data } = await sb.rpc("portal_username_available", {p: v});
+    if (my !== seq) return;
+    out.innerHTML = data && data.ok ? `<span style="color:var(--ok,#1a7f45);font-weight:600">@${esc(data.username)} is available ✓</span>` : `<span style="color:var(--bad)">${esc((data && data.reason) || "")}</span>`;
+  };
+  inp.addEventListener("input", () => { inp.value = inp.value.replace(/\s/g, "").toLowerCase(); clearTimeout(t); t = setTimeout(check, 300); });
+  if (inp.value) check();
+}
+function showUsername(){
+  tabsEl.hidden = true;
+  app.innerHTML = `
+  <div class="login">
+    <div><p class="eyebrow">One more thing</p><h1>Pick your Thinkr username</h1>
+    <p class="muted" style="margin-top:10px">Your username is how people will see you around Thinkr: on Arena leaderboards, in Think Tanks and in Study Hall. You can change it once every 30 days.</p></div>
+    <form class="stack card" id="unForm">
+      ${usernameFieldHTML(usernameSuggest())}
+      <div id="unMsg"></div>
+      <button class="btn primary" type="submit">Save and continue</button>
+    </form>
+  </div>`;
+  const f = document.getElementById("unForm"); wireUsernameField(f);
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const v = new FormData(f).get("username"), m = document.getElementById("unMsg"), btn = f.querySelector("button[type=submit]"); btn.disabled = true;
+    const { data, error } = await sb.rpc("portal_set_my_username", {p: v});
+    btn.disabled = false;
+    if (error) { m.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
+    S.unDone = true; S.username = data;
+    if (typeof confetti === "function") confetti();
     loadMe();
   };
 }
@@ -802,9 +857,29 @@ function tutorCardFromPublic(r){
 // Account tab (Dec 15, 2026, Cami): login email, change password, sign out and Delete my account.
 // Deleting erases the name, email, phone, birthday and city and closes the login; bookings, payments and chats stay as
 // records. It waits while an upcoming paid session or unpaid tutor pay exists. Cami gets an email each time.
+async function accountUsername(){
+  const box = document.getElementById("acUn"); if (!box) return;
+  const { data } = await sb.rpc("portal_my_username"); S.username = data || null;
+  box.innerHTML = `<strong>Thinkr username</strong><p style="margin:4px 0 12px;font-size:1.1rem;font-weight:700">${S.username ? "@" + esc(S.username) : `<span class="muted" style="font-weight:400">None yet</span>`}</p>
+    <button class="btn small" id="acUnGo">${S.username ? "Change my username" : "Pick a username"}</button>`;
+  document.getElementById("acUnGo").onclick = () => {
+    box.innerHTML = `<strong>Thinkr username</strong><form class="stack" id="acUnForm" style="margin-top:8px">${usernameFieldHTML(S.username || usernameSuggest())}
+      <p class="muted" style="margin:0;font-size:.88rem">You can change it once every 30 days.</p><div id="acUnMsg"></div>
+      <div class="row" style="gap:10px"><button class="btn small primary" type="submit">Save</button><button class="btn small" type="button" id="acUnNo">Cancel</button></div></form>`;
+    const f = document.getElementById("acUnForm"); wireUsernameField(f);
+    document.getElementById("acUnNo").onclick = accountUsername;
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const { data, error } = await sb.rpc("portal_set_my_username", {p: new FormData(f).get("username")});
+      if (error) { document.getElementById("acUnMsg").innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
+      S.username = data; accountUsername();
+    };
+  };
+}
 function renderAccount(){
   const role = S.tutor ? "tutor" : S.amb ? "ambassador" : "family";
   app.innerHTML = `<p class="eyebrow">Account</p><h1>Your account</h1>
+    ${(S.tutor || S.amb) ? `<div class="card" style="max-width:560px" id="acUn"><strong>Thinkr username</strong><p class="muted" style="margin:4px 0 0">Loading…</p></div>` : ""}
     <div class="card" style="max-width:560px"><strong>Login email</strong><p style="margin:4px 0 14px">${esc(S.user?.email || "")}</p>
       <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn small" id="acPw">Change my password</button><button class="btn small" id="acOut">Sign out</button></div>
       <div id="acPwMsg" style="margin-top:10px"></div></div>
@@ -812,6 +887,7 @@ function renderAccount(){
       <p class="muted" style="margin:4px 0 14px">This closes your login and erases your name, email, phone number, birthday and city from Thinkr. Your past sessions, payments and chats stay in Thinkr's records under "Deleted account". This can't be undone.</p>
       <div id="acDel"><button class="btn small" id="acDelGo" style="color:var(--bad);border-color:var(--bad)">Delete my account</button></div></div>`}`;
   document.getElementById("acOut").onclick = () => sb.auth.signOut();
+  accountUsername();
   document.getElementById("acPw").onclick = async e => {
     const btn = e.target, m = document.getElementById("acPwMsg"), email = S.user?.email || ""; btn.disabled = true;
     let { error } = await sb.functions.invoke("portal-login-help", {body: {email, for: role}});
@@ -3018,6 +3094,19 @@ async function renderPhonesAdmin(){
       : `<tr><td colspan="5" class="muted">No one yet.</td></tr>`}</tbody></table></div></details>`;
 }
 
+// Usernames (Dec 19, 2026). Every active tutor and ambassador; anyone without one is asked at their next login.
+async function renderUsernamesAdmin(){
+  const box = document.getElementById("unAdm"); if (!box) return;
+  const { data, error } = await sb.rpc("portal_admin_usernames");
+  if (error || !Array.isArray(data)) { box.innerHTML = `<p class="msg bad">Usernames didn't load${error ? ": " + esc(error.message) : ""}.</p>`; return; }
+  const missing = data.filter(x => !x.username).length;
+  box.innerHTML = `<details class="card soft" style="margin:0 0 40px"><summary style="cursor:pointer;font-weight:600">Usernames (${data.length - missing} picked${missing ? `, ${missing} not yet` : ""})</summary>
+    <p class="muted" style="margin:10px 0 0;font-size:.92rem">Every tutor and ambassador picks a username the next time they log in. These show on Arena leaderboards, Think Tanks and Study Hall.</p>
+    <div class="scroll" style="margin:10px 0 0"><table class="list"><thead><tr><th>Who</th><th>Name</th><th>Email</th><th>Username</th></tr></thead><tbody>
+    ${data.length ? data.map(x => `<tr><td>${esc(x.role)}</td><td>${esc(x.name || "")}</td><td style="font-size:.9rem">${esc(x.email || "")}</td><td>${x.username ? "<strong>@" + esc(x.username) + "</strong>" : `<span class="muted">Not yet</span>`}</td></tr>`).join("")
+      : `<tr><td colspan="4" class="muted">No one yet.</td></tr>`}</tbody></table></div></details>`;
+}
+
 // Every tutor's birthday (Dec 4, 2026). Only admins can read these. Tutors without one are asked at their next login.
 async function renderBirthdaysAdmin(){
   const box = document.getElementById("bdAdm"); if (!box) return;
@@ -3952,8 +4041,8 @@ async function renderAdmin(){
     <div id="newApps"></div>
     <div id="waitLogin"></div>
     <div id="bkAdm"></div><div id="sbAdm"></div>
-    <div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="revAdm"></div><div id="plusAdm"></div><div id="ntcAdm"></div>`;
-  renderPhonesAdmin(); renderBirthdaysAdmin(); renderNoticesAdmin(); renderReviewsAdmin(); renderPlusAdmin(); renderAlertSetting(); siteReviewsAdm(); wireAdminJump(); renderAdminStats(); wireAdminFind();
+    <div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="unAdm"></div><div id="revAdm"></div><div id="plusAdm"></div><div id="ntcAdm"></div>`;
+  renderPhonesAdmin(); renderBirthdaysAdmin(); renderUsernamesAdmin(); renderNoticesAdmin(); renderReviewsAdmin(); renderPlusAdmin(); renderAlertSetting(); siteReviewsAdm(); wireAdminJump(); renderAdminStats(); wireAdminFind();
   S.ambReady = renderAmbassadors();
   adminScrollTo();
   renderPending();
