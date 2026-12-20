@@ -1,19 +1,21 @@
 // Family prices for thinkr.social (claim-then-pay).
 //
-// One-on-one, before 10 paid hours: $55 / $70 / $80 per hour (high school / college / graduate).
+// Displayed rates stay $50 / $65 / $75 an hour plus a $5 Thinkr fee per session.
+// The family is charged the rate plus that fee: $55 / $70 / $80 for a one-hour session.
+// The fee is once per session, not once per hour. A 2-hour high school session is $105.
 // After 10 paid hours the $5 comes off, so those hours are $50 / $65 / $75.
-// A package is priced at the lower hourly rate, plus one $5 fee. That $5 comes off after 10 paid hours.
-// 30-minute homework help: $25 / $32.50 / $37.50 plus a $2.50 fee, by the claiming tutor's level.
-// "Any available tutor" is not a price. The family pays the claiming tutor's rate.
+// A package is the hourly rate times the sessions, plus one $5 fee. That $5 comes off after 10 paid hours.
+// 30-minute homework help is $25 plus a $5 fee, so $30, whichever tutor accepts. The fee is never waived.
+// "Any available tutor" is not a price. The family pays the claiming tutor's rate plus the fee.
 //
-// Tutor pay stays a percent of the $50 / $65 / $75 base (portal_price_cents). The extra $5
-// in the $55 / $70 / $80 family rate stays with Thinkr, the same way the old per-session fee did.
-// Homework tutor pay is 70% of the homework base, not of the $2.50 fee.
+// Tutor pay stays a percent of the $50 / $65 / $75 base. The $5 fee stays with Thinkr.
+// Homework tutor pay is 70% of the $25, not of the $5 fee.
 
-const HOURLY = { hs: 5500, college: 7000, grad: 8000 };
-const LOYAL_HOURLY = { hs: 5000, college: 6500, grad: 7500 };
-const HW_BASE = { hs: 2500, college: 3250, grad: 3750 };
-const HW_FEE = 250;
+const HOURLY = { hs: 5000, college: 6500, grad: 7500 };
+const LOYAL_HOURLY = HOURLY;
+const SESSION_FEE = 500;
+const HW_PRICE = 2500;
+const HW_FEE = 500;
 const PKG_FEE = 500;
 const LOYAL_HOURS = 10;
 const LEVEL_NAME = { hs: "high school", college: "college", grad: "graduate" };
@@ -116,9 +118,9 @@ function nyToUtc(dateStr, timeStr) {
 }
 
 function quote(opts) {
-  const rateKey = opts.rateKey;
-  if (!HOURLY[rateKey]) return null;
   const homework = !!opts.homework;
+  const rateKey = HOURLY[opts.rateKey] ? opts.rateKey : (homework ? "hs" : "");
+  if (!homework && !HOURLY[rateKey]) return null;
   const familyHours = Number(opts.familyHours) || 0;
   const loyal = familyHours >= LOYAL_HOURS;
   const packageN = homework ? 0 : (Number(opts.packageN) || 0);
@@ -130,22 +132,19 @@ function quote(opts) {
   let sessionCents = 0;
   let fee = 0;
   let count = list.length;
-  let perHour = homework ? 0 : (loyal ? LOYAL_HOURLY[rateKey] : HOURLY[rateKey]);
+  const perHour = homework ? 0 : HOURLY[rateKey];
 
   if (homework) {
-    const base = HW_BASE[rateKey];
-    sessionCents = base * list.length;
+    sessionCents = HW_PRICE * list.length;
     fee = HW_FEE * list.length;
-    perHour = base;
   } else if (packageN > 1) {
     count = packageN;
-    const one = Math.round(LOYAL_HOURLY[rateKey] * list[0].minutes / 60);
+    const one = Math.round(HOURLY[rateKey] * list[0].minutes / 60);
     sessionCents = one * packageN;
     fee = loyal ? 0 : PKG_FEE;
-    perHour = LOYAL_HOURLY[rateKey];
   } else {
     sessionCents = list.reduce((sum, s) => sum + Math.round(perHour * s.minutes / 60), 0);
-    fee = 0;
+    fee = loyal ? 0 : SESSION_FEE * list.length;
   }
 
   const total = sessionCents + fee;
@@ -165,8 +164,8 @@ function quote(opts) {
     count,
     minutes: list[0].minutes,
     slots: list,
-    levelName: LEVEL_NAME[rateKey],
-    levelPhrase: levelPhrase(rateKey),
+    levelName: LEVEL_NAME[opts.rateKey] || "",
+    levelPhrase: opts.rateKey && LEVEL_NAME[opts.rateKey] ? levelPhrase(opts.rateKey) : "a Thinkr tutor",
     when: humanSlots(list.filter((s) => s.start)) || (opts.start ? whenText(opts.start) : ""),
   };
 }
@@ -174,11 +173,9 @@ function quote(opts) {
 function priceLines(q) {
   if (!q) return [];
   if (q.homework) {
-    const base = HW_BASE[q.rateKey];
-    const each = money(base + HW_FEE);
     const line = q.count > 1
-      ? `${q.count} homework help sessions at ${each} each (${money(base)} plus the ${money(HW_FEE)} fee)`
-      : `30-minute homework help is ${money(base)} plus a ${money(HW_FEE)} fee, so ${money(q.total)}`;
+      ? `${q.count} homework help sessions at ${money(HW_PRICE + HW_FEE)} each (${money(HW_PRICE)} plus the ${money(HW_FEE)} fee)`
+      : `30-minute homework help is ${money(HW_PRICE)} plus a ${money(HW_FEE)} fee, so ${money(q.total)}`;
     return [line];
   }
   if (q.packageN > 1) {
@@ -187,10 +184,13 @@ function priceLines(q) {
       : "with no package fee, because your family has paid for 10 hours";
     return [`${q.count} sessions at ${money(q.perHour)} an hour, ${feeLine}, so ${money(q.total)}`];
   }
-  const hourLine = q.loyal
-    ? `${money(q.perHour)} an hour. The $5 is off because your family has paid for 10 hours.`
-    : `${money(q.perHour)} an hour.`;
-  return [`The price for ${q.levelPhrase} is ${hourLine}`, `Amount to pay: ${money(q.total)} for ${lengthText(q.minutes)}${q.count > 1 ? `, ${q.count} sessions` : ""}.`];
+  const feeLine = q.loyal
+    ? "The $5 Thinkr fee is off because your family has paid for 10 hours."
+    : `Plus a ${money(SESSION_FEE)} Thinkr fee per session.`;
+  return [
+    `The price for ${q.levelPhrase} is ${money(q.perHour)} an hour. ${feeLine}`,
+    `Amount to pay: ${money(q.total)} for ${lengthText(q.minutes)}${q.count > 1 ? `, ${q.count} sessions` : ""}.`,
+  ];
 }
 
 function claimEmail(q, ctx) {
@@ -270,7 +270,7 @@ function reminderEmail(q, ctx) {
 }
 
 module.exports = {
-  HOURLY, LOYAL_HOURLY, HW_BASE, HW_FEE, PKG_FEE, LOYAL_HOURS, LEVEL_NAME,
+  HOURLY, LOYAL_HOURLY, SESSION_FEE, HW_PRICE, HW_FEE, PKG_FEE, LOYAL_HOURS, LEVEL_NAME,
   money, rateKeyFromLevel, rateKeyFromPrice, levelPhrase,
   encodeSlots, parseSlots, whenText, humanSlots, lengthText, packageCount, nyToUtc,
   quote, priceLines, claimEmail, reminderEmail,

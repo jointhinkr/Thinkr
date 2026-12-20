@@ -282,9 +282,8 @@ const HW_PKG = {};
 // so they pay with the no-fee links below (Dec 5, 2026; was after 5 sessions).
 const PAY_NOFEE = {hs:'https://buy.stripe.com/4gM28rdUp1T27UM0XH2cg0I', college:'https://buy.stripe.com/8x2bJ17w1eFO5ME49T2cg0J', grad:'https://buy.stripe.com/00wbJ117D55e4IAgWF2cg0K'};     // $50, $65, $75 per hour, Qty = hours
 const isHW = v => v.price_key === "hw" || /^homework help/i.test(v.tutor_type || "");
-const FAMILY_RATE = {hs:5500, college:7000, grad:8000};
-const LOYAL_RATE = {hs:5000, college:6500, grad:7500};
-const HW_BASE = {hs:2500, college:3250, grad:3750};
+const FAMILY_RATE = {hs:5000, college:6500, grad:7500};
+const LOYAL_RATE = FAMILY_RATE;
 const LEVEL_WORD = {hs:"high school", college:"college", grad:"graduate"};
 let PAYQ = null;
 function levelKeyOf(v){
@@ -305,9 +304,9 @@ function owedOf(v){
   const pkg = /package of (\d+)/i.exec(v.tutor_type || "");
   const n = pkg ? +pkg[1] : 0;
   let total;
-  if (hw) total = HW_BASE[key] + 250;
+  if (hw) total = HW_PRICE + HW_FEE;
   else if (n > 1) total = Math.round(LOYAL_RATE[key] * mins / 60) * n + (loyal ? 0 : 500);
-  else total = Math.round((loyal ? LOYAL_RATE[key] : FAMILY_RATE[key]) * mins / 60);
+  else total = Math.round(FAMILY_RATE[key] * mins / 60) + (loyal ? 0 : 500);
   return {ready:true, level:LEVEL_WORD[key], level_phrase:"a " + LEVEL_WORD[key] + " tutor", total_cents:total, paid_cents:0, due_cents:total, url:"", note:"", lines:[]};
 }
 const feeFor = v => v.fee_cents != null ? v.fee_cents
@@ -491,8 +490,8 @@ function render(v){
     app.innerHTML = head + `<div class="fsteps">
       ${step(1, "We have your request", isHW(v)
         ? `<p>Your homework help request went to every Thinkr tutor. Nothing is charged yet.</p>
-        <p class="muted" style="margin:0">When a tutor accepts, we email you a payment link for that tutor's rate. A high school tutor is $27.50, a college tutor is $35, and a graduate tutor is $40, each including the $2.50 fee. This page will then show the time, the amount, and your tutor.${v.hw_left > 0 ? ` You have ${v.hw_left} homework help ${v.hw_left === 1 ? "session" : "sessions"} left on your package, so this one is already covered.` : ""}</p>`
-        : `<p>Nothing is charged yet. ${/^any available/i.test(v.tutor_type || "") ? "Your request went to every Thinkr tutor. Any available tutor is $55 to $80 an hour, and you pay the rate of the tutor who accepts." : "We're finding a tutor for the time you picked."}</p>
+        <p class="muted" style="margin:0">When a tutor accepts, we email you a payment link. Homework help is $25 plus a $5 Thinkr fee, so $30. This page will then show the time, the amount, and your tutor.${v.hw_left > 0 ? ` You have ${v.hw_left} homework help ${v.hw_left === 1 ? "session" : "sessions"} left on your package, so this one is already covered.` : ""}</p>`
+        : `<p>Nothing is charged yet. ${/^any available/i.test(v.tutor_type || "") ? "Your request went to every Thinkr tutor. You pay the claiming tutor's rate plus the $5 Thinkr fee: $50, $65, or $75 an hour." : "We're finding a tutor for the time you picked."}</p>
         ${whenOpen ? `<p>Time you asked for: ${esc(whenOpen)}</p>` : ""}
         ${(CHOICE || {}).requested ? `<p>You asked for ${esc(CHOICE.requested)}, so your booking went only to them. If ${esc(CHOICE.requested)} isn't free, we'll suggest another tutor here, and nothing is booked until you approve.</p>` : ""}
         ${v.recording_ok === false ? `<p>Because you're under 18, your parent or guardian also has to agree to recording before you can pay. We emailed them a link.</p>` : ""}
@@ -534,7 +533,7 @@ function render(v){
       ${later ? `<div><dt>This week's session</dt><dd>${esc(whenText(thisStart))}</dd></div>`
         : start ? `<div><dt>First session</dt><dd>${esc(whenText(start))}${v.weekly ? "<br>Then every week at the same time" : ""}</dd></div>` : ""}
       <div><dt>Length</dt><dd>${lenText(mins)}${hw ? ", homework help" : ""}${v.second_course ? `, covering ${classesText(v)}` : ""}</dd></div>
-      ${owed ? `<div><dt>Price</dt><dd><strong>${money(fullCents)}</strong> · Your tutor is ${esc(owed.level_phrase || ("a " + owed.level + " tutor"))}.${shortfall ? `<br>You paid ${money(paidCents)}. Please pay the remaining <strong>${money(total)}</strong>.` : ""}</dd></div>` : ""}
+      ${owed ? `<div><dt>Price</dt><dd><strong>${money(fullCents)}</strong> · Your tutor is ${esc(owed.level_phrase || ("a " + owed.level + " tutor"))}.${hw ? " Homework help is $25 plus a $5 Thinkr fee." : owed.lines && owed.lines.length ? `<br>${esc(owed.lines[0])}` : ""}${shortfall ? `<br>You paid ${money(paidCents)}. Please pay the remaining <strong>${money(total)}</strong>.` : ""}</dd></div>` : ""}
     </dl>`;
   let payBody;
   const hwLeft = isHW(v) && v.hw_left > 0 ? `<p style="margin:12px 0 0"><strong>${v.hw_left} homework help ${v.hw_left === 1 ? "session" : "sessions"} left</strong> on your package. Book another one any time from thinkr.social, and it's covered.</p>` : "";
@@ -692,7 +691,7 @@ function reviewMissing(){
 async function load(){
   if (/[?&]preview=family/.test(location.search)) {
     PAYQ = /short=1/.test(location.search) ? {ready:true, level:"college", level_phrase:"a college tutor", total_cents:7000, paid_cents:5500, due_cents:1500, url:"", note:"You paid $55. Please pay the remaining $15."} : null;
-    render({status:"matched", course:"Algebra 1", student_first_name:"Sam", student_grade:"10th grade", session_start:new Date(Date.now()+3*86400000).toISOString(), session_minutes:60, price_key:"college", agreed:true, paid:false, recording_ok:true, tutor:{level:"College", first_name:"Jordan", unlocked:false, classes:[]}, family_hours:0, tutor_type:"College tutor, one-on-one ($70 / hour)"});
+    render({status:"matched", course:"Algebra 1", student_first_name:"Sam", student_grade:"10th grade", session_start:new Date(Date.now()+3*86400000).toISOString(), session_minutes:60, price_key:"college", agreed:true, paid:false, recording_ok:true, tutor:{level:"College", first_name:"Jordan", unlocked:false, classes:[]}, family_hours:0, tutor_type:"College tutor, one-on-one ($65 / hour)"});
     return;
   }
   if (CONSENT) return loadConsent();

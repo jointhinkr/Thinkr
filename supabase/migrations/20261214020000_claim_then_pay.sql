@@ -7,15 +7,16 @@
 -- when you are ready. Until it is applied:
 --   * exact times still save in availability / preferred_time / wanted_at
 --   * the unpaid reminder and the 12-hour release do nothing (they look for the new columns)
---   * homework tutor pay stays at 70% of $25 for every level
+--   * homework tutor pay stays at 70% of $25
 --
 -- Prices the site charges (also in netlify/lib/pricing.js):
---   $55 / $70 / $80 per hour before 10 paid hours
---   $50 / $65 / $75 per hour after 10 paid hours
---   packages stay n times the lower hourly rate, plus one $5 fee (off after 10 paid hours)
---   30-minute homework help $25 / $32.50 / $37.50 plus a $2.50 fee, by tutor level
--- Tutor percent stays on the $50 / $65 / $75 base. The extra $5 in the family hourly rate
--- stays with Thinkr. Homework tutor pay becomes 70% of that tutor's homework base.
+--   displayed $50 / $65 / $75 an hour plus a $5 Thinkr fee per session
+--   charged $55 / $70 / $80 for a one-hour session
+--   after 10 paid hours the fee comes off, so $50 / $65 / $75
+--   packages stay n times the hourly rate, plus one $5 fee (off after 10 paid hours)
+--   30-minute homework help $25 plus a $5 fee, so $30
+-- Tutor percent stays on the $50 / $65 / $75 base. The $5 fee stays with Thinkr.
+-- Homework tutor pay stays 70% of the $25.
 
 alter table public.session_requests
   add column if not exists session_slots jsonb not null default '[]'::jsonb;
@@ -26,16 +27,13 @@ alter table public.session_requests
 alter table public.session_requests
   add column if not exists unpaid_released_at timestamptz;
 
--- Homework base in cents for a 30-minute session, before the $2.50 fee. The fee is not tutor pay.
+-- Homework base in cents for a 30-minute session, before the $5 fee. The fee is not tutor pay.
 create or replace function public.portal_hw_base_cents(p_level text) returns integer
 language sql immutable set search_path = '' as $$
-  select case
-    when lower(coalesce(p_level, '')) like 'college%' then 3250
-    when lower(coalesce(p_level, '')) like 'grad%' then 3750
-    else 2500 end;
+  select 2500;
 $$;
 
--- When a homework help payment is recorded, pay the tutor 70% of their level's homework base.
+-- When a homework help payment is recorded, pay the tutor 70% of the $25 homework price.
 -- Runs before the ambassador cut so the cut uses this amount. Extra package credits
 -- (tutor cleared, share 0) are left alone.
 create or replace function public.portal_hw_level_share() returns trigger

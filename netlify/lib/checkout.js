@@ -4,7 +4,16 @@
 // one-time Checkout for that exact difference, and only when STRIPE_SECRET_KEY is set.
 // See the comment block in pay-link.js for every env var.
 
-const { HOURLY, LOYAL_HOURLY, HW_BASE, HW_FEE, money } = require("./pricing");
+const { HOURLY, money } = require("./pricing");
+
+// Existing one-hour links already include the $5 Thinkr fee: $55 / $70 / $80.
+const SESSION_LINKS = {
+  hs: "https://buy.stripe.com/eVq28r2bHapyfnebCl2cg0k",
+  college: "https://buy.stripe.com/8x23cv8A5fJSejaeOx2cg0l",
+  grad: "https://buy.stripe.com/fZu8wP03zeFO3Ew0XH2cg0m",
+};
+// Existing homework help link: $25 plus the $5 fee, $30 in all.
+const HW_LINK = "https://buy.stripe.com/28EfZh2bH55e1wogWF2cg0V";
 
 // Existing package links: n one-hour sessions at $50 / $65 / $75 plus one $5 fee.
 const PKG_LINKS = {
@@ -46,7 +55,7 @@ function withRef(url, token) {
 
 function hoursOf(q) {
   if (q.homework) return q.count;
-  const unit = (q.packageN > 1 || q.loyal) ? LOYAL_HOURLY[q.rateKey] : HOURLY[q.rateKey];
+  const unit = HOURLY[q.rateKey];
   if (!unit) return 0;
   return q.sessionCents / unit;
 }
@@ -113,14 +122,25 @@ async function paymentUrl(env, q, token) {
     return { url: "", familyUrl, note: `You paid ${money(q.paid)}. Please pay the remaining ${money(q.due)}. Reply to our email if the payment button is not on your family page yet.` };
   }
 
+  // Exact amount, including the fee. Used when the secret key is set, so a 2-hour
+  // session is the hourly rate times 2 plus one $5 fee, not two all-in hours.
+  if (env.STRIPE_SECRET_KEY) {
+    const label = q.homework
+      ? "Thinkr homework help"
+      : `Thinkr session with ${q.levelPhrase}`;
+    const url = await checkoutBalance(env, q.due, token, familyUrl, `${label} ${money(q.due)}`);
+    return { url, familyUrl, note: "" };
+  }
+
   if (q.homework) {
-    const price = env[`STRIPE_PRICE_HW_${key}`];
-    const link = env[`STRIPE_LINK_HW_${key}`];
+    const price = env.STRIPE_PRICE_HW;
+    const link = env.STRIPE_LINK_HW || HW_LINK;
     if (price && env.STRIPE_SECRET_KEY) {
       return { url: await checkoutPrice(env, price, q.count, token, familyUrl), familyUrl, note: "" };
     }
-    if (link) return { url: withRef(link, token), familyUrl, note: q.count > 1 ? `On the payment page, set the quantity to ${q.count}. The total should be ${money(q.total)}.` : "" };
-    return { url: "", familyUrl, note: `Homework help with ${q.levelPhrase} is ${money(HW_BASE[q.rateKey] + HW_FEE)}.` };
+    if (link && q.count === 1) return { url: withRef(link, token), familyUrl, note: "" };
+    if (link) return { url: withRef(link, token), familyUrl, note: `On the payment page, set the quantity to ${q.count}. The total should be ${money(q.total)}.` };
+    return { url: "", familyUrl, note: "Homework help is $25 plus a $5 fee, so $30." };
   }
 
   if (q.packageN > 1 && !q.loyal && q.minutes === 60 && PKG_LINKS[q.rateKey] && PKG_LINKS[q.rateKey][q.packageN]) {
@@ -139,11 +159,10 @@ async function paymentUrl(env, q, token) {
   }
 
   const price = env[`STRIPE_PRICE_${key}`];
-  const link = env[`STRIPE_LINK_${key}`];
-  if (price && env.STRIPE_SECRET_KEY && whole) return { url: await checkoutPrice(env, price, hours, token, familyUrl), familyUrl, note: "" };
+  const link = env[`STRIPE_LINK_${key}`] || (hours === 1 && q.fee === 500 ? SESSION_LINKS[q.rateKey] : "");
+  if (price && env.STRIPE_SECRET_KEY && hours === 1) return { url: await checkoutPrice(env, price, 1, token, familyUrl), familyUrl, note: "" };
   if (link && hours === 1) return { url: withRef(link, token), familyUrl, note: "" };
-  if (link && whole) return { url: withRef(link, token), familyUrl, note: `On the payment page, set the quantity to ${hours}. The total should be ${money(q.total)}.` };
-  return { url: "", familyUrl, note: `The amount to pay is ${money(q.total)}. The payment button on your family page turns on once the Stripe price for this tutor level is connected.` };
+  return { url: "", familyUrl, note: `The amount to pay is ${money(q.total)}. The payment button turns on once Stripe is connected for this amount.` };
 }
 
-module.exports = { paymentUrl, PKG_LINKS, LOYAL_LINKS, withRef };
+module.exports = { paymentUrl, PKG_LINKS, LOYAL_LINKS, SESSION_LINKS, HW_LINK, withRef };

@@ -1896,17 +1896,21 @@ function reqCard(r){
   let action = "";
   const hw = /^homework help/i.test(r.tutor_type || "");
   const slot = firstSlot(r);
+  const promise = "I can teach at this exact date and time. If I miss it or show up late, I lose the session and may lose access to claiming sessions.";
   if (r.status === "open" && S.tutor && r.auto && slot) action = `
     <p class="muted" style="margin:0;font-size:.92rem">The family picked this time. Claiming emails them a payment link for your level's rate. You cannot change the time.</p>
     <p style="margin:0"><strong>${esc(timesText(r))}</strong></p>
-    <div class="row"><button class="btn primary small" data-take-exact data-start="${esc(slot)}" data-weekly="${/package of/i.test(r.tutor_type || "") ? "1" : ""}">Claim this session</button></div>`;
+    <label class="check"><input type="checkbox" data-promise> <span>${promise}</span></label>
+    <div class="row"><button class="btn primary small" data-take-exact data-start="${esc(slot)}" data-weekly="${/package of/i.test(r.tutor_type || "") ? "1" : ""}" disabled>Claim this session</button></div>`;
   else if (r.status === "open" && S.tutor && r.auto) action = `
     <div data-pickbox hidden style="display:grid;gap:8px">
       <label>First session <small>${r.wanted_at ? "This is the time the family picked. Keep it unless Thinkr agreed another with them." : "Pick a time from the ones the family gave."} Your time zone.${r.test_date ? ` It has to be on or before their test, ${esc(testDay(r.test_date))}.` : ""}</small><input type="datetime-local" data-start ${r.test_date ? `max="${testMax(r.test_date)}"` : ""} ${r.wanted_at ? `value="${localInput(r.wanted_at)}"` : ""} required></label>
       ${hw ? "" : `<label class="check"><input type="checkbox" data-weekly> <span>Every week at this time</span></label>`}
       <label>Note for the Thinkr team <small>Optional</small><textarea data-note maxlength="400"></textarea></label>
       <p class="muted" style="margin:0;font-size:.88rem">Claiming emails the family their pay link. Thinkr makes the Google Meet link and adds it here. The family sees it once they pay.</p>
-      <div class="row"><button class="btn primary small" data-take>Claim this session</button><button class="btn small quiet" data-cancel>Cancel</button></div>
+      <p style="margin:0"><strong data-claim-when>${r.wanted_at ? esc(fmtDay(new Date(r.wanted_at)) + ", " + fmtTime(new Date(r.wanted_at))) : "Pick the session date and time above."}</strong></p>
+      <label class="check"><input type="checkbox" data-promise> <span>${promise}</span></label>
+      <div class="row"><button class="btn primary small" data-take disabled>Claim this session</button><button class="btn small quiet" data-cancel>Cancel</button></div>
     </div>
     <div class="row"><button class="btn primary small" data-pick>Claim</button>${r.asked_me ? `<button class="btn small quiet" data-pass>I can't take it</button>` : ""}</div>`;
   else if (r.status === "open" && S.tutor) action = `
@@ -1958,8 +1962,22 @@ function wireReqs(){
     const id = card.id.slice(4), box = card.querySelector("[data-pickbox]"), pick = card.querySelector("[data-pick]");
     if (pick) pick.onclick = () => { box.hidden = false; pick.hidden = true; box.querySelector("textarea").focus(); };
     const cancel = card.querySelector("[data-cancel]"); if (cancel) cancel.onclick = () => { box.hidden = true; pick.hidden = false; };
+    const promiseBox = card.querySelector("[data-promise]");
+    const claimBtn = card.querySelector("[data-take-exact], [data-take]");
+    if (promiseBox && claimBtn) {
+      const sync = () => { claimBtn.disabled = !promiseBox.checked; };
+      promiseBox.onchange = sync;
+      sync();
+    }
+    const whenInput = card.querySelector("[data-start]");
+    const whenLabel = card.querySelector("[data-claim-when]");
+    if (whenInput && whenLabel) whenInput.onchange = () => {
+      const at = whenInput.value ? new Date(whenInput.value) : null;
+      whenLabel.textContent = at && !isNaN(at) ? fmtDay(at) + ", " + fmtTime(at) : "Pick the session date and time above.";
+    };
     const exact = card.querySelector("[data-take-exact]");
     if (exact) exact.onclick = async () => {
+      if (!card.querySelector("[data-promise]") || !card.querySelector("[data-promise]").checked) return;
       exact.disabled = true;
       const { error } = await sb.rpc("portal_claim_and_match", {p_id:id, p_start:exact.dataset.start, p_weekly:exact.dataset.weekly === "1", p_meet:null, p_note:null});
       if (error) { exact.disabled = false; card.insertAdjacentHTML("beforeend", `<p class="msg bad" style="margin:0">${esc(error.message)}</p>`); return; }
@@ -1974,6 +1992,7 @@ function wireReqs(){
       const at = sv ? new Date(sv) : null;
       if (!at || isNaN(at)) return bad("Pick the date and time of the first session.");
       if (at < new Date(Date.now() - 30 * 6e4)) return bad("That time has already passed.");
+      if (!card.querySelector("[data-promise]") || !card.querySelector("[data-promise]").checked) return bad("Check the box that says you can teach at this exact date and time.");
       take.disabled = true;
       const wk = card.querySelector("[data-weekly]");
       const { error } = await sb.rpc("portal_claim_and_match", {p_id:id, p_start:at.toISOString(), p_weekly:!!(wk && wk.checked), p_meet:null,
@@ -2560,13 +2579,9 @@ async function renderRequestsAdmin(tutors){
     return t ? ({"High school":"hs", "College":"college", "Graduate":"grad"}[t.level] || "college") : "college"; };
   const priceSelect = sel => `<select name="price">${Object.entries(PRICE_LABELS).map(([k, l]) => `<option value="${k}" ${k === sel ? "selected" : ""}>${l}</option>`).join("")}</select>`;
   const sessionCents = r => {
-    if (r.price_key === "hw") {
-      const lv = (tutorOf(r.claimed_by) || {}).level;
-      const k = lv === "College" ? "college" : lv === "Graduate" ? "grad" : "hs";
-      return HW_FAMILY[k];
-    }
+    if (r.price_key === "hw") return 3000;
     const rate = FAMILY_RATE[r.price_key];
-    return rate ? Math.round(rate * (r.session_minutes || 60) / 60) : null;
+    return rate ? Math.round(rate * (r.session_minutes || 60) / 60) + 500 : null;
   };
   // Tutor's pay for a payment marked by hand: per-session pay times the sessions it covers (packages included).
   const adminShare = (r, cents, all) => { const t = tutorCents(r.price_key, r.session_minutes, classSize(r, all));
@@ -2806,9 +2821,8 @@ async function renderReviewsAdmin(keepOpen){
 
 /* ---------------- admin: family page and payouts ---------------- */
 const PRICE_CENTS = {hs:5000, college:6500, grad:7500, group:3000, class:3000, hw:5000}; // tutor base. Family rates are in FAMILY_RATE.
-const FAMILY_RATE = {hs:5500, college:7000, grad:8000};
-const HW_FAMILY = {hs:2750, college:3500, grad:4000}; // 30 minutes plus the $2.50 fee
-const PRICE_LABELS = {hs:"High school tutor, $55/hr", college:"College tutor, $70/hr", grad:"Graduate tutor, $80/hr", group:"Class, $30/student/hr", class:"Class, $30/student/hr", hw:"Homework help, $25 to $37.50 + $2.50 fee"};
+const FAMILY_RATE = {hs:5000, college:6500, grad:7500}; // hourly rate. The $5 fee is added in sessionCents.
+const PRICE_LABELS = {hs:"High school tutor, $50/hr + $5 fee", college:"College tutor, $65/hr + $5 fee", grad:"Graduate tutor, $75/hr + $5 fee", group:"Class, $30/student/hr", class:"Class, $30/student/hr", hw:"Homework help, $25 + $5 fee"};
 const dollars = c => "$" + (c / 100).toLocaleString("en-US", {minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2});
 let ADMIN_FLASH = "";
 async function emailFamily(id){
