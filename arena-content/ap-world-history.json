@@ -1,0 +1,1149 @@
+{
+ "class": "AP World History: Modern",
+ "slug": "ap-world-history",
+ "made": "2026-12-20",
+ "status": "draft",
+ "thinkrillion": [
+  {
+   "ladder": 1,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "The Silk Roads mainly connected which two regions?",
+     "options": [
+      "China and the Mediterranean",
+      "Mexico and Peru",
+      "West Africa and Brazil",
+      "Japan and Australia"
+     ],
+     "answer": 0,
+     "why": "Overland routes linked East Asia through Central Asia to the Middle East and the Mediterranean.",
+     "hint": "Think East to West across Asia.",
+     "unit": "Networks of Exchange",
+     "source": "College Board AP World History: Modern CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "Columbus's 1492 voyage was sponsored by which kingdom?",
+     "options": [
+      "Portugal",
+      "England",
+      "Spain",
+      "France"
+     ],
+     "answer": 2,
+     "why": "Ferdinand and Isabella of Spain funded the voyage after Portugal turned him down.",
+     "hint": "Ferdinand and Isabella.",
+     "unit": "Transoceanic Exchange",
+     "source": "College Board AP World History: Modern CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "Which revolution began in 1789?",
+     "options": [
+      "American",
+      "French",
+      "Haitian",
+      "Mexican"
+     ],
+     "answer": 1,
+     "why": "The French Revolution began in 1789. The Haitian Revolution began in 1791.",
+     "hint": "Storming of the Bastille.",
+     "unit": "Revolutions",
+     "source": "College Board AP World History: Modern CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "The Industrial Revolution began in which country?",
+     "options": [
+      "Germany",
+      "United States",
+      "Japan",
+      "Great Britain"
+     ],
+     "answer": 3,
+     "why": "Britain had coal, iron, capital, colonies and a growing workforce, so factories took off there first, around 1750.",
+     "hint": "Textile mills of the 1700s.",
+     "unit": "Consequences of Industrialization",
+     "source": "College Board AP World History: Modern CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "World War I began in what year?",
+     "options": [
+      "1905",
+      "1914",
+      "1918",
+      "1939"
+     ],
+     "answer": 1,
+     "why": "Fighting began in 1914 after the assassination of Archduke Franz Ferdinand. It ended in 1918.",
+     "hint": "Ended in 1918.",
+     "unit": "Global Conflict",
+     "source": "College Board AP World History: Modern CED, Unit 7",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "Which empire captured Constantinople in 1453?",
+     "options": [
+      "Mughal",
+      "Safavid",
+      "Ottoman",
+      "Mongol"
+     ],
+     "answer": 2,
+     "why": "Mehmed II's Ottoman army took the city using large cannons, ending the Byzantine Empire.",
+     "hint": "It became Istanbul.",
+     "unit": "Land-Based Empires",
+     "source": "College Board AP World History: Modern CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Which Chinese dynasty ruled from 1368 to 1644?",
+     "options": [
+      "Ming",
+      "Song",
+      "Yuan",
+      "Qing"
+     ],
+     "answer": 0,
+     "why": "The Ming followed the Mongol-led Yuan in 1368 and fell to the Qing in 1644.",
+     "hint": "After the Mongols.",
+     "unit": "The Global Tapestry",
+     "source": "College Board AP World History: Modern CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "Mansa Musa's 1324 pilgrimage to Mecca showed the wealth of which empire?",
+     "options": [
+      "Songhai",
+      "Mali",
+      "Ghana",
+      "Great Zimbabwe"
+     ],
+     "answer": 1,
+     "why": "Mansa Musa ruled Mali, which grew rich from trans-Saharan gold and salt trade.",
+     "hint": "Timbuktu was one of its cities.",
+     "unit": "Networks of Exchange",
+     "source": "College Board AP World History: Modern CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "The Columbian Exchange brought which crop from the Americas to Europe?",
+     "options": [
+      "Wheat",
+      "Sugarcane",
+      "Rice",
+      "Potatoes"
+     ],
+     "answer": 3,
+     "why": "Potatoes came from the Andes. Wheat, sugarcane and rice moved the other way, or came from Asia.",
+     "hint": "From the Andes.",
+     "unit": "Transoceanic Exchange",
+     "source": "College Board AP World History: Modern CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "India won independence in 1947 after a mass nonviolent movement led by whom?",
+     "options": [
+      "Mohandas Gandhi",
+      "Jomo Kenyatta",
+      "Ho Chi Minh",
+      "Kwame Nkrumah"
+     ],
+     "answer": 0,
+     "why": "Gandhi led civil disobedience against British rule. The others led independence in Kenya, Vietnam and Ghana.",
+     "hint": "Salt March.",
+     "unit": "Cold War and Decolonization",
+     "source": "College Board AP World History: Modern CED, Unit 8",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "Who was the best-known leader of the Haitian Revolution?",
+     "options": [
+      "Simón Bolívar",
+      "Toussaint Louverture",
+      "Miguel Hidalgo",
+      "José de San Martín"
+     ],
+     "answer": 1,
+     "why": "Toussaint Louverture, a formerly enslaved man, led the revolt in Saint-Domingue. The others led mainland Latin American revolts.",
+     "hint": "Saint-Domingue.",
+     "unit": "Revolutions",
+     "source": "College Board AP World History: Modern CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "Japan's fast industrialization after 1868 is tied to the:",
+     "options": [
+      "Taiping Rebellion",
+      "Tokugawa shogunate",
+      "Boxer Rebellion",
+      "Meiji Restoration"
+     ],
+     "answer": 3,
+     "why": "Meiji leaders built railroads and factories and adopted Western technology to stay independent.",
+     "hint": "Emperor restored in 1868.",
+     "unit": "Consequences of Industrialization",
+     "source": "College Board AP World History: Modern CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "What was the Ottoman devshirme system?",
+     "options": [
+      "Taking Christian boys to train as soldiers and officials",
+      "A tax paid only by Muslim merchants",
+      "Land grants to European settlers",
+      "A ban on gunpowder weapons"
+     ],
+     "answer": 0,
+     "why": "Boys from Christian Balkan families were converted and trained, many becoming Janissaries.",
+     "hint": "Source of the Janissaries.",
+     "unit": "Land-Based Empires",
+     "source": "College Board AP World History: Modern CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "Champa rice, a fast-ripening crop that boosted farming, spread widely under which dynasty?",
+     "options": [
+      "Han",
+      "Ming",
+      "Song",
+      "Qing"
+     ],
+     "answer": 2,
+     "why": "Brought from Vietnam, Champa rice let Song farmers grow more than one crop a year, feeding a larger population.",
+     "hint": "The dynasty in power around 1200.",
+     "unit": "The Global Tapestry",
+     "source": "College Board AP World History: Modern CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "The Green Revolution of the mid-1900s mainly increased:",
+     "options": [
+      "Crop yields with new seeds, fertilizers and irrigation",
+      "Use of solar power",
+      "Forest cover in South Asia",
+      "Factory wages in Europe"
+     ],
+     "answer": 0,
+     "why": "High-yield crops and chemical fertilizers raised harvests, though they also used more water and chemicals.",
+     "hint": "Farming, not energy.",
+     "unit": "Globalization",
+     "source": "College Board AP World History: Modern CED, Unit 9",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 2,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "What was the main religion of the Delhi Sultanate's rulers?",
+     "options": [
+      "Buddhism",
+      "Islam",
+      "Hinduism",
+      "Christianity"
+     ],
+     "answer": 1,
+     "why": "The Delhi Sultans were Muslim rulers over a mostly Hindu population in northern India.",
+     "hint": "Sultan is a clue.",
+     "unit": "The Global Tapestry",
+     "source": "College Board AP World History: Modern CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "In the 1200s, which group built the largest connected land empire in history?",
+     "options": [
+      "Mongols",
+      "Romans",
+      "Aztecs",
+      "Ottomans"
+     ],
+     "answer": 0,
+     "why": "Under Chinggis (Genghis) Khan and his heirs, Mongol rule stretched from Korea to Eastern Europe.",
+     "hint": "Genghis Khan.",
+     "unit": "Networks of Exchange",
+     "source": "College Board AP World History: Modern CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "What was the capital of the Aztec (Mexica) Empire?",
+     "options": [
+      "Cusco",
+      "Teotihuacan",
+      "Tenochtitlan",
+      "Chichen Itza"
+     ],
+     "answer": 2,
+     "why": "Tenochtitlan was built on a lake island; Mexico City stands there today. Cusco was the Inca capital.",
+     "hint": "Built on a lake.",
+     "unit": "Transoceanic Exchange",
+     "source": "College Board AP World History: Modern CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "World War II ended in which year?",
+     "options": [
+      "1939",
+      "1941",
+      "1950",
+      "1945"
+     ],
+     "answer": 3,
+     "why": "Germany surrendered in May 1945 and Japan in September 1945.",
+     "hint": "Atomic bombs, then surrender.",
+     "unit": "Global Conflict",
+     "source": "College Board AP World History: Modern CED, Unit 7",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "The Cold War was mainly a rivalry between the United States and:",
+     "options": [
+      "China",
+      "Germany",
+      "the Soviet Union",
+      "Japan"
+     ],
+     "answer": 2,
+     "why": "The US and USSR competed through alliances, arms races and proxy wars from about 1947 to 1991.",
+     "hint": "Capitalism vs. communism.",
+     "unit": "Cold War and Decolonization",
+     "source": "College Board AP World History: Modern CED, Unit 8",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "Which empire built the Taj Mahal?",
+     "options": [
+      "Ottoman",
+      "Mughal",
+      "Safavid",
+      "Ming"
+     ],
+     "answer": 1,
+     "why": "Mughal emperor Shah Jahan built it in Agra, India, as a tomb for his wife.",
+     "hint": "In India.",
+     "unit": "Land-Based Empires",
+     "source": "College Board AP World History: Modern CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Which 1789 French document declared natural rights for citizens?",
+     "options": [
+      "Magna Carta",
+      "The Communist Manifesto",
+      "Treaty of Versailles",
+      "Declaration of the Rights of Man"
+     ],
+     "answer": 3,
+     "why": "The Declaration of the Rights of Man and of the Citizen drew on Enlightenment ideas of liberty and equality.",
+     "hint": "Enlightenment ideals in France.",
+     "unit": "Revolutions",
+     "source": "College Board AP World History: Modern CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "The Suez Canal, opened in 1869, links the Mediterranean Sea to the:",
+     "options": [
+      "Red Sea",
+      "Black Sea",
+      "Persian Gulf",
+      "Caspian Sea"
+     ],
+     "answer": 0,
+     "why": "The canal cut through Egypt, so ships no longer had to sail around Africa to reach Asia.",
+     "hint": "Egypt's shortcut to Asia.",
+     "unit": "Consequences of Industrialization",
+     "source": "College Board AP World History: Modern CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "The Atlantic 'triangular trade' connected Europe, Africa and:",
+     "options": [
+      "Asia",
+      "the Americas",
+      "Australia",
+      "the Middle East"
+     ],
+     "answer": 1,
+     "why": "Manufactured goods went to Africa, enslaved people to the Americas, and raw materials to Europe.",
+     "hint": "Across the Atlantic.",
+     "unit": "Transoceanic Exchange",
+     "source": "College Board AP World History: Modern CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "Which 1994 agreement created a free trade zone among the US, Canada and Mexico?",
+     "options": [
+      "NATO",
+      "OPEC",
+      "ASEAN",
+      "NAFTA"
+     ],
+     "answer": 3,
+     "why": "NAFTA, the North American Free Trade Agreement, cut tariffs among the three countries.",
+     "hint": "North American.",
+     "unit": "Globalization",
+     "source": "College Board AP World History: Modern CED, Unit 9",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "The Safavid Empire made which branch of Islam its official faith?",
+     "options": [
+      "Sunni",
+      "Shi'a",
+      "Sufi",
+      "Ibadi"
+     ],
+     "answer": 1,
+     "why": "The Safavids of Persia made Shi'a Islam official, setting up conflict with the Sunni Ottomans.",
+     "hint": "Rival of the Ottomans.",
+     "unit": "Land-Based Empires",
+     "source": "College Board AP World History: Modern CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "The 1955 Bandung Conference is seen as a forerunner of which movement?",
+     "options": [
+      "Non-Aligned Movement",
+      "Marshall Plan",
+      "Warsaw Pact",
+      "League of Nations"
+     ],
+     "answer": 0,
+     "why": "Newly independent Asian and African states met to stay out of US-Soviet blocs, leading to the Non-Aligned Movement.",
+     "hint": "Neither side.",
+     "unit": "Cold War and Decolonization",
+     "source": "College Board AP World History: Modern CED, Unit 8",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "Zheng He's large voyages (1405-1433) were sponsored by which dynasty?",
+     "options": [
+      "Song",
+      "Yuan",
+      "Ming",
+      "Qing"
+     ],
+     "answer": 2,
+     "why": "The Ming emperor Yongle sent Zheng He's fleets across the Indian Ocean to show Chinese power and collect tribute.",
+     "hint": "Early 1400s China.",
+     "unit": "Networks of Exchange",
+     "source": "College Board AP World History: Modern CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "The Self-Strengthening Movement (1860s-1890s) tried to modernize which state?",
+     "options": [
+      "Japan",
+      "Qing China",
+      "Ottoman Empire",
+      "Russia"
+     ],
+     "answer": 1,
+     "why": "Qing officials adopted Western military technology but kept traditional rule. The Ottomans had the Tanzimat reforms.",
+     "hint": "Response to the Opium Wars.",
+     "unit": "Consequences of Industrialization",
+     "source": "College Board AP World History: Modern CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "Which 1920s Soviet policy allowed some private trade and small businesses?",
+     "options": [
+      "Five-Year Plans",
+      "Collectivization",
+      "Perestroika",
+      "New Economic Policy"
+     ],
+     "answer": 3,
+     "why": "Lenin's NEP let peasants sell surplus grain. Stalin later replaced it with Five-Year Plans and collectivization.",
+     "hint": "Lenin's step back.",
+     "unit": "Global Conflict",
+     "source": "College Board AP World History: Modern CED, Unit 7",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 3,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "Marco Polo traveled to the court of which ruler?",
+     "options": [
+      "Kublai Khan",
+      "Genghis Khan",
+      "Mansa Musa",
+      "Suleiman"
+     ],
+     "answer": 0,
+     "why": "Polo served at the Yuan court of Kublai Khan in the late 1200s.",
+     "hint": "Yuan dynasty founder.",
+     "unit": "Networks of Exchange",
+     "source": "College Board AP World History: Modern CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "Which country first reached India by sailing around Africa, in 1498?",
+     "options": [
+      "Spain",
+      "Portugal",
+      "Netherlands",
+      "England"
+     ],
+     "answer": 1,
+     "why": "Vasco da Gama of Portugal reached Calicut in 1498.",
+     "hint": "Vasco da Gama.",
+     "unit": "Transoceanic Exchange",
+     "source": "College Board AP World History: Modern CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "Which treaty ended World War I with Germany?",
+     "options": [
+      "Treaty of Tordesillas",
+      "Treaty of Nanjing",
+      "Treaty of Versailles",
+      "Treaty of Paris (1763)"
+     ],
+     "answer": 2,
+     "why": "The 1919 Treaty of Versailles blamed Germany for the war and made it pay reparations.",
+     "hint": "Signed in 1919 near Paris.",
+     "unit": "Global Conflict",
+     "source": "College Board AP World History: Modern CED, Unit 7",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "The Berlin Wall fell in which year?",
+     "options": [
+      "1961",
+      "1975",
+      "1991",
+      "1989"
+     ],
+     "answer": 3,
+     "why": "It was built in 1961 and opened in 1989. The Soviet Union broke up in 1991.",
+     "hint": "Two years before the USSR ended.",
+     "unit": "Cold War and Decolonization",
+     "source": "College Board AP World History: Modern CED, Unit 8",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "Who wrote The Communist Manifesto with Friedrich Engels?",
+     "options": [
+      "Adam Smith",
+      "Karl Marx",
+      "Vladimir Lenin",
+      "John Locke"
+     ],
+     "answer": 1,
+     "why": "Marx and Engels published it in 1848 as a response to industrial working conditions.",
+     "hint": "1848.",
+     "unit": "Consequences of Industrialization",
+     "source": "College Board AP World History: Modern CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "The Inca Empire was centered in which mountain range?",
+     "options": [
+      "Andes",
+      "Rockies",
+      "Himalayas",
+      "Alps"
+     ],
+     "answer": 0,
+     "why": "The Inca ruled from Cusco in the Andes and linked the empire with roads and the mit'a labor system.",
+     "hint": "South America.",
+     "unit": "The Global Tapestry",
+     "source": "College Board AP World History: Modern CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Who is called 'the Liberator' of much of northern South America?",
+     "options": [
+      "Toussaint Louverture",
+      "Napoleon",
+      "Simón Bolívar",
+      "Pedro I"
+     ],
+     "answer": 2,
+     "why": "Bolívar led independence wars for lands that became Venezuela, Colombia, Ecuador, Peru and Bolivia.",
+     "hint": "Bolivia is named for him.",
+     "unit": "Revolutions",
+     "source": "College Board AP World History: Modern CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "Which Japanese government sharply limited foreign trade and contact starting in the 1630s?",
+     "options": [
+      "Meiji government",
+      "Tokugawa shogunate",
+      "Ashikaga shogunate",
+      "Heian court"
+     ],
+     "answer": 1,
+     "why": "The Tokugawa limited Europeans to a small Dutch post at Nagasaki and banned Christianity.",
+     "hint": "Edo period.",
+     "unit": "Land-Based Empires",
+     "source": "College Board AP World History: Modern CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "Which 1884-1885 meeting set rules for European claims in Africa?",
+     "options": [
+      "Congress of Vienna",
+      "Paris Peace Conference",
+      "Yalta Conference",
+      "Berlin Conference"
+     ],
+     "answer": 3,
+     "why": "European powers met in Berlin to divide Africa with no Africans present.",
+     "hint": "Scramble for Africa.",
+     "unit": "Consequences of Industrialization",
+     "source": "College Board AP World History: Modern CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "Who led the Chinese Communists to victory in 1949?",
+     "options": [
+      "Chiang Kai-shek",
+      "Sun Yat-sen",
+      "Mao Zedong",
+      "Deng Xiaoping"
+     ],
+     "answer": 2,
+     "why": "Mao's forces defeated Chiang's Nationalists, who fled to Taiwan.",
+     "hint": "Founded the People's Republic.",
+     "unit": "Cold War and Decolonization",
+     "source": "College Board AP World History: Modern CED, Unit 8",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "What was the encomienda system in Spanish America?",
+     "options": [
+      "Colonists' right to demand labor from Indigenous people",
+      "A law freeing all enslaved Africans",
+      "Equal land for all peasants",
+      "A tax on silver exports"
+     ],
+     "answer": 0,
+     "why": "The Spanish crown granted colonists Indigenous labor and tribute in return for supposed protection and religious teaching.",
+     "hint": "Forced labor grants.",
+     "unit": "Transoceanic Exchange",
+     "source": "College Board AP World History: Modern CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "What term describes a war where nations use all their people and resources, as in WWI and WWII?",
+     "options": [
+      "Cold war",
+      "Proxy war",
+      "Total war",
+      "Guerrilla war"
+     ],
+     "answer": 2,
+     "why": "Governments directed economies, rationed goods, used propaganda and drafted millions for total war.",
+     "hint": "Whole society mobilized.",
+     "unit": "Global Conflict",
+     "source": "College Board AP World History: Modern CED, Unit 7",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "The Mughal emperor Akbar is known for:",
+     "options": [
+      "Building the Great Wall",
+      "Religious tolerance, including ending the jizya",
+      "Banning all trade with Europe",
+      "Making Christianity the official faith"
+     ],
+     "answer": 1,
+     "why": "Akbar ended the jizya tax on non-Muslims and held debates among faiths to unite his diverse empire.",
+     "hint": "He ruled many Hindus.",
+     "unit": "Land-Based Empires",
+     "source": "College Board AP World History: Modern CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "Which Moroccan traveler wrote about journeys across Afro-Eurasia in the 1300s?",
+     "options": [
+      "Marco Polo",
+      "Zheng He",
+      "Margery Kempe",
+      "Ibn Battuta"
+     ],
+     "answer": 3,
+     "why": "Ibn Battuta traveled from North Africa to West Africa, India and China, mostly within the Muslim world.",
+     "hint": "From Tangier.",
+     "unit": "Networks of Exchange",
+     "source": "College Board AP World History: Modern CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "Which disease was declared wiped out worldwide in 1980 after a global vaccine campaign?",
+     "options": [
+      "Polio",
+      "Smallpox",
+      "Malaria",
+      "Tuberculosis"
+     ],
+     "answer": 1,
+     "why": "The World Health Organization led the effort and declared smallpox eradicated in 1980. Polio still exists in a few places.",
+     "hint": "The first human disease ever eradicated.",
+     "unit": "Globalization",
+     "source": "College Board AP World History: Modern CED, Unit 9",
+     "status": "draft",
+     "flag": "Check that smallpox eradication is a CED Unit 9 example."
+    }
+   ]
+  }
+ ],
+ "terminal": [
+  {
+   "word": "TRIBUTE",
+   "clue": "Payments a weaker state gave a stronger one to show loyalty.",
+   "unit": "The Global Tapestry",
+   "status": "draft"
+  },
+  {
+   "word": "CARAVEL",
+   "clue": "A small, fast Portuguese ship used in early ocean exploration.",
+   "unit": "Transoceanic Exchange",
+   "status": "draft"
+  },
+  {
+   "word": "SAMURAI",
+   "clue": "Japanese warriors who served regional lords.",
+   "unit": "Land-Based Empires",
+   "status": "draft"
+  },
+  {
+   "word": "SHOGUN",
+   "clue": "Japan's top military ruler, as in the Tokugawa era.",
+   "unit": "Land-Based Empires",
+   "status": "draft"
+  },
+  {
+   "word": "DAIMYO",
+   "clue": "Japanese regional lords who held land and commanded warriors.",
+   "unit": "Land-Based Empires",
+   "status": "draft"
+  },
+  {
+   "word": "JANISSARY",
+   "clue": "An elite Ottoman infantry soldier, often recruited through the devshirme.",
+   "unit": "Land-Based Empires",
+   "status": "draft"
+  },
+  {
+   "word": "SULTAN",
+   "clue": "Title of the Ottoman ruler.",
+   "unit": "Land-Based Empires",
+   "status": "draft"
+  },
+  {
+   "word": "CARAVAN",
+   "clue": "A group of traders traveling together with camels across deserts.",
+   "unit": "Networks of Exchange",
+   "status": "draft"
+  },
+  {
+   "word": "ASTROLABE",
+   "clue": "A tool for finding latitude from the angle of the sun or stars.",
+   "unit": "Transoceanic Exchange",
+   "status": "draft"
+  },
+  {
+   "word": "FEUDALISM",
+   "clue": "A system where lords granted land in return for military service.",
+   "unit": "The Global Tapestry",
+   "status": "draft"
+  },
+  {
+   "word": "ZAIBATSU",
+   "clue": "Large family-run industrial groups in Meiji-era Japan.",
+   "unit": "Consequences of Industrialization",
+   "status": "draft"
+  },
+  {
+   "word": "SERF",
+   "clue": "A peasant bound to a lord's land, as in Russia before 1861.",
+   "unit": "Revolutions",
+   "status": "draft"
+  },
+  {
+   "word": "CREOLE",
+   "clue": "In Spanish America, a person of European descent born in the colonies.",
+   "unit": "Revolutions",
+   "status": "draft"
+  },
+  {
+   "word": "SEPOY",
+   "clue": "An Indian soldier serving under the British East India Company.",
+   "unit": "Consequences of Industrialization",
+   "status": "draft"
+  }
+ ],
+ "links": [
+  {
+   "groups": [
+    {
+     "name": "Islamic empires",
+     "words": [
+      "OTTOMAN",
+      "SAFAVID",
+      "MUGHAL",
+      "ABBASID"
+     ],
+     "why": "All were ruled by Muslim dynasties."
+    },
+    {
+     "name": "European maritime empires",
+     "words": [
+      "PORTUGUESE",
+      "SPANISH",
+      "DUTCH",
+      "BRITISH"
+     ],
+     "why": "They built empires by sea after 1450."
+    },
+    {
+     "name": "Peoples of the Americas",
+     "words": [
+      "AZTEC",
+      "INCA",
+      "MAYA",
+      "CAHOKIA"
+     ],
+     "why": "States and cities in the Americas."
+    },
+    {
+     "name": "Chinese dynasties",
+     "words": [
+      "TANG",
+      "SONG",
+      "YUAN",
+      "MING"
+     ],
+     "why": "MING also looks like it belongs with the empires."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Enlightenment thinkers",
+     "words": [
+      "LOCKE",
+      "ROUSSEAU",
+      "VOLTAIRE",
+      "MONTESQUIEU"
+     ],
+     "why": "Their ideas shaped the Atlantic revolutions."
+    },
+    {
+     "name": "Revolution leaders in the Americas",
+     "words": [
+      "BOLIVAR",
+      "SAN MARTIN",
+      "HIDALGO",
+      "LOUVERTURE"
+     ],
+     "why": "Leaders in Latin America and Haiti."
+    },
+    {
+     "name": "Industrial inventions",
+     "words": [
+      "STEAM ENGINE",
+      "COTTON GIN",
+      "TELEGRAPH",
+      "SPINNING JENNY"
+     ],
+     "why": "Technology of the Industrial Revolution."
+    },
+    {
+     "name": "Economic thinkers",
+     "words": [
+      "SMITH",
+      "MARX",
+      "ENGELS",
+      "MILL"
+     ],
+     "why": "They wrote about markets, labor and industry. LOCKE also wrote on property, which makes him look like a fit."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Cold War terms",
+     "words": [
+      "CONTAINMENT",
+      "DETENTE",
+      "IRON CURTAIN",
+      "ARMS RACE"
+     ],
+     "why": "Key ideas of the US-Soviet rivalry."
+    },
+    {
+     "name": "Wars fought in the Cold War era",
+     "words": [
+      "KOREA",
+      "VIETNAM",
+      "ANGOLA",
+      "AFGHANISTAN"
+     ],
+     "why": "Places where proxy or hot wars were fought."
+    },
+    {
+     "name": "Decolonization leaders",
+     "words": [
+      "NKRUMAH",
+      "GANDHI",
+      "SUKARNO",
+      "KENYATTA"
+     ],
+     "why": "Leaders of Ghana, India, Indonesia and Kenya."
+    },
+    {
+     "name": "Crises from 1956 to 1962",
+     "words": [
+      "BERLIN",
+      "CUBA",
+      "SUEZ",
+      "HUNGARY"
+     ],
+     "why": "Suez and Hungary 1956, Berlin 1958 to 1961, Cuba 1962."
+    }
+   ],
+   "status": "draft",
+   "flag": "Check the Cold War wars vs. 1956 to 1962 crises split reads clearly (VIETNAM overlaps those years)."
+  },
+  {
+   "groups": [
+    {
+     "name": "Goods China exported",
+     "words": [
+      "SILK",
+      "PORCELAIN",
+      "TEA",
+      "LACQUER"
+     ],
+     "why": "Luxury goods in high demand abroad."
+    },
+    {
+     "name": "Old World to the Americas",
+     "words": [
+      "HORSES",
+      "WHEAT",
+      "SMALLPOX",
+      "SUGARCANE"
+     ],
+     "why": "Brought west in the Columbian Exchange."
+    },
+    {
+     "name": "Americas to the Old World",
+     "words": [
+      "POTATO",
+      "MAIZE",
+      "CACAO",
+      "TOBACCO"
+     ],
+     "why": "Brought east in the Columbian Exchange."
+    },
+    {
+     "name": "Things that made trade easier",
+     "words": [
+      "COMPASS",
+      "ASTROLABE",
+      "CARAVANSERAI",
+      "PAPER MONEY"
+     ],
+     "why": "Tools and systems that helped merchants. COMPASS and PAPER MONEY are Chinese inventions, but not trade goods."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "MAIN causes of World War I",
+     "words": [
+      "MILITARISM",
+      "ALLIANCES",
+      "IMPERIALISM",
+      "NATIONALISM"
+     ],
+     "why": "The usual MAIN list."
+    },
+    {
+     "name": "Central Powers",
+     "words": [
+      "GERMANY",
+      "AUSTRIA",
+      "OTTOMANS",
+      "BULGARIA"
+     ],
+     "why": "Fought against the Allies in WWI (AUSTRIA here means Austria-Hungary)."
+    },
+    {
+     "name": "Allied Powers in WWI",
+     "words": [
+      "BRITAIN",
+      "FRANCE",
+      "RUSSIA",
+      "ITALY"
+     ],
+     "why": "ITALY was in a prewar alliance with Germany but joined the Allies in 1915."
+    },
+    {
+     "name": "World War II turning points",
+     "words": [
+      "D-DAY",
+      "PEARL HARBOR",
+      "STALINGRAD",
+      "MIDWAY"
+     ],
+     "why": "Major events of WWII."
+    }
+   ],
+   "status": "draft",
+   "flag": "AUSTRIA tile is shortened from Austria-Hungary to fit 14 characters."
+  },
+  {
+   "groups": [
+    {
+     "name": "Ocean explorers",
+     "words": [
+      "COLUMBUS",
+      "DA GAMA",
+      "MAGELLAN",
+      "ZHENG HE"
+     ],
+     "why": "Led long sea voyages in the 1400s and 1500s."
+    },
+    {
+     "name": "Kinds of ships",
+     "words": [
+      "CARAVEL",
+      "JUNK",
+      "GALLEON",
+      "DHOW"
+     ],
+     "why": "European, Chinese and Indian Ocean ships. JUNK also fits Zheng He."
+    },
+    {
+     "name": "Indian Ocean trade",
+     "words": [
+      "MONSOON",
+      "SWAHILI",
+      "MALACCA",
+      "CALICUT"
+     ],
+     "why": "Winds, peoples and ports of the Indian Ocean."
+    },
+    {
+     "name": "Silk Roads cities",
+     "words": [
+      "SAMARKAND",
+      "KASHGAR",
+      "BUKHARA",
+      "CHANG'AN"
+     ],
+     "why": "Inland caravan cities of Central and East Asia."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Global organizations",
+     "words": [
+      "UN",
+      "WTO",
+      "IMF",
+      "WORLD BANK"
+     ],
+     "why": "Worldwide bodies founded after 1945."
+    },
+    {
+     "name": "Regional trade blocs",
+     "words": [
+      "NAFTA",
+      "EU",
+      "ASEAN",
+      "MERCOSUR"
+     ],
+     "why": "Trade groups in North America, Europe, Southeast Asia and South America."
+    },
+    {
+     "name": "Technology of globalization",
+     "words": [
+      "INTERNET",
+      "CELL PHONE",
+      "CONTAINER SHIP",
+      "JET"
+     ],
+     "why": "Ways people, goods and ideas move faster."
+    },
+    {
+     "name": "Environmental challenges",
+     "words": [
+      "CLIMATE CHANGE",
+      "DEFORESTATION",
+      "POLLUTION",
+      "OVERFISHING"
+     ],
+     "why": "Problems that cross borders."
+    }
+   ],
+   "status": "draft"
+  }
+ ]
+}
