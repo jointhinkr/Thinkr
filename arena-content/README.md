@@ -16,7 +16,7 @@ Work top to bottom. A class is done when its file exists and passes the checklis
 - [x] ap-biology: AP Biology
 - [x] ap-chemistry: AP Chemistry
 - [x] ap-world-history: AP World History: Modern
-- [ ] ap-english-language: AP English Language and Composition
+- [x] ap-english-language: AP English Language and Composition
 - [ ] ap-psychology: AP Psychology
 - [ ] ap-statistics: AP Statistics
 - [ ] ap-physics-1: AP Physics 1
