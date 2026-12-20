@@ -446,12 +446,12 @@
       if(location.hash==="#where") sec.scrollIntoView();
     }
     // Dec 9 (Cami): a small map on the home page, right below the reviews, with a link to the full map on About us.
-    var rev=$("#v-home #reviewsSec");
+    var rev=$("#v-home .hteasers");
     if(rev){
       var hs=document.createElement("section"); hs.id="homeMap"; hs.setAttribute("aria-label","Where our tutors are");
       hs.innerHTML='<div class="wrap"><div class="head"><p class="eyebrow">Where our tutors are</p><h2>Our tutors on the map.</h2></div>'+
         '<div class="tmap mini">'+MAPBOX+'</div><a class="textlink fullmap" href="#where">Click to see the full map <span aria-hidden="true">→</span></a></div>';
-      rev.after(hs); mapIn($(".tmap",hs)); honors(function(b){ var fm=$(".fullmap",hs); fm.parentNode.insertBefore(b,fm); });
+      rev.before(hs); mapIn($(".tmap",hs)); honors(function(b){ var fm=$(".fullmap",hs); fm.parentNode.insertBefore(b,fm); });
     }
   }
   function mapIn(sec){

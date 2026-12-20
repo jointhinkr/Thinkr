@@ -341,6 +341,26 @@ legend{font-weight:600;margin-bottom:6px;padding:0}
 #loveSec .dots button{all:unset;flex:0 0 auto;width:9px;height:9px;border-radius:9px;background:rgba(255,255,255,.3);cursor:pointer;transition:width .3s,background .3s}
 #loveSec .dots button.on{background:#F5C518;width:22px}
 #loveSec .dots button:focus-visible{outline:2px solid #F5C518;outline-offset:2px}
+#loveSec .sub{margin:14px 0 0;max-width:34ch;font-size:.9rem;line-height:1.5;color:rgba(255,255,255,.62)}
+#loveSec .deck{position:relative;min-height:220px}
+#loveSec .deck .note{position:relative;z-index:2;animation:loveIn .7s cubic-bezier(.2,1.2,.3,1) both}
+#loveSec .deck .note.out{position:absolute;inset:0 0 auto 0;z-index:3;animation:loveOut .55s cubic-bezier(.5,0,.8,.4) forwards}
+#loveSec .deck .ghost{position:absolute;left:0;right:0;top:0;bottom:0;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);z-index:1}
+#loveSec .deck .ghost.g1{transform:translate(10px,10px) rotate(2.2deg)}
+#loveSec .deck .ghost.g2{transform:translate(20px,20px) rotate(4.4deg);opacity:.6}
+@media (max-width:760px){#loveSec .deck .ghost.g1{transform:translate(4px,8px) rotate(1.5deg)}#loveSec .deck .ghost.g2{transform:translate(8px,16px) rotate(3deg)}#loveSec .who{border-radius:12px}}
+#loveSec .note .kind{float:right;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-top:6px}
+#loveSec .note .kind.stu{color:#9FB2FF}
+#loveSec .note .tut{display:block;margin-top:8px;font-size:.85rem;color:rgba(255,255,255,.7)}
+#loveSec .note .tut b{color:#fff}
+#loveSec .bar{height:3px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:14px;overflow:hidden}
+#loveSec .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#F5C518,#FFE48A);animation:loveBar 7s linear forwards}
+#loveSec .burst{position:absolute;pointer-events:none;font-size:1.3rem;z-index:4;animation:loveBurst 1s ease-out forwards}
+@keyframes loveIn{from{opacity:0;transform:translateY(26px) scale(.94) rotate(-1.5deg)}to{opacity:1;transform:none}}
+@keyframes loveOut{to{opacity:0;transform:translate(-60px,-40px) rotate(-8deg) scale(.9)}}
+@keyframes loveBar{to{width:100%}}
+@keyframes loveBurst{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2)}}
+@media (prefers-reduced-motion: reduce){#loveSec .deck .note,#loveSec .deck .note.out{animation:none}#loveSec .bar{display:none}#loveSec .burst{display:none}}
 #loveSec .faces{display:flex;gap:10px;font-size:2.4rem}
 #loveSec .faces span{animation:lovePop .6s cubic-bezier(.2,1.8,.4,1) both}
 @media (prefers-reduced-motion: reduce){#loveSec .bubbles{display:none}#loveSec .note .face,#loveSec .faces span{animation:none}#loveSec .stars i{transition:none}#loveSec .note q.typing::after{animation:none}}
@@ -851,6 +871,7 @@ body.srch-open{overflow:hidden}
         <p class="big" id="loveAvg">0.0</p>
         <div class="stars" id="loveStars" aria-hidden="true"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></div>
         <p class="from" id="loveFrom"></p>
+        <p class="sub">Ratings from our families, tutors and visitors, plus what students say after a session. We never share a student's name.</p>
       </div>
       <div class="notes" id="loveNotes" aria-live="polite"></div>
     </div>
@@ -868,14 +889,6 @@ body.srch-open{overflow:hidden}
     </div>
   </div></section>
 
-  <!-- Student reviews (Dec 8, 2026, Cami: "can it show up on tutor portal and main site too"). Only reviews Cami approved
-       in Admin. The student stays anonymous (class and grade only, Cami Dec 8: "Yes, switch it") and the tutor's first
-       name shows. Stays hidden until there is at least one. -->
-  <section id="reviewsSec" hidden aria-label="Reviews from students"><div class="wrap">
-    <div class="head"><p class="eyebrow">From students</p><h2>What students say after a session.</h2></div>
-    <div class="revgrid" id="revGrid"></div>
-    <p class="hint" style="margin:14px 0 0">Notes students sent after a paid Thinkr session. We never share a student's name.</p>
-  </div></section>
 
   <section class="hteasers"><div class="wrap">
     <a href="#how"><span><strong>How it works:</strong> pick a tutor, pay per session, meet on Google Meet.</span><span aria-hidden="true">→</span></a>
@@ -2514,47 +2527,37 @@ body.srch-open{overflow:hidden}
         var el=document.getElementById("taughtLine");if(!el||typeof n!=="number"||!isFinite(n)||n<25)return;
         document.getElementById("taughtN").textContent=Math.floor(n).toLocaleString("en-US")+"+ sessions taught";el.hidden=false;
       }).catch(function(){});
-    // Approved student reviews (Dec 8, 2026). public_site_reviews() returns only reviews approved in Admin: the class, the
-    // student's grade and the tutor's first name, never the student's name.
-    fetch(SB_URL+"/rest/v1/rpc/public_site_reviews",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:"{}"})
-      .then(function(r){return r.ok?r.json():null})
-      .then(function(list){
-        var sec=document.getElementById("reviewsSec"),g=document.getElementById("revGrid");
-        if(!sec||!g||!Array.isArray(list))return;
-        list=list.filter(function(x){return x&&typeof x.text==="string"&&x.text.trim();});
-        if(!list.length)return;
-        g.textContent="";
-        list.forEach(function(x){
-          var fig=document.createElement("figure");fig.className="revcard";
-          var n=Math.max(0,Math.min(5,Math.round(Number(x.stars)||0)));
-          if(n){var st=document.createElement("div");st.className="stars";st.setAttribute("role","img");st.setAttribute("aria-label",n+" out of 5 stars");st.textContent="\u2605".repeat(n)+"\u2606".repeat(5-n);fig.appendChild(st);}
-          var q=document.createElement("blockquote");q.textContent=(x.emoji?x.emoji+" ":"")+"\u201C"+x.text.trim()+"\u201D";fig.appendChild(q);
-          var cap=document.createElement("figcaption");
-          var gr=typeof x.grade==="string"?x.grade.trim():"",co=typeof x.course==="string"?x.course.trim():"";
-          var who=co?co+" student"+(gr?(/^college$/i.test(gr)?" in college":", "+gr):""):(gr?(/^college$/i.test(gr)?"College student":gr+" student"):"");
-          if(who)cap.appendChild(document.createTextNode(who));
-          if(typeof x.tutor==="string"&&x.tutor.trim()){if(who)cap.appendChild(document.createElement("br"));cap.appendChild(document.createTextNode("Tutor: "));var b=document.createElement("strong");b.textContent=x.tutor.trim();cap.appendChild(b);}
-          if(cap.childNodes.length)fig.appendChild(cap);
-          g.appendChild(fig);
-        });
-        sec.hidden=false;
-      }).catch(function(){});
     // People love Thinkr (Dec 19, 2026, Cami: "add the emojis and what they write ... make it more visible"). Replaces the
     // small rating line (Dec 16). The average of every "Like Thinkr?" rating counts up, the stars pop in, faces float up,
     // and notes ticked "Show on website" in Admin type out one at a time with who left them. Names never show.
     (function(){
       var post=function(fn){return fetch(SB_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:"{}"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};
-      Promise.all([post("public_thinkr_rating"),post("public_thinkr_notes")]).then(function(res){
-        var t=res[0],notes=Array.isArray(res[1])?res[1]:[];
-        var sec=document.getElementById("loveSec"); if(!sec||!t||!(Number(t.count)>0))return;
+      // Dec 19, 2026 (Cami: "combine them all into one really cool animation"): approved student reviews
+      // (public_site_reviews: class, grade and tutor first name, never the student's name) join the notes in one deck.
+      Promise.all([post("public_thinkr_rating"),post("public_thinkr_notes"),post("public_site_reviews")]).then(function(res){
+        var t=res[0]||{},notes=Array.isArray(res[1])?res[1].filter(function(n){return n&&String(n.note||"").trim()}):[];
+        var revs=(Array.isArray(res[2])?res[2]:[]).filter(function(x){return x&&typeof x.text==="string"&&x.text.trim()}).map(function(x){
+          var gr=typeof x.grade==="string"?x.grade.trim():"",co=typeof x.course==="string"?x.course.trim():"";
+          var who=co?co+" student"+(gr?(/^college$/i.test(gr)?" in college":", "+gr):""):(gr?(/^college$/i.test(gr)?"College student":gr+" student"):"Thinkr student");
+          return {note:x.text.trim(),rating:Math.max(1,Math.min(5,Math.round(Number(x.stars)||5))),emoji:x.emoji||"",role:"student",label:who,tutor:typeof x.tutor==="string"?x.tutor.trim():""};
+        });
+        // Mix them: a student review, then a site note, and so on.
+        var mixed=[],i1=0,i2=0;while(i1<revs.length||i2<notes.length){if(i1<revs.length)mixed.push(revs[i1++]);if(i2<notes.length)mixed.push(notes[i2++]);}
+        notes=mixed;
+        var sec=document.getElementById("loveSec"); if(!sec)return;
+        if(!(Number(t.count)>0)){
+          // No site ratings yet: score the student reviews instead.
+          if(!revs.length)return;
+          t={count:revs.length,avg:revs.reduce(function(s,r){return s+r.rating},0)/revs.length,reviewsOnly:true};
+        }
         var RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
         var FACES=["","\uD83D\uDE1E","\uD83D\uDE15","\uD83D\uDE10","\uD83D\uDE42","\uD83D\uDE04"];
-        var WHO={visitor:"Website visitor",family:"Student or family",tutor:"Thinkr tutor",ambassador:"Thinkr ambassador"};
+        var WHO={visitor:"Website visitor",family:"Student or family",tutor:"Thinkr tutor",ambassador:"Thinkr ambassador",student:"Student"};
         var c=Number(t.count),a=Number(t.avg)||0,k=Math.max(0,Math.min(5,Math.round(a)));
         var who=[],add=function(x,one,many){x=Number(x)||0;if(x)who.push(x+" "+(x===1?one:many));};
         add(t.families,"family or visitor","families and visitors");add(t.tutors,"tutor","tutors");add(t.ambassadors,"ambassador","ambassadors");
         var from=who.length>1?who.slice(0,-1).join(", ")+" and "+who[who.length-1]:(who[0]||"");
-        document.getElementById("loveFrom").textContent="out of 5 from "+c+" "+(c===1?"rating":"ratings")+(from?", by "+from:"");
+        document.getElementById("loveFrom").textContent=t.reviewsOnly?"out of 5 from "+c+" student "+(c===1?"review":"reviews"):"out of 5 from "+c+" "+(c===1?"rating":"ratings")+(from?", by "+from:"")+(revs.length?", plus "+revs.length+" student "+(revs.length===1?"review":"reviews"):"");
         sec.setAttribute("aria-label","Thinkr is rated "+a.toFixed(1)+" out of 5 from "+c+(c===1?" rating":" ratings"));
         sec.hidden=false;
         var avgEl=document.getElementById("loveAvg"),stars=[].slice.call(document.querySelectorAll("#loveStars i")),started=false;
@@ -2575,12 +2578,24 @@ body.srch-open{overflow:hidden}
         var esc=function(v){return String(v).replace(/[&<>"]/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]})};
         function show(i){
           idx=(i+notes.length)%notes.length; var n=notes[idx]; clearInterval(typer);
-          box.innerHTML='<div class="note"><span class="face" aria-hidden="true">'+(FACES[n.rating]||"")+'</span><q class="typing"></q><span class="who">'+esc(WHO[n.role]||"Thinkr")+' \u00B7 '+"\u2605".repeat(Math.max(1,Math.min(5,n.rating|0)))+'</span>'+
-            (notes.length>1?'<div class="dots">'+notes.map(function(_,j){return '<button type="button" aria-label="Note '+(j+1)+'" aria-pressed="'+(j===idx)+'" class="'+(j===idx?"on":"")+'" data-j="'+j+'"></button>'}).join("")+'</div>':"")+'</div>';
-          var q=box.querySelector("q"),txt=String(n.note||"");
+          var prev=box.querySelector(".deck .note:not(.out)");
+          var face=n.emoji&&/^\p{Extended_Pictographic}/u.test(n.emoji)?n.emoji:(FACES[n.rating]||"");
+          var stars="\u2605".repeat(Math.max(1,Math.min(5,n.rating|0)));
+          var card=document.createElement("div");card.className="note";
+          card.innerHTML='<span class="kind'+(n.role==="student"?' stu">After a session':'">Rated Thinkr')+'</span><span class="face" aria-hidden="true">'+esc(face)+'</span><q class="typing"></q>'+
+            '<span class="who">'+esc(n.label||WHO[n.role]||"Thinkr")+' \u00B7 '+stars+'</span>'+(n.tutor?'<span class="tut">Tutor: <b>'+esc(n.tutor)+'</b></span>':'')+
+            (notes.length>1&&!RM?'<div class="bar"><i></i></div>':'')+
+            (notes.length>1?'<div class="dots">'+notes.map(function(_,j){return '<button type="button" aria-label="Note '+(j+1)+'" aria-pressed="'+(j===idx)+'" class="'+(j===idx?"on":"")+'" data-j="'+j+'"></button>'}).join("")+'</div>':"");
+          var deck=box.querySelector(".deck");
+          if(!deck){box.innerHTML='<div class="deck">'+(notes.length>1?'<div class="ghost g2"></div><div class="ghost g1"></div>':'')+'</div>';deck=box.querySelector(".deck");}
+          if(prev&&!RM){prev.classList.add("out");setTimeout(function(){prev.remove()},600)}else if(prev)prev.remove();
+          deck.appendChild(card);
+          if(!RM){for(var z=0;z<7;z++){var sp=document.createElement("span");sp.className="burst";sp.textContent=z%2?"\u2605":face;var ang=Math.random()*Math.PI*2,d=60+Math.random()*60;
+            sp.style.cssText="left:28px;top:30px;--dx:"+(Math.cos(ang)*d).toFixed(0)+"px;--dy:"+(Math.sin(ang)*d).toFixed(0)+"px;color:#F5C518";deck.appendChild(sp);setTimeout(sp.remove.bind(sp),1000)}}
+          var q=card.querySelector("q"),txt=String(n.note||"");
           if(RM){q.textContent=txt;q.classList.remove("typing")}
           else{var p=0;typer=setInterval(function(){p+=2;q.textContent=txt.slice(0,p);if(p>=txt.length){clearInterval(typer);q.classList.remove("typing")}},28)}
-          [].forEach.call(box.querySelectorAll(".dots button"),function(b){b.onclick=function(){show(+b.dataset.j);restart()}});
+          [].forEach.call(card.querySelectorAll(".dots button"),function(b){b.onclick=function(){show(+b.dataset.j);restart()}});
         }
         function restart(){clearInterval(timer);if(notes.length>1&&!RM)timer=setInterval(function(){show(idx+1)},7000)}
         show(0);restart();
