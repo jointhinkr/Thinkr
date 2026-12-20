@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Thinkr | Learn from someone who just aced it.</title>
-<meta name="description" content="Learn from someone who just aced it. Online tutoring in Miami from high school and college students who recently took your course and earned a top grade in it. 5th grade through college.">
+<meta name="description" content="Learn from someone who just aced it. Online tutoring from high school and college students who recently took your course and earned a top grade in it. 5th grade through college.">
 <meta property="og:title" content="Thinkr | Learn from someone who just aced it.">
-<meta property="og:description" content="Learn from someone who just aced it. Online tutoring in Miami from high school and college students who recently took the same course and earned a top grade in it.">
+<meta property="og:description" content="Learn from someone who just aced it. Online tutoring from high school and college students who recently took the same course and earned a top grade in it.">
 <meta property="og:image" content="https://thinkr.social/og.png">
 <meta property="og:url" content="https://thinkr.social/">
 <link rel="canonical" href="https://thinkr.social/">
@@ -315,6 +315,35 @@ legend{font-weight:600;margin-bottom:6px;padding:0}
 .revgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
 .revcard{border:1px solid var(--rule);border-radius:var(--r);background:var(--paper);padding:18px;display:grid;gap:10px;align-content:start;min-width:0;margin:0}
 .revcard .stars{color:var(--amb);letter-spacing:.12em;font-size:1.05rem;line-height:1}
+/* People love Thinkr (Dec 19, 2026): the Thinkr rating, high on the homepage, with faces floating up and approved notes typed out one at a time. */
+#loveSec{padding:28px 0 8px}
+#loveSec .love{position:relative;overflow:hidden;border-radius:24px;background:var(--deep,#131A44);color:#fff;padding:34px clamp(20px,4vw,44px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:center;box-shadow:0 18px 50px -24px rgba(19,26,68,.7)}
+@media (max-width:760px){#loveSec .love{grid-template-columns:1fr;padding:28px 20px}}
+#loveSec .bubbles{position:absolute;inset:0;pointer-events:none}
+#loveSec .bubbles span{position:absolute;bottom:-60px;opacity:0;animation:loveRise linear infinite}
+@keyframes loveRise{0%{transform:translateY(0) rotate(0);opacity:0}12%{opacity:.35}80%{opacity:.2}100%{transform:translateY(-560px) rotate(25deg);opacity:0}}
+#loveSec .score,#loveSec .notes{position:relative;z-index:1}
+#loveSec .eyebrow{color:#F5C518;margin:0 0 8px}
+#loveSec .big{font:800 clamp(3.6rem,9vw,5.4rem)/1 var(--font-display);letter-spacing:-.04em;margin:0;color:#fff}
+#loveSec .stars{display:flex;gap:4px;margin:10px 0 8px;font-size:1.7rem}
+#loveSec .stars i{font-style:normal;color:rgba(255,255,255,.22);transform:scale(.4);transition:transform .45s cubic-bezier(.2,1.8,.4,1),color .3s}
+#loveSec .stars i.on{color:#F5C518;transform:scale(1)}
+#loveSec .from{margin:0;color:rgba(255,255,255,.8)}
+#loveSec .notes{min-height:190px;display:grid;align-content:center}
+#loveSec .note{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:22px 22px 18px}
+#loveSec .note .face{display:inline-block;font-size:2.6rem;line-height:1;animation:lovePop .6s cubic-bezier(.2,1.8,.4,1)}
+@keyframes lovePop{0%{transform:scale(.2) rotate(-20deg)}70%{transform:scale(1.15) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
+#loveSec .note q{display:block;margin:12px 0;font:600 clamp(1.1rem,2.2vw,1.35rem)/1.4 var(--font-display);color:#fff}
+#loveSec .note q.typing::after{content:"\258D";color:#F5C518;animation:loveBlink .8s steps(1) infinite}
+@keyframes loveBlink{50%{opacity:0}}
+#loveSec .who{display:inline-block;font-size:.85rem;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(245,197,24,.18);color:#F5C518}
+#loveSec .dots{display:flex;justify-content:flex-start;gap:6px;margin-top:14px}
+#loveSec .dots button{all:unset;flex:0 0 auto;width:9px;height:9px;border-radius:9px;background:rgba(255,255,255,.3);cursor:pointer;transition:width .3s,background .3s}
+#loveSec .dots button.on{background:#F5C518;width:22px}
+#loveSec .dots button:focus-visible{outline:2px solid #F5C518;outline-offset:2px}
+#loveSec .faces{display:flex;gap:10px;font-size:2.4rem}
+#loveSec .faces span{animation:lovePop .6s cubic-bezier(.2,1.8,.4,1) both}
+@media (prefers-reduced-motion: reduce){#loveSec .bubbles{display:none}#loveSec .note .face,#loveSec .faces span{animation:none}#loveSec .stars i{transition:none}#loveSec .note q.typing::after{animation:none}}
 .thinkr-rating{margin:0 0 16px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;font-size:1rem}
 .thinkr-rating .stars{color:var(--amb);letter-spacing:.12em;font-size:1.1rem}
 .thinkr-rating #trText{color:var(--mute,#5b6077)}
@@ -776,7 +805,7 @@ body.srch-open{overflow:hidden}
 <div class="view" id="v-home" data-view="home">
   <section class="hero"><div class="wrap">
     <div class="copy">
-      <p class="eyebrow">Online tutoring for Miami students and families</p>
+      <p class="eyebrow">Online tutoring for students and families everywhere</p>
       <h1>Learn from someone who just <mark>aced it</mark>.</h1>
       <p class="heroline">Tutoring you'll look forward to.</p>
       <p class="lede">Thinkr connects students from 5th grade through college with tutors who recently took the same course and earned a top grade in it. Sessions are online, available in English, Spanish and other languages, and every session is recorded on Google Meet.</p>
@@ -814,6 +843,19 @@ body.srch-open{overflow:hidden}
     </div>
   </div></section>
 
+  <section id="loveSec" hidden aria-label="Thinkr ratings"><div class="wrap">
+    <div class="love">
+      <div class="bubbles" id="loveBubbles" aria-hidden="true"></div>
+      <div class="score">
+        <p class="eyebrow">People love Thinkr</p>
+        <p class="big" id="loveAvg">0.0</p>
+        <div class="stars" id="loveStars" aria-hidden="true"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></div>
+        <p class="from" id="loveFrom"></p>
+      </div>
+      <div class="notes" id="loveNotes" aria-live="polite"></div>
+    </div>
+  </div></section>
+
   <section class="proof" aria-label="Why families choose Thinkr"><div class="wrap">
     <div class="item"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/><path d="M8.5 15l2 2 4-4.5"/></svg></span><div><strong>Grades checked</strong><span>We review a transcript or score report for every course.</span></div></div>
     <div class="item"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/></svg></span><div><strong>Every session recorded</strong><span>On Google Meet, with your consent, and your family can watch it afterward.</span></div></div>
@@ -826,7 +868,6 @@ body.srch-open{overflow:hidden}
        name shows. Stays hidden until there is at least one. -->
   <section id="reviewsSec" hidden aria-label="Reviews from students"><div class="wrap">
     <div class="head"><p class="eyebrow">From students</p><h2>What students say after a session.</h2></div>
-    <p class="thinkr-rating" id="thinkrRating" hidden><span class="stars" aria-hidden="true" id="trStars"></span> <strong id="trAvg"></strong> <span id="trText"></span></p>
     <div class="revgrid" id="revGrid"></div>
     <p class="hint" style="margin:14px 0 0">Notes students sent after a paid Thinkr session. We never share a student's name.</p>
   </div></section>
@@ -2319,18 +2360,18 @@ body.srch-open{overflow:hidden}
   var views=["home","plus","how","why","tutors","find","apply","about","ambassadors"];
   // Title and description for each page, for search results and browser tabs.
   var PAGES={
-    home:["Thinkr | Learn from someone who just aced it.","Learn from someone who just aced it. Online tutoring in Miami from high school and college students who recently took your course and earned a top grade in it. 5th grade through college."],
+    home:["Thinkr | Learn from someone who just aced it.","Learn from someone who just aced it. Online tutoring from high school and college students who recently took your course and earned a top grade in it. 5th grade through college."],
     plus:["Thinkr+ | Study guides and the Vault | Thinkr","Thinkr+ is a membership for students: the Vault of study guides made by Thinkr tutors, with Thinkr Arena and Study Hall coming in early 2027. Thinkr+ opens December 30."],
-    how:["How It Works and Pricing | Thinkr Online Tutoring | Miami","Start with a free 10-minute call, choose a tutor who fits how you learn, and pay per session from $50 an hour. Parents approve the tutor, and every session is recorded."],
-    pricing:["Tutoring Prices | Thinkr | Miami","One-on-one tutoring from $50 an hour, classes of 3 to 30 at $30 per student. Pay per session by secure link, or save with a package."],
-    why:["Why Thinkr | Online Tutoring | Miami","Tutors who took your exact class and aced it, from $50 an hour. Study materials made by Thinkr, last-minute sessions, recorded sessions and lower prices for loyal families."],
-    classes:["Live Online Classes | Thinkr | Miami","Missed a unit? Live online classes on one unit of a course, taught by a student lecturer to 3 to 30 students, at $30 per student per hour."],
-    parents:["Parents and Safety | Thinkr Online Tutoring | Miami","Parents approve the tutor and schedule, and every tutor's grades and ID are checked before they teach."],
-    tutors:["Become a Tutor | Thinkr | Miami","High school, college and graduate students: tutor a course you did well in, set your own hours and get paid for every session. Apply online."],
-    apply:["Apply to Tutor | Thinkr | Miami","Apply to tutor with Thinkr. Six short steps, about two minutes: the classes you aced, one short question and when you are free."],
-    find:["Find a Tutor | Book Now | Thinkr | Miami","Book a free 10-minute call and we will choose the right tutor together, or book a tutor directly. Takes about two minutes."],
+    how:["How It Works and Pricing | Thinkr Online Tutoring","Start with a free 10-minute call, choose a tutor who fits how you learn, and pay per session from $50 an hour. Parents approve the tutor, and every session is recorded."],
+    pricing:["Tutoring Prices | Thinkr","One-on-one tutoring from $50 an hour, classes of 3 to 30 at $30 per student. Pay per session by secure link, or save with a package."],
+    why:["Why Thinkr | Online Tutoring","Tutors who took your exact class and aced it, from $50 an hour. Study materials made by Thinkr, last-minute sessions, recorded sessions and lower prices for loyal families."],
+    classes:["Live Online Classes | Thinkr","Missed a unit? Live online classes on one unit of a course, taught by a student lecturer to 3 to 30 students, at $30 per student per hour."],
+    parents:["Parents and Safety | Thinkr Online Tutoring","Parents approve the tutor and schedule, and every tutor's grades and ID are checked before they teach."],
+    tutors:["Become a Tutor | Thinkr","High school, college and graduate students: tutor a course you did well in, set your own hours and get paid for every session. Apply online."],
+    apply:["Apply to Tutor | Thinkr","Apply to tutor with Thinkr. Six short steps, about two minutes: the classes you aced, one short question and when you are free."],
+    find:["Find a Tutor | Book Now | Thinkr","Book a free 10-minute call and we will choose the right tutor together, or book a tutor directly. Takes about two minutes."],
     ambassadors:["Become a Thinkr Ambassador | Thinkr","Students who share Thinkr with families and friends, one or two per school. Apply to be an ambassador, or log in to your ambassador portal."],
-    about:["About Us | Thinkr | Miami","Thinkr's mission, why it started, how tutors are chosen, our student ambassadors and how to reach us by email or Instagram."],
+    about:["About Us | Thinkr","Thinkr's mission, why it started, how tutors are chosen, our student ambassadors and how to reach us by email or Instagram."],
     study:["Study Network | Thinkr","A monthly membership for study partners."]
   };
   // Mobile menu
@@ -2455,23 +2496,53 @@ body.srch-open{overflow:hidden}
         });
         sec.hidden=false;
       }).catch(function(){});
-    // Thinkr rating (Dec 16, 2026, Cami: "add it to the website"): the average of the "Like Thinkr?" ratings from the
-    // website pop-up and the Review Thinkr tab, with how many there are and who gave them. Notes and names stay private.
-    fetch(SB_URL+"/rest/v1/rpc/public_thinkr_rating",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:"{}"})
-      .then(function(r){return r.ok?r.json():null})
-      .then(function(t){
-        var el=document.getElementById("thinkrRating"),sec=document.getElementById("reviewsSec");
-        if(!el||!sec||!t||!(Number(t.count)>0))return;
+    // People love Thinkr (Dec 19, 2026, Cami: "add the emojis and what they write ... make it more visible"). Replaces the
+    // small rating line (Dec 16). The average of every "Like Thinkr?" rating counts up, the stars pop in, faces float up,
+    // and notes ticked "Show on website" in Admin type out one at a time with who left them. Names never show.
+    (function(){
+      var post=function(fn){return fetch(SB_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:"{}"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};
+      Promise.all([post("public_thinkr_rating"),post("public_thinkr_notes")]).then(function(res){
+        var t=res[0],notes=Array.isArray(res[1])?res[1]:[];
+        var sec=document.getElementById("loveSec"); if(!sec||!t||!(Number(t.count)>0))return;
+        var RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var FACES=["","\uD83D\uDE1E","\uD83D\uDE15","\uD83D\uDE10","\uD83D\uDE42","\uD83D\uDE04"];
+        var WHO={visitor:"Website visitor",family:"Student or family",tutor:"Thinkr tutor",ambassador:"Thinkr ambassador"};
         var c=Number(t.count),a=Number(t.avg)||0,k=Math.max(0,Math.min(5,Math.round(a)));
-        document.getElementById("trStars").textContent="\u2605".repeat(k)+"\u2606".repeat(5-k);
-        document.getElementById("trAvg").textContent=a.toFixed(1)+" out of 5";
         var who=[],add=function(x,one,many){x=Number(x)||0;if(x)who.push(x+" "+(x===1?one:many));};
-        add(t.families,"family","families");add(t.tutors,"tutor","tutors");add(t.ambassadors,"ambassador","ambassadors");
+        add(t.families,"family or visitor","families and visitors");add(t.tutors,"tutor","tutors");add(t.ambassadors,"ambassador","ambassadors");
         var from=who.length>1?who.slice(0,-1).join(", ")+" and "+who[who.length-1]:(who[0]||"");
-        document.getElementById("trText").textContent="\u00B7 "+c+" Thinkr "+(c===1?"rating":"ratings")+(from?", from "+from:"");
-        el.setAttribute("aria-label","Thinkr is rated "+a.toFixed(1)+" out of 5 from "+c+(c===1?" rating":" ratings"));
-        el.hidden=false;sec.hidden=false;
-      }).catch(function(){});
+        document.getElementById("loveFrom").textContent="out of 5 from "+c+" "+(c===1?"rating":"ratings")+(from?", by "+from:"");
+        sec.setAttribute("aria-label","Thinkr is rated "+a.toFixed(1)+" out of 5 from "+c+(c===1?" rating":" ratings"));
+        sec.hidden=false;
+        var avgEl=document.getElementById("loveAvg"),stars=[].slice.call(document.querySelectorAll("#loveStars i")),started=false;
+        function go(){
+          if(started)return; started=true;
+          if(RM){avgEl.textContent=a.toFixed(1);stars.forEach(function(s,i){if(i<k)s.classList.add("on")});return;}
+          var t0=performance.now();(function f(n){var p=Math.min(1,(n-t0)/1200),e=1-Math.pow(1-p,3);avgEl.textContent=(a*e).toFixed(1);if(p<1)requestAnimationFrame(f)})(t0);
+          stars.forEach(function(s,i){if(i<k)setTimeout(function(){s.classList.add("on")},250+i*160)});
+          var pool=notes.length?notes.map(function(n){return FACES[n.rating]||FACES[k]}):[FACES[k]];
+          var bub=document.getElementById("loveBubbles"),h="",N=Math.min(14,Math.max(8,c*3));
+          for(var i=0;i<N;i++){h+='<span style="left:'+(4+Math.random()*92).toFixed(1)+'%;font-size:'+(20+Math.random()*22|0)+'px;animation-duration:'+(9+Math.random()*8).toFixed(1)+'s;animation-delay:'+(-Math.random()*12).toFixed(1)+'s">'+pool[i%pool.length]+'</span>'}
+          bub.innerHTML=h;
+        }
+        if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting})){go();io.disconnect()}},{threshold:.3});io.observe(sec)}else go();
+        var box=document.getElementById("loveNotes");
+        if(!notes.length){box.innerHTML='<div class="faces" aria-hidden="true">'+[5,5,4,5,5].map(function(r,i){return '<span style="animation-delay:'+(i*.12)+'s">'+FACES[r]+'</span>'}).join("")+'</div>';return;}
+        var idx=0,timer=null,typer=null;
+        var esc=function(v){return String(v).replace(/[&<>"]/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]})};
+        function show(i){
+          idx=(i+notes.length)%notes.length; var n=notes[idx]; clearInterval(typer);
+          box.innerHTML='<div class="note"><span class="face" aria-hidden="true">'+(FACES[n.rating]||"")+'</span><q class="typing"></q><span class="who">'+esc(WHO[n.role]||"Thinkr")+' \u00B7 '+"\u2605".repeat(Math.max(1,Math.min(5,n.rating|0)))+'</span>'+
+            (notes.length>1?'<div class="dots">'+notes.map(function(_,j){return '<button type="button" aria-label="Note '+(j+1)+'" aria-pressed="'+(j===idx)+'" class="'+(j===idx?"on":"")+'" data-j="'+j+'"></button>'}).join("")+'</div>':"")+'</div>';
+          var q=box.querySelector("q"),txt=String(n.note||"");
+          if(RM){q.textContent=txt;q.classList.remove("typing")}
+          else{var p=0;typer=setInterval(function(){p+=2;q.textContent=txt.slice(0,p);if(p>=txt.length){clearInterval(typer);q.classList.remove("typing")}},28)}
+          [].forEach.call(box.querySelectorAll(".dots button"),function(b){b.onclick=function(){show(+b.dataset.j);restart()}});
+        }
+        function restart(){clearInterval(timer);if(notes.length>1&&!RM)timer=setInterval(function(){show(idx+1)},7000)}
+        show(0);restart();
+      });
+    })();
     // Live tutor count (Dec 8, 2026): About us counts the tutors on Our tutors, so it goes up each time a tutor is approved.
     fetch(SB_URL+"/rest/v1/rpc/public_tutor_count",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:"{}"})
       .then(function(r){return r.ok?r.json():null})

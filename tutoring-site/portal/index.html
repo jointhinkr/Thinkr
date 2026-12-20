@@ -859,7 +859,15 @@ async function siteReviewsAdm(){
   const avg = data.length ? (data.reduce((a, r) => a + r.rating, 0) / data.length).toFixed(1) : "";
   box.innerHTML = `<div class="card soft" style="margin:0 0 28px"><strong>Thinkr ratings</strong>
     <p class="muted" style="margin:4px 0 10px">${data.length ? `${data.length} rating${data.length === 1 ? "" : "s"}, average ${avg} out of 5. From the website pop-up and the Review Thinkr tab.` : "No ratings yet. They come from the website pop-up and the Review Thinkr tab."}</p>
-    ${data.slice(0, 30).map(r => `<div style="padding:8px 0;border-top:1px solid var(--rule)"><span style="font-size:1.3rem">${faces[r.rating] || ""}</span> <strong>${esc(who[r.role] || r.role)}</strong> <span class="muted">${esc(new Date(r.at).toLocaleDateString("en-US", {month:"short", day:"numeric"}))}</span>${r.note ? `<div>${esc(r.note)}</div>` : ""}</div>`).join("")}</div>`;
+    ${data.slice(0, 30).map(r => `<div style="padding:8px 0;border-top:1px solid var(--rule)"><span style="font-size:1.3rem">${faces[r.rating] || ""}</span> <strong>${esc(who[r.role] || r.role)}</strong> <span class="muted">${esc(new Date(r.at).toLocaleDateString("en-US", {month:"short", day:"numeric"}))}</span>${r.note ? `<div>${esc(r.note)}</div><label class="muted" style="display:inline-flex;gap:6px;align-items:center;margin-top:4px;font-size:.9rem"><input type="checkbox" data-pubrev="${esc(String(r.id))}" ${r.show_on_site ? "checked" : ""}> Show on website</label>` : ""}</div>`).join("")}
+    <p class="muted" style="margin:10px 0 0;font-size:.9rem">Notes you tick show in the "People love Thinkr" section on the homepage with their face and who left it, never a name.</p></div>`;
+  // Dec 19, 2026: a note shows on the homepage only after it's ticked here.
+  box.querySelectorAll("[data-pubrev]").forEach(cb => cb.onchange = async () => {
+    cb.disabled = true;
+    const { error } = await sb.rpc("admin_set_site_review_public", {p_id: Number(cb.dataset.pubrev), p_on: cb.checked});
+    if (error) cb.checked = !cb.checked;
+    cb.disabled = false;
+  });
 }
 async function renderOurTutors(){
   if (S.amb && !FAM_ONLY()) return renderAmbTutors();
