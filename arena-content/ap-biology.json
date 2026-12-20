@@ -1,0 +1,1148 @@
+{
+ "class": "AP Biology",
+ "slug": "ap-biology",
+ "made": "2026-12-20",
+ "status": "draft",
+ "thinkrillion": [
+  {
+   "ladder": 1,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "Which organelle makes most of a eukaryotic cell's ATP?",
+     "options": [
+      "Mitochondrion",
+      "Ribosome",
+      "Golgi apparatus",
+      "Lysosome"
+     ],
+     "answer": 0,
+     "why": "Aerobic respiration's Krebs cycle and electron transport happen in mitochondria, producing most ATP.",
+     "hint": "The powerhouse.",
+     "unit": "Cell Structure and Function",
+     "source": "College Board AP Biology CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "What holds the two strands of a DNA double helix together?",
+     "options": [
+      "Peptide bonds",
+      "Ionic bonds between sugars",
+      "Hydrogen bonds between bases",
+      "Phosphodiester bonds between strands"
+     ],
+     "answer": 2,
+     "why": "Base pairs (A-T, G-C) are joined by hydrogen bonds. Phosphodiester bonds link nucleotides within one strand.",
+     "hint": "Weak bonds that let the strands unzip.",
+     "unit": "Chemistry of Life",
+     "source": "College Board AP Biology CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "In which phase of mitosis do sister chromatids separate?",
+     "options": [
+      "Metaphase",
+      "Prophase",
+      "Telophase",
+      "Anaphase"
+     ],
+     "answer": 3,
+     "why": "In anaphase, chromatids are pulled apart to opposite poles. In metaphase they line up in the middle.",
+     "hint": "Think 'apart'.",
+     "unit": "Cell Communication and Cell Cycle",
+     "source": "College Board AP Biology CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "What are the monomers of proteins?",
+     "options": [
+      "Nucleotides",
+      "Amino acids",
+      "Monosaccharides",
+      "Fatty acids"
+     ],
+     "answer": 1,
+     "why": "Amino acids link by peptide bonds. Nucleotides build nucleic acids; monosaccharides build carbohydrates.",
+     "hint": "Peptide bonds join them.",
+     "unit": "Chemistry of Life",
+     "source": "College Board AP Biology CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "Aa x Aa, with A completely dominant. What is the expected phenotype ratio?",
+     "options": [
+      "1 : 2 : 1",
+      "1 : 1",
+      "3 dominant : 1 recessive",
+      "9 : 3 : 3 : 1"
+     ],
+     "answer": 2,
+     "why": "Offspring are 1 AA : 2 Aa : 1 aa. AA and Aa look the same, so phenotypes are 3:1.",
+     "hint": "1:2:1 is the genotype ratio.",
+     "unit": "Heredity",
+     "source": "College Board AP Biology CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "Water is cohesive mainly because of what?",
+     "options": [
+      "Hydrogen bonds between water molecules",
+      "Nonpolar covalent bonds",
+      "Ionic bonds",
+      "Hydrophobic interactions"
+     ],
+     "answer": 0,
+     "why": "Water is polar, so slightly negative O attracts slightly positive H on neighbors.",
+     "hint": "Water is polar.",
+     "unit": "Chemistry of Life",
+     "source": "College Board AP Biology CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Where in the chloroplast does the Calvin cycle take place?",
+     "options": [
+      "Thylakoid membrane",
+      "Inner mitochondrial membrane",
+      "Cytosol",
+      "Stroma"
+     ],
+     "answer": 3,
+     "why": "The light reactions use the thylakoid membranes; the Calvin cycle fixes CO2 in the fluid stroma.",
+     "hint": "The fluid around the thylakoids.",
+     "unit": "Cellular Energetics",
+     "source": "College Board AP Biology CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "What does tRNA do during translation?",
+     "options": [
+      "Carries the gene's code out of the nucleus",
+      "Adds the poly-A tail to mRNA",
+      "Brings amino acids that match codons to the ribosome",
+      "Unzips the DNA double helix"
+     ],
+     "answer": 2,
+     "why": "Each tRNA's anticodon pairs with an mRNA codon. mRNA is the molecule that carries the code.",
+     "hint": "Think anticodon.",
+     "unit": "Gene Expression and Regulation",
+     "source": "College Board AP Biology CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "A population in Hardy-Weinberg equilibrium has q = 0.3. What fraction is heterozygous?",
+     "options": [
+      "0.21",
+      "0.42",
+      "0.09",
+      "0.49"
+     ],
+     "answer": 1,
+     "why": "p = 0.7, so 2pq = 2(0.7)(0.3) = 0.42. q² = 0.09 and p² = 0.49.",
+     "hint": "Use 2pq.",
+     "unit": "Natural Selection",
+     "source": "College Board AP Biology CED, Unit 7",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "When does crossing over between homologous chromosomes occur?",
+     "options": [
+      "Anaphase II of meiosis",
+      "Prophase of mitosis",
+      "Telophase I of meiosis",
+      "Prophase I of meiosis"
+     ],
+     "answer": 3,
+     "why": "Homologs pair up and swap segments in prophase I, creating new allele combinations.",
+     "hint": "When homologs first pair up.",
+     "unit": "Heredity",
+     "source": "College Board AP Biology CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "A plant cell (water potential −0.6 MPa) is put in a solution of −0.2 MPa. What happens?",
+     "options": [
+      "Water moves into the cell",
+      "Water moves out of the cell",
+      "There is no net water movement",
+      "Solutes move into the cell by osmosis"
+     ],
+     "answer": 0,
+     "why": "Water flows from higher to lower water potential. −0.2 is higher than −0.6, so water enters the cell.",
+     "hint": "Water flows toward the more negative value.",
+     "unit": "Cell Structure and Function",
+     "source": "College Board AP Biology CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "In the lac operon, what happens when lactose is present and glucose is absent?",
+     "options": [
+      "The repressor binds the operator and blocks transcription",
+      "The repressor is released and transcription is high",
+      "Lactose binds RNA polymerase and blocks it",
+      "Transcription stays low because cAMP is low"
+     ],
+     "answer": 1,
+     "why": "Lactose (as allolactose) removes the repressor. With no glucose, cAMP is high, CAP binds and boosts transcription.",
+     "hint": "Both signals say 'go'.",
+     "unit": "Gene Expression and Regulation",
+     "source": "College Board AP Biology CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "Which enzyme joins Okazaki fragments into a continuous strand?",
+     "options": [
+      "Helicase",
+      "Primase",
+      "DNA ligase",
+      "Topoisomerase"
+     ],
+     "answer": 2,
+     "why": "Ligase seals the sugar-phosphate backbone. Helicase unwinds, primase makes RNA primers, topoisomerase relieves twisting.",
+     "hint": "Ligate means to tie.",
+     "unit": "Gene Expression and Regulation",
+     "source": "College Board AP Biology CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "Which second messenger is made by the enzyme adenylyl cyclase?",
+     "options": [
+      "GTP",
+      "Calcium ions",
+      "Insulin",
+      "cAMP"
+     ],
+     "answer": 3,
+     "why": "Adenylyl cyclase converts ATP to cyclic AMP, which often activates protein kinase A.",
+     "hint": "Made from ATP.",
+     "unit": "Cell Communication and Cell Cycle",
+     "source": "College Board AP Biology CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "A chi-square test compares 4 phenotype classes. How many degrees of freedom are there?",
+     "options": [
+      "4",
+      "3",
+      "2",
+      "1"
+     ],
+     "answer": 1,
+     "why": "Degrees of freedom = number of categories − 1 = 4 − 1 = 3.",
+     "hint": "Categories minus one.",
+     "unit": "Heredity",
+     "source": "College Board AP Biology CED, Unit 5",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 2,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "What molecule stores genetic information in cells?",
+     "options": [
+      "ATP",
+      "Glucose",
+      "DNA",
+      "Cholesterol"
+     ],
+     "answer": 2,
+     "why": "DNA holds the instructions for making proteins. ATP carries energy.",
+     "hint": "Double helix.",
+     "unit": "Gene Expression and Regulation",
+     "source": "College Board AP Biology CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "Which organelle is found in plant cells but not animal cells?",
+     "options": [
+      "Mitochondrion",
+      "Ribosome",
+      "Nucleus",
+      "Chloroplast"
+     ],
+     "answer": 3,
+     "why": "Plants have chloroplasts for photosynthesis. Both plant and animal cells have mitochondria.",
+     "hint": "Where photosynthesis happens.",
+     "unit": "Cell Structure and Function",
+     "source": "College Board AP Biology CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "Which gas is released as a byproduct of photosynthesis?",
+     "options": [
+      "Carbon dioxide",
+      "Oxygen",
+      "Nitrogen",
+      "Methane"
+     ],
+     "answer": 1,
+     "why": "Splitting water in the light reactions releases O2. CO2 is taken in, not released.",
+     "hint": "What we breathe in.",
+     "unit": "Cellular Energetics",
+     "source": "College Board AP Biology CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "How do enzymes speed up reactions?",
+     "options": [
+      "They raise the activation energy",
+      "They add energy to the products",
+      "They lower the activation energy",
+      "They shift the reaction's equilibrium"
+     ],
+     "answer": 2,
+     "why": "Enzymes lower activation energy. They do not change ΔG or the equilibrium.",
+     "hint": "Lower the hill.",
+     "unit": "Cellular Energetics",
+     "source": "College Board AP Biology CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "What is the term for an organism's observable traits?",
+     "options": [
+      "Phenotype",
+      "Genotype",
+      "Allele",
+      "Karyotype"
+     ],
+     "answer": 0,
+     "why": "Phenotype is what shows. Genotype is the set of alleles behind it.",
+     "hint": "What you can see.",
+     "unit": "Heredity",
+     "source": "College Board AP Biology CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "Which structure is selectively permeable and controls what enters and leaves every cell?",
+     "options": [
+      "Cell wall",
+      "Nucleolus",
+      "Centriole",
+      "Plasma membrane"
+     ],
+     "answer": 3,
+     "why": "The phospholipid bilayer with proteins regulates traffic. Not all cells have a cell wall.",
+     "hint": "Phospholipid bilayer.",
+     "unit": "Cell Structure and Function",
+     "source": "College Board AP Biology CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "What 3-carbon molecule is the end product of glycolysis?",
+     "options": [
+      "Acetyl-CoA",
+      "Citrate",
+      "Pyruvate",
+      "Carbon dioxide"
+     ],
+     "answer": 2,
+     "why": "Glycolysis splits glucose into two pyruvate. Acetyl-CoA forms later, when pyruvate is oxidized.",
+     "hint": "It is made in the cytosol.",
+     "unit": "Cellular Energetics",
+     "source": "College Board AP Biology CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "A point mutation changes a codon into a stop codon. What kind of mutation is it?",
+     "options": [
+      "Missense",
+      "Nonsense",
+      "Silent",
+      "Frameshift"
+     ],
+     "answer": 1,
+     "why": "Nonsense makes an early stop. Missense swaps one amino acid; silent changes none.",
+     "hint": "The protein gets cut short.",
+     "unit": "Gene Expression and Regulation",
+     "source": "College Board AP Biology CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "About what percentage of energy passes from one trophic level to the next?",
+     "options": [
+      "50%",
+      "90%",
+      "1%",
+      "10%"
+     ],
+     "answer": 3,
+     "why": "Most energy is lost as heat from metabolism, so roughly 10% moves up a level.",
+     "hint": "The 10 percent rule.",
+     "unit": "Ecology",
+     "source": "College Board AP Biology CED, Unit 8",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "Which is an example of positive feedback?",
+     "options": [
+      "Oxytocin increasing contractions during childbirth",
+      "Insulin lowering high blood sugar",
+      "Sweating to cool the body",
+      "Shivering to warm the body"
+     ],
+     "answer": 0,
+     "why": "Positive feedback amplifies the change. The others are negative feedback restoring a set point.",
+     "hint": "The change gets bigger.",
+     "unit": "Cell Communication and Cell Cycle",
+     "source": "College Board AP Biology CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "How does a noncompetitive inhibitor slow an enzyme?",
+     "options": [
+      "It binds the active site and blocks substrate",
+      "It binds an allosteric site and changes the active site",
+      "It raises the substrate concentration",
+      "It breaks the enzyme's peptide bonds"
+     ],
+     "answer": 1,
+     "why": "Binding elsewhere changes the enzyme's shape. Adding more substrate does not overcome it.",
+     "hint": "It binds somewhere else.",
+     "unit": "Cellular Energetics",
+     "source": "College Board AP Biology CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "AaBb x AaBb, genes assort independently. What fraction of offspring are aabb?",
+     "options": [
+      "1/4",
+      "3/16",
+      "1/16",
+      "9/16"
+     ],
+     "answer": 2,
+     "why": "P(aa) = 1/4 and P(bb) = 1/4, so 1/4 × 1/4 = 1/16.",
+     "hint": "Multiply the two probabilities.",
+     "unit": "Heredity",
+     "source": "College Board AP Biology CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "Rising levels of which protein activate kinases that push a cell into mitosis?",
+     "options": [
+      "Actin",
+      "Tubulin",
+      "Histone",
+      "Cyclin"
+     ],
+     "answer": 3,
+     "why": "Cyclins bind cyclin-dependent kinases (CDKs). Cyclin and CDK form MPF, which triggers mitosis.",
+     "hint": "Its levels rise and fall in a cycle.",
+     "unit": "Cell Communication and Cell Cycle",
+     "source": "College Board AP Biology CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "Which process lets a bacterium take up naked DNA from its surroundings?",
+     "options": [
+      "Transduction",
+      "Transformation",
+      "Conjugation",
+      "Binary fission"
+     ],
+     "answer": 1,
+     "why": "Transduction uses a virus; conjugation uses a pilus between cells. Binary fission is reproduction.",
+     "hint": "No virus and no partner cell.",
+     "unit": "Gene Expression and Regulation",
+     "source": "College Board AP Biology CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "What is added to the 3' end of eukaryotic pre-mRNA?",
+     "options": [
+      "Poly-A tail",
+      "5' cap",
+      "An intron",
+      "A promoter"
+     ],
+     "answer": 0,
+     "why": "The poly-A tail protects mRNA and aids export. The 5' cap goes on the other end.",
+     "hint": "Many copies of one base.",
+     "unit": "Gene Expression and Regulation",
+     "source": "College Board AP Biology CED, Unit 6",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 3,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "What is the smallest unit that can carry out all the processes of life?",
+     "options": [
+      "The atom",
+      "The tissue",
+      "The organ",
+      "The cell"
+     ],
+     "answer": 3,
+     "why": "Cell theory says all living things are made of cells, the basic unit of life.",
+     "hint": "Cell theory.",
+     "unit": "Cell Structure and Function",
+     "source": "College Board AP Biology CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "Which molecules make up most of the cell membrane's bilayer?",
+     "options": [
+      "Starches",
+      "Phospholipids",
+      "Nucleic acids",
+      "Cellulose fibers"
+     ],
+     "answer": 1,
+     "why": "Phospholipids have water-loving heads and water-fearing tails that form a bilayer.",
+     "hint": "Heads out, tails in.",
+     "unit": "Cell Structure and Function",
+     "source": "College Board AP Biology CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "What process produces two genetically identical daughter cells?",
+     "options": [
+      "Meiosis",
+      "Fertilization",
+      "Mitosis",
+      "Translation"
+     ],
+     "answer": 2,
+     "why": "Mitosis copies the nucleus exactly. Meiosis makes four different haploid cells.",
+     "hint": "Used for growth and repair.",
+     "unit": "Cell Communication and Cell Cycle",
+     "source": "College Board AP Biology CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "How many chromosomes are in a typical human body cell?",
+     "options": [
+      "46",
+      "23",
+      "44",
+      "92"
+     ],
+     "answer": 0,
+     "why": "Body cells are diploid: 23 pairs = 46. Gametes have 23.",
+     "hint": "23 pairs.",
+     "unit": "Heredity",
+     "source": "College Board AP Biology CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "Which base is found in RNA but not DNA?",
+     "options": [
+      "Thymine",
+      "Adenine",
+      "Guanine",
+      "Uracil"
+     ],
+     "answer": 3,
+     "why": "RNA uses uracil in place of thymine.",
+     "hint": "U is for RNA.",
+     "unit": "Chemistry of Life",
+     "source": "College Board AP Biology CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "Individuals with better-suited traits survive and reproduce more. What is this called?",
+     "options": [
+      "Genetic drift",
+      "Gene flow",
+      "Natural selection",
+      "Inheritance of acquired traits"
+     ],
+     "answer": 2,
+     "why": "Darwin's mechanism. Drift is random change; acquired traits are not inherited.",
+     "hint": "Darwin.",
+     "unit": "Natural Selection",
+     "source": "College Board AP Biology CED, Unit 7",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Which molecule do cells spend directly for energy in most reactions?",
+     "options": [
+      "DNA",
+      "ATP",
+      "Glucagon",
+      "RNA polymerase"
+     ],
+     "answer": 1,
+     "why": "ATP releases energy when its last phosphate is removed, powering cell work.",
+     "hint": "Adenosine triphosphate.",
+     "unit": "Cellular Energetics",
+     "source": "College Board AP Biology CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "Where does transcription occur in a eukaryotic cell?",
+     "options": [
+      "Ribosomes in the cytoplasm",
+      "Golgi apparatus",
+      "Smooth ER",
+      "Nucleus"
+     ],
+     "answer": 3,
+     "why": "DNA stays in the nucleus, so mRNA is made there. Translation happens at ribosomes.",
+     "hint": "Where the DNA is.",
+     "unit": "Gene Expression and Regulation",
+     "source": "College Board AP Biology CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "A flood kills most of a population at random, changing allele frequencies. What is this?",
+     "options": [
+      "Bottleneck effect",
+      "Founder effect",
+      "Gene flow",
+      "Sexual selection"
+     ],
+     "answer": 0,
+     "why": "A bottleneck is a sudden drop in size. The founder effect is when a few start a new population.",
+     "hint": "Population squeezed down.",
+     "unit": "Natural Selection",
+     "source": "College Board AP Biology CED, Unit 7",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "A hormone travels through the blood to distant target cells. What type of signaling is this?",
+     "options": [
+      "Paracrine",
+      "Endocrine",
+      "Autocrine",
+      "Juxtacrine"
+     ],
+     "answer": 1,
+     "why": "Endocrine signals travel long distances. Paracrine acts nearby; autocrine on the same cell; juxtacrine by contact.",
+     "hint": "Long distance.",
+     "unit": "Cell Communication and Cell Cycle",
+     "source": "College Board AP Biology CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "Two bird species share an area but breed in different seasons. Which barrier keeps them apart?",
+     "options": [
+      "Habitat isolation",
+      "Behavioral isolation",
+      "Temporal isolation",
+      "Mechanical isolation"
+     ],
+     "answer": 2,
+     "why": "Breeding at different times is temporal isolation, a prezygotic barrier.",
+     "hint": "Think time.",
+     "unit": "Natural Selection",
+     "source": "College Board AP Biology CED, Unit 7",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "A carrier mother and unaffected father have a son. What is the chance he has the X-linked recessive trait?",
+     "options": [
+      "1/4",
+      "0",
+      "1",
+      "1/2"
+     ],
+     "answer": 3,
+     "why": "The son gets his X from his mother, who has one affected X out of two, so 1/2.",
+     "hint": "Sons get their X from mom.",
+     "unit": "Heredity",
+     "source": "College Board AP Biology CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "Which evidence supports the idea that mitochondria came from ancient bacteria?",
+     "options": [
+      "They are made by the Golgi apparatus",
+      "They have their own circular DNA",
+      "They have no membranes",
+      "They divide by mitosis"
+     ],
+     "answer": 1,
+     "why": "Endosymbiosis evidence: circular DNA, double membranes, bacteria-like ribosomes and division by fission.",
+     "hint": "Think bacterial chromosome.",
+     "unit": "Cell Structure and Function",
+     "source": "College Board AP Biology CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "Which process lets one eukaryotic gene code for several different proteins?",
+     "options": [
+      "Alternative splicing",
+      "Adding a poly-A tail",
+      "5' capping",
+      "Reverse transcription"
+     ],
+     "answer": 0,
+     "why": "Different exon combinations can be kept, so one gene makes several mRNAs.",
+     "hint": "Different exons kept.",
+     "unit": "Gene Expression and Regulation",
+     "source": "College Board AP Biology CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "In logistic growth dN/dt = rN(K − N)/K, population growth is fastest when N equals what?",
+     "options": [
+      "K",
+      "0",
+      "K/2",
+      "2K"
+     ],
+     "answer": 2,
+     "why": "rN(K−N)/K is a parabola in N that peaks halfway between 0 and K.",
+     "hint": "Halfway to carrying capacity.",
+     "unit": "Ecology",
+     "source": "College Board AP Biology CED, Unit 8",
+     "status": "draft",
+     "flag": "Logistic peak at K/2 needs a little calculus-style reasoning; confirm it is fair for AP Bio."
+    }
+   ]
+  }
+ ],
+ "terminal": [
+  {
+   "word": "OSMOSIS",
+   "clue": "Diffusion of water across a selectively permeable membrane.",
+   "unit": "Cell Structure and Function",
+   "status": "draft"
+  },
+  {
+   "word": "ALLELE",
+   "clue": "One version of a gene, such as the one for purple or white flowers.",
+   "unit": "Heredity",
+   "status": "draft"
+  },
+  {
+   "word": "MEIOSIS",
+   "clue": "Cell division that makes four haploid gametes.",
+   "unit": "Heredity",
+   "status": "draft"
+  },
+  {
+   "word": "ENZYME",
+   "clue": "Protein catalyst that lowers activation energy.",
+   "unit": "Cellular Energetics",
+   "status": "draft"
+  },
+  {
+   "word": "OPERON",
+   "clue": "Bacterial cluster of genes controlled by one promoter, like lac.",
+   "unit": "Gene Expression and Regulation",
+   "status": "draft"
+  },
+  {
+   "word": "CODON",
+   "clue": "Three-base sequence of mRNA that codes for an amino acid.",
+   "unit": "Gene Expression and Regulation",
+   "status": "draft"
+  },
+  {
+   "word": "GLYCOLYSIS",
+   "clue": "First stage of cellular respiration, splitting glucose in the cytosol.",
+   "unit": "Cellular Energetics",
+   "status": "draft"
+  },
+  {
+   "word": "RIBOSOME",
+   "clue": "Structure made of rRNA and protein where translation happens.",
+   "unit": "Cell Structure and Function",
+   "status": "draft"
+  },
+  {
+   "word": "MUTATION",
+   "clue": "A change in the DNA sequence, a source of new variation.",
+   "unit": "Gene Expression and Regulation",
+   "status": "draft"
+  },
+  {
+   "word": "LIGAND",
+   "clue": "Signal molecule that binds a receptor.",
+   "unit": "Cell Communication and Cell Cycle",
+   "status": "draft"
+  },
+  {
+   "word": "PLASMID",
+   "clue": "Small circular piece of DNA in bacteria, often carrying resistance genes.",
+   "unit": "Gene Expression and Regulation",
+   "status": "draft"
+  },
+  {
+   "word": "NICHE",
+   "clue": "An organism's role in its ecosystem, including what it eats and where it lives.",
+   "unit": "Ecology",
+   "status": "draft"
+  },
+  {
+   "word": "PHENOTYPE",
+   "clue": "An organism's observable traits.",
+   "unit": "Heredity",
+   "status": "draft"
+  },
+  {
+   "word": "INTRON",
+   "clue": "Noncoding stretch of pre-mRNA removed during splicing.",
+   "unit": "Gene Expression and Regulation",
+   "status": "draft"
+  }
+ ],
+ "links": [
+  {
+   "groups": [
+    {
+     "name": "Phases of mitosis",
+     "words": [
+      "PROPHASE",
+      "METAPHASE",
+      "ANAPHASE",
+      "TELOPHASE"
+     ],
+     "why": "The four stages in order."
+    },
+    {
+     "name": "Nitrogenous bases",
+     "words": [
+      "ADENINE",
+      "GUANINE",
+      "CYTOSINE",
+      "URACIL"
+     ],
+     "why": "Bases in nucleic acids."
+    },
+    {
+     "name": "Organelles",
+     "words": [
+      "GOLGI",
+      "LYSOSOME",
+      "VACUOLE",
+      "NUCLEUS"
+     ],
+     "why": "Membrane-bound structures in eukaryotic cells."
+    },
+    {
+     "name": "Steps of cellular respiration",
+     "words": [
+      "GLYCOLYSIS",
+      "PYRUVATE OX",
+      "KREBS CYCLE",
+      "CHEMIOSMOSIS"
+     ],
+     "why": "The stages in order. CHEMIOSMOSIS sounds like osmosis but is how ATP synthase is powered."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Types of selection",
+     "words": [
+      "STABILIZING",
+      "DIRECTIONAL",
+      "DISRUPTIVE",
+      "SEXUAL"
+     ],
+     "why": "Patterns of natural selection. SEXUAL looks like a mating barrier."
+    },
+    {
+     "name": "Reproductive barriers",
+     "words": [
+      "TEMPORAL",
+      "HABITAT",
+      "BEHAVIORAL",
+      "MECHANICAL"
+     ],
+     "why": "Prezygotic isolation types."
+    },
+    {
+     "name": "Evidence for evolution",
+     "words": [
+      "FOSSILS",
+      "HOMOLOGY",
+      "BIOGEOGRAPHY",
+      "EMBRYOLOGY"
+     ],
+     "why": "Lines of evidence for common ancestry."
+    },
+    {
+     "name": "Evolution without selection",
+     "words": [
+      "GENE FLOW",
+      "DRIFT",
+      "MUTATION",
+      "BOTTLENECK"
+     ],
+     "why": "Forces that change allele frequencies with no selection involved. A bottleneck is a kind of drift."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Signal transduction",
+     "words": [
+      "LIGAND",
+      "RECEPTOR",
+      "KINASE",
+      "CAMP"
+     ],
+     "why": "Parts of a signaling pathway (cAMP is a second messenger)."
+    },
+    {
+     "name": "Species interactions",
+     "words": [
+      "MUTUALISM",
+      "COMMENSALISM",
+      "PARASITISM",
+      "PREDATION"
+     ],
+     "why": "Ways species affect each other. PREDATION looks like a trophic role."
+    },
+    {
+     "name": "Biogeochemical cycles",
+     "words": [
+      "CARBON",
+      "NITROGEN",
+      "WATER",
+      "PHOSPHORUS"
+     ],
+     "why": "Matter cycles through ecosystems."
+    },
+    {
+     "name": "Trophic roles",
+     "words": [
+      "PRODUCER",
+      "CONSUMER",
+      "DECOMPOSER",
+      "DETRITIVORE"
+     ],
+     "why": "Roles in a food web."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Kinds of RNA",
+     "words": [
+      "MESSENGER",
+      "TRANSFER",
+      "RIBOSOMAL",
+      "MICRO"
+     ],
+     "why": "mRNA, tRNA, rRNA and miRNA. TRANSFER looks like gene transfer."
+    },
+    {
+     "name": "Membrane transport",
+     "words": [
+      "DIFFUSION",
+      "OSMOSIS",
+      "ENDOCYTOSIS",
+      "EXOCYTOSIS"
+     ],
+     "why": "Ways materials cross the membrane."
+    },
+    {
+     "name": "Bacterial gene sharing",
+     "words": [
+      "TRANSFORMATION",
+      "TRANSDUCTION",
+      "CONJUGATION",
+      "PLASMID"
+     ],
+     "why": "Horizontal gene transfer and the DNA it often moves."
+    },
+    {
+     "name": "Point mutation types",
+     "words": [
+      "SILENT",
+      "MISSENSE",
+      "NONSENSE",
+      "FRAMESHIFT"
+     ],
+     "why": "Ways a mutation changes a protein."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Macromolecules",
+     "words": [
+      "PROTEIN",
+      "LIPID",
+      "CARBOHYDRATE",
+      "NUCLEIC ACID"
+     ],
+     "why": "The four classes of biological molecules."
+    },
+    {
+     "name": "Chemical bonds",
+     "words": [
+      "DISULFIDE",
+      "IONIC",
+      "COVALENT",
+      "PEPTIDE"
+     ],
+     "why": "Bond types. DISULFIDE bonds involve sulfur, but the tile is a bond."
+    },
+    {
+     "name": "CHNOPS elements",
+     "words": [
+      "CARBON",
+      "OXYGEN",
+      "SULFUR",
+      "PHOSPHORUS"
+     ],
+     "why": "Elements common in living things."
+    },
+    {
+     "name": "Properties of water",
+     "words": [
+      "COHESION",
+      "ADHESION",
+      "SPECIFIC HEAT",
+      "SOLVENT"
+     ],
+     "why": "Results of hydrogen bonding in water."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Non-Mendelian inheritance",
+     "words": [
+      "CODOMINANCE",
+      "INCOMPLETE DOM",
+      "POLYGENIC",
+      "SEX-LINKED"
+     ],
+     "why": "Patterns that do not follow simple dominance."
+    },
+    {
+     "name": "Cell cycle regulators",
+     "words": [
+      "CYCLIN",
+      "CDK",
+      "P53",
+      "MPF"
+     ],
+     "why": "Proteins that control checkpoints."
+    },
+    {
+     "name": "Hormones",
+     "words": [
+      "INSULIN",
+      "GLUCAGON",
+      "OXYTOCIN",
+      "AUXIN"
+     ],
+     "why": "Chemical signals (AUXIN is a plant hormone)."
+    },
+    {
+     "name": "Photosynthesis words",
+     "words": [
+      "THYLAKOID",
+      "STROMA",
+      "RUBISCO",
+      "CHLOROPHYLL"
+     ],
+     "why": "Parts and molecules of the chloroplast."
+    }
+   ],
+   "status": "draft",
+   "flag": "P53 and MPF go beyond the CED's named examples; check they are fair tiles."
+  },
+  {
+   "groups": [
+    {
+     "name": "Levels of ecology",
+     "words": [
+      "POPULATION",
+      "COMMUNITY",
+      "ECOSYSTEM",
+      "BIOSPHERE"
+     ],
+     "why": "From one species to all life on Earth."
+    },
+    {
+     "name": "Cytoskeleton",
+     "words": [
+      "MICROTUBULE",
+      "MICROFILAMENT",
+      "ACTIN",
+      "TUBULIN"
+     ],
+     "why": "Protein fibers and the proteins that build them."
+    },
+    {
+     "name": "Phylogeny terms",
+     "words": [
+      "CLADE",
+      "OUTGROUP",
+      "SISTER TAXA",
+      "ANCESTOR"
+     ],
+     "why": "Words for reading evolutionary trees. MICROTUBULE and TUBULIN look alike but both go in the cytoskeleton."
+    },
+    {
+     "name": "Plant structures",
+     "words": [
+      "STOMATA",
+      "XYLEM",
+      "PHLOEM",
+      "GUARD CELL"
+     ],
+     "why": "Leaf openings, the cells around them, and the two vascular tissues."
+    }
+   ],
+   "status": "draft"
+  }
+ ]
+}

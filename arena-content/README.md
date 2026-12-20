@@ -13,7 +13,7 @@ Work top to bottom. A class is done when its file exists and passes the checklis
 - [x] ap-calculus-ab: AP Calculus AB
 - [x] ap-calculus-bc: AP Calculus BC
 - [x] apush: AP US History
-- [ ] ap-biology: AP Biology
+- [x] ap-biology: AP Biology
 - [ ] ap-chemistry: AP Chemistry
 - [ ] ap-world-history: AP World History: Modern
 - [ ] ap-english-language: AP English Language and Composition
