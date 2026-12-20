@@ -1,0 +1,1148 @@
+{
+ "class": "AP Chemistry",
+ "slug": "ap-chemistry",
+ "made": "2026-12-20",
+ "status": "draft",
+ "thinkrillion": [
+  {
+   "ladder": 1,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "How many protons are in a neutral atom of oxygen-18?",
+     "options": [
+      "18",
+      "10",
+      "8",
+      "16"
+     ],
+     "answer": 2,
+     "why": "Oxygen's atomic number is 8, so it has 8 protons. The 18 is the mass number (8 protons + 10 neutrons).",
+     "hint": "Look at the atomic number.",
+     "unit": "Atomic Structure and Properties",
+     "source": "College Board AP Chemistry CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "What is the molar mass of H₂O, to the nearest gram?",
+     "options": [
+      "18 g/mol",
+      "16 g/mol",
+      "17 g/mol",
+      "10 g/mol"
+     ],
+     "answer": 0,
+     "why": "2(1.0) + 16.0 = 18.0 g/mol.",
+     "hint": "Two hydrogens plus one oxygen.",
+     "unit": "Chemical Reactions",
+     "source": "College Board AP Chemistry CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "What type of bond holds Na⁺ and Cl⁻ together in table salt?",
+     "options": [
+      "Covalent",
+      "Ionic",
+      "Metallic",
+      "Hydrogen"
+     ],
+     "answer": 1,
+     "why": "A metal and a nonmetal transfer an electron, and the opposite ions attract: an ionic bond.",
+     "hint": "Metal plus nonmetal.",
+     "unit": "Compound Structure and Properties",
+     "source": "College Board AP Chemistry CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "At 25 °C, a solution has pH 3. It is:",
+     "options": [
+      "Basic",
+      "Neutral",
+      "Acidic",
+      "Impossible to classify"
+     ],
+     "answer": 2,
+     "why": "At 25 °C, pH below 7 is acidic.",
+     "hint": "Below 7.",
+     "unit": "Acids and Bases",
+     "source": "College Board AP Chemistry CED, Unit 8",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "A reaction with ΔH < 0 is:",
+     "options": [
+      "Endothermic",
+      "At equilibrium",
+      "Always nonspontaneous",
+      "Exothermic"
+     ],
+     "answer": 3,
+     "why": "Negative ΔH means the system releases heat to the surroundings: exothermic.",
+     "hint": "Heat leaves the system.",
+     "unit": "Thermochemistry",
+     "source": "College Board AP Chemistry CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "What is the molecular geometry of NH₃?",
+     "options": [
+      "Trigonal planar",
+      "Tetrahedral",
+      "Trigonal pyramidal",
+      "Bent"
+     ],
+     "answer": 2,
+     "why": "Four electron domains with one lone pair: the atoms form a trigonal pyramid.",
+     "hint": "Count the lone pair on N.",
+     "unit": "Compound Structure and Properties",
+     "source": "College Board AP Chemistry CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "CH₄ + 2O₂ → CO₂ + 2H₂O. How many moles of O₂ burn 2 mol of CH₄ completely?",
+     "options": [
+      "2 mol",
+      "4 mol",
+      "3 mol",
+      "1 mol"
+     ],
+     "answer": 1,
+     "why": "The ratio is 1 CH₄ : 2 O₂, so 2 mol CH₄ needs 4 mol O₂.",
+     "hint": "Use the coefficients.",
+     "unit": "Chemical Reactions",
+     "source": "College Board AP Chemistry CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "Which element has the highest first ionization energy?",
+     "options": [
+      "Na",
+      "Mg",
+      "Ar",
+      "Cl"
+     ],
+     "answer": 2,
+     "why": "Ionization energy rises across a period. Argon, a noble gas at the end of period 3, holds its electrons tightest.",
+     "hint": "Far right of the period.",
+     "unit": "Atomic Structure and Properties",
+     "source": "College Board AP Chemistry CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "Which substance has the highest boiling point?",
+     "options": [
+      "H₂O",
+      "H₂S",
+      "CH₄",
+      "CO₂"
+     ],
+     "answer": 0,
+     "why": "Water molecules hydrogen bond to each other, which takes much more energy to overcome than the others' forces.",
+     "hint": "Strongest intermolecular force.",
+     "unit": "Properties of Substances and Mixtures",
+     "source": "College Board AP Chemistry CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "Rate = k[A]². If [A] is tripled, the rate becomes:",
+     "options": [
+      "3 times faster",
+      "6 times faster",
+      "9 times faster",
+      "27 times faster"
+     ],
+     "answer": 2,
+     "why": "Second order: rate scales with 3² = 9.",
+     "hint": "Square the factor.",
+     "unit": "Kinetics",
+     "source": "College Board AP Chemistry CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "N₂ + 3H₂ ⇌ 2NH₃, ΔH < 0. Which change increases the equilibrium amount of NH₃?",
+     "options": [
+      "Raising the temperature",
+      "Adding a catalyst",
+      "Expanding the container",
+      "Lowering the temperature"
+     ],
+     "answer": 3,
+     "why": "The forward reaction releases heat, so cooling shifts it toward NH₃. A catalyst does not shift equilibrium; expanding favors more gas moles.",
+     "hint": "Treat heat as a product.",
+     "unit": "Equilibrium",
+     "source": "College Board AP Chemistry CED, Unit 7",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "What is the pH of 0.010 M HCl at 25 °C?",
+     "options": [
+      "1",
+      "2",
+      "12",
+      "0.01"
+     ],
+     "answer": 1,
+     "why": "HCl ionizes fully, so [H⁺] = 0.010 = 10⁻² M and pH = 2.",
+     "hint": "pH = -log[H⁺].",
+     "unit": "Acids and Bases",
+     "source": "College Board AP Chemistry CED, Unit 8",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "If ΔH > 0 and ΔS > 0, the reaction is thermodynamically favorable:",
+     "options": [
+      "At all temperatures",
+      "At no temperature",
+      "Only at high temperatures",
+      "Only at low temperatures"
+     ],
+     "answer": 2,
+     "why": "ΔG = ΔH - TΔS. A large T makes the -TΔS term win, so ΔG turns negative only at high T.",
+     "hint": "Use ΔG = ΔH - TΔS.",
+     "unit": "Thermodynamics and Electrochemistry",
+     "source": "College Board AP Chemistry CED, Unit 9",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "For a first-order reaction, the half-life:",
+     "options": [
+      "Doubles when the starting concentration doubles",
+      "Does not depend on the starting concentration",
+      "Gets shorter each half-life",
+      "Depends on the starting concentration squared"
+     ],
+     "answer": 1,
+     "why": "First-order half-life is 0.693/k, which has no concentration in it.",
+     "hint": "t½ = 0.693/k.",
+     "unit": "Kinetics",
+     "source": "College Board AP Chemistry CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "In a photoelectron spectrum, the relative height of a peak shows:",
+     "options": [
+      "The binding energy",
+      "The number of electrons in that subshell",
+      "The atomic radius",
+      "The number of neutrons"
+     ],
+     "answer": 1,
+     "why": "Peak position gives binding energy; peak height is proportional to how many electrons are in that subshell.",
+     "hint": "Position vs. height.",
+     "unit": "Atomic Structure and Properties",
+     "source": "College Board AP Chemistry CED, Unit 1",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 2,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "What is the charge on the calcium ion in CaCl₂?",
+     "options": [
+      "-2",
+      "+1",
+      "+3",
+      "+2"
+     ],
+     "answer": 3,
+     "why": "Calcium is in group 2 and loses two electrons. Two Cl⁻ balance one Ca²⁺.",
+     "hint": "Group 2.",
+     "unit": "Atomic Structure and Properties",
+     "source": "College Board AP Chemistry CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "Which equation is balanced?",
+     "options": [
+      "H₂ + O₂ → H₂O",
+      "2H₂ + O₂ → 2H₂O",
+      "H₂ + 2O₂ → 2H₂O",
+      "2H₂ + 2O₂ → H₂O"
+     ],
+     "answer": 1,
+     "why": "2H₂ + O₂ → 2H₂O has 4 H and 2 O on each side.",
+     "hint": "Count atoms on both sides.",
+     "unit": "Chemical Reactions",
+     "source": "College Board AP Chemistry CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "Which intermolecular force exists between all molecules?",
+     "options": [
+      "Hydrogen bonding",
+      "Dipole-dipole",
+      "London dispersion",
+      "Ion-dipole"
+     ],
+     "answer": 2,
+     "why": "Every molecule has electrons that can form temporary dipoles, so all have London dispersion forces.",
+     "hint": "Even nonpolar ones have it.",
+     "unit": "Properties of Substances and Mixtures",
+     "source": "College Board AP Chemistry CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "2.0 mol of NaCl is dissolved to make 0.50 L of solution. What is its molarity?",
+     "options": [
+      "1.0 M",
+      "4.0 M",
+      "0.25 M",
+      "2.5 M"
+     ],
+     "answer": 1,
+     "why": "M = mol / L = 2.0 / 0.50 = 4.0 M.",
+     "hint": "Moles divided by liters.",
+     "unit": "Chemical Reactions",
+     "source": "College Board AP Chemistry CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "Which pair of elements is in the same group?",
+     "options": [
+      "Na and Mg",
+      "F and Cl",
+      "C and N",
+      "Li and Be"
+     ],
+     "answer": 1,
+     "why": "F and Cl are both halogens (group 17). The others are side by side in one period.",
+     "hint": "Same column.",
+     "unit": "Atomic Structure and Properties",
+     "source": "College Board AP Chemistry CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "What is the conjugate base of NH₄⁺?",
+     "options": [
+      "NH₂⁻",
+      "H₃O⁺",
+      "NH₃",
+      "NH₄OH"
+     ],
+     "answer": 2,
+     "why": "A conjugate base is the acid minus one H⁺: NH₄⁺ → NH₃.",
+     "hint": "Remove one H⁺.",
+     "unit": "Acids and Bases",
+     "source": "College Board AP Chemistry CED, Unit 8",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "How much heat warms 50.0 g of water by 10.0 °C? (c = 4.18 J/g·°C)",
+     "options": [
+      "209 J",
+      "2090 J",
+      "20,900 J",
+      "4.18 J"
+     ],
+     "answer": 1,
+     "why": "q = mcΔT = 50.0 × 4.18 × 10.0 = 2090 J.",
+     "hint": "q = mcΔT.",
+     "unit": "Thermochemistry",
+     "source": "College Board AP Chemistry CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "How many lone pairs are on the oxygen atom in H₂O?",
+     "options": [
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "answer": 2,
+     "why": "Oxygen has 6 valence electrons; 2 are used in bonds, leaving 2 lone pairs.",
+     "hint": "6 valence electrons, 2 bonds.",
+     "unit": "Compound Structure and Properties",
+     "source": "College Board AP Chemistry CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "What does a catalyst do?",
+     "options": [
+      "Changes ΔH of the reaction",
+      "Shifts equilibrium toward products",
+      "Gets used up in the reaction",
+      "Gives a lower-energy pathway"
+     ],
+     "answer": 3,
+     "why": "A catalyst provides a path with lower activation energy. It does not change ΔH or K and is not consumed.",
+     "hint": "Think activation energy.",
+     "unit": "Kinetics",
+     "source": "College Board AP Chemistry CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "For a reaction mixture, Q < K. What happens?",
+     "options": [
+      "It shifts toward reactants",
+      "It is already at equilibrium",
+      "It shifts toward products",
+      "K decreases"
+     ],
+     "answer": 2,
+     "why": "Q < K means too few products, so the reaction runs forward until Q = K.",
+     "hint": "Q needs to grow.",
+     "unit": "Equilibrium",
+     "source": "College Board AP Chemistry CED, Unit 7",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "2H₂ + O₂ → 2H₂O. With 4.0 mol H₂ and 3.0 mol O₂, what is the most H₂O that can form?",
+     "options": [
+      "3.0 mol",
+      "6.0 mol",
+      "4.0 mol",
+      "2.0 mol"
+     ],
+     "answer": 2,
+     "why": "4.0 mol H₂ needs only 2.0 mol O₂, so H₂ is limiting and makes 4.0 mol H₂O.",
+     "hint": "Find the limiting reactant.",
+     "unit": "Chemical Reactions",
+     "source": "College Board AP Chemistry CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "A cell has E° = +1.10 V and n = 2. What is ΔG°? (F = 96,485 C/mol)",
+     "options": [
+      "-212 kJ/mol",
+      "+212 kJ/mol",
+      "-106 kJ/mol",
+      "-0.21 kJ/mol"
+     ],
+     "answer": 0,
+     "why": "ΔG° = -nFE° = -2 × 96,485 × 1.10 = -212,000 J, about -212 kJ/mol.",
+     "hint": "ΔG° = -nFE°.",
+     "unit": "Thermodynamics and Electrochemistry",
+     "source": "College Board AP Chemistry CED, Unit 9",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "At the half-equivalence point of a weak acid titrated with a strong base:",
+     "options": [
+      "pH = 7",
+      "pH = pKa",
+      "pH = 14 - pKa",
+      "[H⁺] = Ka²"
+     ],
+     "answer": 1,
+     "why": "Half the acid is converted, so [HA] = [A⁻] and Henderson-Hasselbalch gives pH = pKa.",
+     "hint": "[HA] equals [A⁻].",
+     "unit": "Acids and Bases",
+     "source": "College Board AP Chemistry CED, Unit 8",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "In paper chromatography (polar paper, nonpolar solvent), a more polar dye will have:",
+     "options": [
+      "A lower Rf value",
+      "A higher Rf value",
+      "An Rf value above 1",
+      "An Rf equal to the solvent's"
+     ],
+     "answer": 0,
+     "why": "A polar dye sticks to the polar paper and travels less, so its Rf is lower.",
+     "hint": "Like attracts like.",
+     "unit": "Properties of Substances and Mixtures",
+     "source": "College Board AP Chemistry CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "Which element's mass spectrum shows two peaks of nearly equal height at 79 and 81?",
+     "options": [
+      "Chlorine",
+      "Copper",
+      "Bromine",
+      "Selenium"
+     ],
+     "answer": 2,
+     "why": "Bromine is about half Br-79 and half Br-81. Chlorine's peaks (35, 37) are about 3:1.",
+     "hint": "A halogen with a near 50/50 split.",
+     "unit": "Atomic Structure and Properties",
+     "source": "College Board AP Chemistry CED, Unit 1",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 3,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "What is the atomic number of carbon?",
+     "options": [
+      "12",
+      "14",
+      "4",
+      "6"
+     ],
+     "answer": 3,
+     "why": "Carbon has 6 protons. 12 is the mass number of its most common isotope.",
+     "hint": "Count protons.",
+     "unit": "Atomic Structure and Properties",
+     "source": "College Board AP Chemistry CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "What is Avogadro's number, approximately?",
+     "options": [
+      "6.02 × 10²³",
+      "3.00 × 10⁸",
+      "6.63 × 10⁻³⁴",
+      "9.65 × 10⁴"
+     ],
+     "answer": 0,
+     "why": "One mole holds 6.02 × 10²³ particles. The others are the speed of light, Planck's constant and Faraday's constant.",
+     "hint": "Particles in one mole.",
+     "unit": "Chemical Reactions",
+     "source": "College Board AP Chemistry CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "Which molecule is nonpolar?",
+     "options": [
+      "H₂O",
+      "NH₃",
+      "CO₂",
+      "HCl"
+     ],
+     "answer": 2,
+     "why": "CO₂ is linear, so its two polar C=O bonds cancel out.",
+     "hint": "Symmetry cancels dipoles.",
+     "unit": "Compound Structure and Properties",
+     "source": "College Board AP Chemistry CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "At STP (0 °C, 1 atm), about what volume does 1 mol of an ideal gas fill?",
+     "options": [
+      "8.31 L",
+      "22.4 L",
+      "1.00 L",
+      "0.0821 L"
+     ],
+     "answer": 1,
+     "why": "V = nRT/P = (1)(0.0821)(273)/1 ≈ 22.4 L.",
+     "hint": "Molar volume at STP.",
+     "unit": "Properties of Substances and Mixtures",
+     "source": "College Board AP Chemistry CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "What type of reaction is HCl + NaOH → NaCl + H₂O?",
+     "options": [
+      "Combustion",
+      "Redox",
+      "Acid-base neutralization",
+      "Decomposition"
+     ],
+     "answer": 2,
+     "why": "An acid and a base form water and a salt. No oxidation numbers change.",
+     "hint": "Acid plus base.",
+     "unit": "Chemical Reactions",
+     "source": "College Board AP Chemistry CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "A gas at 2.0 atm in 3.0 L is squeezed to 1.0 L at constant temperature. New pressure?",
+     "options": [
+      "0.67 atm",
+      "1.5 atm",
+      "2.0 atm",
+      "6.0 atm"
+     ],
+     "answer": 3,
+     "why": "Boyle's law: P₁V₁ = P₂V₂, so P₂ = (2.0)(3.0)/1.0 = 6.0 atm.",
+     "hint": "P₁V₁ = P₂V₂.",
+     "unit": "Properties of Substances and Mixtures",
+     "source": "College Board AP Chemistry CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Which atom has the largest atomic radius?",
+     "options": [
+      "Cs",
+      "Na",
+      "Li",
+      "F"
+     ],
+     "answer": 0,
+     "why": "Radius grows down a group (more shells) and shrinks across a period. Cs is lowest and farthest left.",
+     "hint": "Bottom left of the table.",
+     "unit": "Atomic Structure and Properties",
+     "source": "College Board AP Chemistry CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "In Zn + Cu²⁺ → Zn²⁺ + Cu, which species is oxidized?",
+     "options": [
+      "Cu²⁺",
+      "Zn",
+      "Cu",
+      "Zn²⁺"
+     ],
+     "answer": 1,
+     "why": "Zn goes from 0 to +2, losing electrons, so it is oxidized.",
+     "hint": "Oxidation is loss of electrons.",
+     "unit": "Chemical Reactions",
+     "source": "College Board AP Chemistry CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "Breaking a chemical bond is always:",
+     "options": [
+      "Exothermic",
+      "Spontaneous",
+      "Endothermic",
+      "Neither endothermic nor exothermic"
+     ],
+     "answer": 2,
+     "why": "Energy must be added to pull bonded atoms apart. Forming bonds releases energy.",
+     "hint": "Energy goes in.",
+     "unit": "Thermochemistry",
+     "source": "College Board AP Chemistry CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "Which is a strong acid?",
+     "options": [
+      "HNO₃",
+      "HF",
+      "CH₃COOH",
+      "H₂CO₃"
+     ],
+     "answer": 0,
+     "why": "Nitric acid ionizes completely in water. HF, acetic and carbonic acids are weak.",
+     "hint": "It ionizes completely.",
+     "unit": "Acids and Bases",
+     "source": "College Board AP Chemistry CED, Unit 8",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "AgCl has Ksp = 1.8 × 10⁻¹⁰. What is its molar solubility in pure water?",
+     "options": [
+      "1.8 × 10⁻¹⁰ M",
+      "9.0 × 10⁻¹¹ M",
+      "3.6 × 10⁻¹⁰ M",
+      "1.3 × 10⁻⁵ M"
+     ],
+     "answer": 3,
+     "why": "Ksp = s², so s = √(1.8 × 10⁻¹⁰) ≈ 1.3 × 10⁻⁵ M.",
+     "hint": "Ksp = s² for a 1:1 salt.",
+     "unit": "Equilibrium",
+     "source": "College Board AP Chemistry CED, Unit 7",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "A → B has ΔH = +40 kJ and B → C has ΔH = -100 kJ. What is ΔH for C → A?",
+     "options": [
+      "-60 kJ",
+      "+60 kJ",
+      "+140 kJ",
+      "-140 kJ"
+     ],
+     "answer": 1,
+     "why": "A → C is +40 + (-100) = -60 kJ. Reversing it flips the sign: +60 kJ.",
+     "hint": "Hess's law, then reverse.",
+     "unit": "Thermochemistry",
+     "source": "College Board AP Chemistry CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "In the best Lewis structure of NO₃⁻, what is the formal charge on nitrogen?",
+     "options": [
+      "0",
+      "-1",
+      "+1",
+      "+2"
+     ],
+     "answer": 2,
+     "why": "N has 5 valence electrons, no lone pairs and 4 bonds: 5 - 0 - 4 = +1.",
+     "hint": "Valence minus lone electrons minus bonds.",
+     "unit": "Compound Structure and Properties",
+     "source": "College Board AP Chemistry CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "Diluting a buffer moderately with water does what to its pH?",
+     "options": [
+      "Raises it sharply",
+      "Lowers it sharply",
+      "Makes it exactly 7",
+      "Barely changes it"
+     ],
+     "answer": 3,
+     "why": "pH depends on the ratio [A⁻]/[HA], and dilution changes both equally, so the ratio stays the same.",
+     "hint": "Henderson-Hasselbalch uses a ratio.",
+     "unit": "Acids and Bases",
+     "source": "College Board AP Chemistry CED, Unit 8",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "What is the rate law for the elementary step 2NO₂ → NO₃ + NO?",
+     "options": [
+      "rate = k[NO₂]",
+      "rate = k[NO₂]²",
+      "rate = k[NO₃][NO]",
+      "rate = k[NO₂]²/[NO]"
+     ],
+     "answer": 1,
+     "why": "For an elementary step, the exponents match the coefficients of the reactants: two NO₂ collide.",
+     "hint": "Elementary step: use coefficients.",
+     "unit": "Kinetics",
+     "source": "College Board AP Chemistry CED, Unit 5",
+     "status": "draft"
+    }
+   ]
+  }
+ ],
+ "terminal": [
+  {
+   "word": "MOLE",
+   "clue": "The amount of substance that has 6.02 × 10²³ particles.",
+   "unit": "Chemical Reactions",
+   "status": "draft"
+  },
+  {
+   "word": "ISOTOPE",
+   "clue": "Atoms of one element with different numbers of neutrons.",
+   "unit": "Atomic Structure and Properties",
+   "status": "draft"
+  },
+  {
+   "word": "CATALYST",
+   "clue": "Speeds up a reaction by lowering activation energy, without being used up.",
+   "unit": "Kinetics",
+   "status": "draft"
+  },
+  {
+   "word": "ENTROPY",
+   "clue": "A measure of how spread out matter and energy are; symbol S.",
+   "unit": "Thermodynamics and Electrochemistry",
+   "status": "draft"
+  },
+  {
+   "word": "ENTHALPY",
+   "clue": "Heat content at constant pressure; its change is ΔH.",
+   "unit": "Thermochemistry",
+   "status": "draft"
+  },
+  {
+   "word": "BUFFER",
+   "clue": "A weak acid and its conjugate base mixed to resist pH change.",
+   "unit": "Acids and Bases",
+   "status": "draft"
+  },
+  {
+   "word": "ANODE",
+   "clue": "The electrode where oxidation happens.",
+   "unit": "Thermodynamics and Electrochemistry",
+   "status": "draft"
+  },
+  {
+   "word": "CATHODE",
+   "clue": "The electrode where reduction happens.",
+   "unit": "Thermodynamics and Electrochemistry",
+   "status": "draft"
+  },
+  {
+   "word": "TITRANT",
+   "clue": "The solution of known concentration added from a buret.",
+   "unit": "Chemical Reactions",
+   "status": "draft"
+  },
+  {
+   "word": "ORBITAL",
+   "clue": "A region where an electron is likely to be found, like 2s or 3p.",
+   "unit": "Atomic Structure and Properties",
+   "status": "draft"
+  },
+  {
+   "word": "SOLUTE",
+   "clue": "The substance that gets dissolved.",
+   "unit": "Properties of Substances and Mixtures",
+   "status": "draft"
+  },
+  {
+   "word": "MOLARITY",
+   "clue": "Moles of dissolved substance per liter of solution.",
+   "unit": "Properties of Substances and Mixtures",
+   "status": "draft"
+  },
+  {
+   "word": "DIPOLE",
+   "clue": "A bond or molecule with a partial positive end and a partial negative end.",
+   "unit": "Compound Structure and Properties",
+   "status": "draft"
+  },
+  {
+   "word": "OXIDATION",
+   "clue": "Loss of electrons; the OIL in OIL RIG.",
+   "unit": "Chemical Reactions",
+   "status": "draft"
+  }
+ ],
+ "links": [
+  {
+   "groups": [
+    {
+     "name": "Noble gases",
+     "words": [
+      "NEON",
+      "ARGON",
+      "KRYPTON",
+      "XENON"
+     ],
+     "why": "Group 18, full valence shells."
+    },
+    {
+     "name": "Halogens",
+     "words": [
+      "FLUORINE",
+      "CHLORINE",
+      "BROMINE",
+      "IODINE"
+     ],
+     "why": "Group 17. They are diatomic, which makes them look like the last group."
+    },
+    {
+     "name": "Alkali metals",
+     "words": [
+      "LITHIUM",
+      "SODIUM",
+      "POTASSIUM",
+      "CESIUM"
+     ],
+     "why": "Group 1, one valence electron."
+    },
+    {
+     "name": "Main elements of living things",
+     "words": [
+      "CARBON",
+      "HYDROGEN",
+      "OXYGEN",
+      "NITROGEN"
+     ],
+     "why": "C, H, O, N make up most biomolecules."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Intermolecular forces",
+     "words": [
+      "LONDON",
+      "DIPOLE-DIPOLE",
+      "HYDROGEN BOND",
+      "ION-DIPOLE"
+     ],
+     "why": "Attractions between particles. ION-DIPOLE looks like it could be an ionic solid."
+    },
+    {
+     "name": "Molecular shapes",
+     "words": [
+      "LINEAR",
+      "BENT",
+      "SEESAW",
+      "PYRAMIDAL"
+     ],
+     "why": "VSEPR shapes (pyramidal as in trigonal pyramidal)."
+    },
+    {
+     "name": "___ solid",
+     "words": [
+      "IONIC",
+      "METALLIC",
+      "MOLECULAR",
+      "NETWORK"
+     ],
+     "why": "The four types of solids by bonding."
+    },
+    {
+     "name": "Subshell letters",
+     "words": [
+      "S",
+      "P",
+      "D",
+      "F"
+     ],
+     "why": "The kinds of subshells in electron configurations."
+    }
+   ],
+   "status": "draft",
+   "flag": "Subshell tiles are single letters (S, P, D, F); check they display well."
+  },
+  {
+   "groups": [
+    {
+     "name": "Lab glassware",
+     "words": [
+      "BURET",
+      "PIPET",
+      "BEAKER",
+      "FLASK"
+     ],
+     "why": "Tools for measuring and holding liquids."
+    },
+    {
+     "name": "Pressure units",
+     "words": [
+      "ATM",
+      "TORR",
+      "PASCAL",
+      "MMHG"
+     ],
+     "why": "Units of pressure. PASCAL is also a scientist, but no gas law is named for him."
+    },
+    {
+     "name": "Energy units",
+     "words": [
+      "JOULE",
+      "CALORIE",
+      "KILOJOULE",
+      "ELECTRONVOLT"
+     ],
+     "why": "Units of energy."
+    },
+    {
+     "name": "Gas laws named for",
+     "words": [
+      "BOYLE",
+      "CHARLES",
+      "GAY-LUSSAC",
+      "DALTON"
+     ],
+     "why": "Boyle's, Charles's, Gay-Lussac's and Dalton's laws."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Strong acids",
+     "words": [
+      "HYDROCHLORIC",
+      "NITRIC",
+      "SULFURIC",
+      "PERCHLORIC"
+     ],
+     "why": "These ionize completely in water."
+    },
+    {
+     "name": "Weak acids",
+     "words": [
+      "ACETIC",
+      "CARBONIC",
+      "HYDROFLUORIC",
+      "PHOSPHORIC"
+     ],
+     "why": "Only partly ionize. HYDROFLUORIC looks strong like HCl but is weak."
+    },
+    {
+     "name": "Acid-base labels",
+     "words": [
+      "ACIDIC",
+      "BASIC",
+      "NEUTRAL",
+      "AMPHOTERIC"
+     ],
+     "why": "Ways to describe acid-base behavior."
+    },
+    {
+     "name": "Acid-base definitions named for",
+     "words": [
+      "ARRHENIUS",
+      "BRONSTED",
+      "LOWRY",
+      "LEWIS"
+     ],
+     "why": "Arrhenius, Bronsted-Lowry and Lewis acid-base models."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Phase changes",
+     "words": [
+      "MELTING",
+      "FREEZING",
+      "SUBLIMATION",
+      "DEPOSITION"
+     ],
+     "why": "Changes between solid, liquid and gas."
+    },
+    {
+     "name": "Galvanic cell parts",
+     "words": [
+      "ANODE",
+      "CATHODE",
+      "SALT BRIDGE",
+      "HALF-REACTION"
+     ],
+     "why": "Pieces of an electrochemical cell."
+    },
+    {
+     "name": "Kinetics terms",
+     "words": [
+      "RATE CONSTANT",
+      "HALF-LIFE",
+      "CATALYST",
+      "INTERMEDIATE"
+     ],
+     "why": "Ideas from reaction rates. HALF-LIFE looks like it pairs with HALF-REACTION."
+    },
+    {
+     "name": "Thermodynamics terms",
+     "words": [
+      "ENTHALPY",
+      "ENTROPY",
+      "FREE ENERGY",
+      "CALORIMETRY"
+     ],
+     "why": "Energy and spontaneity ideas."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Atomic model makers",
+     "words": [
+      "THOMSON",
+      "RUTHERFORD",
+      "BOHR",
+      "DALTON"
+     ],
+     "why": "Each proposed a model of the atom. PLANCK was a physicist too, but did not build an atomic model."
+    },
+    {
+     "name": "Parts of an atom",
+     "words": [
+      "PROTON",
+      "NEUTRON",
+      "ELECTRON",
+      "NUCLEUS"
+     ],
+     "why": "What atoms are made of."
+    },
+    {
+     "name": "Spectroscopy types",
+     "words": [
+      "PHOTOELECTRON",
+      "INFRARED",
+      "MICROWAVE",
+      "ULTRAVIOLET"
+     ],
+     "why": "Spectroscopy kinds in the course (PES, IR, microwave, UV-visible)."
+    },
+    {
+     "name": "Light and energy terms",
+     "words": [
+      "WAVELENGTH",
+      "FREQUENCY",
+      "PHOTON",
+      "PLANCK"
+     ],
+     "why": "E = hν uses Planck's constant and frequency."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Equilibrium constants",
+     "words": [
+      "KSP",
+      "KA",
+      "KB",
+      "KW"
+     ],
+     "why": "Solubility, acid, base and water constants."
+    },
+    {
+     "name": "Stresses that shift equilibrium",
+     "words": [
+      "ADD REACTANT",
+      "REMOVE PRODUCT",
+      "COOL",
+      "COMPRESS"
+     ],
+     "why": "Le Chatelier changes. A catalyst does not shift equilibrium."
+    },
+    {
+     "name": "Factors in reaction rate",
+     "words": [
+      "CATALYST",
+      "SURFACE AREA",
+      "TEMPERATURE",
+      "CONCENTRATION"
+     ],
+     "why": "Each can change how fast a reaction goes."
+    },
+    {
+     "name": "Titration words",
+     "words": [
+      "BURET",
+      "ENDPOINT",
+      "INDICATOR",
+      "EQUIVALENCE"
+     ],
+     "why": "Terms from a titration lab."
+    }
+   ],
+   "status": "draft",
+   "flag": "ADD REACTANT and COOL also change reaction rate, so check the stress group vs. the rate group reads clearly."
+  }
+ ]
+}
