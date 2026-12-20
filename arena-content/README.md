@@ -12,7 +12,7 @@ Work top to bottom. A class is done when its file exists and passes the checklis
 - [x] sat-reading-writing: SAT Reading and Writing
 - [x] ap-calculus-ab: AP Calculus AB
 - [x] ap-calculus-bc: AP Calculus BC
-- [ ] apush: AP US History
+- [x] apush: AP US History
 - [ ] ap-biology: AP Biology
 - [ ] ap-chemistry: AP Chemistry
 - [ ] ap-world-history: AP World History: Modern
