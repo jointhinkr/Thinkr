@@ -21,7 +21,7 @@
     gov:"government",econ:"economics",lit:"literature",lang:"language",precalc:"precalculus",stats:"statistics",act:"test prep"};
 
   function buildWall(){
-    var home = $("#v-home"), proof = $("#v-home .proof"); if(!home||!proof) return;
+    var home = $("#v-home"), proof = $("#v-home #homeTiles") || $("#v-home .proof"); if(!home||!proof) return;
     var sec = document.createElement("section"); sec.className = "wallsec";
     sec.innerHTML = '<div class="wrap"><div class="head"><div><p class="eyebrow">Classes our tutors teach</p><h2>Every class our tutors teach.</h2></div>'+
       '<label class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'+
@@ -446,12 +446,12 @@
       if(location.hash==="#where") sec.scrollIntoView();
     }
     // Dec 9 (Cami): a small map on the home page, right below the reviews, with a link to the full map on About us.
-    var rev=$("#v-home #reviewsSec");
+    var rev=$("#v-home .hteasers");
     if(rev){
       var hs=document.createElement("section"); hs.id="homeMap"; hs.setAttribute("aria-label","Where our tutors are");
       hs.innerHTML='<div class="wrap"><div class="head"><p class="eyebrow">Where our tutors are</p><h2>Our tutors on the map.</h2></div>'+
         '<div class="tmap mini">'+MAPBOX+'</div><a class="textlink fullmap" href="#where">Click to see the full map <span aria-hidden="true">→</span></a></div>';
-      rev.after(hs); mapIn($(".tmap",hs)); honors(function(b){ var fm=$(".fullmap",hs); fm.parentNode.insertBefore(b,fm); });
+      rev.before(hs); mapIn($(".tmap",hs)); honors(function(b){ var fm=$(".fullmap",hs); fm.parentNode.insertBefore(b,fm); });
     }
   }
   function mapIn(sec){

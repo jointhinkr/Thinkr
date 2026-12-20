@@ -5,17 +5,17 @@
 // The fee is once per session, not once per hour. A 2-hour high school session is $105.
 // After 10 paid hours the $5 comes off, so those hours are $50 / $65 / $75.
 // A package is the hourly rate times the sessions, plus one $5 fee. That $5 comes off after 10 paid hours.
-// 30-minute homework help is $25 plus a $5 fee, so $30, whichever tutor accepts. The fee is never waived.
+// 30-minute homework help is $30 plus a $3 fee, so $33, matching the price shown on the site. The fee is never waived.
 // "Any available tutor" is not a price. The family pays the claiming tutor's rate plus the fee.
 //
 // Tutor pay stays a percent of the $50 / $65 / $75 base. The $5 fee stays with Thinkr.
-// Homework tutor pay is 70% of the $25, not of the $5 fee.
+// Homework tutor pay is 70% of the $30, not of the $3 fee.
 
 const HOURLY = { hs: 5000, college: 6500, grad: 7500 };
 const LOYAL_HOURLY = HOURLY;
 const SESSION_FEE = 500;
-const HW_PRICE = 2500;
-const HW_FEE = 500;
+const HW_PRICE = 3000;
+const HW_FEE = 300;
 const PKG_FEE = 500;
 const LOYAL_HOURS = 10;
 const LEVEL_NAME = { hs: "high school", college: "college", grad: "graduate" };

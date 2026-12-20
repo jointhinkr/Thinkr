@@ -6,7 +6,7 @@
 - Name: Thinkr (also written Thinkr Tutoring). Website: https://thinkr.social/
 - Based in Miami, Florida. Serves families across Miami-Dade, including Coral Gables, Pinecrest, South Miami, Kendall, Doral, Brickell, Coconut Grove, Key Biscayne, Palmetto Bay, Miami Beach and Aventura. All sessions are online, so students anywhere can book.
 - Phone, call or text: (786) 828-4283. Email: jointhinkr@gmail.com
-- Price: one-on-one sessions start at $50 an hour with a high school tutor ($65 college tutor, $75 graduate tutor). 30-minute homework help is $25. Packages of 5, 10 or 20 sessions save money.
+- Price: one-on-one sessions start at $50 an hour with a high school tutor ($65 college tutor, $75 graduate tutor). 30-minute homework help is $30 plus a $3 Thinkr fee. Packages of 5, 10 or 20 sessions save money.
 - First step: an optional free 10-minute call on Google Meet to match the student with a tutor, or book a tutor directly.
 - Tutor checks: every tutor's grade is checked against a transcript or score report, tutors are searched on the public sex offender registry, and their ID is checked. Tutors only teach courses they have shown proof for.
 - After each session the tutor writes notes on what was covered and what to work on next.
@@ -15,6 +15,9 @@
 - [Tutoring subjects](https://thinkr.social/tutoring/): Algebra 1, Algebra 2, Geometry, Precalculus, AP Calculus, AP Statistics, Biology, Chemistry, Spanish, AP English Language, AP US History, AP World History and SAT prep
 - [SAT tutoring in Miami](https://thinkr.social/tutoring/sat/)
 - [Free study guide previews](https://thinkr.social/study-guides/)
+
+## Thinkr+
+- [Thinkr+](https://thinkr.social/thinkr-plus/): a membership for students. It starts with the Vault, study guides made by Thinkr tutors who earned a top grade in the class. Thinkr Arena (trivia games built around your classes) and Study Hall (live study rooms with a shared focus timer) are coming in early 2027. Thinkr+ is $14.99 a month or $149.99 a year, and opens December 30, 2026. A cram pack (everything for one class until a few days after the test) is $29.99.
 
 ## Booking
 - [Book a tutor or a free call](https://thinkr.social/#book)

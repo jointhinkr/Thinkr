@@ -1,0 +1,1147 @@
+{
+ "class": "Geometry",
+ "slug": "geometry",
+ "made": "2026-12-20",
+ "status": "draft",
+ "thinkrillion": [
+  {
+   "ladder": 1,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "What is the sum of the interior angles of a triangle?",
+     "options": [
+      "90°",
+      "180°",
+      "270°",
+      "360°"
+     ],
+     "answer": 1,
+     "why": "The three angles of any triangle add to 180°.",
+     "hint": "Think of a straight line.",
+     "unit": "Congruence",
+     "source": "Common Core State Standards, HS Geometry (G-CO)",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "Two angles that add up to 90° are called...",
+     "options": [
+      "Supplementary",
+      "Vertical",
+      "Complementary",
+      "Adjacent"
+     ],
+     "answer": 2,
+     "why": "Complementary angles add to 90°. Supplementary ones add to 180°.",
+     "hint": "C comes before S, and 90 before 180.",
+     "unit": "Congruence",
+     "source": "Common Core State Standards, HS Geometry (G-CO)",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "What is the area of a circle with radius 3?",
+     "options": [
+      "9π",
+      "6π",
+      "3π",
+      "18π"
+     ],
+     "answer": 0,
+     "why": "A = πr² = π(3²) = 9π. 6π is the circumference.",
+     "hint": "Square the radius.",
+     "unit": "Measurement and Dimension",
+     "source": "Common Core State Standards, HS Geometry (G-GMD)",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "A right triangle has legs 3 and 4. How long is the hypotenuse?",
+     "options": [
+      "7",
+      "6",
+      "12",
+      "5"
+     ],
+     "answer": 3,
+     "why": "a² + b² = c²: 9 + 16 = 25, so c = 5.",
+     "hint": "Pythagorean Theorem.",
+     "unit": "Similarity, Right Triangles and Trigonometry",
+     "source": "Common Core State Standards, HS Geometry (G-SRT)",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "A polygon with 6 sides is a...",
+     "options": [
+      "Pentagon",
+      "Hexagon",
+      "Heptagon",
+      "Octagon"
+     ],
+     "answer": 1,
+     "why": "Hexa means six.",
+     "hint": "A honeycomb cell.",
+     "unit": "Congruence",
+     "source": "Common Core State Standards, HS Geometry (G-CO)",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "What is the sum of the interior angles of a hexagon?",
+     "options": [
+      "360°",
+      "540°",
+      "1080°",
+      "720°"
+     ],
+     "answer": 3,
+     "why": "(n - 2) · 180° = 4 · 180° = 720°.",
+     "hint": "Split it into triangles.",
+     "unit": "Congruence",
+     "source": "Common Core State Standards, HS Geometry (G-CO)",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Which is NOT a valid way to prove two triangles congruent?",
+     "options": [
+      "SSS",
+      "SAS",
+      "SSA",
+      "ASA"
+     ],
+     "answer": 2,
+     "why": "Two sides and a non-included angle can make two different triangles, so SSA doesn't work.",
+     "hint": "Where is the angle?",
+     "unit": "Congruence",
+     "source": "Common Core State Standards, HS Geometry (G-CO)",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "What is the volume of a cylinder with radius 2 and height 5?",
+     "options": [
+      "20π",
+      "10π",
+      "40π",
+      "100π"
+     ],
+     "answer": 0,
+     "why": "V = πr²h = π · 4 · 5 = 20π.",
+     "hint": "Base area times height.",
+     "unit": "Measurement and Dimension",
+     "source": "Common Core State Standards, HS Geometry (G-GMD)",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "Which is the equation of a circle with center (2, -3) and radius 4?",
+     "options": [
+      "(x + 2)² + (y - 3)² = 16",
+      "(x - 2)² + (y + 3)² = 4",
+      "(x - 2)² + (y + 3)² = 16",
+      "(x + 2)² + (y - 3)² = 4"
+     ],
+     "answer": 2,
+     "why": "(x - h)² + (y - k)² = r², with h = 2, k = -3 and r² = 16.",
+     "hint": "Signs flip inside, and square the radius.",
+     "unit": "Coordinate Geometry",
+     "source": "Common Core State Standards, HS Geometry (G-GPE)",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "In a right triangle, the side opposite angle A is 5 and the hypotenuse is 13. What is cos A?",
+     "options": [
+      "5/13",
+      "12/13",
+      "5/12",
+      "13/12"
+     ],
+     "answer": 1,
+     "why": "The adjacent leg is √(169 - 25) = 12, and cos = adjacent/hypotenuse = 12/13.",
+     "hint": "Find the missing leg first.",
+     "unit": "Similarity, Right Triangles and Trigonometry",
+     "source": "Common Core State Standards, HS Geometry (G-SRT)",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "An inscribed angle intercepts an 80° arc. What is the angle's measure?",
+     "options": [
+      "40°",
+      "80°",
+      "160°",
+      "20°"
+     ],
+     "answer": 0,
+     "why": "An inscribed angle is half its intercepted arc.",
+     "hint": "Inscribed means half.",
+     "unit": "Circles",
+     "source": "Common Core State Standards, HS Geometry (G-C)",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "Two similar triangles have a scale factor of 3. The larger area is how many times the smaller?",
+     "options": [
+      "3",
+      "6",
+      "9",
+      "27"
+     ],
+     "answer": 2,
+     "why": "Areas scale by the square of the scale factor: 3² = 9. 27 is for volume.",
+     "hint": "Area is two-dimensional.",
+     "unit": "Similarity, Right Triangles and Trigonometry",
+     "source": "Common Core State Standards, HS Geometry (G-SRT)",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "In a 30-60-90 triangle, the short leg is 4. How long is the long leg?",
+     "options": [
+      "8",
+      "4√2",
+      "2√3",
+      "4√3"
+     ],
+     "answer": 3,
+     "why": "Sides are x, x√3, 2x. The long leg is 4√3; 8 is the hypotenuse.",
+     "hint": "Long leg is short leg times √3.",
+     "unit": "Similarity, Right Triangles and Trigonometry",
+     "source": "Common Core State Standards, HS Geometry (G-SRT)",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "Which point is the center of the circle through all three vertices of a triangle?",
+     "options": [
+      "Centroid",
+      "Incenter",
+      "Circumcenter",
+      "Orthocenter"
+     ],
+     "answer": 2,
+     "why": "The circumcenter is where the perpendicular bisectors meet, and it is the same distance from each vertex.",
+     "hint": "Circum means around.",
+     "unit": "Circles",
+     "source": "Common Core State Standards, HS Geometry (G-C)",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "Two solids have the same height and equal cross-section areas at every level. By Cavalieri's principle, they have equal...",
+     "options": [
+      "Volume",
+      "Surface area",
+      "Edge length",
+      "Base perimeter"
+     ],
+     "answer": 0,
+     "why": "Cavalieri's principle says matching cross-sections at every height give the same volume.",
+     "hint": "Stack of coins, straight or slanted.",
+     "unit": "Measurement and Dimension",
+     "source": "Common Core State Standards, HS Geometry (G-GMD)",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 2,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "How many degrees are in a full circle?",
+     "options": [
+      "180",
+      "360",
+      "90",
+      "720"
+     ],
+     "answer": 1,
+     "why": "A full turn is 360°.",
+     "hint": "Skateboarders call a full spin this.",
+     "unit": "Circles",
+     "source": "Common Core State Standards, HS Geometry (G-C)",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "What is the slope of the line through (1, 2) and (3, 8)?",
+     "options": [
+      "3",
+      "1/3",
+      "6",
+      "2"
+     ],
+     "answer": 0,
+     "why": "Slope = (8 - 2)/(3 - 1) = 6/2 = 3.",
+     "hint": "Rise over run.",
+     "unit": "Coordinate Geometry",
+     "source": "Common Core State Standards, HS Geometry (G-GPE)",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "What is the distance between (0, 0) and (6, 8)?",
+     "options": [
+      "14",
+      "48",
+      "10",
+      "7"
+     ],
+     "answer": 2,
+     "why": "√(6² + 8²) = √100 = 10.",
+     "hint": "Pythagorean Theorem on the grid.",
+     "unit": "Coordinate Geometry",
+     "source": "Common Core State Standards, HS Geometry (G-GPE)",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "Vertical angles are always...",
+     "options": [
+      "Supplementary",
+      "Complementary",
+      "Right angles",
+      "Congruent"
+     ],
+     "answer": 3,
+     "why": "Angles across from each other where two lines cross are equal.",
+     "hint": "Picture an X.",
+     "unit": "Congruence",
+     "source": "Common Core State Standards, HS Geometry (G-CO)",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "What is the midpoint of (2, 4) and (8, 10)?",
+     "options": [
+      "(5, 7)",
+      "(6, 6)",
+      "(10, 14)",
+      "(3, 3)"
+     ],
+     "answer": 0,
+     "why": "Average the coordinates: ((2 + 8)/2, (4 + 10)/2) = (5, 7).",
+     "hint": "Average the x's and the y's.",
+     "unit": "Coordinate Geometry",
+     "source": "Common Core State Standards, HS Geometry (G-GPE)",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "Rotate (3, 1) 90° counterclockwise about the origin. Where does it land?",
+     "options": [
+      "(1, -3)",
+      "(-1, 3)",
+      "(-3, -1)",
+      "(3, -1)"
+     ],
+     "answer": 1,
+     "why": "A 90° counterclockwise rotation sends (x, y) to (-y, x), so (3, 1) goes to (-1, 3).",
+     "hint": "Swap and negate the new x.",
+     "unit": "Congruence",
+     "source": "Common Core State Standards, HS Geometry (G-CO)",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Parallel lines are cut by a transversal. Same-side interior angles are...",
+     "options": [
+      "Congruent",
+      "Complementary",
+      "Supplementary",
+      "Always 90°"
+     ],
+     "answer": 2,
+     "why": "Same-side interior angles add to 180°. Alternate interior angles are the congruent ones.",
+     "hint": "They sit on the same side, between the lines.",
+     "unit": "Congruence",
+     "source": "Common Core State Standards, HS Geometry (G-CO)",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "What is the circumference of a circle with diameter 10?",
+     "options": [
+      "5π",
+      "10π",
+      "20π",
+      "25π"
+     ],
+     "answer": 1,
+     "why": "C = πd = 10π. 25π is the area.",
+     "hint": "Diameter, not radius.",
+     "unit": "Measurement and Dimension",
+     "source": "Common Core State Standards, HS Geometry (G-GMD)",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "Reflect (4, -2) over the y-axis. Where does it land?",
+     "options": [
+      "(4, 2)",
+      "(-4, 2)",
+      "(-2, 4)",
+      "(-4, -2)"
+     ],
+     "answer": 3,
+     "why": "Reflecting over the y-axis flips the sign of x only.",
+     "hint": "Which coordinate crosses the y-axis?",
+     "unit": "Congruence",
+     "source": "Common Core State Standards, HS Geometry (G-CO)",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "What is the volume of a cone with radius 3 and height 4?",
+     "options": [
+      "36π",
+      "48π",
+      "12π",
+      "4π"
+     ],
+     "answer": 2,
+     "why": "V = (1/3)πr²h = (1/3)π · 9 · 4 = 12π. 36π forgets the 1/3.",
+     "hint": "A cone is one third of a cylinder.",
+     "unit": "Measurement and Dimension",
+     "source": "Common Core State Standards, HS Geometry (G-GMD)",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "Two chords cross inside a circle. One is cut into 4 and 6. The other is cut into 3 and x. What is x?",
+     "options": [
+      "8",
+      "4.5",
+      "2",
+      "7"
+     ],
+     "answer": 0,
+     "why": "Products of the pieces match: 4 · 6 = 3x, so x = 8.",
+     "hint": "Multiply the pieces of each chord.",
+     "unit": "Circles",
+     "source": "Common Core State Standards, HS Geometry (G-C)",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "What is the arc length on a circle of radius 6 with a 60° central angle?",
+     "options": [
+      "6π",
+      "π",
+      "12π",
+      "2π"
+     ],
+     "answer": 3,
+     "why": "60° is 1/6 of the circle. (1/6) · 2π · 6 = 2π.",
+     "hint": "What fraction of the circle?",
+     "unit": "Circles",
+     "source": "Common Core State Standards, HS Geometry (G-C)",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "A dilation centered at the origin with scale factor 1/2 is applied to a line that misses the origin. The image is...",
+     "options": [
+      "A parallel line",
+      "A perpendicular line",
+      "The same line",
+      "A line through the origin"
+     ],
+     "answer": 0,
+     "why": "A dilation maps a line not through its center to a parallel line. A line through the center stays the same.",
+     "hint": "Dilations keep slopes.",
+     "unit": "Similarity, Right Triangles and Trigonometry",
+     "source": "Common Core State Standards, HS Geometry (G-SRT)",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "What is the area of a sector with radius 4 and central angle π/2 radians?",
+     "options": [
+      "8π",
+      "4π",
+      "2π",
+      "16π"
+     ],
+     "answer": 1,
+     "why": "Sector area = (1/2)r²θ = (1/2)(16)(π/2) = 4π. That is 1/4 of the 16π circle.",
+     "hint": "What fraction of the circle?",
+     "unit": "Circles",
+     "source": "Common Core State Standards, HS Geometry (G-C)",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "Given sin 35° ≈ 0.574, what is cos 55°?",
+     "options": [
+      "About 0.819",
+      "About 0.426",
+      "About 0.574",
+      "About 1.742"
+     ],
+     "answer": 2,
+     "why": "35° and 55° are complementary, and the sine of an angle equals the cosine of its complement.",
+     "hint": "35 + 55 = 90.",
+     "unit": "Similarity, Right Triangles and Trigonometry",
+     "source": "Common Core State Standards, HS Geometry (G-SRT)",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 3,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "A triangle with all three sides equal is...",
+     "options": [
+      "Isosceles",
+      "Scalene",
+      "Equilateral",
+      "Right"
+     ],
+     "answer": 2,
+     "why": "Equi means equal; all sides and all angles match.",
+     "hint": "Equal sides.",
+     "unit": "Congruence",
+     "source": "Common Core State Standards, HS Geometry (G-CO)",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "What is the area of a triangle with base 10 and height 6?",
+     "options": [
+      "60",
+      "30",
+      "16",
+      "36"
+     ],
+     "answer": 1,
+     "why": "A = (1/2)bh = (1/2)(10)(6) = 30.",
+     "hint": "Don't forget the half.",
+     "unit": "Measurement and Dimension",
+     "source": "Common Core State Standards, HS Geometry (G-GMD)",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "Which quadrilateral has exactly one pair of parallel sides?",
+     "options": [
+      "Trapezoid",
+      "Rhombus",
+      "Rectangle",
+      "Square"
+     ],
+     "answer": 0,
+     "why": "A rhombus, rectangle and square are all parallelograms with two pairs of parallel sides.",
+     "hint": "The others are parallelograms.",
+     "unit": "Congruence",
+     "source": "Common Core State Standards, HS Geometry (G-CO)",
+     "status": "draft",
+     "flag": "Some courses define trapezoid as at least one pair of parallel sides; the question says exactly one, but check it matches the course."
+    },
+    {
+     "rung": 4,
+     "q": "Which transformation is NOT a rigid motion?",
+     "options": [
+      "Translation",
+      "Rotation",
+      "Reflection",
+      "Dilation"
+     ],
+     "answer": 3,
+     "why": "A dilation changes size, so distances are not preserved.",
+     "hint": "Which one changes size?",
+     "unit": "Congruence",
+     "source": "Common Core State Standards, HS Geometry (G-CO)",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "What is the surface area of a cube with side length 3?",
+     "options": [
+      "27",
+      "54",
+      "36",
+      "9"
+     ],
+     "answer": 1,
+     "why": "6 faces × 9 = 54. 27 is the volume.",
+     "hint": "Count the faces.",
+     "unit": "Measurement and Dimension",
+     "source": "Common Core State Standards, HS Geometry (G-GMD)",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "What is each interior angle of a regular pentagon?",
+     "options": [
+      "72°",
+      "120°",
+      "108°",
+      "540°"
+     ],
+     "answer": 2,
+     "why": "Total is (5 - 2) · 180° = 540°, split 5 ways is 108°. 72° is the exterior angle.",
+     "hint": "Find the total first.",
+     "unit": "Congruence",
+     "source": "Common Core State Standards, HS Geometry (G-CO)",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "In a right triangle, tan A = 3/4. What is sin A?",
+     "options": [
+      "4/5",
+      "3/5",
+      "3/4",
+      "5/3"
+     ],
+     "answer": 1,
+     "why": "Opposite 3, adjacent 4, so the hypotenuse is 5. sin = opposite/hypotenuse = 3/5.",
+     "hint": "Find the hypotenuse.",
+     "unit": "Similarity, Right Triangles and Trigonometry",
+     "source": "Common Core State Standards, HS Geometry (G-SRT)",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "A tangent line meets a radius at the point of tangency. What angle do they form?",
+     "options": [
+      "45°",
+      "180°",
+      "90°",
+      "It depends on the circle"
+     ],
+     "answer": 2,
+     "why": "A tangent is always perpendicular to the radius at the point where it touches.",
+     "hint": "Perpendicular.",
+     "unit": "Circles",
+     "source": "Common Core State Standards, HS Geometry (G-C)",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "What is the volume of a sphere with radius 3?",
+     "options": [
+      "36π",
+      "27π",
+      "12π",
+      "108π"
+     ],
+     "answer": 0,
+     "why": "V = (4/3)πr³ = (4/3)π · 27 = 36π.",
+     "hint": "Cube the radius.",
+     "unit": "Measurement and Dimension",
+     "source": "Common Core State Standards, HS Geometry (G-GMD)",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "An exterior angle of a triangle is equal to...",
+     "options": [
+      "The adjacent interior angle",
+      "90°",
+      "Half the sum of the interior angles",
+      "The sum of the two remote interior angles"
+     ],
+     "answer": 3,
+     "why": "The exterior angle and its adjacent angle add to 180°, and so do all three interior angles. So it equals the other two.",
+     "hint": "Look at the two far angles.",
+     "unit": "Congruence",
+     "source": "Common Core State Standards, HS Geometry (G-CO)",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "In triangle ABC, DE ∥ BC with D on AB and E on AC. AD = 4, DB = 6, AE = 5. What is EC?",
+     "options": [
+      "12.5",
+      "7.5",
+      "3.33",
+      "10"
+     ],
+     "answer": 1,
+     "why": "A parallel line splits sides proportionally: 4/6 = 5/EC, so EC = 7.5. 12.5 is all of AC.",
+     "hint": "AD : DB = AE : EC.",
+     "unit": "Similarity, Right Triangles and Trigonometry",
+     "source": "Common Core State Standards, HS Geometry (G-SRT)",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "What are the center and radius of x² + y² - 6x + 4y - 12 = 0?",
+     "options": [
+      "(-3, 2), r = 5",
+      "(3, -2), r = 25",
+      "(3, -2), r = 5",
+      "(-3, 2), r = √12"
+     ],
+     "answer": 2,
+     "why": "Complete the square: (x - 3)² + (y + 2)² = 12 + 9 + 4 = 25. Center (3, -2), radius 5.",
+     "hint": "Complete the square twice.",
+     "unit": "Coordinate Geometry",
+     "source": "Common Core State Standards, HS Geometry (G-GPE)",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "The centroid cuts each median. The piece from the vertex to the centroid is what fraction of the median?",
+     "options": [
+      "1/2",
+      "2/3",
+      "1/3",
+      "3/4"
+     ],
+     "answer": 1,
+     "why": "The centroid splits each median 2:1, so the vertex side is 2/3 of the median.",
+     "hint": "The ratio is 2 to 1.",
+     "unit": "Congruence",
+     "source": "Common Core State Standards, HS Geometry (G-CO)",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "A quadrilateral is inscribed in a circle. One angle is 70°. What is the opposite angle?",
+     "options": [
+      "70°",
+      "140°",
+      "20°",
+      "110°"
+     ],
+     "answer": 3,
+     "why": "Opposite angles of an inscribed quadrilateral are supplementary: 180° - 70° = 110°.",
+     "hint": "They add to 180°.",
+     "unit": "Circles",
+     "source": "Common Core State Standards, HS Geometry (G-C)",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "An arc of length 3π is on a circle of radius 6. What is the central angle in radians?",
+     "options": [
+      "π/2",
+      "2π",
+      "18π",
+      "π/3"
+     ],
+     "answer": 0,
+     "why": "θ = arc length / radius = 3π/6 = π/2.",
+     "hint": "Radians = arc ÷ radius.",
+     "unit": "Circles",
+     "source": "Common Core State Standards, HS Geometry (G-C)",
+     "status": "draft"
+    }
+   ]
+  }
+ ],
+ "terminal": [
+  {
+   "word": "POLYGON",
+   "clue": "A closed flat shape made of straight sides.",
+   "unit": "Congruence",
+   "status": "draft"
+  },
+  {
+   "word": "TANGENT",
+   "clue": "A line that touches a circle at exactly one point.",
+   "unit": "Circles",
+   "status": "draft"
+  },
+  {
+   "word": "RADIUS",
+   "clue": "A segment from the center of a circle to the circle.",
+   "unit": "Circles",
+   "status": "draft"
+  },
+  {
+   "word": "CHORD",
+   "clue": "A segment with both endpoints on a circle.",
+   "unit": "Circles",
+   "status": "draft"
+  },
+  {
+   "word": "PARALLEL",
+   "clue": "Describes lines in a plane that never meet.",
+   "unit": "Congruence",
+   "status": "draft"
+  },
+  {
+   "word": "SIMILAR",
+   "clue": "Same shape, possibly a different size.",
+   "unit": "Similarity, Right Triangles and Trigonometry",
+   "status": "draft"
+  },
+  {
+   "word": "CONGRUENT",
+   "clue": "Same shape and same size.",
+   "unit": "Congruence",
+   "status": "draft"
+  },
+  {
+   "word": "DILATION",
+   "clue": "A transformation that resizes a figure from a center point.",
+   "unit": "Similarity, Right Triangles and Trigonometry",
+   "status": "draft"
+  },
+  {
+   "word": "CENTROID",
+   "clue": "Where the three medians of a triangle meet.",
+   "unit": "Congruence",
+   "status": "draft"
+  },
+  {
+   "word": "RHOMBUS",
+   "clue": "A quadrilateral with four equal sides.",
+   "unit": "Congruence",
+   "status": "draft"
+  },
+  {
+   "word": "TRAPEZOID",
+   "clue": "A quadrilateral with a pair of parallel sides called bases.",
+   "unit": "Congruence",
+   "status": "draft"
+  },
+  {
+   "word": "SECANT",
+   "clue": "A line that cuts through a circle at two points.",
+   "unit": "Circles",
+   "status": "draft"
+  },
+  {
+   "word": "BISECTOR",
+   "clue": "A line or ray that cuts an angle or segment into two equal parts.",
+   "unit": "Congruence",
+   "status": "draft"
+  },
+  {
+   "word": "HYPOTENUSE",
+   "clue": "The side across from the right angle.",
+   "unit": "Similarity, Right Triangles and Trigonometry",
+   "status": "draft"
+  }
+ ],
+ "links": [
+  {
+   "groups": [
+    {
+     "name": "Quadrilaterals",
+     "words": [
+      "RHOMBUS",
+      "KITE",
+      "TRAPEZOID",
+      "SQUARE"
+     ],
+     "why": "Four-sided shapes."
+    },
+    {
+     "name": "Triangle types",
+     "words": [
+      "SCALENE",
+      "ISOSCELES",
+      "EQUILATERAL",
+      "RIGHT"
+     ],
+     "why": "Ways to name a triangle. SQUARE corners look right-angled too."
+    },
+    {
+     "name": "Parts of a circle",
+     "words": [
+      "CHORD",
+      "ARC",
+      "SECTOR",
+      "RADIUS"
+     ],
+     "why": "Pieces of a circle."
+    },
+    {
+     "name": "Transformations",
+     "words": [
+      "TRANSLATION",
+      "ROTATION",
+      "REFLECTION",
+      "DILATION"
+     ],
+     "why": "Ways to move or resize a figure."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Triangle centers",
+     "words": [
+      "CENTROID",
+      "INCENTER",
+      "CIRCUMCENTER",
+      "ORTHOCENTER"
+     ],
+     "why": "Points of concurrency in a triangle."
+    },
+    {
+     "name": "Congruence shortcuts",
+     "words": [
+      "SSS",
+      "SAS",
+      "ASA",
+      "AAS"
+     ],
+     "why": "Ways to prove triangles congruent."
+    },
+    {
+     "name": "Right triangle sides",
+     "words": [
+      "OPPOSITE",
+      "ADJACENT",
+      "HYPOTENUSE",
+      "LEG"
+     ],
+     "why": "Names for the sides of a right triangle."
+    },
+    {
+     "name": "Lines and circles",
+     "words": [
+      "SECANT",
+      "CHORD",
+      "DIAMETER",
+      "TANGENT"
+     ],
+     "why": "Lines or segments that meet a circle. TANGENT and SECANT also sound like trig."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Angle pairs",
+     "words": [
+      "VERTICAL",
+      "LINEAR PAIR",
+      "COMPLEMENTARY",
+      "SUPPLEMENTARY"
+     ],
+     "why": "Names for pairs of angles."
+    },
+    {
+     "name": "Solids",
+     "words": [
+      "PRISM",
+      "CYLINDER",
+      "CONE",
+      "PYRAMID"
+     ],
+     "why": "Three-dimensional figures."
+    },
+    {
+     "name": "Angles by size",
+     "words": [
+      "ACUTE",
+      "OBTUSE",
+      "RIGHT",
+      "STRAIGHT"
+     ],
+     "why": "Less than 90°, more than 90°, 90° and 180°. RIGHT prisms are a trap."
+    },
+    {
+     "name": "Proof words",
+     "words": [
+      "GIVEN",
+      "PROVE",
+      "THEOREM",
+      "POSTULATE"
+     ],
+     "why": "Words used in geometry proofs."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Polygons",
+     "words": [
+      "PENTAGON",
+      "HEXAGON",
+      "OCTAGON",
+      "DECAGON"
+     ],
+     "why": "5, 6, 8 and 10 sides."
+    },
+    {
+     "name": "Measurements",
+     "words": [
+      "AREA",
+      "PERIMETER",
+      "VOLUME",
+      "SURFACE AREA"
+     ],
+     "why": "Things you measure on figures."
+    },
+    {
+     "name": "Coordinate tools",
+     "words": [
+      "DISTANCE",
+      "MIDPOINT",
+      "SLOPE",
+      "Y-INTERCEPT"
+     ],
+     "why": "Things you compute from points on the grid. DISTANCE can look like PERIMETER."
+    },
+    {
+     "name": "Construction tools",
+     "words": [
+      "COMPASS",
+      "STRAIGHTEDGE",
+      "STRING",
+      "PAPER FOLDING"
+     ],
+     "why": "Tools for geometric constructions."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Pythagorean triples",
+     "words": [
+      "3-4-5",
+      "5-12-13",
+      "8-15-17",
+      "7-24-25"
+     ],
+     "why": "Whole-number right triangle sides."
+    },
+    {
+     "name": "Similarity words",
+     "words": [
+      "SCALE FACTOR",
+      "DILATION",
+      "PROPORTION",
+      "RATIO"
+     ],
+     "why": "Words for similar figures."
+    },
+    {
+     "name": "Conditional forms",
+     "words": [
+      "CONVERSE",
+      "INVERSE",
+      "CONTRAPOSITIVE",
+      "BICONDITIONAL"
+     ],
+     "why": "Ways to rewrite an if-then statement."
+    },
+    {
+     "name": "Parallelogram family",
+     "words": [
+      "RECTANGLE",
+      "RHOMBUS",
+      "SQUARE",
+      "PARALLELOGRAM"
+     ],
+     "why": "Every one has two pairs of parallel sides."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Conic sections",
+     "words": [
+      "CIRCLE",
+      "ELLIPSE",
+      "PARABOLA",
+      "HYPERBOLA"
+     ],
+     "why": "Shapes you get by slicing a cone."
+    },
+    {
+     "name": "Basic figures",
+     "words": [
+      "POINT",
+      "LINE",
+      "PLANE",
+      "RAY"
+     ],
+     "why": "Building blocks of geometry."
+    },
+    {
+     "name": "Arc words",
+     "words": [
+      "MINOR",
+      "MAJOR",
+      "SEMICIRCLE",
+      "INTERCEPTED"
+     ],
+     "why": "Words that describe arcs. SEMICIRCLE looks like it goes with CIRCLE."
+    },
+    {
+     "name": "Side-count prefixes",
+     "words": [
+      "TRI",
+      "QUAD",
+      "PENTA",
+      "HEXA"
+     ],
+     "why": "Prefixes for 3, 4, 5 and 6."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Famous mathematicians",
+     "words": [
+      "EUCLID",
+      "PYTHAGORAS",
+      "ARCHIMEDES",
+      "CAVALIERI"
+     ],
+     "why": "People behind geometry ideas."
+    },
+    {
+     "name": "Things with a radius",
+     "words": [
+      "CIRCLE",
+      "SPHERE",
+      "CYLINDER",
+      "CONE"
+     ],
+     "why": "Each has a radius in its formulas."
+    },
+    {
+     "name": "Line relationships",
+     "words": [
+      "PARALLEL",
+      "PERPENDICULAR",
+      "INTERSECTING",
+      "SKEW"
+     ],
+     "why": "How two lines can relate."
+    },
+    {
+     "name": "Proof formats",
+     "words": [
+      "TWO-COLUMN",
+      "PARAGRAPH",
+      "FLOWCHART",
+      "INDIRECT"
+     ],
+     "why": "Ways to write a proof."
+    }
+   ],
+   "status": "draft"
+  }
+ ]
+}

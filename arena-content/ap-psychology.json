@@ -1,0 +1,1150 @@
+{
+ "class": "AP Psychology",
+ "slug": "ap-psychology",
+ "made": "2026-12-20",
+ "status": "draft",
+ "thinkrillion": [
+  {
+   "ladder": 1,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "The long fiber that carries a neuron's signal away from the cell body is the...",
+     "options": [
+      "Dendrite",
+      "Axon",
+      "Myelin",
+      "Synapse"
+     ],
+     "answer": 1,
+     "why": "The axon carries the impulse away from the cell body toward the terminals.",
+     "hint": "A for away.",
+     "unit": "Biological Bases of Behavior",
+     "source": "College Board AP Psychology CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "Who is known for classical conditioning experiments with dogs?",
+     "options": [
+      "Skinner",
+      "Watson",
+      "Pavlov",
+      "Bandura"
+     ],
+     "answer": 2,
+     "why": "Pavlov paired a tone with food until the tone alone made dogs salivate.",
+     "hint": "Dogs and a bell.",
+     "unit": "Development and Learning",
+     "source": "College Board AP Psychology CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "Which lobe of the brain mainly processes vision?",
+     "options": [
+      "Frontal",
+      "Temporal",
+      "Parietal",
+      "Occipital"
+     ],
+     "answer": 3,
+     "why": "The occipital lobe at the back of the brain holds the visual cortex.",
+     "hint": "Back of the head.",
+     "unit": "Biological Bases of Behavior",
+     "source": "College Board AP Psychology CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "In an experiment, the variable the researcher changes on purpose is the...",
+     "options": [
+      "Independent variable",
+      "Dependent variable",
+      "Confounding variable",
+      "Control group"
+     ],
+     "answer": 0,
+     "why": "The independent variable is manipulated. The dependent variable is measured.",
+     "hint": "The cause being tested.",
+     "unit": "Research Methods",
+     "source": "College Board AP Psychology CED, Science Practices",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "George Miller estimated short-term memory holds about how many items?",
+     "options": [
+      "3, plus or minus 1",
+      "7, plus or minus 2",
+      "12, plus or minus 3",
+      "20, plus or minus 5"
+     ],
+     "answer": 1,
+     "why": "Miller's \"magical number seven\" is about 7 items, plus or minus 2.",
+     "hint": "Phone numbers are this long.",
+     "unit": "Cognition",
+     "source": "College Board AP Psychology CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "Taking away an unpleasant stimulus to make a behavior more likely is...",
+     "options": [
+      "Positive punishment",
+      "Negative punishment",
+      "Negative reinforcement",
+      "Positive reinforcement"
+     ],
+     "answer": 2,
+     "why": "Reinforcement increases behavior. Negative means something is removed.",
+     "hint": "Buckle up and the beeping stops.",
+     "unit": "Development and Learning",
+     "source": "College Board AP Psychology CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "In which Piaget stage do infants develop object permanence?",
+     "options": [
+      "Sensorimotor",
+      "Preoperational",
+      "Concrete operational",
+      "Formal operational"
+     ],
+     "answer": 0,
+     "why": "Object permanence develops in the sensorimotor stage, birth to about age 2.",
+     "hint": "The first stage.",
+     "unit": "Development and Learning",
+     "source": "College Board AP Psychology CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "Blaming someone's behavior on their personality while ignoring the situation is the...",
+     "options": [
+      "Self-serving bias",
+      "Fundamental attribution error",
+      "Confirmation bias",
+      "Halo effect"
+     ],
+     "answer": 1,
+     "why": "The fundamental attribution error overweights disposition and underweights the situation.",
+     "hint": "A basic mistake in explaining others.",
+     "unit": "Social Psychology and Personality",
+     "source": "College Board AP Psychology CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "Which neurotransmitter is tied to reward and movement, and is low in Parkinson's disease?",
+     "options": [
+      "Serotonin",
+      "GABA",
+      "Acetylcholine",
+      "Dopamine"
+     ],
+     "answer": 3,
+     "why": "Parkinson's involves loss of dopamine-producing neurons. Dopamine also drives reward.",
+     "hint": "The reward chemical.",
+     "unit": "Biological Bases of Behavior",
+     "source": "College Board AP Psychology CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "Which Big Five trait describes organized, dependable people?",
+     "options": [
+      "Openness",
+      "Agreeableness",
+      "Conscientiousness",
+      "Neuroticism"
+     ],
+     "answer": 2,
+     "why": "Conscientiousness covers organization, self-discipline and reliability.",
+     "hint": "Think of a careful planner.",
+     "unit": "Social Psychology and Personality",
+     "source": "College Board AP Psychology CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "Damage to Broca's area most likely causes trouble with...",
+     "options": [
+      "Producing speech",
+      "Understanding speech",
+      "Recognizing faces",
+      "Forming new memories"
+     ],
+     "answer": 0,
+     "why": "Broca's area in the frontal lobe controls speech production. Wernicke's handles comprehension.",
+     "hint": "Broca's is about output.",
+     "unit": "Biological Bases of Behavior",
+     "source": "College Board AP Psychology CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "A correlation coefficient of -0.85 shows...",
+     "options": [
+      "A weak negative relationship",
+      "A strong negative relationship",
+      "That one variable causes the other to fall",
+      "No relationship"
+     ],
+     "answer": 1,
+     "why": "-0.85 is close to -1, so it is strong and negative. Correlation never proves causation.",
+     "hint": "Distance from zero shows strength.",
+     "unit": "Research Methods",
+     "source": "College Board AP Psychology CED, Science Practices",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "In the Strange Situation, a child who is clingy, upset, and hard to soothe when the parent returns shows ___ attachment.",
+     "options": [
+      "Secure",
+      "Avoidant",
+      "Anxious-ambivalent",
+      "Disorganized"
+     ],
+     "answer": 2,
+     "why": "Anxious-ambivalent (resistant) children cling and stay upset at reunion. Avoidant ones ignore the parent.",
+     "hint": "Wants comfort but can't settle.",
+     "unit": "Development and Learning",
+     "source": "College Board AP Psychology CED, Unit 3",
+     "status": "draft",
+     "flag": "Attachment labels vary (anxious, ambivalent, resistant); check against the CED's wording."
+    },
+    {
+     "rung": 14,
+     "q": "Retroactive interference means...",
+     "options": [
+      "Old learning blocks recall of new information",
+      "Information was never encoded",
+      "New learning disrupts recall of old information",
+      "A brain injury erases recent memories"
+     ],
+     "answer": 2,
+     "why": "Retroactive works backward: new learning interferes with older memories.",
+     "hint": "Retro means backward.",
+     "unit": "Cognition",
+     "source": "College Board AP Psychology CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "A just noticeable difference is a constant proportion of the original stimulus. This is...",
+     "options": [
+      "Weber's law",
+      "Signal detection theory",
+      "Sensory adaptation",
+      "Absolute threshold"
+     ],
+     "answer": 0,
+     "why": "Weber's law: the difference threshold grows in proportion to the stimulus size.",
+     "hint": "A law named for a German researcher.",
+     "unit": "Biological Bases of Behavior",
+     "source": "College Board AP Psychology CED, Unit 1",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 2,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "Who is best known for studying operant conditioning?",
+     "options": [
+      "Freud",
+      "Skinner",
+      "Piaget",
+      "Rogers"
+     ],
+     "answer": 1,
+     "why": "Skinner studied how consequences shape behavior, using the operant chamber.",
+     "hint": "Rats pressing levers.",
+     "unit": "Development and Learning",
+     "source": "College Board AP Psychology CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "The branch of the nervous system that triggers the fight-or-flight response is the...",
+     "options": [
+      "Parasympathetic",
+      "Somatic",
+      "Sympathetic",
+      "Central"
+     ],
+     "answer": 2,
+     "why": "The sympathetic system arouses the body. The parasympathetic calms it down.",
+     "hint": "S for stress.",
+     "unit": "Biological Bases of Behavior",
+     "source": "College Board AP Psychology CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "Which part of a neuron mainly receives messages from other neurons?",
+     "options": [
+      "Dendrites",
+      "Axon",
+      "Myelin sheath",
+      "Synaptic vesicles"
+     ],
+     "answer": 0,
+     "why": "Dendrites branch out to receive signals. The axon sends them.",
+     "hint": "Branches like a tree.",
+     "unit": "Biological Bases of Behavior",
+     "source": "College Board AP Psychology CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "A belief that causes itself to come true is a...",
+     "options": [
+      "Placebo",
+      "Self-fulfilling prophecy",
+      "Hindsight bias",
+      "Halo effect"
+     ],
+     "answer": 1,
+     "why": "Expectations change behavior in ways that make the expectation come true.",
+     "hint": "A prediction that fulfills itself.",
+     "unit": "Social Psychology and Personality",
+     "source": "College Board AP Psychology CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "In a double-blind study, who does not know which group gets the treatment?",
+     "options": [
+      "Only the participants",
+      "Only the researchers",
+      "Both participants and researchers",
+      "Neither group"
+     ],
+     "answer": 2,
+     "why": "Double-blind hides group assignment from both, which reduces placebo effects and researcher bias.",
+     "hint": "Double means two.",
+     "unit": "Research Methods",
+     "source": "College Board AP Psychology CED, Science Practices",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "Vivid, story-like dreams are most linked to which sleep stage?",
+     "options": [
+      "NREM-1",
+      "NREM-2",
+      "NREM-3",
+      "REM"
+     ],
+     "answer": 3,
+     "why": "REM sleep brings rapid eye movements, a very active brain and vivid dreams.",
+     "hint": "Rapid eye movement.",
+     "unit": "Biological Bases of Behavior",
+     "source": "College Board AP Psychology CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Seeking out only information that supports what you already believe is...",
+     "options": [
+      "Confirmation bias",
+      "Hindsight bias",
+      "Availability heuristic",
+      "Framing"
+     ],
+     "answer": 0,
+     "why": "Confirmation bias favors evidence that agrees with existing beliefs.",
+     "hint": "It confirms what you think.",
+     "unit": "Cognition",
+     "source": "College Board AP Psychology CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "Erikson's stage for adolescents centers on...",
+     "options": [
+      "Trust vs. mistrust",
+      "Identity vs. role confusion",
+      "Intimacy vs. isolation",
+      "Industry vs. inferiority"
+     ],
+     "answer": 1,
+     "why": "Teens explore and form a sense of who they are: identity vs. role confusion.",
+     "hint": "Who am I?",
+     "unit": "Development and Learning",
+     "source": "College Board AP Psychology CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "Asch's line-judgment studies mainly showed...",
+     "options": [
+      "Obedience to authority",
+      "Conformity to a group",
+      "The bystander effect",
+      "Cognitive dissonance"
+     ],
+     "answer": 1,
+     "why": "Many participants gave a clearly wrong answer to match the group.",
+     "hint": "Going along with the crowd.",
+     "unit": "Social Psychology and Personality",
+     "source": "College Board AP Psychology CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "Thinking plane crashes are common because news coverage makes them easy to recall shows the...",
+     "options": [
+      "Representativeness heuristic",
+      "Anchoring effect",
+      "Availability heuristic",
+      "Functional fixedness"
+     ],
+     "answer": 2,
+     "why": "The availability heuristic judges likelihood by how easily examples come to mind.",
+     "hint": "What comes to mind first?",
+     "unit": "Cognition",
+     "source": "College Board AP Psychology CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "In Milgram's original obedience study, about what share went to the maximum 450 volts?",
+     "options": [
+      "About 10 percent",
+      "About 35 percent",
+      "About 65 percent",
+      "About 95 percent"
+     ],
+     "answer": 2,
+     "why": "26 of 40 participants, about 65 percent, obeyed all the way to the last switch.",
+     "hint": "About two out of three.",
+     "unit": "Social Psychology and Personality",
+     "source": "College Board AP Psychology CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "Which structure relays most incoming sensory information, except smell?",
+     "options": [
+      "Hypothalamus",
+      "Thalamus",
+      "Amygdala",
+      "Cerebellum"
+     ],
+     "answer": 1,
+     "why": "The thalamus is the sensory relay station. Smell bypasses it.",
+     "hint": "The brain's switchboard.",
+     "unit": "Biological Bases of Behavior",
+     "source": "College Board AP Psychology CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "The DSM-5-TR is published by which organization?",
+     "options": [
+      "American Psychological Association",
+      "American Psychiatric Association",
+      "World Health Organization",
+      "National Institutes of Health"
+     ],
+     "answer": 1,
+     "why": "The American Psychiatric Association publishes the DSM. Both groups are called APA, a common mix-up.",
+     "hint": "Psychiatrists, not psychologists.",
+     "unit": "Mental and Physical Health",
+     "source": "College Board AP Psychology CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "In signal detection theory, saying a signal is present when it is not is a...",
+     "options": [
+      "Hit",
+      "Miss",
+      "Correct rejection",
+      "False alarm"
+     ],
+     "answer": 3,
+     "why": "A false alarm is a yes response when no signal was there.",
+     "hint": "A fire alarm with no fire.",
+     "unit": "Biological Bases of Behavior",
+     "source": "College Board AP Psychology CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "Which hormone, released by the pineal gland, helps regulate sleep?",
+     "options": [
+      "Melatonin",
+      "Oxytocin",
+      "Cortisol",
+      "Adrenaline"
+     ],
+     "answer": 0,
+     "why": "The pineal gland releases melatonin as it gets dark, making us sleepy.",
+     "hint": "Rises at night.",
+     "unit": "Biological Bases of Behavior",
+     "source": "College Board AP Psychology CED, Unit 1",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 3,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "The nature vs. nurture debate asks how much behavior comes from...",
+     "options": [
+      "Genes vs. environment",
+      "Body vs. soul",
+      "Conscious vs. unconscious",
+      "Brain vs. spinal cord"
+     ],
+     "answer": 0,
+     "why": "Nature is heredity and nurture is experience. Most traits involve both.",
+     "hint": "Born with it or learned it?",
+     "unit": "Biological Bases of Behavior",
+     "source": "College Board AP Psychology CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "A decreasing response to a stimulus that is repeated over and over is...",
+     "options": [
+      "Sensitization",
+      "Habituation",
+      "Extinction",
+      "Generalization"
+     ],
+     "answer": 1,
+     "why": "Habituation: you stop noticing a ticking clock after a while.",
+     "hint": "You get used to it.",
+     "unit": "Development and Learning",
+     "source": "College Board AP Psychology CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "Which brain structure coordinates balance and smooth movement?",
+     "options": [
+      "Cerebrum",
+      "Medulla",
+      "Cerebellum",
+      "Pons"
+     ],
+     "answer": 2,
+     "why": "The cerebellum, the \"little brain\" at the back, coordinates balance and movement.",
+     "hint": "The little brain.",
+     "unit": "Biological Bases of Behavior",
+     "source": "College Board AP Psychology CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "A test that gives consistent results each time is...",
+     "options": [
+      "Valid",
+      "Standardized",
+      "Normed",
+      "Reliable"
+     ],
+     "answer": 3,
+     "why": "Reliability is consistency. Validity is whether the test measures what it claims.",
+     "hint": "You can rely on it.",
+     "unit": "Cognition",
+     "source": "College Board AP Psychology CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "In Freud's theory, the part of personality that seeks immediate pleasure is the...",
+     "options": [
+      "Id",
+      "Ego",
+      "Superego",
+      "Persona"
+     ],
+     "answer": 0,
+     "why": "The id runs on the pleasure principle. The ego balances it with reality.",
+     "hint": "Wants it now.",
+     "unit": "Social Psychology and Personality",
+     "source": "College Board AP Psychology CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "People are less likely to help in an emergency when others are present. This is the...",
+     "options": [
+      "Social loafing effect",
+      "Bystander effect",
+      "Groupthink",
+      "Deindividuation"
+     ],
+     "answer": 1,
+     "why": "The bystander effect comes from diffusion of responsibility.",
+     "hint": "Everyone watches, no one helps.",
+     "unit": "Social Psychology and Personality",
+     "source": "College Board AP Psychology CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Which therapy focuses mainly on changing distorted, negative thoughts?",
+     "options": [
+      "Psychoanalysis",
+      "Person-centered therapy",
+      "Cognitive therapy",
+      "Exposure therapy"
+     ],
+     "answer": 2,
+     "why": "Cognitive therapy targets irrational thinking. Exposure targets fear through contact.",
+     "hint": "Cognition means thinking.",
+     "unit": "Mental and Physical Health",
+     "source": "College Board AP Psychology CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "Which stress hormone do the adrenal glands release during long-term stress?",
+     "options": [
+      "Insulin",
+      "Melatonin",
+      "Cortisol",
+      "Oxytocin"
+     ],
+     "answer": 2,
+     "why": "Cortisol rises during ongoing stress and can weaken the immune system over time.",
+     "hint": "The stress hormone.",
+     "unit": "Mental and Physical Health",
+     "source": "College Board AP Psychology CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "Which sample gives every member of the population an equal chance of being chosen?",
+     "options": [
+      "Convenience sample",
+      "Random sample",
+      "Case study",
+      "Naturalistic observation"
+     ],
+     "answer": 1,
+     "why": "A random sample makes the results more likely to generalize to the population.",
+     "hint": "Like drawing names from a hat.",
+     "unit": "Research Methods",
+     "source": "College Board AP Psychology CED, Science Practices",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "Cognitive dissonance is the discomfort that comes from...",
+     "options": [
+      "Being watched by a crowd",
+      "Forgetting a recent event",
+      "Following an authority's orders",
+      "Holding beliefs that clash with your actions"
+     ],
+     "answer": 3,
+     "why": "People often change a belief to match what they did, easing the clash.",
+     "hint": "Dissonance means clashing.",
+     "unit": "Social Psychology and Personality",
+     "source": "College Board AP Psychology CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "Which is a positive symptom of schizophrenia?",
+     "options": [
+      "Flat affect",
+      "Social withdrawal",
+      "Hallucinations",
+      "Lack of motivation"
+     ],
+     "answer": 2,
+     "why": "Positive symptoms add something unusual, like hallucinations. The others are negative symptoms.",
+     "hint": "Positive means added, not good.",
+     "unit": "Mental and Physical Health",
+     "source": "College Board AP Psychology CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "Vygotsky's zone of proximal development is...",
+     "options": [
+      "What a child can do with help but not yet alone",
+      "The age when language first develops",
+      "Skills a child has fully mastered",
+      "The brain area used for learning"
+     ],
+     "answer": 0,
+     "why": "Within the zone, scaffolding from a more skilled person helps a child learn.",
+     "hint": "Close to what they can already do.",
+     "unit": "Development and Learning",
+     "source": "College Board AP Psychology CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "A slot machine pays out on which reinforcement schedule?",
+     "options": [
+      "Fixed-ratio",
+      "Fixed-interval",
+      "Variable-interval",
+      "Variable-ratio"
+     ],
+     "answer": 3,
+     "why": "Payouts come after an unpredictable number of plays: variable-ratio.",
+     "hint": "Unpredictable number of pulls.",
+     "unit": "Development and Learning",
+     "source": "College Board AP Psychology CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "The James-Lange theory says emotion...",
+     "options": [
+      "Comes from noticing your body's arousal",
+      "Happens at the same time as arousal",
+      "Needs a cognitive label for arousal",
+      "Comes only from facial expressions"
+     ],
+     "answer": 0,
+     "why": "James-Lange: arousal first, then emotion. Cannon-Bard says both at once. Schachter-Singer adds a label.",
+     "hint": "We are afraid because we tremble.",
+     "unit": "Social Psychology and Personality",
+     "source": "College Board AP Psychology CED, Unit 4",
+     "status": "draft",
+     "flag": "Check that the James-Lange theory is still in the current CED's emotion topic."
+    },
+    {
+     "rung": 15,
+     "q": "Which receptor cells are packed into the fovea?",
+     "options": [
+      "Rods",
+      "Cones",
+      "Bipolar cells",
+      "Ganglion cells"
+     ],
+     "answer": 1,
+     "why": "The fovea is full of cones, which give sharp color vision. Rods dominate the edges.",
+     "hint": "Color and detail.",
+     "unit": "Biological Bases of Behavior",
+     "source": "College Board AP Psychology CED, Unit 1",
+     "status": "draft"
+    }
+   ]
+  }
+ ],
+ "terminal": [
+  {
+   "word": "NEURON",
+   "clue": "A nerve cell, the basic unit of the nervous system.",
+   "unit": "Biological Bases of Behavior",
+   "status": "draft"
+  },
+  {
+   "word": "SYNAPSE",
+   "clue": "The tiny gap where one nerve cell sends signals to the next.",
+   "unit": "Biological Bases of Behavior",
+   "status": "draft"
+  },
+  {
+   "word": "DOPAMINE",
+   "clue": "Neurotransmitter tied to reward and movement.",
+   "unit": "Biological Bases of Behavior",
+   "status": "draft"
+  },
+  {
+   "word": "MYELIN",
+   "clue": "Fatty coating on an axon that speeds up signals.",
+   "unit": "Biological Bases of Behavior",
+   "status": "draft"
+  },
+  {
+   "word": "AMYGDALA",
+   "clue": "Almond-shaped brain structure linked to fear.",
+   "unit": "Biological Bases of Behavior",
+   "status": "draft"
+  },
+  {
+   "word": "THALAMUS",
+   "clue": "The brain's sensory relay station.",
+   "unit": "Biological Bases of Behavior",
+   "status": "draft"
+  },
+  {
+   "word": "SCHEMA",
+   "clue": "A mental framework for organizing information.",
+   "unit": "Cognition",
+   "status": "draft"
+  },
+  {
+   "word": "HEURISTIC",
+   "clue": "A mental shortcut for making quick judgments.",
+   "unit": "Cognition",
+   "status": "draft"
+  },
+  {
+   "word": "ENCODING",
+   "clue": "Getting information into memory.",
+   "unit": "Cognition",
+   "status": "draft"
+  },
+  {
+   "word": "PRIMING",
+   "clue": "When exposure to one stimulus shapes the response to another without awareness.",
+   "unit": "Cognition",
+   "status": "draft"
+  },
+  {
+   "word": "EXTINCTION",
+   "clue": "The fading of a learned response when it is no longer reinforced.",
+   "unit": "Development and Learning",
+   "status": "draft"
+  },
+  {
+   "word": "CONFORMITY",
+   "clue": "Changing behavior to match a group.",
+   "unit": "Social Psychology and Personality",
+   "status": "draft"
+  },
+  {
+   "word": "OBEDIENCE",
+   "clue": "Following the orders of an authority figure.",
+   "unit": "Social Psychology and Personality",
+   "status": "draft"
+  },
+  {
+   "word": "PLACEBO",
+   "clue": "A fake treatment with no active ingredient.",
+   "unit": "Research Methods",
+   "status": "draft"
+  }
+ ],
+ "links": [
+  {
+   "groups": [
+    {
+     "name": "Lobes of the brain",
+     "words": [
+      "FRONTAL",
+      "PARIETAL",
+      "TEMPORAL",
+      "OCCIPITAL"
+     ],
+     "why": "The four lobes of the cerebral cortex."
+    },
+    {
+     "name": "Neurotransmitters",
+     "words": [
+      "DOPAMINE",
+      "SEROTONIN",
+      "GABA",
+      "GLUTAMATE"
+     ],
+     "why": "Chemical messengers between neurons."
+    },
+    {
+     "name": "Parts of a neuron",
+     "words": [
+      "AXON",
+      "DENDRITE",
+      "SOMA",
+      "MYELIN"
+     ],
+     "why": "Structures of a single nerve cell."
+    },
+    {
+     "name": "Hormones",
+     "words": [
+      "CORTISOL",
+      "MELATONIN",
+      "OXYTOCIN",
+      "INSULIN"
+     ],
+     "why": "Chemical messengers carried in the blood. OXYTOCIN can look like a neurotransmitter."
+    }
+   ],
+   "status": "draft",
+   "flag": "OXYTOCIN also acts in the brain; check it reads clearly as a hormone here."
+  },
+  {
+   "groups": [
+    {
+     "name": "Conditioning processes",
+     "words": [
+      "ACQUISITION",
+      "EXTINCTION",
+      "GENERALIZATION",
+      "DISCRIMINATION"
+     ],
+     "why": "Stages and processes in conditioning."
+    },
+    {
+     "name": "Learning researchers",
+     "words": [
+      "PAVLOV",
+      "SKINNER",
+      "WATSON",
+      "BANDURA"
+     ],
+     "why": "Famous researchers of conditioning and observational learning."
+    },
+    {
+     "name": "Operant conditioning terms",
+     "words": [
+      "SHAPING",
+      "REINFORCER",
+      "PUNISHER",
+      "SKINNER BOX"
+     ],
+     "why": "Tools and terms of operant conditioning. SKINNER BOX is not the person."
+    },
+    {
+     "name": "Developmental researchers",
+     "words": [
+      "PIAGET",
+      "ERIKSON",
+      "VYGOTSKY",
+      "AINSWORTH"
+     ],
+     "why": "Researchers of cognitive, social and attachment development."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Memory processes",
+     "words": [
+      "ENCODING",
+      "STORAGE",
+      "RETRIEVAL",
+      "CONSOLIDATION"
+     ],
+     "why": "Steps in making and using memories."
+    },
+    {
+     "name": "Biases and heuristics",
+     "words": [
+      "ANCHORING",
+      "FRAMING",
+      "AVAILABILITY",
+      "OVERCONFIDENCE"
+     ],
+     "why": "Shortcuts and errors in judgment."
+    },
+    {
+     "name": "Types of memory",
+     "words": [
+      "EPISODIC",
+      "SEMANTIC",
+      "PROCEDURAL",
+      "PROSPECTIVE"
+     ],
+     "why": "Kinds of long-term memory, plus remembering to do things later."
+    },
+    {
+     "name": "Causes of forgetting",
+     "words": [
+      "DECAY",
+      "INTERFERENCE",
+      "AMNESIA",
+      "REPRESSION"
+     ],
+     "why": "Ways memories are lost or blocked. RETRIEVAL failure sounds close, but RETRIEVAL is a process."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Big Five traits",
+     "words": [
+      "OPENNESS",
+      "AGREEABLENESS",
+      "NEUROTICISM",
+      "EXTRAVERSION"
+     ],
+     "why": "Four of the five broad personality traits."
+    },
+    {
+     "name": "Defense mechanisms",
+     "words": [
+      "DENIAL",
+      "PROJECTION",
+      "DISPLACEMENT",
+      "SUBLIMATION"
+     ],
+     "why": "Freud's ways the ego protects itself from anxiety."
+    },
+    {
+     "name": "Social influence",
+     "words": [
+      "CONFORMITY",
+      "OBEDIENCE",
+      "COMPLIANCE",
+      "GROUPTHINK"
+     ],
+     "why": "Ways other people change our behavior."
+    },
+    {
+     "name": "Perspectives in psychology",
+     "words": [
+      "BEHAVIORAL",
+      "COGNITIVE",
+      "HUMANISTIC",
+      "BIOLOGICAL"
+     ],
+     "why": "Major approaches to explaining behavior."
+    }
+   ],
+   "status": "draft",
+   "flag": "PROJECTION might be read as projective tests; check it reads as a defense mechanism."
+  },
+  {
+   "groups": [
+    {
+     "name": "Anxiety disorders",
+     "words": [
+      "PANIC DISORDER",
+      "AGORAPHOBIA",
+      "GAD",
+      "SOCIAL ANXIETY"
+     ],
+     "why": "Disorders marked by excess fear or worry."
+    },
+    {
+     "name": "Schizophrenia symptoms",
+     "words": [
+      "HALLUCINATION",
+      "DELUSION",
+      "FLAT AFFECT",
+      "CATATONIA"
+     ],
+     "why": "Positive and negative symptoms of schizophrenia."
+    },
+    {
+     "name": "Psychotherapies",
+     "words": [
+      "CBT",
+      "PSYCHOANALYSIS",
+      "EXPOSURE",
+      "FAMILY THERAPY"
+     ],
+     "why": "Talk and behavior based treatments."
+    },
+    {
+     "name": "Biomedical treatments",
+     "words": [
+      "SSRI",
+      "ECT",
+      "LITHIUM",
+      "ANTIPSYCHOTIC"
+     ],
+     "why": "Treatments that act directly on the body or brain. EXPOSURE is a therapy, not a medicine."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Parts of the eye",
+     "words": [
+      "RETINA",
+      "CORNEA",
+      "LENS",
+      "FOVEA"
+     ],
+     "why": "Structures that focus and detect light."
+    },
+    {
+     "name": "Parts of the ear",
+     "words": [
+      "COCHLEA",
+      "EARDRUM",
+      "HAMMER",
+      "ANVIL"
+     ],
+     "why": "Structures that carry and detect sound."
+    },
+    {
+     "name": "Gestalt principles",
+     "words": [
+      "PROXIMITY",
+      "SIMILARITY",
+      "CLOSURE",
+      "CONTINUITY"
+     ],
+     "why": "Ways we group parts into wholes."
+    },
+    {
+     "name": "Depth cues",
+     "words": [
+      "INTERPOSITION",
+      "CONVERGENCE",
+      "RELATIVE SIZE",
+      "SHADING"
+     ],
+     "why": "Cues that help us judge distance. LENS changes shape for focus, but it is part of the eye."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Research methods",
+     "words": [
+      "EXPERIMENT",
+      "CASE STUDY",
+      "SURVEY",
+      "META-ANALYSIS"
+     ],
+     "why": "Ways psychologists gather or combine data."
+    },
+    {
+     "name": "Descriptive statistics",
+     "words": [
+      "MEAN",
+      "MEDIAN",
+      "MODE",
+      "RANGE"
+     ],
+     "why": "Numbers that summarize a data set."
+    },
+    {
+     "name": "Research ethics safeguards",
+     "words": [
+      "CONSENT",
+      "DEBRIEFING",
+      "IRB",
+      "ANONYMITY"
+     ],
+     "why": "Protections for people in studies."
+    },
+    {
+     "name": "Threats to a study's validity",
+     "words": [
+      "PLACEBO EFFECT",
+      "SAMPLING BIAS",
+      "CONFOUND",
+      "ATTRITION"
+     ],
+     "why": "Problems that can make results misleading. SURVEY can be biased too, but it is a method."
+    }
+   ],
+   "status": "draft"
+  }
+ ]
+}

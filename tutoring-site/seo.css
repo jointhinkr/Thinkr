@@ -57,3 +57,5 @@ header nav a,.btn{display:inline-flex;align-items:center;min-height:44px}
   .btn{padding:12px 16px}
   main{padding-block:32px 48px}
 }
+footer .fhead{font-weight:600;color:var(--ink);flex-basis:100%;order:3}
+footer .fhead ~ a{order:3}

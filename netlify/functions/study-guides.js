@@ -1,7 +1,7 @@
 // Public preview pages for Made by Thinkr study guides (Dec 5, 2026), at /study-guides/ and /study-guides/<slug>.
 // They show the title, the kind and the class only. The file itself stays in the portal's study bank, behind login.
 const { page, esc, SUBJECTS } = require("../lib/seo-page");
-const { listGuides } = require("../lib/guides");
+const { listGuides, FREE_GUIDES } = require("../lib/guides");
 
 // Links a guide to its subject page when the class name clearly matches one.
 const MATCH = [["ap-calculus", /calc/i], ["ap-statistics", /statistic/i], ["precalculus", /precalc/i], ["algebra-2", /algebra\s*(2|ii)\b/i],
@@ -39,10 +39,13 @@ function guidePage(g, all) {
 <p class="eyebrow">${esc(g.class_name || "Study guide")}</p>
 <h1>${esc(shown)}</h1>
 <p class="lede">${esc(blurb(g))}</p>
-<div class="card">
+${FREE_GUIDES.includes(g.id) ? `<div class="card">
+  <p style="margin-top:0"><strong>This one is free.</strong> Open the whole guide now, no account needed.</p>
+  <div class="row"><a class="btn primary" href="/free-worksheet" target="_blank" rel="noopener">Open the free guide</a><a class="btn" href="/#book">Book a session</a></div>
+</div>` : `<div class="card">
   <p style="margin-top:0"><strong>How to open it.</strong> The full guide lives in the Thinkr study bank. It opens for students once they've booked and paid for a session, and for Thinkr tutors and ambassadors.</p>
   <div class="row"><a class="btn primary" href="/portal/#studybank">Log in to open it</a><a class="btn" href="/#book">Book a session</a></div>
-</div>
+</div>`}
 ${subj ? `<h2>${esc(subj.name)} tutoring</h2><p>Want to go over it with someone? Thinkr tutors recently took the course they teach and earned a top grade in it. <a href="/tutoring/${subj.slug}/">See ${esc(subj.name)} tutoring</a>.</p>` : ""}
 ${others.length ? `<h2>More study guides</h2><ul class="guides">${others.map((x) => `<li><a href="/study-guides/${x.slug}">${esc(uniqueTitle(x, all))}<span>${esc(x.class_name || "")}</span></a></li>`).join("")}</ul>` : ""}
 <p class="muted" style="margin-top:28px"><a href="/study-guides/">All study guides</a></p>`;
@@ -53,6 +56,7 @@ function indexPage(all) {
   const body = `<p class="eyebrow">Made by Thinkr</p>
 <h1>Study guides</h1>
 <p class="lede">Study guides written by the Thinkr team. Thinkr students open the full guides in the portal once they've booked and paid for a session.</p>
+<p><a class="btn primary" href="/free-worksheet" target="_blank" rel="noopener">Try a free worksheet</a> <span class="muted">Our Geometry trig guide is free to open, no account needed.</span></p>
 ${all.length ? `<ul class="guides">${all.map((g) => `<li><a href="/study-guides/${g.slug}">${esc(uniqueTitle(g, all))}<span>${esc(g.class_name || "")}</span></a></li>`).join("")}</ul>` : `<p>New guides are on the way.</p>`}
 <div class="row" style="margin-top:22px"><a class="btn primary" href="/#book">Book a session</a><a class="btn" href="/tutoring/">Tutoring by subject</a></div>`;
   return page({ title: "Study Guides | Thinkr", description: "Study guides made by Thinkr for high school courses. Thinkr students open the full guides in the portal.", path: "/study-guides/", body });

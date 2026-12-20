@@ -16,7 +16,7 @@ const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 const LINK_RE = /^https:\/\/thinkr\.social\/family\/\?review#[0-9a-f]{48}$/;
 // Dec 9 (Cami): Thinkr's public Google review link, from the Business Profile's "Ask for reviews" share button.
 // Left empty, the email simply leaves the Google line out.
-const GOOGLE_REVIEW_URL = "";
+const GOOGLE_REVIEW_URL = "https://g.page/r/CRr1alS5YFR2EBI/review";
 const GOOGLE_RE = /^https:\/\/(g\.page\/r\/[A-Za-z0-9_-]+(\/review)?|search\.google\.com\/local\/writereview\?placeid=[A-Za-z0-9_-]+)$/;
 
 function dayText(iso) {
@@ -29,8 +29,13 @@ function reviewEmail(s) {
   const course = oneLine(s.course, 200);
   const whose = s.to_student ? "your" : student ? `${student}'s` : "your";
   const greet = firstName(s.greet_name);
+  const B = require("../lib/brand-mail");
+  const hi = s.to_student ? (greet ? `Hi ${greet},` : "Hi,")
+    : s.to_guardian ? B.guardianHello(s.guardian_title, s.greet_name)
+    : B.familyHello({ parent_name: s.greet_name, parent_title: s.parent_title, booker_role: s.booker_role });
   return render({
-    hi: greet ? `Hi ${greet},` : "Hi,",
+    brand: { title: "How did it go?", subtitle: `Your session with ${tutor}, ${dayText(s.session_at)}.` },
+    hi,
     lines: [
       `How did ${whose} ${course ? course + " " : ""}session with ${tutor} go on ${dayText(s.session_at)}?`,
       `It takes under a minute. Pick 1 to 5 stars, and if you'd like, send ${tutor} an emoji or a short thank-you.`,
@@ -39,6 +44,24 @@ function reviewEmail(s) {
     button: { label: "Rate the session", url: s.review_link },
     links: GOOGLE_RE.test(GOOGLE_REVIEW_URL) ? [{ before: "If you have one more minute, a Google review helps other families find Thinkr:", label: "Review Thinkr on Google", url: GOOGLE_REVIEW_URL }] : [],
   });
+}
+
+// Dec 15 (Cami: "after a session is over can a thing be sent to the thinkr chat"): the same nudge also goes
+// in the family's Thinkr chat, from the Thinkr team. kind 'review' makes the family's chat show the buttons.
+function chatNudge(s) {
+  const tutor = firstName(s.tutor_first_name);
+  return `Hope your session${tutor ? " with " + tutor : ""} was a great one! 🌟 Could you help us out with a quick review? It takes under a minute and helps more students find Thinkr. Thank you!`;
+}
+async function postNudge(s, key, fetchFn) {
+  try {
+    const res = await fetchFn(`${SUPABASE_URL}/rest/v1/thinkr_chat`, {
+      method: "POST",
+      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ request_id: s.request_id, sender: "admin", kind: "review", body: chatNudge(s), ai_checked_at: new Date().toISOString() }),
+    });
+    if (!res.ok) console.log("Review chat note not posted. Status:", res.status);
+    return res.ok;
+  } catch (e) { console.log("Review chat note not posted:", e.message); return false; }
 }
 
 async function rpc(name, body, key, fetchFn) {
@@ -64,7 +87,7 @@ async function run({ env = process.env, fetchFn = fetch } = {}) {
   const keys = { service: env.SUPABASE_SERVICE_ROLE_KEY, resend: env.RESEND_API_KEY };
   if (!keys.service || !keys.resend) return { skipped: "missing keys" };
   const due = await rpc("review_emails_due", {}, keys.service, fetchFn);
-  let sent = 0;
+  let sent = 0, posted = 0;
   for (const s of Array.isArray(due) ? due : []) {
     try {
       const to = String(s.to_email || "").trim().toLowerCase();
@@ -73,13 +96,13 @@ async function run({ env = process.env, fetchFn = fetch } = {}) {
       if (claimed !== true) continue;
       const tutor = firstName(s.tutor_first_name);
       const ok = await sendMail(keys.resend, to, tutor ? `How was your session with ${tutor}?` : "How was your Thinkr session?", reviewEmail(s), fetchFn);
-      if (ok) sent++;
+      if (ok) { sent++; if (await postNudge(s, keys.service, fetchFn)) posted++; }
       else await rpc("review_email_unclaim", { p_request: s.request_id, p_session_no: s.session_no }, keys.service, fetchFn).catch(() => {});
     } catch (e) {
       console.log("Review email error:", e.message);
     }
   }
-  return { due: Array.isArray(due) ? due.length : 0, sent };
+  return { due: Array.isArray(due) ? due.length : 0, sent, posted };
 }
 
 exports.handler = async () => {
@@ -93,4 +116,5 @@ exports.handler = async () => {
   }
 };
 exports.run = run;
+exports._chatNudge = chatNudge;
 exports.reviewEmail = reviewEmail;

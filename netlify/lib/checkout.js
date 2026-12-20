@@ -12,8 +12,8 @@ const SESSION_LINKS = {
   college: "https://buy.stripe.com/8x23cv8A5fJSejaeOx2cg0l",
   grad: "https://buy.stripe.com/fZu8wP03zeFO3Ew0XH2cg0m",
 };
-// Existing homework help link: $25 plus the $5 fee, $30 in all.
-const HW_LINK = "https://buy.stripe.com/28EfZh2bH55e1wogWF2cg0V";
+// Existing homework help link: $30 plus the $3 fee, $33 in all.
+const HW_LINK = "https://buy.stripe.com/14A6oHdUp0OY8YQgWF2cg0R";
 
 // Existing package links: n one-hour sessions at $50 / $65 / $75 plus one $5 fee.
 const PKG_LINKS = {
@@ -140,7 +140,7 @@ async function paymentUrl(env, q, token) {
     }
     if (link && q.count === 1) return { url: withRef(link, token), familyUrl, note: "" };
     if (link) return { url: withRef(link, token), familyUrl, note: `On the payment page, set the quantity to ${q.count}. The total should be ${money(q.total)}.` };
-    return { url: "", familyUrl, note: "Homework help is $25 plus a $5 fee, so $30." };
+    return { url: "", familyUrl, note: "Homework help is $30 plus a $3 fee, so $33." };
   }
 
   if (q.packageN > 1 && !q.loyal && q.minutes === 60 && PKG_LINKS[q.rateKey] && PKG_LINKS[q.rateKey][q.packageN]) {

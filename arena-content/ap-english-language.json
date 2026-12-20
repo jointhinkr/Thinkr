@@ -1,0 +1,1150 @@
+{
+ "class": "AP English Language and Composition",
+ "slug": "ap-english-language",
+ "made": "2026-12-20",
+ "status": "draft",
+ "thinkrillion": [
+  {
+   "ladder": 1,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "A speaker who tries to make the audience feel sympathy is mainly appealing to...",
+     "options": [
+      "Ethos",
+      "Logos",
+      "Pathos",
+      "Kairos"
+     ],
+     "answer": 2,
+     "why": "Pathos appeals to emotion. Ethos is credibility and logos is logic.",
+     "hint": "Think feelings.",
+     "unit": "Rhetorical Situation",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Rhetorical Situation",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "A writer's main arguable claim is called the...",
+     "options": [
+      "Thesis",
+      "Hook",
+      "Counterclaim",
+      "Citation"
+     ],
+     "answer": 0,
+     "why": "The thesis states the position the whole argument defends.",
+     "hint": "Usually near the start of the essay.",
+     "unit": "Claims and Evidence",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Claims and Evidence",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "\"Her voice was as sharp as broken glass\" uses which device?",
+     "options": [
+      "Metaphor",
+      "Simile",
+      "Personification",
+      "Onomatopoeia"
+     ],
+     "answer": 1,
+     "why": "A simile compares two unlike things using \"like\" or \"as.\"",
+     "hint": "Look for the word \"as.\"",
+     "unit": "Style",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Style",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "A doctor opens a speech by mentioning her 20 years treating patients. Which appeal is she using?",
+     "options": [
+      "Pathos",
+      "Logos",
+      "Kairos",
+      "Ethos"
+     ],
+     "answer": 3,
+     "why": "Citing her experience builds credibility, which is ethos.",
+     "hint": "Why should we trust her?",
+     "unit": "Rhetorical Situation",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Rhetorical Situation",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "An argument that names an opposing view is addressing a...",
+     "options": [
+      "Counterargument",
+      "Thesis",
+      "Anecdote",
+      "Allusion"
+     ],
+     "answer": 0,
+     "why": "A counterargument is the other side. Strong writers name it and respond to it.",
+     "hint": "The other side.",
+     "unit": "Claims and Evidence",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Claims and Evidence",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "In the rhetorical situation, the group a writer hopes to persuade is the...",
+     "options": [
+      "Exigence",
+      "Audience",
+      "Purpose",
+      "Context"
+     ],
+     "answer": 1,
+     "why": "The audience is who the writer is trying to reach and persuade.",
+     "hint": "Who is listening?",
+     "unit": "Rhetorical Situation",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Rhetorical Situation",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "The event or problem that prompts a writer to write is called the...",
+     "options": [
+      "Purpose",
+      "Tone",
+      "Exigence",
+      "Thesis"
+     ],
+     "answer": 2,
+     "why": "Exigence is the urgent issue or moment that calls for the text.",
+     "hint": "What made them write now?",
+     "unit": "Rhetorical Situation",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Rhetorical Situation",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "Repeating the same words at the start of successive clauses is called...",
+     "options": [
+      "Antithesis",
+      "Chiasmus",
+      "Asyndeton",
+      "Anaphora"
+     ],
+     "answer": 3,
+     "why": "Anaphora repeats words at the beginning. Repetition at the end is epistrophe.",
+     "hint": "Think \"ana\" for at the start.",
+     "unit": "Style",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Style",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "Attacking the person instead of their argument is which fallacy?",
+     "options": [
+      "Straw man",
+      "Ad hominem",
+      "Red herring",
+      "Slippery slope"
+     ],
+     "answer": 1,
+     "why": "Ad hominem means \"to the person.\" It targets the speaker, not the reasoning.",
+     "hint": "Latin for \"to the person.\"",
+     "unit": "Reasoning and Organization",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Reasoning and Organization",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "Which sentence correctly joins two independent clauses?",
+     "options": [
+      "The bell rang, the students left.",
+      "The bell rang; the students left.",
+      "The bell rang and, the students left.",
+      "The bell rang: and the students left."
+     ],
+     "answer": 1,
+     "why": "A semicolon can join two complete clauses. A comma alone makes a comma splice.",
+     "hint": "A comma alone is not enough.",
+     "unit": "Style",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Style",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "\"We came not to fight but to build\" sets contrasting ideas side by side in parallel form. This is...",
+     "options": [
+      "Antithesis",
+      "Anaphora",
+      "Zeugma",
+      "Litotes"
+     ],
+     "answer": 0,
+     "why": "Antithesis balances opposing ideas in parallel structure: fight versus build.",
+     "hint": "Opposites in balance.",
+     "unit": "Style",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Style",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "The CED's term for the sequence of claims that work together to support a thesis is the...",
+     "options": [
+      "Rhetorical situation",
+      "Line of reasoning",
+      "Method of development",
+      "Commentary"
+     ],
+     "answer": 1,
+     "why": "A line of reasoning is the chain of claims, each backed by evidence, that builds to the thesis.",
+     "hint": "A chain of claims.",
+     "unit": "Reasoning and Organization",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Reasoning and Organization",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "On the 6-point AP Lang essay rubric, how many points can the Evidence and Commentary row earn?",
+     "options": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ],
+     "answer": 3,
+     "why": "Row B, Evidence and Commentary, is worth 0 to 4 points. Thesis and sophistication are 1 point each.",
+     "hint": "It is the biggest row.",
+     "unit": "Claims and Evidence",
+     "source": "College Board AP English Language and Composition CED, free-response scoring guidelines",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "Calling a very hard test \"not easy\" is an example of...",
+     "options": [
+      "Hyperbole",
+      "Euphemism",
+      "Irony",
+      "Litotes"
+     ],
+     "answer": 3,
+     "why": "Litotes is understatement made by denying the opposite: \"not easy\" means hard.",
+     "hint": "Saying less by using \"not.\"",
+     "unit": "Style",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Style",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "The synthesis essay asks you to use evidence from at least how many of the provided sources?",
+     "options": [
+      "Two",
+      "Three",
+      "Four",
+      "Six"
+     ],
+     "answer": 1,
+     "why": "The synthesis prompt asks for evidence from at least three of the provided sources.",
+     "hint": "More than two, fewer than four.",
+     "unit": "Claims and Evidence",
+     "source": "College Board AP English Language and Composition CED, free-response scoring guidelines",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 2,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "Statistics and step-by-step reasoning appeal mainly to...",
+     "options": [
+      "Logos",
+      "Pathos",
+      "Ethos",
+      "Kairos"
+     ],
+     "answer": 0,
+     "why": "Logos is the appeal to logic and reason, often through data and evidence.",
+     "hint": "Think logic.",
+     "unit": "Rhetorical Situation",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Rhetorical Situation",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "A writer's attitude toward the subject is the...",
+     "options": [
+      "Diction",
+      "Syntax",
+      "Tone",
+      "Theme"
+     ],
+     "answer": 2,
+     "why": "Tone is the writer's attitude, built through diction, syntax and detail.",
+     "hint": "How does the writer feel about it?",
+     "unit": "Style",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Style",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "A writer's word choice is called...",
+     "options": [
+      "Syntax",
+      "Diction",
+      "Imagery",
+      "Rhythm"
+     ],
+     "answer": 1,
+     "why": "Diction is word choice. Syntax is sentence structure.",
+     "hint": "Think dictionary.",
+     "unit": "Style",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Style",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "\"I've told you a million times\" is an example of...",
+     "options": [
+      "Hyperbole",
+      "Understatement",
+      "Simile",
+      "Paradox"
+     ],
+     "answer": 0,
+     "why": "Hyperbole is deliberate exaggeration for effect.",
+     "hint": "Nobody really said it a million times.",
+     "unit": "Style",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Style",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "A question asked for effect, not to get an answer, is a...",
+     "options": [
+      "Anecdote",
+      "Allusion",
+      "Apostrophe",
+      "Rhetorical question"
+     ],
+     "answer": 3,
+     "why": "A rhetorical question pushes the audience to think, with the answer implied.",
+     "hint": "No answer expected.",
+     "unit": "Style",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Style",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "A brief reference to a well-known person, place, event or text is a(n)...",
+     "options": [
+      "Allegory",
+      "Allusion",
+      "Analogy",
+      "Anecdote"
+     ],
+     "answer": 1,
+     "why": "An allusion borrows meaning from something the audience already knows.",
+     "hint": "It alludes, or hints, at something famous.",
+     "unit": "Style",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Style",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "The arrangement of words into phrases and sentences is called...",
+     "options": [
+      "Diction",
+      "Syntax",
+      "Tone",
+      "Imagery"
+     ],
+     "answer": 1,
+     "why": "Syntax is sentence structure: length, order and type of sentences.",
+     "hint": "Sentence structure.",
+     "unit": "Style",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Style",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "Twisting an opponent's argument into a weaker version that is easy to attack is a...",
+     "options": [
+      "Red herring",
+      "Ad hominem",
+      "Straw man",
+      "False dilemma"
+     ],
+     "answer": 2,
+     "why": "A straw man knocks down a distorted version of the real argument.",
+     "hint": "A fake opponent made of straw.",
+     "unit": "Reasoning and Organization",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Reasoning and Organization",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "\"Either we ban phones in class or grades will collapse\" presents a...",
+     "options": [
+      "False dilemma",
+      "Hasty generalization",
+      "Circular reasoning",
+      "Bandwagon appeal"
+     ],
+     "answer": 0,
+     "why": "A false dilemma offers only two options when more exist.",
+     "hint": "Only two choices?",
+     "unit": "Reasoning and Organization",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Reasoning and Organization",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "\"Admittedly, the plan costs more upfront\" signals a...",
+     "options": [
+      "Rebuttal",
+      "Concession",
+      "Thesis",
+      "Claim of fact"
+     ],
+     "answer": 1,
+     "why": "A concession grants a point to the other side before the writer responds.",
+     "hint": "The writer admits something.",
+     "unit": "Claims and Evidence",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Claims and Evidence",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "Leaving out conjunctions between items in a series is called...",
+     "options": [
+      "Polysyndeton",
+      "Ellipsis",
+      "Asyndeton",
+      "Zeugma"
+     ],
+     "answer": 2,
+     "why": "Asyndeton drops conjunctions to speed up a list. Polysyndeton adds extra ones.",
+     "hint": "\"A\" here means without.",
+     "unit": "Style",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Style",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "\"Homework helps, but only in limited amounts\" is best described as a...",
+     "options": [
+      "Qualified claim",
+      "Absolute claim",
+      "Counterclaim",
+      "Refutation"
+     ],
+     "answer": 0,
+     "why": "A qualified claim limits its scope instead of making an all-or-nothing statement.",
+     "hint": "It adds a limit.",
+     "unit": "Claims and Evidence",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Claims and Evidence",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "On the AP Lang rubric, the single point for complexity of thought or a vivid style is the ___ point.",
+     "options": [
+      "Thesis",
+      "Sophistication",
+      "Commentary",
+      "Style"
+     ],
+     "answer": 1,
+     "why": "Row C awards 1 sophistication point for complex thinking or a vivid, persuasive style.",
+     "hint": "Row C.",
+     "unit": "Reasoning and Organization",
+     "source": "College Board AP English Language and Composition CED, free-response scoring guidelines",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "In CED terms, narration, cause-effect, comparison and definition are a writer's...",
+     "options": [
+      "Rhetorical appeals",
+      "Lines of reasoning",
+      "Exigences",
+      "Methods of development"
+     ],
+     "answer": 3,
+     "why": "Methods of development are common ways of organizing ideas within a text.",
+     "hint": "Ways to develop and organize.",
+     "unit": "Reasoning and Organization",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Reasoning and Organization",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "\"He lost his keys and his temper\" uses one verb in two different senses. This is...",
+     "options": [
+      "Chiasmus",
+      "Antimetabole",
+      "Zeugma",
+      "Litotes"
+     ],
+     "answer": 2,
+     "why": "Zeugma links one word to two others, using it in a different sense with each.",
+     "hint": "One verb, two jobs.",
+     "unit": "Style",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Style",
+     "status": "draft",
+     "flag": "Zeugma is not named in the CED; check it is fair for a niche rung."
+    }
+   ]
+  },
+  {
+   "ladder": 3,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "Facts, examples and data used to support a claim are called...",
+     "options": [
+      "Commentary",
+      "Evidence",
+      "Thesis",
+      "Exigence"
+     ],
+     "answer": 1,
+     "why": "Evidence is the support. Commentary explains how it supports the claim.",
+     "hint": "Proof.",
+     "unit": "Claims and Evidence",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Claims and Evidence",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "What a writer wants the audience to think, feel or do is the writer's...",
+     "options": [
+      "Purpose",
+      "Context",
+      "Tone",
+      "Syntax"
+     ],
+     "answer": 0,
+     "why": "Purpose is the goal of the text, such as persuading readers to act.",
+     "hint": "The goal.",
+     "unit": "Rhetorical Situation",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Rhetorical Situation",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "A short personal story used to make a point is a(n)...",
+     "options": [
+      "Analogy",
+      "Allusion",
+      "Anecdote",
+      "Aphorism"
+     ],
+     "answer": 2,
+     "why": "An anecdote is a brief story, often personal, used as evidence or a hook.",
+     "hint": "A mini story.",
+     "unit": "Claims and Evidence",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Claims and Evidence",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "The sentences that explain how evidence supports the claim are called...",
+     "options": [
+      "Summary",
+      "Citation",
+      "Hook",
+      "Commentary"
+     ],
+     "answer": 3,
+     "why": "Commentary connects evidence to the claim and explains why it matters.",
+     "hint": "Your own explanation.",
+     "unit": "Claims and Evidence",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Claims and Evidence",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "\"Everyone at school already uses this app, so you should too\" is which fallacy?",
+     "options": [
+      "Bandwagon",
+      "Ad hominem",
+      "Red herring",
+      "Straw man"
+     ],
+     "answer": 0,
+     "why": "Bandwagon says something is right because many people do it.",
+     "hint": "Jump on with the crowd.",
+     "unit": "Reasoning and Organization",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Reasoning and Organization",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "Explaining a city budget by comparing it to a family's grocery money uses a(n)...",
+     "options": [
+      "Allusion",
+      "Analogy",
+      "Antithesis",
+      "Apostrophe"
+     ],
+     "answer": 1,
+     "why": "An analogy explains something unfamiliar by comparing it to something familiar.",
+     "hint": "A comparison that explains.",
+     "unit": "Style",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Style",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "\"She likes reading, writing, and to swim\" breaks which rule?",
+     "options": [
+      "Subject-verb agreement",
+      "Pronoun reference",
+      "Parallel structure",
+      "Comma use"
+     ],
+     "answer": 2,
+     "why": "Items in a series should share a form: reading, writing and swimming.",
+     "hint": "Two -ing words and one \"to.\"",
+     "unit": "Style",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Style",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "\"My two cousins hated the movie, so it must be bad\" is which fallacy?",
+     "options": [
+      "False dilemma",
+      "Slippery slope",
+      "Circular reasoning",
+      "Hasty generalization"
+     ],
+     "answer": 3,
+     "why": "A hasty generalization draws a broad conclusion from too little evidence.",
+     "hint": "Only two people?",
+     "unit": "Reasoning and Organization",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Reasoning and Organization",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "\"If we allow one quiz retake, soon no one will study for anything\" is which fallacy?",
+     "options": [
+      "Slippery slope",
+      "Red herring",
+      "Bandwagon",
+      "Ad hominem"
+     ],
+     "answer": 0,
+     "why": "A slippery slope claims one small step will lead to an extreme chain of results.",
+     "hint": "One step leads all the way down.",
+     "unit": "Reasoning and Organization",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Reasoning and Organization",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "Which transition best signals a contrast?",
+     "options": [
+      "Furthermore",
+      "However",
+      "Similarly",
+      "For example"
+     ],
+     "answer": 1,
+     "why": "\"However\" turns to an opposing point. The others add, compare or illustrate.",
+     "hint": "Which one changes direction?",
+     "unit": "Reasoning and Organization",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Reasoning and Organization",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "\"Eat to live; don't live to eat\" repeats words in reverse order. This is...",
+     "options": [
+      "Anaphora",
+      "Epistrophe",
+      "Antimetabole",
+      "Asyndeton"
+     ],
+     "answer": 2,
+     "why": "Antimetabole repeats words in reversed order, a form of chiasmus.",
+     "hint": "A then B, then B then A.",
+     "unit": "Style",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Style",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "Repeating a word at the end of successive clauses is called...",
+     "options": [
+      "Anaphora",
+      "Epistrophe",
+      "Polysyndeton",
+      "Litotes"
+     ],
+     "answer": 1,
+     "why": "Epistrophe repeats at the end. Anaphora repeats at the beginning.",
+     "hint": "\"Epi\" here means upon, at the end.",
+     "unit": "Style",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Style",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "In a rhetorical analysis essay, the strongest commentary explains...",
+     "options": [
+      "How the writer's choices serve the purpose for the audience",
+      "Whether you agree with the writer",
+      "Every device you can find in the passage",
+      "The passage in order, line by line"
+     ],
+     "answer": 0,
+     "why": "Top scores link specific choices to the writer's purpose and audience, not lists or summary.",
+     "hint": "Choices plus why they work.",
+     "unit": "Rhetorical Situation",
+     "source": "College Board AP English Language and Composition CED, free-response scoring guidelines",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "An appeal based on timing, using the right moment to speak, is called...",
+     "options": [
+      "Logos",
+      "Telos",
+      "Kairos",
+      "Ethos"
+     ],
+     "answer": 2,
+     "why": "Kairos is the opportune moment. A writer uses it by tying the message to current events.",
+     "hint": "Greek for the right time.",
+     "unit": "Rhetorical Situation",
+     "source": "College Board AP English Language and Composition CED, Big Idea: Rhetorical Situation",
+     "status": "draft",
+     "flag": "Kairos is widely taught but not named in the CED; check it is fair."
+    },
+    {
+     "rung": 15,
+     "q": "On the AP Lang rubric, a thesis that only restates the prompt earns how many thesis points?",
+     "options": [
+      "0",
+      "1",
+      "2",
+      "It depends on the evidence"
+     ],
+     "answer": 0,
+     "why": "Row A gives 0 points to a thesis that just restates or rephrases the prompt.",
+     "hint": "It has to take a position.",
+     "unit": "Claims and Evidence",
+     "source": "College Board AP English Language and Composition CED, free-response scoring guidelines",
+     "status": "draft"
+    }
+   ]
+  }
+ ],
+ "terminal": [
+  {
+   "word": "ETHOS",
+   "clue": "The appeal to a speaker's credibility and character.",
+   "unit": "Rhetorical Situation",
+   "status": "draft"
+  },
+  {
+   "word": "PATHOS",
+   "clue": "The appeal to the audience's emotions.",
+   "unit": "Rhetorical Situation",
+   "status": "draft"
+  },
+  {
+   "word": "THESIS",
+   "clue": "The main arguable claim of an essay.",
+   "unit": "Claims and Evidence",
+   "status": "draft"
+  },
+  {
+   "word": "DICTION",
+   "clue": "A writer's choice of words.",
+   "unit": "Style",
+   "status": "draft"
+  },
+  {
+   "word": "SYNTAX",
+   "clue": "The arrangement of words and sentence structure.",
+   "unit": "Style",
+   "status": "draft"
+  },
+  {
+   "word": "EXIGENCE",
+   "clue": "The problem or moment that prompts a writer to write.",
+   "unit": "Rhetorical Situation",
+   "status": "draft"
+  },
+  {
+   "word": "AUDIENCE",
+   "clue": "The readers or listeners a writer hopes to persuade.",
+   "unit": "Rhetorical Situation",
+   "status": "draft"
+  },
+  {
+   "word": "ALLUSION",
+   "clue": "A brief reference to a well-known person, event or text.",
+   "unit": "Style",
+   "status": "draft"
+  },
+  {
+   "word": "ANAPHORA",
+   "clue": "Repeating the same words at the start of successive clauses.",
+   "unit": "Style",
+   "status": "draft"
+  },
+  {
+   "word": "CONCESSION",
+   "clue": "Granting a point to the other side before responding.",
+   "unit": "Claims and Evidence",
+   "status": "draft"
+  },
+  {
+   "word": "REBUTTAL",
+   "clue": "A response that argues against an opposing claim.",
+   "unit": "Claims and Evidence",
+   "status": "draft"
+  },
+  {
+   "word": "SYNTHESIS",
+   "clue": "The essay that combines evidence from several provided sources.",
+   "unit": "Claims and Evidence",
+   "status": "draft"
+  },
+  {
+   "word": "ANECDOTE",
+   "clue": "A short personal story used to make a point.",
+   "unit": "Claims and Evidence",
+   "status": "draft"
+  },
+  {
+   "word": "HYPERBOLE",
+   "clue": "Deliberate exaggeration for effect.",
+   "unit": "Style",
+   "status": "draft"
+  }
+ ],
+ "links": [
+  {
+   "groups": [
+    {
+     "name": "Rhetorical appeals",
+     "words": [
+      "ETHOS",
+      "PATHOS",
+      "LOGOS",
+      "KAIROS"
+     ],
+     "why": "Ways to persuade: credibility, emotion, logic and timing."
+    },
+    {
+     "name": "Logical fallacies",
+     "words": [
+      "STRAW MAN",
+      "RED HERRING",
+      "AD HOMINEM",
+      "BANDWAGON"
+     ],
+     "why": "Flawed reasoning that weakens an argument."
+    },
+    {
+     "name": "Parts of the rhetorical situation",
+     "words": [
+      "AUDIENCE",
+      "PURPOSE",
+      "EXIGENCE",
+      "CONTEXT"
+     ],
+     "why": "Who, why and when a text is written. KAIROS also sounds like timing, but it is an appeal."
+    },
+    {
+     "name": "Parts of an essay",
+     "words": [
+      "THESIS",
+      "HOOK",
+      "BODY",
+      "CONCLUSION"
+     ],
+     "why": "The basic building blocks of an essay."
+    }
+   ],
+   "status": "draft",
+   "flag": "KAIROS is sometimes taught as part of context; check it reads as an appeal, not a part of the rhetorical situation."
+  },
+  {
+   "groups": [
+    {
+     "name": "Repetition devices",
+     "words": [
+      "ANAPHORA",
+      "EPISTROPHE",
+      "POLYSYNDETON",
+      "ALLITERATION"
+     ],
+     "why": "Each repeats words, conjunctions or sounds."
+    },
+    {
+     "name": "Comparison devices",
+     "words": [
+      "SIMILE",
+      "METAPHOR",
+      "ANALOGY",
+      "CONCEIT"
+     ],
+     "why": "Each compares two things. A conceit is an extended, surprising metaphor."
+    },
+    {
+     "name": "Saying more or less than you mean",
+     "words": [
+      "HYPERBOLE",
+      "LITOTES",
+      "UNDERSTATEMENT",
+      "OVERSTATEMENT"
+     ],
+     "why": "Exaggeration and understatement. LITOTES can look like irony, but it is understatement."
+    },
+    {
+     "name": "___ irony",
+     "words": [
+      "VERBAL",
+      "SITUATIONAL",
+      "DRAMATIC",
+      "SOCRATIC"
+     ],
+     "why": "The kinds of irony."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Fallacies",
+     "words": [
+      "SLIPPERY SLOPE",
+      "FALSE DILEMMA",
+      "POST HOC",
+      "APPEAL TO FEAR"
+     ],
+     "why": "Common errors in reasoning."
+    },
+    {
+     "name": "Transitions that show contrast",
+     "words": [
+      "HOWEVER",
+      "NEVERTHELESS",
+      "CONVERSELY",
+      "YET"
+     ],
+     "why": "Each turns toward an opposing idea."
+    },
+    {
+     "name": "Transitions that add",
+     "words": [
+      "FURTHERMORE",
+      "MOREOVER",
+      "ADDITIONALLY",
+      "ALSO"
+     ],
+     "why": "Each adds another point."
+    },
+    {
+     "name": "Transitions that show result",
+     "words": [
+      "THEREFORE",
+      "CONSEQUENTLY",
+      "THUS",
+      "HENCE"
+     ],
+     "why": "Each shows a conclusion or effect. CONSEQUENTLY can sound like a slippery slope, but it is a transition."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Punctuation marks",
+     "words": [
+      "SEMICOLON",
+      "COLON",
+      "DASH",
+      "COMMA"
+     ],
+     "why": "Marks writers use to join or set off ideas."
+    },
+    {
+     "name": "Sentence errors",
+     "words": [
+      "COMMA SPLICE",
+      "RUN-ON",
+      "FRAGMENT",
+      "FUSED SENTENCE"
+     ],
+     "why": "Ways a sentence can break the rules. COMMA SPLICE is an error, not a mark."
+    },
+    {
+     "name": "Sentence arrangements",
+     "words": [
+      "PERIODIC",
+      "LOOSE",
+      "BALANCED",
+      "CUMULATIVE"
+     ],
+     "why": "Ways to order a sentence's main clause and details."
+    },
+    {
+     "name": "Ways to bring in evidence",
+     "words": [
+      "QUOTE",
+      "PARAPHRASE",
+      "SUMMARIZE",
+      "CITE"
+     ],
+     "why": "How writers use a source's words or ideas."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Scored on the AP Lang essay",
+     "words": [
+      "THESIS",
+      "EVIDENCE",
+      "COMMENTARY",
+      "SOPHISTICATION"
+     ],
+     "why": "The rubric scores thesis, evidence and commentary, and sophistication."
+    },
+    {
+     "name": "Types of claims",
+     "words": [
+      "FACT",
+      "VALUE",
+      "POLICY",
+      "CAUSE"
+     ],
+     "why": "Claims of fact, value, policy and cause. CAUSE can look like a method of development."
+    },
+    {
+     "name": "Methods of development",
+     "words": [
+      "NARRATION",
+      "DESCRIPTION",
+      "COMPARISON",
+      "CLASSIFICATION"
+     ],
+     "why": "Common ways to organize ideas in a text."
+    },
+    {
+     "name": "Parts of a classical speech",
+     "words": [
+      "EXORDIUM",
+      "CONFIRMATIO",
+      "REFUTATIO",
+      "PERORATIO"
+     ],
+     "why": "Latin parts of a classical oration: opening, proof, refutation and conclusion."
+    }
+   ],
+   "status": "draft",
+   "flag": "Classical speech parts (EXORDIUM, CONFIRMATIO, REFUTATIO, PERORATIO) are beyond the CED; check they are fair."
+  },
+  {
+   "groups": [
+    {
+     "name": "Negative tone words",
+     "words": [
+      "SARDONIC",
+      "CONDESCENDING",
+      "CYNICAL",
+      "CONTEMPTUOUS"
+     ],
+     "why": "Each describes a scornful or bitter attitude."
+    },
+    {
+     "name": "Positive tone words",
+     "words": [
+      "REVERENT",
+      "JUBILANT",
+      "LAUDATORY",
+      "ADMIRING"
+     ],
+     "why": "Each describes respect, joy or praise."
+    },
+    {
+     "name": "Neutral tone words",
+     "words": [
+      "OBJECTIVE",
+      "DETACHED",
+      "CLINICAL",
+      "IMPARTIAL"
+     ],
+     "why": "Each describes an unemotional, balanced attitude."
+    },
+    {
+     "name": "Kinds of humor writing",
+     "words": [
+      "SATIRE",
+      "PARODY",
+      "BURLESQUE",
+      "LAMPOON"
+     ],
+     "why": "Forms that mock through humor. SARDONIC sounds funny, but it is a tone word."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Ways to answer a counterargument",
+     "words": [
+      "CONCEDE",
+      "REFUTE",
+      "QUALIFY",
+      "ACKNOWLEDGE"
+     ],
+     "why": "Moves a writer makes when dealing with the other side."
+    },
+    {
+     "name": "Types of evidence",
+     "words": [
+      "STATISTIC",
+      "ANECDOTE",
+      "EXPERT QUOTE",
+      "CASE STUDY"
+     ],
+     "why": "Kinds of support for a claim."
+    },
+    {
+     "name": "Sound devices",
+     "words": [
+      "ONOMATOPOEIA",
+      "ASSONANCE",
+      "CONSONANCE",
+      "RHYME"
+     ],
+     "why": "Each uses the sound of words for effect."
+    },
+    {
+     "name": "Points of view",
+     "words": [
+      "FIRST PERSON",
+      "SECOND PERSON",
+      "THIRD PERSON",
+      "OMNISCIENT"
+     ],
+     "why": "Who tells the story. ANECDOTE is often in first person, but it is evidence."
+    }
+   ],
+   "status": "draft"
+  }
+ ]
+}

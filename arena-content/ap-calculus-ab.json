@@ -1,0 +1,1148 @@
+{
+ "class": "AP Calculus AB",
+ "slug": "ap-calculus-ab",
+ "made": "2026-12-20",
+ "status": "draft",
+ "thinkrillion": [
+  {
+   "ladder": 1,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "What is the limit of (2x + 1) as x approaches 3?",
+     "options": [
+      "6",
+      "3",
+      "7",
+      "Does not exist"
+     ],
+     "answer": 2,
+     "why": "The function is a polynomial, so plug in: 2(3) + 1 = 7.",
+     "hint": "Polynomials are continuous. Just substitute.",
+     "unit": "Limits and Continuity",
+     "source": "College Board AP Calculus AB CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "What is the derivative of x⁵?",
+     "options": [
+      "5x⁴",
+      "x⁴",
+      "5x⁵",
+      "x⁶/6"
+     ],
+     "answer": 0,
+     "why": "Power rule: bring down the 5 and lower the exponent by 1.",
+     "hint": "Exponent comes down front.",
+     "unit": "Differentiation: Definition and Fundamental Properties",
+     "source": "College Board AP Calculus AB CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "What is the derivative of sin x?",
+     "options": [
+      "−cos x",
+      "−sin x",
+      "tan x",
+      "cos x"
+     ],
+     "answer": 3,
+     "why": "d/dx sin x = cos x. The negative sign shows up for the derivative of cos x.",
+     "hint": "Think of the slope of the sine curve at x = 0.",
+     "unit": "Differentiation: Definition and Fundamental Properties",
+     "source": "College Board AP Calculus AB CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "What is ∫ 2x dx?",
+     "options": [
+      "2x² + C",
+      "x² + C",
+      "2 + C",
+      "x + C"
+     ],
+     "answer": 1,
+     "why": "Reverse power rule: raise the exponent to 2 and divide by 2, so 2x becomes x². Add C.",
+     "hint": "What function has derivative 2x?",
+     "unit": "Integration and Accumulation of Change",
+     "source": "College Board AP Calculus AB CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "If f′(x) > 0 for every x on an interval, then f on that interval is:",
+     "options": [
+      "Decreasing",
+      "Increasing",
+      "Concave up",
+      "Constant"
+     ],
+     "answer": 1,
+     "why": "A positive first derivative means positive slope, so f is increasing.",
+     "hint": "f′ tells you about slope.",
+     "unit": "Analytical Applications of Differentiation",
+     "source": "College Board AP Calculus AB CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "What is the limit of (x² − 4)/(x − 2) as x approaches 2?",
+     "options": [
+      "0",
+      "2",
+      "Does not exist",
+      "4"
+     ],
+     "answer": 3,
+     "why": "Factor: (x − 2)(x + 2)/(x − 2) = x + 2 for x ≠ 2. The limit is 2 + 2 = 4.",
+     "hint": "Factor the top.",
+     "unit": "Limits and Continuity",
+     "source": "College Board AP Calculus AB CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "What is the derivative of x² sin x?",
+     "options": [
+      "2x sin x + x² cos x",
+      "2x cos x",
+      "2x sin x − x² cos x",
+      "x² cos x"
+     ],
+     "answer": 0,
+     "why": "Product rule: (x²)′ sin x + x² (sin x)′ = 2x sin x + x² cos x.",
+     "hint": "Use the product rule, not the product of derivatives.",
+     "unit": "Differentiation: Definition and Fundamental Properties",
+     "source": "College Board AP Calculus AB CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "What is the derivative of e^(3x)?",
+     "options": [
+      "e^(3x)",
+      "3x·e^(3x − 1)",
+      "3e^(3x)",
+      "e^(3x)/3"
+     ],
+     "answer": 2,
+     "why": "Chain rule: e^(3x) times the derivative of 3x, which is 3.",
+     "hint": "Don't forget the inside derivative.",
+     "unit": "Differentiation: Composite, Implicit, and Inverse Functions",
+     "source": "College Board AP Calculus AB CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "What is the value of ∫ from 0 to 2 of 3x² dx?",
+     "options": [
+      "12",
+      "6",
+      "4",
+      "8"
+     ],
+     "answer": 3,
+     "why": "An antiderivative is x³. Evaluate: 2³ − 0³ = 8.",
+     "hint": "Find an antiderivative, then top minus bottom.",
+     "unit": "Integration and Accumulation of Change",
+     "source": "College Board AP Calculus AB CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "A particle has position s(t) = t³ − 6t. What is its velocity at t = 2?",
+     "options": [
+      "−4",
+      "6",
+      "12",
+      "0"
+     ],
+     "answer": 1,
+     "why": "v(t) = s′(t) = 3t² − 6, so v(2) = 12 − 6 = 6. (−4 is the position, 12 is the acceleration.)",
+     "hint": "Velocity is the derivative of position.",
+     "unit": "Contextual Applications of Differentiation",
+     "source": "College Board AP Calculus AB CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "For the circle x² + y² = 25, what is dy/dx at the point (3, 4)?",
+     "options": [
+      "3/4",
+      "−4/3",
+      "−3/4",
+      "4/3"
+     ],
+     "answer": 2,
+     "why": "Implicit differentiation: 2x + 2y·y′ = 0, so y′ = −x/y = −3/4.",
+     "hint": "Differentiate both sides and solve for dy/dx.",
+     "unit": "Differentiation: Composite, Implicit, and Inverse Functions",
+     "source": "College Board AP Calculus AB CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "Where does f(x) = x³ − 3x² have a point of inflection?",
+     "options": [
+      "x = 1",
+      "x = 0",
+      "x = 2",
+      "x = 0 and x = 2"
+     ],
+     "answer": 0,
+     "why": "f″(x) = 6x − 6 is zero at x = 1 and changes sign there. x = 0 and x = 2 are critical points, not inflection points.",
+     "hint": "Inflection points come from f″, not f′.",
+     "unit": "Analytical Applications of Differentiation",
+     "source": "College Board AP Calculus AB CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "If f is differentiable at x = a, which statement must be true?",
+     "options": [
+      "f′(a) ≠ 0",
+      "f is continuous at x = a",
+      "f has a maximum at x = a",
+      "f″(a) exists"
+     ],
+     "answer": 1,
+     "why": "Differentiability implies continuity. The reverse is not always true, as with |x| at 0.",
+     "hint": "Which property comes for free with a derivative?",
+     "unit": "Differentiation: Definition and Fundamental Properties",
+     "source": "College Board AP Calculus AB CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "What is the average value of f(x) = x² on the interval [0, 3]?",
+     "options": [
+      "9",
+      "4.5",
+      "1",
+      "3"
+     ],
+     "answer": 3,
+     "why": "Average value = (1/3)∫ from 0 to 3 of x² dx = (1/3)(9) = 3. 4.5 averages only the endpoint values.",
+     "hint": "Divide the integral by the interval length.",
+     "unit": "Applications of Integration",
+     "source": "College Board AP Calculus AB CED, Unit 8",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "Which conditions does the Mean Value Theorem require for f on [a, b]?",
+     "options": [
+      "Continuous on [a, b] and differentiable on (a, b)",
+      "Differentiable on (a, b) only",
+      "Continuous on (a, b) only",
+      "f(a) = f(b)"
+     ],
+     "answer": 0,
+     "why": "MVT needs continuity on the closed interval and differentiability on the open interval. f(a) = f(b) is the extra condition for Rolle's Theorem.",
+     "hint": "Closed interval for one condition, open for the other.",
+     "unit": "Analytical Applications of Differentiation",
+     "source": "College Board AP Calculus AB CED, Unit 5",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 2,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "What is the limit of 1/x as x approaches infinity?",
+     "options": [
+      "Infinity",
+      "0",
+      "1",
+      "Does not exist"
+     ],
+     "answer": 1,
+     "why": "As x grows without bound, 1/x gets closer and closer to 0.",
+     "hint": "Try x = 1000, then x = 1,000,000.",
+     "unit": "Limits and Continuity",
+     "source": "College Board AP Calculus AB CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "What is the derivative of the constant 7?",
+     "options": [
+      "7",
+      "7x",
+      "1",
+      "0"
+     ],
+     "answer": 3,
+     "why": "A constant never changes, so its rate of change is 0.",
+     "hint": "A horizontal line has what slope?",
+     "unit": "Differentiation: Definition and Fundamental Properties",
+     "source": "College Board AP Calculus AB CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "What is the derivative of ln x?",
+     "options": [
+      "1/x",
+      "(ln x)/x",
+      "eˣ",
+      "x"
+     ],
+     "answer": 0,
+     "why": "d/dx ln x = 1/x for x > 0.",
+     "hint": "It's one of the basic derivatives to memorize.",
+     "unit": "Differentiation: Definition and Fundamental Properties",
+     "source": "College Board AP Calculus AB CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "Which is an antiderivative of cos x?",
+     "options": [
+      "−sin x",
+      "cos x",
+      "sin x",
+      "−cos x"
+     ],
+     "answer": 2,
+     "why": "d/dx sin x = cos x, so sin x is an antiderivative of cos x.",
+     "hint": "Which function's derivative is cos x?",
+     "unit": "Integration and Accumulation of Change",
+     "source": "College Board AP Calculus AB CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "The derivative of f at x = a gives:",
+     "options": [
+      "The slope of the tangent line at x = a",
+      "The area under f up to a",
+      "The average rate of change of f",
+      "The y-intercept of f"
+     ],
+     "answer": 0,
+     "why": "f′(a) is the instantaneous rate of change, which is the slope of the tangent line there.",
+     "hint": "Instantaneous, not average.",
+     "unit": "Differentiation: Definition and Fundamental Properties",
+     "source": "College Board AP Calculus AB CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "What is the derivative of (x² + 1)³?",
+     "options": [
+      "3(x² + 1)²",
+      "6x(x² + 1)³",
+      "6x(x² + 1)²",
+      "2x(x² + 1)²"
+     ],
+     "answer": 2,
+     "why": "Chain rule: 3(x² + 1)² times 2x gives 6x(x² + 1)².",
+     "hint": "Outside derivative times inside derivative.",
+     "unit": "Differentiation: Composite, Implicit, and Inverse Functions",
+     "source": "College Board AP Calculus AB CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "What is the limit of (sin x)/x as x approaches 0?",
+     "options": [
+      "0",
+      "Infinity",
+      "Does not exist",
+      "1"
+     ],
+     "answer": 3,
+     "why": "This is a standard limit: (sin x)/x approaches 1 as x approaches 0 (x in radians).",
+     "hint": "Compare sin x and x for very small x.",
+     "unit": "Limits and Continuity",
+     "source": "College Board AP Calculus AB CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "What is the equation of the tangent line to y = x² at x = 3?",
+     "options": [
+      "y = 6x + 9",
+      "y = 6x − 9",
+      "y = 2x + 3",
+      "y = 9x − 18"
+     ],
+     "answer": 1,
+     "why": "The point is (3, 9) and the slope is 2(3) = 6. So y − 9 = 6(x − 3), which is y = 6x − 9.",
+     "hint": "Find the point and the slope, then use point-slope form.",
+     "unit": "Differentiation: Definition and Fundamental Properties",
+     "source": "College Board AP Calculus AB CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "What is ∫ (1/x) dx?",
+     "options": [
+      "ln|x| + C",
+      "−1/x² + C",
+      "1/(2x²) + C",
+      "eˣ + C"
+     ],
+     "answer": 0,
+     "why": "The power rule fails for x⁻¹. Its antiderivative is ln|x| + C.",
+     "hint": "The reverse power rule would divide by zero here.",
+     "unit": "Integration and Accumulation of Change",
+     "source": "College Board AP Calculus AB CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "If f′(c) = 0 and f″(c) < 0, then at x = c, f has:",
+     "options": [
+      "A relative minimum",
+      "A point of inflection",
+      "No conclusion possible",
+      "A relative maximum"
+     ],
+     "answer": 3,
+     "why": "Second Derivative Test: slope is zero and the graph is concave down, so it is a relative max.",
+     "hint": "Concave down looks like a hill.",
+     "unit": "Analytical Applications of Differentiation",
+     "source": "College Board AP Calculus AB CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "What is the derivative of ∫ from 1 to x² of cos t dt?",
+     "options": [
+      "cos(x²)",
+      "2x cos(x²)",
+      "cos(x²) − cos 1",
+      "2x sin(x²)"
+     ],
+     "answer": 1,
+     "why": "Fundamental Theorem plus chain rule: plug x² into cos t, then multiply by the derivative of x², which is 2x.",
+     "hint": "The upper limit is x², not x.",
+     "unit": "Integration and Accumulation of Change",
+     "source": "College Board AP Calculus AB CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "A circle's radius grows at 2 cm/s. How fast is its area growing when r = 5 cm?",
+     "options": [
+      "10π cm²/s",
+      "25π cm²/s",
+      "20π cm²/s",
+      "4π cm²/s"
+     ],
+     "answer": 2,
+     "why": "A = πr², so dA/dt = 2πr·dr/dt = 2π(5)(2) = 20π cm²/s.",
+     "hint": "Differentiate A = πr² with respect to t.",
+     "unit": "Contextual Applications of Differentiation",
+     "source": "College Board AP Calculus AB CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "What is the derivative of arctan x?",
+     "options": [
+      "1/√(1 − x²)",
+      "−1/(1 + x²)",
+      "1/(1 + x²)",
+      "sec² x"
+     ],
+     "answer": 2,
+     "why": "d/dx arctan x = 1/(1 + x²). 1/√(1 − x²) is the derivative of arcsin x.",
+     "hint": "It is defined for every real x, so no square root.",
+     "unit": "Differentiation: Composite, Implicit, and Inverse Functions",
+     "source": "College Board AP Calculus AB CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "Which limit can L'Hospital's Rule be applied to directly?",
+     "options": [
+      "lim x→0 of (eˣ − 1)/x",
+      "lim x→0 of (x + 1)/x",
+      "lim x→1 of (x² + 1)/(x + 1)",
+      "lim x→0 of (cos x)/x"
+     ],
+     "answer": 0,
+     "why": "Only (eˣ − 1)/x gives 0/0 at x = 0. The others give 1/0, 2/2 and 1/0, which are not indeterminate.",
+     "hint": "Check for 0/0 or ∞/∞ first.",
+     "unit": "Contextual Applications of Differentiation",
+     "source": "College Board AP Calculus AB CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "f and g are inverse functions. If f(2) = 5 and f′(2) = 4, what is g′(5)?",
+     "options": [
+      "4",
+      "1/5",
+      "−1/4",
+      "1/4"
+     ],
+     "answer": 3,
+     "why": "g′(5) = 1/f′(g(5)) = 1/f′(2) = 1/4.",
+     "hint": "Inverse derivatives are reciprocals at matching points.",
+     "unit": "Differentiation: Composite, Implicit, and Inverse Functions",
+     "source": "College Board AP Calculus AB CED, Unit 3",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 3,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "Where is the vertical asymptote of f(x) = 1/(x − 4)?",
+     "options": [
+      "x = −4",
+      "y = 0",
+      "x = 0",
+      "x = 4"
+     ],
+     "answer": 3,
+     "why": "The denominator is 0 at x = 4 while the top is not, so f blows up there. y = 0 is a horizontal asymptote.",
+     "hint": "Set the denominator equal to zero.",
+     "unit": "Limits and Continuity",
+     "source": "College Board AP Calculus AB CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "What is the derivative of 3x² + 2x?",
+     "options": [
+      "6x",
+      "6x + 2",
+      "3x + 2",
+      "6x² + 2"
+     ],
+     "answer": 1,
+     "why": "Differentiate term by term: 3x² gives 6x and 2x gives 2.",
+     "hint": "Power rule on each term.",
+     "unit": "Differentiation: Definition and Fundamental Properties",
+     "source": "College Board AP Calculus AB CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "Velocity is the derivative of which quantity?",
+     "options": [
+      "Acceleration",
+      "Speed",
+      "Position",
+      "Time"
+     ],
+     "answer": 2,
+     "why": "Velocity is the rate of change of position. Acceleration is the derivative of velocity.",
+     "hint": "Position, velocity, acceleration: each is the derivative of the one before.",
+     "unit": "Contextual Applications of Differentiation",
+     "source": "College Board AP Calculus AB CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "What is ∫ from 1 to 3 of 4 dx?",
+     "options": [
+      "8",
+      "12",
+      "4",
+      "16"
+     ],
+     "answer": 0,
+     "why": "It is a rectangle with height 4 and width 3 − 1 = 2, so the area is 8.",
+     "hint": "Picture a rectangle.",
+     "unit": "Integration and Accumulation of Change",
+     "source": "College Board AP Calculus AB CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "What is the derivative of eˣ?",
+     "options": [
+      "x·eˣ⁻¹",
+      "eˣ/x",
+      "eˣ",
+      "ln x"
+     ],
+     "answer": 2,
+     "why": "eˣ is its own derivative. The power rule does not apply because x is in the exponent.",
+     "hint": "This function is special.",
+     "unit": "Differentiation: Definition and Fundamental Properties",
+     "source": "College Board AP Calculus AB CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "What is the derivative of tan x?",
+     "options": [
+      "sec² x",
+      "−csc² x",
+      "sec x tan x",
+      "cot x"
+     ],
+     "answer": 0,
+     "why": "d/dx tan x = sec² x. sec x tan x is the derivative of sec x.",
+     "hint": "Use the quotient rule on sin x / cos x if you forget.",
+     "unit": "Differentiation: Definition and Fundamental Properties",
+     "source": "College Board AP Calculus AB CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Find the left Riemann sum for f(x) = x² on [0, 2] with 2 equal subintervals.",
+     "options": [
+      "5",
+      "1",
+      "3",
+      "8/3"
+     ],
+     "answer": 1,
+     "why": "Width 1, left endpoints 0 and 1: 1·(0 + 1) = 1. 5 is the right sum, 3 the trapezoid sum, 8/3 the exact area.",
+     "hint": "Use the left end of each subinterval for the height.",
+     "unit": "Integration and Accumulation of Change",
+     "source": "College Board AP Calculus AB CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "What is the derivative of x/(x + 1)?",
+     "options": [
+      "−1/(x + 1)²",
+      "1",
+      "(2x + 1)/(x + 1)²",
+      "1/(x + 1)²"
+     ],
+     "answer": 3,
+     "why": "Quotient rule: [(x + 1)(1) − x(1)]/(x + 1)² = 1/(x + 1)².",
+     "hint": "Low d-high minus high d-low, over low squared.",
+     "unit": "Differentiation: Definition and Fundamental Properties",
+     "source": "College Board AP Calculus AB CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "A particle has v(t) = t² − 4 for t ≥ 0. At what time does it change direction?",
+     "options": [
+      "t = 0",
+      "t = 2",
+      "t = 4",
+      "t = −2"
+     ],
+     "answer": 1,
+     "why": "v(t) = 0 at t = 2 and changes from negative to positive there. t = −2 is outside the domain.",
+     "hint": "Where does velocity change sign?",
+     "unit": "Contextual Applications of Differentiation",
+     "source": "College Board AP Calculus AB CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "Which function solves dy/dx = 2y with y(0) = 3?",
+     "options": [
+      "y = 3e^(2x)",
+      "y = e^(2x) + 3",
+      "y = 3eˣ",
+      "y = 2e^(3x)"
+     ],
+     "answer": 0,
+     "why": "Separate: dy/y = 2 dx, so ln|y| = 2x + C and y = Ce^(2x). y(0) = 3 gives C = 3.",
+     "hint": "Separate the variables, then use the initial condition.",
+     "unit": "Differential Equations",
+     "source": "College Board AP Calculus AB CED, Unit 7",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "What is the area between y = x and y = x² from x = 0 to x = 1?",
+     "options": [
+      "1/2",
+      "1/3",
+      "5/6",
+      "1/6"
+     ],
+     "answer": 3,
+     "why": "On [0, 1], x is above x². ∫(x − x²) dx = 1/2 − 1/3 = 1/6.",
+     "hint": "Top function minus bottom function.",
+     "unit": "Applications of Integration",
+     "source": "College Board AP Calculus AB CED, Unit 8",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "What is the absolute maximum of f(x) = x³ − 3x on [0, 2]?",
+     "options": [
+      "0",
+      "−2",
+      "2",
+      "8"
+     ],
+     "answer": 2,
+     "why": "f′ = 3x² − 3 = 0 at x = 1. f(0) = 0, f(1) = −2, f(2) = 2. The largest is 2.",
+     "hint": "Check critical points and both endpoints.",
+     "unit": "Analytical Applications of Differentiation",
+     "source": "College Board AP Calculus AB CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "What is the limit of |x|/x as x approaches 0?",
+     "options": [
+      "Does not exist",
+      "1",
+      "−1",
+      "0"
+     ],
+     "answer": 0,
+     "why": "From the right it is 1, from the left it is −1. The one-sided limits differ, so the limit does not exist.",
+     "hint": "Check each side separately.",
+     "unit": "Limits and Continuity",
+     "source": "College Board AP Calculus AB CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "If f is continuous on [a, b], the Extreme Value Theorem guarantees that f has:",
+     "options": [
+      "A point where f′(c) = 0",
+      "An absolute max and min on [a, b]",
+      "A vertical asymptote",
+      "A point of inflection"
+     ],
+     "answer": 1,
+     "why": "A continuous function on a closed interval always reaches an absolute maximum and minimum there.",
+     "hint": "The theorem's name is a big clue.",
+     "unit": "Analytical Applications of Differentiation",
+     "source": "College Board AP Calculus AB CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "r(t) is the rate water flows into a tank, in gallons per hour. ∫ from 0 to 5 of r(t) dt gives:",
+     "options": [
+      "The flow rate at t = 5",
+      "The average flow rate in gallons per hour",
+      "Total gallons that flowed in over the 5 hours",
+      "How fast the flow rate is changing"
+     ],
+     "answer": 2,
+     "why": "Integrating a rate over time gives the total amount: (gallons/hour)(hours) = gallons.",
+     "hint": "Check the units of rate times time.",
+     "unit": "Applications of Integration",
+     "source": "College Board AP Calculus AB CED, Unit 8",
+     "status": "draft"
+    }
+   ]
+  }
+ ],
+ "terminal": [
+  {
+   "word": "LIMIT",
+   "clue": "The value a function approaches as the input gets close to some number.",
+   "unit": "Limits and Continuity",
+   "status": "draft"
+  },
+  {
+   "word": "DERIVATIVE",
+   "clue": "The instantaneous rate of change of a function.",
+   "unit": "Differentiation: Definition and Fundamental Properties",
+   "status": "draft"
+  },
+  {
+   "word": "INTEGRAL",
+   "clue": "Its definite form gives the net area under a curve.",
+   "unit": "Integration and Accumulation of Change",
+   "status": "draft"
+  },
+  {
+   "word": "TANGENT",
+   "clue": "A line that touches a curve at a point and has the same slope there.",
+   "unit": "Differentiation: Definition and Fundamental Properties",
+   "status": "draft"
+  },
+  {
+   "word": "VELOCITY",
+   "clue": "The derivative of position with respect to time.",
+   "unit": "Contextual Applications of Differentiation",
+   "status": "draft"
+  },
+  {
+   "word": "CONCAVITY",
+   "clue": "Whether a graph bends up or down, found from the second derivative.",
+   "unit": "Analytical Applications of Differentiation",
+   "status": "draft"
+  },
+  {
+   "word": "ASYMPTOTE",
+   "clue": "A line a graph approaches but may never reach.",
+   "unit": "Limits and Continuity",
+   "status": "draft"
+  },
+  {
+   "word": "RIEMANN",
+   "clue": "A sum of rectangle areas used to estimate a definite integral.",
+   "unit": "Integration and Accumulation of Change",
+   "status": "draft"
+  },
+  {
+   "word": "INFLECTION",
+   "clue": "A point where a graph changes from bending up to bending down, or the reverse.",
+   "unit": "Analytical Applications of Differentiation",
+   "status": "draft"
+  },
+  {
+   "word": "CHAIN",
+   "clue": "The rule for differentiating a composite function.",
+   "unit": "Differentiation: Composite, Implicit, and Inverse Functions",
+   "status": "draft"
+  },
+  {
+   "word": "SECANT",
+   "clue": "A line through two points of a curve. Its slope is an average rate of change.",
+   "unit": "Differentiation: Definition and Fundamental Properties",
+   "status": "draft"
+  },
+  {
+   "word": "IMPLICIT",
+   "clue": "Differentiation used when y is not solved for, like in x² + y² = 25.",
+   "unit": "Differentiation: Composite, Implicit, and Inverse Functions",
+   "status": "draft"
+  },
+  {
+   "word": "EXTREMA",
+   "clue": "The maximum and minimum values of a function, together.",
+   "unit": "Analytical Applications of Differentiation",
+   "status": "draft"
+  },
+  {
+   "word": "CONTINUOUS",
+   "clue": "Describes a function with no breaks, jumps or holes.",
+   "unit": "Limits and Continuity",
+   "status": "draft"
+  }
+ ],
+ "links": [
+  {
+   "groups": [
+    {
+     "name": "Derivative rules",
+     "words": [
+      "PRODUCT",
+      "QUOTIENT",
+      "CHAIN",
+      "POWER"
+     ],
+     "why": "Rules for finding derivatives."
+    },
+    {
+     "name": "Ways to estimate an integral",
+     "words": [
+      "LEFT",
+      "RIGHT",
+      "MIDPOINT",
+      "TRAPEZOIDAL"
+     ],
+     "why": "Riemann sums and the trapezoidal sum. TRAPEZOIDAL is also called a rule, but it's not a derivative rule."
+    },
+    {
+     "name": "Motion words",
+     "words": [
+      "POSITION",
+      "VELOCITY",
+      "ACCELERATION",
+      "SPEED"
+     ],
+     "why": "Quantities in particle motion problems."
+    },
+    {
+     "name": "Trig functions",
+     "words": [
+      "SINE",
+      "COSINE",
+      "TANGENT",
+      "SECANT"
+     ],
+     "why": "Basic trig functions."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Named theorems",
+     "words": [
+      "MEAN VALUE",
+      "SQUEEZE",
+      "INTERMEDIATE",
+      "ROLLE'S"
+     ],
+     "why": "Theorems from the course. MEAN VALUE sounds like a type of value, but it's a theorem."
+    },
+    {
+     "name": "Kinds of asymptote",
+     "words": [
+      "VERTICAL",
+      "HORIZONTAL",
+      "SLANT",
+      "OBLIQUE"
+     ],
+     "why": "Lines a graph can approach."
+    },
+    {
+     "name": "Parts of a definite integral",
+     "words": [
+      "INTEGRAND",
+      "UPPER LIMIT",
+      "LOWER LIMIT",
+      "DX"
+     ],
+     "why": "What you see when you write ∫ from a to b of f(x) dx."
+    },
+    {
+     "name": "Highest or lowest values",
+     "words": [
+      "MAXIMUM",
+      "MINIMUM",
+      "EXTREMUM",
+      "OPTIMUM"
+     ],
+     "why": "Words for the biggest or smallest value of a function."
+    }
+   ],
+   "status": "draft",
+   "flag": "SLANT and OBLIQUE mean the same thing and are more precalculus than AP Calc AB. Check the group feels fair."
+  },
+  {
+   "groups": [
+    {
+     "name": "Greek letters in calculus",
+     "words": [
+      "DELTA",
+      "EPSILON",
+      "SIGMA",
+      "THETA"
+     ],
+     "why": "Letters used in limits, sums and angles."
+    },
+    {
+     "name": "Inverse trig functions",
+     "words": [
+      "ARCSIN",
+      "ARCCOS",
+      "ARCTAN",
+      "ARCSEC"
+     ],
+     "why": "Functions that undo trig functions."
+    },
+    {
+     "name": "___ of integration",
+     "words": [
+      "CONSTANT",
+      "LIMITS",
+      "BOUNDS",
+      "VARIABLE"
+     ],
+     "why": "Constant, limits, bounds and variable of integration."
+    },
+    {
+     "name": "Words for discontinuities",
+     "words": [
+      "REMOVABLE",
+      "JUMP",
+      "INFINITE",
+      "HOLE"
+     ],
+     "why": "Ways a function can break. INFINITE looks like it could be about limits."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Cross-section shapes",
+     "words": [
+      "SQUARES",
+      "SEMICIRCLES",
+      "TRIANGLES",
+      "RECTANGLES"
+     ],
+     "why": "Common cross sections in volume problems. RECTANGLES also shows up in Riemann sums."
+    },
+    {
+     "name": "Found with a definite integral",
+     "words": [
+      "AREA",
+      "VOLUME",
+      "DISPLACEMENT",
+      "NET CHANGE"
+     ],
+     "why": "Each one is an integral of something."
+    },
+    {
+     "name": "Classic related rates setups",
+     "words": [
+      "CONE",
+      "LADDER",
+      "BALLOON",
+      "SHADOW"
+     ],
+     "why": "Draining cone, sliding ladder, inflating balloon, growing shadow. CONE could look like a volume word."
+    },
+    {
+     "name": "Mathematicians",
+     "words": [
+      "NEWTON",
+      "LEIBNIZ",
+      "RIEMANN",
+      "ROLLE"
+     ],
+     "why": "People whose names appear in the course."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Steps for a separable DE",
+     "words": [
+      "SEPARATE",
+      "INTEGRATE",
+      "ADD C",
+      "SOLVE FOR Y"
+     ],
+     "why": "How you solve a separable differential equation."
+    },
+    {
+     "name": "Particle motion questions",
+     "words": [
+      "AT REST",
+      "SPEEDING UP",
+      "SLOWING DOWN",
+      "TURNS AROUND"
+     ],
+     "why": "Things AP asks about a moving particle."
+    },
+    {
+     "name": "Kinds of functions by symmetry or pattern",
+     "words": [
+      "EVEN",
+      "ODD",
+      "PERIODIC",
+      "ONE-TO-ONE"
+     ],
+     "why": "Function properties."
+    },
+    {
+     "name": "Exponential model words",
+     "words": [
+      "HALF-LIFE",
+      "DOUBLING",
+      "DECAY",
+      "GROWTH"
+     ],
+     "why": "Words from exponential growth and decay. DECAY can look like SLOWING DOWN."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "___ value",
+     "words": [
+      "ABSOLUTE",
+      "AVERAGE",
+      "INITIAL",
+      "MEAN"
+     ],
+     "why": "Absolute, average, initial and mean value. AVERAGE could also look like part of average rate of change."
+    },
+    {
+     "name": "___ sum",
+     "words": [
+      "RIEMANN",
+      "UPPER",
+      "LOWER",
+      "LEFT"
+     ],
+     "why": "Kinds of sums for estimating area."
+    },
+    {
+     "name": "Found using the second derivative",
+     "words": [
+      "CONCAVITY",
+      "INFLECTION",
+      "ACCELERATION",
+      "MAX OR MIN"
+     ],
+     "why": "f″ gives concavity and inflection points, s″ is acceleration, and the Second Derivative Test finds a max or min."
+    },
+    {
+     "name": "Classic optimization setups",
+     "words": [
+      "BOX",
+      "FENCE",
+      "CAN",
+      "WINDOW"
+     ],
+     "why": "Open-top box, fencing a field, soda can, window shape."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Ways to find a limit",
+     "words": [
+      "DIRECT SUB",
+      "FACTORING",
+      "CONJUGATE",
+      "L'HOSPITAL"
+     ],
+     "why": "Techniques for evaluating limits."
+    },
+    {
+     "name": "Function families",
+     "words": [
+      "POLYNOMIAL",
+      "RATIONAL",
+      "EXPONENTIAL",
+      "LOGARITHMIC"
+     ],
+     "why": "Types of functions. RATIONAL looks like rationalizing, a limit trick."
+    },
+    {
+     "name": "Free-response task verbs",
+     "words": [
+      "JUSTIFY",
+      "EXPLAIN",
+      "INTERPRET",
+      "ESTIMATE"
+     ],
+     "why": "Words AP free-response questions use to ask for work."
+    },
+    {
+     "name": "Derivative notation",
+     "words": [
+      "PRIME",
+      "DY/DX",
+      "D/DX",
+      "F'(X)"
+     ],
+     "why": "Ways to write a derivative."
+    }
+   ],
+   "status": "draft",
+   "flag": "Puzzle uses symbol tiles (DY/DX, D/DX, F'(X)). Check they display well in the game."
+  }
+ ]
+}

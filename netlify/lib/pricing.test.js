@@ -33,13 +33,13 @@ assert.strictEqual(pkgLoyal.fee, 0);
 assert.strictEqual(pkgLoyal.total, 65000);
 
 const hw = P.quote({ rateKey: "college", homework: true, minutes: 30, slots: [{ minutes: 30 }] });
-assert.strictEqual(hw.sessionCents, 2500);
-assert.strictEqual(hw.fee, 500);
-assert.strictEqual(hw.total, 3000);
+assert.strictEqual(hw.sessionCents, 3000);
+assert.strictEqual(hw.fee, 300);
+assert.strictEqual(hw.total, 3300);
 
 const hwGrad = P.quote({ rateKey: "grad", homework: true, minutes: 30, familyHours: 12 });
-assert.strictEqual(hwGrad.total, 3000);
-assert.strictEqual(hwGrad.fee, 500);
+assert.strictEqual(hwGrad.total, 3300);
+assert.strictEqual(hwGrad.fee, 300);
 
 const short = P.quote({ rateKey: "college", minutes: 60, paidCents: 5500, slots: [{ minutes: 60 }] });
 assert.strictEqual(short.due, 1500);
@@ -77,8 +77,8 @@ assert.ok(!/Study Hall|Thinkr Arena/i.test(mail.text + mail.html));
 assert.ok(mail.html.includes("Pay $55"));
 
 const hwMail = P.claimEmail(hw, { parent: "Ana", student: "Sam", course: "Algebra 1", familyUrl: "https://thinkr.social/family/#abc" });
-assert.ok(hwMail.text.includes("$25 plus a $5 fee, so $30"));
-assert.ok(hwMail.html.includes("Pay $30"));
+assert.ok(hwMail.text.includes("$30 plus a $3 fee, so $33"));
+assert.ok(hwMail.html.includes("Pay $33"));
 
 const past = P.nyToUtc("2020-01-01", "09:00");
 assert.ok(Date.parse(past) < Date.now());

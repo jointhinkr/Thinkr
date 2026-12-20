@@ -8,6 +8,9 @@
   const MOD_FN = "/.netlify/functions/chat-moderate-now";
   const ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.docx,.pptx";
   const MAX = 4 * 1024 * 1024;
+  // Thinkr's Google review link (Cami pastes it from the Business Profile). Empty: the Google button stays hidden.
+  const GOOGLE_REVIEW = "https://g.page/r/CRr1alS5YFR2EBI/review";
+  const GOOGLE_RE = /^https:\/\/(g\.page\/r\/[A-Za-z0-9_-]+(\/review)?|search\.google\.com\/local\/writereview\?placeid=[A-Za-z0-9_-]+)$/;
 
   const css = `
 .tc-pin{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1.5px solid var(--pen);border-radius:14px;background:var(--paper-2);margin:0 0 12px}
@@ -15,6 +18,7 @@
 .tc-when{font-size:.88rem;color:var(--ink-2)}
 .tc-note{font-size:.92rem;padding:10px 12px;border-radius:12px;background:var(--paper-2);border:1px solid var(--rule);margin:0 0 12px}
 .tc-rec{border-color:var(--warn,#c2410c)}
+.tc-review{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .tc-state{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;font-size:.92rem}
 .cmsg.held{border-style:dashed;border-color:var(--warn)}
 .cmsg.hid{opacity:.72;border-style:dashed}
@@ -23,6 +27,7 @@
 .tc-fname{font-weight:600;overflow-wrap:anywhere}
 .tc-fmeta{font-size:.8rem;color:var(--ink-2)}
 .tc-warn{font-size:.85rem;color:var(--warn);margin-top:4px}
+.tc-mail{font-size:.8rem;color:var(--ink-2);margin-top:4px}
 .tc-adm{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .tc-adm .btn{font-size:.8rem;padding:4px 10px}
 .tc-form{flex-wrap:wrap}
@@ -49,19 +54,26 @@
     return c.student_name ? c.student_name + "'s parent" : "Parent";
   }
 
-  function msgHTML(c, m, admin) {
+  function msgHTML(c, m, admin, tok) {
     const showBody = !(m.file && m.body === m.file.name);
     const notes = [];
     if (m.blocked) notes.push(`<div class="cnote">${admin && !m.mine ? "Blocked" : "Not sent"}: it looked like ${esc(m.reason || "contact info")}. Thinkr chat doesn't allow contact info, links or outside payment apps.</div>`);
     if (m.held) notes.push(admin ? `<div class="tc-warn">AI flag: ${esc(m.ai_flag || "flagged")}. Hidden until you decide.</div>` : `<div class="tc-warn">The Thinkr team is checking this message before it's delivered.</div>`);
     else if (m.hidden) notes.push(admin ? `<div class="tc-warn">Hidden from the chat${m.ai_flag ? `. AI flag: ${esc(m.ai_flag)}` : ""}.</div>` : `<div class="tc-warn">Removed by the Thinkr team.</div>`);
     else if (admin && m.flag_status === "dismissed") notes.push(`<div class="tc-fmeta">AI flag dismissed${m.ai_flag ? `: ${esc(m.ai_flag)}` : ""}.</div>`);
+    // Dec 14 (Cami, "Add the tag"): the tutor sees whether Thinkr is emailing their message. Only a status, never an address.
+    if (m.email) notes.push(`<div class="tc-mail">${m.email === "sent" ? "Emailed ✓" : m.email === "stopped" ? "Not emailed" : "Email going out"}</div>`);
     let ctl = "";
     if (admin && !m.blocked) {
       ctl = m.held ? `<button type="button" class="btn small" data-mod="confirm">Confirm flag</button><button type="button" class="btn small" data-mod="dismiss">Dismiss flag</button>`
         : m.hidden ? `<button type="button" class="btn small" data-mod="show">Show again</button>`
         : `<button type="button" class="btn small" data-mod="hide">Hide</button>`;
       ctl = `<div class="tc-adm">${ctl}</div>`;
+    }
+    // Dec 15 (Cami): the review nudge Thinkr posts after a session. Only the family's own chat gets the buttons.
+    if (m.kind === "review" && m.sender === "admin" && !admin && /^[0-9a-f]{48}$/.test(tok || "")) {
+      const rate = "/family/#" + tok;
+      notes.push(`<div class="tc-review"><a class="btn primary small" href="${esc(rate)}" data-rate>Rate your session</a>${GOOGLE_RE.test(GOOGLE_REVIEW) ? `<a class="btn small" href="${esc(GOOGLE_REVIEW)}" target="_blank" rel="noopener">Review us on Google</a>` : ""}</div>`);
     }
     return `<div class="cmsg ${m.mine ? "mine" : ""} ${m.blocked ? "blocked" : ""} ${m.sender === "admin" ? "team" : ""} ${m.held ? "held" : ""} ${m.hidden ? "hid" : ""}" data-id="${esc(m.id)}">
       <div class="cmeta">${esc(nameOf(c, m))} · ${esc(when(m.at))}</div>
@@ -86,9 +98,9 @@
     return `<p class="tc-note">Thinkr makes the Google Meet link and pins it here before the session.</p>`;
   }
 
-  function threadHTML(c, admin) {
+  function threadHTML(c, admin, tok) {
     const other = c.side === "tutor" ? (c.student_name || "your student") : (c.tutor_name || "your tutor");
-    const msgs = (c.messages || []).map((m) => msgHTML(c, m, admin)).join("");
+    const msgs = (c.messages || []).map((m) => msgHTML(c, m, admin, tok)).join("");
     const notes = [];
     if (admin) {
       const st = c.state || "open";
@@ -105,6 +117,7 @@
         <textarea id="chatIn" name="body" rows="2" maxlength="2000" placeholder="${admin ? "Write as the Thinkr team" : "Write a message"}"></textarea>
         <div class="tc-actions">
           <label class="btn small tc-attach">Add a file<input type="file" accept="${ACCEPT}" hidden></label>
+          ${c.role === "tutor" ? `<label class="tc-email" style="display:inline-flex;gap:6px;align-items:center;font-size:.88rem"><input type="checkbox" name="alsoemail"> Also email it to ${esc(other)}</label>` : ""}
           <button class="btn primary small" type="submit">Send</button>
         </div>
       </form>
@@ -120,10 +133,13 @@
     return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).replace(/^data:[^,]*,/, "")); r.onerror = () => rej(r.error); r.readAsDataURL(file); });
   }
 
+  const emailPick = new Map(); // chat -> "Also email it" ticked, kept while the page is open
   // opts: { sb, request, token, admin, isActive(), header(c) -> html, onData(c) }
   function mount(box, opts) {
     addCss();
     let timer = null, sig = "", dead = false, file = null;
+    let keepErr = "";
+    const chatKey = opts.token || opts.request || "";
     const target = { p_request: opts.token ? null : opts.request, p_token: opts.token || null };
     async function authHeader() {
       try { const s = await opts.sb.auth.getSession(); const t = s && s.data && s.data.session && s.data.session.access_token; return t ? { Authorization: "Bearer " + t } : {}; } catch (_) { return {}; }
@@ -143,7 +159,7 @@
       if (!error && !data && opts.onClosed) { sig = ""; opts.onClosed(); schedule(); return; }
       if (error || !data) { if (!sig) box.innerHTML = `<p class="muted" style="margin:0">This chat didn't load. Reload the page in a minute.</p>`; schedule(); return; }
       if (opts.onData) opts.onData(data);
-      const s = JSON.stringify([data.state, data.can_write, data.meet_link, data.needs, (data.messages || []).map((m) => [m.id, m.blocked, m.held, m.hidden, m.flag_status])]);
+      const s = JSON.stringify([data.state, data.can_write, data.meet_link, data.needs, (data.messages || []).map((m) => [m.id, m.blocked, m.held, m.hidden, m.flag_status, m.email])]);
       if (s !== sig) draw(data, s);
       schedule();
     }
@@ -154,11 +170,16 @@
       const focused = document.activeElement && document.activeElement.id === "chatIn";
       const oldLog = box.querySelector(".chatlog");
       const atBottom = !oldLog || oldLog.scrollHeight - oldLog.scrollTop - oldLog.clientHeight < 60;
-      box.innerHTML = (opts.header ? opts.header(c) : "") + threadHTML(c, !!opts.admin && c.role === "admin");
+      box.innerHTML = (opts.header ? opts.header(c) : "") + threadHTML(c, !!opts.admin && c.role === "admin", opts.token);
       sig = s;
       const log = box.querySelector(".chatlog"); if (atBottom) log.scrollTop = log.scrollHeight;
       const err = box.querySelector(".chaterr");
       const fail = (m) => { err.textContent = m; err.hidden = false; };
+      // On the family page itself, the rate button scrolls to the rating box instead of reloading.
+      box.querySelectorAll("[data-rate]").forEach((a) => a.onclick = (e) => {
+        const r = document.getElementById("rate");
+        if (location.pathname.startsWith("/family") && r && !r.hidden) { e.preventDefault(); r.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      });
       box.querySelectorAll("[data-file]").forEach((b) => b.onclick = async () => {
         err.hidden = true;
         const w = window.open("", "_blank");
@@ -181,6 +202,10 @@
       });
       const f = box.querySelector(".chatform"); if (!f) return;
       const ta = f.querySelector("textarea"); ta.value = draft; if (focused) ta.focus();
+      // Dec 14: the "Also email it" tick used to drop whenever the chat refreshed, so a message went without the email.
+      const em = f.querySelector('input[name="alsoemail"]');
+      if (em) { em.checked = !!emailPick.get(chatKey); em.onchange = () => emailPick.set(chatKey, em.checked); }
+      if (keepErr) { fail(keepErr); keepErr = ""; }
       const input = f.querySelector('input[type="file"]'), chosen = box.querySelector(".tc-chosen");
       const showChosen = () => { chosen.hidden = !file; if (file) chosen.querySelector("span").textContent = "File: " + file.name + " (" + size(file.size) + ")"; };
       showChosen();
@@ -197,14 +222,19 @@
         ev.preventDefault(); err.hidden = true;
         const body = ta.value.trim(); if (!body && !file) return;
         const btn = f.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = file ? "Sending file…" : "Sending…";
+        // Dec 14 (Cami, "Build the fix"): the email choice goes with the message in one step.
+        const wantEmail = !!(em && (em.checked || emailPick.get(chatKey)));
         let out = null;
         try {
-          if (file) out = await post({ action: "upload", name: file.name, data: await readBase64(file), body });
-          else { const r = await opts.sb.rpc("portal_chat_send2", { ...target, p_body: body, p_file: null }); out = r.error ? null : r.data; }
+          if (file) out = await post({ action: "upload", name: file.name, data: await readBase64(file), body, email: wantEmail });
+          else { const r = await opts.sb.rpc("portal_chat_send3", { ...target, p_body: body, p_file: null, p_email: wantEmail }); out = r.error ? null : r.data; }
         } catch (_) { out = null; }
         btn.disabled = false; btn.textContent = "Send";
         if (!out) return fail("That didn't send. Try again in a minute.");
         if (out.error) return fail(out.error);
+        emailPick.set(chatKey, false);
+        // Thinkr emails it to the student and family once the chat check passes. The tutor never sees their address.
+        if (wantEmail && !out.blocked && out.email !== true) keepErr = "Your message is in the chat, but the email didn't get set up. Send it again with the box ticked.";
         ta.value = ""; file = null; showChosen();
         if (!out.blocked) ping();
         sig = ""; load();

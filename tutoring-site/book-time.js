@@ -221,6 +221,14 @@
       if (pref) pref.value = SLOTS.map(function (s) { return whenText(s.start); }).join("; ").slice(0, 500);
       if (want) want.value = SLOTS.length ? SLOTS[0].start : "";
       if (hidden) hidden.value = JSON.stringify(SLOTS);
+      var slotsField = document.getElementById("bk-slotsv");
+      if (slotsField) {
+        slotsField.value = SLOTS.length > 1 ? JSON.stringify(SLOTS.map(function (s) {
+          return { at: s.start, label: whenText(s.start) };
+        })) : "";
+      }
+      var wantTime = document.getElementById("bk-want");
+      if (wantTime && SLOTS.length) wantTime.value = SLOTS[0].start;
     },
     human: function () { return SLOTS.map(function (s) { return whenText(s.start); }).join("; "); }
   };

@@ -1,0 +1,1149 @@
+{
+ "class": "Algebra 2",
+ "slug": "algebra-2",
+ "made": "2026-12-20",
+ "status": "draft",
+ "thinkrillion": [
+  {
+   "ladder": 1,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "What is i²?",
+     "options": [
+      "-1",
+      "1",
+      "i",
+      "-i"
+     ],
+     "answer": 0,
+     "why": "By definition i = √(-1), so i² = -1.",
+     "hint": "Square the square root of -1.",
+     "unit": "Complex Numbers",
+     "source": "Common Core State Standards, HS Number and Quantity (N-CN)",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "What is log₁₀(1000)?",
+     "options": [
+      "100",
+      "30",
+      "3",
+      "1/3"
+     ],
+     "answer": 2,
+     "why": "10³ = 1000, so the log is 3.",
+     "hint": "10 to what power is 1000?",
+     "unit": "Exponential and Logarithmic Functions",
+     "source": "Common Core State Standards, HS Functions (F-LE, F-BF)",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "What is the vertex of y = (x - 2)² + 5?",
+     "options": [
+      "(-2, 5)",
+      "(2, 5)",
+      "(2, -5)",
+      "(5, 2)"
+     ],
+     "answer": 1,
+     "why": "In y = (x - h)² + k the vertex is (h, k). Here h = 2 and k = 5.",
+     "hint": "Watch the sign inside the parentheses.",
+     "unit": "Quadratic Functions",
+     "source": "Common Core State Standards, HS Functions (F-IF)",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "Solve 2^x = 32.",
+     "options": [
+      "4",
+      "5",
+      "6",
+      "16"
+     ],
+     "answer": 1,
+     "why": "2⁵ = 32, so x = 5.",
+     "hint": "Count the doublings from 2.",
+     "unit": "Exponential and Logarithmic Functions",
+     "source": "Common Core State Standards, HS Functions (F-LE, F-BF)",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "What is the degree of 4x³ - x⁵ + 2?",
+     "options": [
+      "5",
+      "3",
+      "4",
+      "2"
+     ],
+     "answer": 0,
+     "why": "Degree is the highest exponent, which is 5, no matter the order the terms are written in.",
+     "hint": "Find the biggest exponent, not the first.",
+     "unit": "Polynomials",
+     "source": "Common Core State Standards, HS Algebra (A-APR)",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "What is (3 + 2i)(3 - 2i)?",
+     "options": [
+      "5",
+      "9 - 4i",
+      "5 + 12i",
+      "13"
+     ],
+     "answer": 3,
+     "why": "It is 9 - 4i², and i² = -1, so 9 + 4 = 13.",
+     "hint": "Conjugates multiply to a real number.",
+     "unit": "Complex Numbers",
+     "source": "Common Core State Standards, HS Number and Quantity (N-CN)",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Solve √(x + 3) = 5.",
+     "options": [
+      "2",
+      "8",
+      "28",
+      "22"
+     ],
+     "answer": 3,
+     "why": "Square both sides: x + 3 = 25, so x = 22. Check: √25 = 5.",
+     "hint": "Square both sides first.",
+     "unit": "Radical and Rational Equations",
+     "source": "Common Core State Standards, HS Algebra (A-REI.2)",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "If log₃(x) = 4, what is x?",
+     "options": [
+      "12",
+      "64",
+      "81",
+      "7"
+     ],
+     "answer": 2,
+     "why": "log₃(x) = 4 means 3⁴ = x, so x = 81.",
+     "hint": "Rewrite it as an exponent.",
+     "unit": "Exponential and Logarithmic Functions",
+     "source": "Common Core State Standards, HS Functions (F-LE, F-BF)",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "Which is a vertical asymptote of f(x) = (x + 1)/(x - 4)?",
+     "options": [
+      "x = -1",
+      "x = 4",
+      "y = 1",
+      "x = -4"
+     ],
+     "answer": 1,
+     "why": "The denominator is 0 at x = 4 and the numerator is not, so x = 4 is a vertical asymptote. y = 1 is the horizontal one.",
+     "hint": "Where is the denominator zero?",
+     "unit": "Rational Functions",
+     "source": "Common Core State Standards, HS Algebra and Functions (A-APR.6, F-IF.7)",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "What is the sum of the first 10 terms of 3, 7, 11, 15, ...?",
+     "options": [
+      "210",
+      "390",
+      "200",
+      "420"
+     ],
+     "answer": 0,
+     "why": "The 10th term is 3 + 9(4) = 39. Sum = 10(3 + 39)/2 = 210.",
+     "hint": "Average of first and last, times the count.",
+     "unit": "Sequences and Series",
+     "source": "Common Core State Standards, HS Algebra and Functions (A-SSE.4, F-BF.2)",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "What is the remainder when x³ - 2x + 5 is divided by (x - 2)?",
+     "options": [
+      "1",
+      "5",
+      "9",
+      "13"
+     ],
+     "answer": 2,
+     "why": "Remainder Theorem: plug in x = 2. 8 - 4 + 5 = 9.",
+     "hint": "Divide by (x - a)? Evaluate at a.",
+     "unit": "Polynomials",
+     "source": "Common Core State Standards, HS Algebra (A-APR)",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "Solve log₂(x) + log₂(x - 2) = 3.",
+     "options": [
+      "4 only",
+      "-2 only",
+      "4 and -2",
+      "8"
+     ],
+     "answer": 0,
+     "why": "x(x - 2) = 8 gives x = 4 or -2. You can't take the log of a negative, so only 4 works.",
+     "hint": "Check each answer in the original logs.",
+     "unit": "Exponential and Logarithmic Functions",
+     "source": "Common Core State Standards, HS Functions (F-LE, F-BF)",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "An infinite geometric series has a finite sum only when the ratio r meets which condition?",
+     "options": [
+      "r < 1",
+      "|r| > 1",
+      "|r| < 1",
+      "r > 0"
+     ],
+     "answer": 2,
+     "why": "It converges only when -1 < r < 1. Just r < 1 is not enough: r = -2 makes the terms grow.",
+     "hint": "Negative ratios can blow up too.",
+     "unit": "Sequences and Series",
+     "source": "Common Core State Standards, HS Algebra and Functions (A-SSE.4, F-BF.2)",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "A polynomial with real coefficients has 2 + 3i as a root. Which must also be a root?",
+     "options": [
+      "-2 + 3i",
+      "3 + 2i",
+      "2 - 3i",
+      "-2 - 3i"
+     ],
+     "answer": 2,
+     "why": "Complex roots of real polynomials come in conjugate pairs: a + bi and a - bi.",
+     "hint": "Flip only the sign of the imaginary part.",
+     "unit": "Complex Numbers",
+     "source": "Common Core State Standards, HS Number and Quantity (N-CN)",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "What is i²³?",
+     "options": [
+      "-i",
+      "i",
+      "1",
+      "-1"
+     ],
+     "answer": 0,
+     "why": "Powers of i repeat every 4. 23 = 20 + 3, so i²³ = i³ = -i.",
+     "hint": "Divide the exponent by 4 and use the remainder.",
+     "unit": "Complex Numbers",
+     "source": "Common Core State Standards, HS Number and Quantity (N-CN)",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 2,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "Which is the factored form of x² - 9?",
+     "options": [
+      "(x - 3)²",
+      "(x - 3)(x + 3)",
+      "(x + 3)²",
+      "(x - 9)(x + 1)"
+     ],
+     "answer": 1,
+     "why": "Difference of squares: a² - b² = (a - b)(a + b).",
+     "hint": "9 is a perfect square.",
+     "unit": "Polynomials",
+     "source": "Common Core State Standards, HS Algebra (A-APR)",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "Which function is exponential?",
+     "options": [
+      "y = x²",
+      "y = 3x",
+      "y = x³",
+      "y = 3^x"
+     ],
+     "answer": 3,
+     "why": "In an exponential function the variable is in the exponent.",
+     "hint": "Where is the x?",
+     "unit": "Exponential and Logarithmic Functions",
+     "source": "Common Core State Standards, HS Functions (F-LE, F-BF)",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "What is √(-25)?",
+     "options": [
+      "-5",
+      "5i",
+      "25i",
+      "-5i"
+     ],
+     "answer": 1,
+     "why": "√(-25) = √25 · √(-1) = 5i.",
+     "hint": "Pull out √(-1) as i.",
+     "unit": "Complex Numbers",
+     "source": "Common Core State Standards, HS Number and Quantity (N-CN)",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "What is the next term of the geometric sequence 2, 6, 18, ...?",
+     "options": [
+      "36",
+      "24",
+      "54",
+      "72"
+     ],
+     "answer": 2,
+     "why": "Each term is multiplied by 3, so 18 · 3 = 54.",
+     "hint": "Multiply, don't add.",
+     "unit": "Sequences and Series",
+     "source": "Common Core State Standards, HS Algebra and Functions (A-SSE.4, F-BF.2)",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "If f(x) = x + 1 and g(x) = 3x, what is f(g(2))?",
+     "options": [
+      "7",
+      "9",
+      "6",
+      "8"
+     ],
+     "answer": 0,
+     "why": "Inside first: g(2) = 6. Then f(6) = 7. 9 would be g(f(2)).",
+     "hint": "Work from the inside out.",
+     "unit": "Functions",
+     "source": "Common Core State Standards, HS Functions (F-BF)",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "What is the inverse of f(x) = 2x + 6?",
+     "options": [
+      "(x + 6)/2",
+      "1/(2x + 6)",
+      "(x - 6)/2",
+      "2x - 6"
+     ],
+     "answer": 2,
+     "why": "Swap x and y: x = 2y + 6, so y = (x - 6)/2.",
+     "hint": "Undo the steps in reverse order.",
+     "unit": "Functions",
+     "source": "Common Core State Standards, HS Functions (F-BF)",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Which expression equals log(x²y)?",
+     "options": [
+      "log 2x + log y",
+      "2 log x · log y",
+      "(log x)² + log y",
+      "2 log x + log y"
+     ],
+     "answer": 3,
+     "why": "Product rule splits it into log x² + log y, and the power rule makes log x² = 2 log x.",
+     "hint": "Product becomes a sum.",
+     "unit": "Exponential and Logarithmic Functions",
+     "source": "Common Core State Standards, HS Functions (F-LE, F-BF)",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "Solve x² + 4x + 13 = 0.",
+     "options": [
+      "-2 ± 3i",
+      "2 ± 3i",
+      "-2 ± 6i",
+      "-4 ± 3i"
+     ],
+     "answer": 0,
+     "why": "Quadratic formula: (-4 ± √(16 - 52))/2 = (-4 ± 6i)/2 = -2 ± 3i.",
+     "hint": "The discriminant is negative.",
+     "unit": "Complex Numbers",
+     "source": "Common Core State Standards, HS Number and Quantity (N-CN)",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "A quadratic has a negative discriminant. How many real solutions does it have?",
+     "options": [
+      "1",
+      "2",
+      "0",
+      "Infinitely many"
+     ],
+     "answer": 2,
+     "why": "A negative discriminant means two complex solutions and no real ones. The graph never touches the x-axis.",
+     "hint": "You can't take a real square root of a negative.",
+     "unit": "Quadratic Functions",
+     "source": "Common Core State Standards, HS Functions (F-IF)",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "What is the end behavior of f(x) = -2x⁴ + x?",
+     "options": [
+      "Both ends go up",
+      "Both ends go down",
+      "Left up, right down",
+      "Left down, right up"
+     ],
+     "answer": 1,
+     "why": "Even degree means both ends match. The negative leading coefficient points them down.",
+     "hint": "Look at the leading term only.",
+     "unit": "Polynomials",
+     "source": "Common Core State Standards, HS Algebra (A-APR)",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "Solve 3^(x + 1) = 9^(x - 1).",
+     "options": [
+      "3",
+      "1",
+      "-3",
+      "2"
+     ],
+     "answer": 0,
+     "why": "9 = 3², so 3^(x + 1) = 3^(2x - 2). Then x + 1 = 2x - 2 and x = 3.",
+     "hint": "Rewrite both sides with base 3.",
+     "unit": "Exponential and Logarithmic Functions",
+     "source": "Common Core State Standards, HS Functions (F-LE, F-BF)",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "The graph of f(x) = (x² - 4)/(x - 2) has a hole at which point?",
+     "options": [
+      "(2, 0)",
+      "(-2, 0)",
+      "(-2, 4)",
+      "(2, 4)"
+     ],
+     "answer": 3,
+     "why": "It simplifies to x + 2 with x ≠ 2. Plug 2 into x + 2 to get the y-value 4.",
+     "hint": "Cancel the common factor, then plug in.",
+     "unit": "Rational Functions",
+     "source": "Common Core State Standards, HS Algebra and Functions (A-APR.6, F-IF.7)",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "Solve √(x + 2) = x.",
+     "options": [
+      "2 only",
+      "-1 only",
+      "2 and -1",
+      "No solution"
+     ],
+     "answer": 0,
+     "why": "Squaring gives x² - x - 2 = 0, so x = 2 or -1. But √1 = 1, not -1, so -1 is extraneous.",
+     "hint": "Check answers after squaring.",
+     "unit": "Radical and Rational Equations",
+     "source": "Common Core State Standards, HS Algebra (A-REI.2)",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "What is the sum of the infinite series 12 + 6 + 3 + ...?",
+     "options": [
+      "21",
+      "24",
+      "36",
+      "It diverges"
+     ],
+     "answer": 1,
+     "why": "r = 1/2, so the sum is a/(1 - r) = 12/(1/2) = 24.",
+     "hint": "Use a/(1 - r).",
+     "unit": "Sequences and Series",
+     "source": "Common Core State Standards, HS Algebra and Functions (A-SSE.4, F-BF.2)",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "Which expression equals log₅ 20?",
+     "options": [
+      "ln 5 / ln 20",
+      "4",
+      "log 20 / log 5",
+      "log 15"
+     ],
+     "answer": 2,
+     "why": "Change of base: log_b a = log a / log b. The argument goes on top.",
+     "hint": "The base goes on the bottom.",
+     "unit": "Exponential and Logarithmic Functions",
+     "source": "Common Core State Standards, HS Functions (F-LE, F-BF)",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 3,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "What is the y-intercept of y = 2^x?",
+     "options": [
+      "(0, 0)",
+      "(0, 1)",
+      "(1, 0)",
+      "(0, 2)"
+     ],
+     "answer": 1,
+     "why": "At x = 0, 2⁰ = 1. Any nonzero base to the 0 power is 1.",
+     "hint": "Plug in x = 0.",
+     "unit": "Exponential and Logarithmic Functions",
+     "source": "Common Core State Standards, HS Functions (F-LE, F-BF)",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "How else can you write x^(1/2)?",
+     "options": [
+      "x/2",
+      "x²",
+      "√x",
+      "1/x²"
+     ],
+     "answer": 2,
+     "why": "A rational exponent of 1/n means the nth root, so x^(1/2) = √x.",
+     "hint": "The denominator is the root.",
+     "unit": "Radical and Rational Equations",
+     "source": "Common Core State Standards, HS Algebra (A-REI.2)",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "What is (2 + i) + (3 - 4i)?",
+     "options": [
+      "5 + 3i",
+      "6 - 4i",
+      "1 + 5i",
+      "5 - 3i"
+     ],
+     "answer": 3,
+     "why": "Add real parts (2 + 3 = 5) and imaginary parts (1 - 4 = -3).",
+     "hint": "Like terms: real with real, i with i.",
+     "unit": "Complex Numbers",
+     "source": "Common Core State Standards, HS Number and Quantity (N-CN)",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "What are the zeros of f(x) = (x - 1)(x + 4)?",
+     "options": [
+      "-1 and 4",
+      "1 and -4",
+      "1 and 4",
+      "-1 and -4"
+     ],
+     "answer": 1,
+     "why": "Set each factor to 0: x - 1 = 0 gives 1, x + 4 = 0 gives -4.",
+     "hint": "Each zero makes a factor equal 0.",
+     "unit": "Polynomials",
+     "source": "Common Core State Standards, HS Algebra (A-APR)",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "What is ln(e)?",
+     "options": [
+      "0",
+      "e",
+      "1",
+      "10"
+     ],
+     "answer": 2,
+     "why": "ln is log base e, and e¹ = e, so ln(e) = 1.",
+     "hint": "ln means base e.",
+     "unit": "Exponential and Logarithmic Functions",
+     "source": "Common Core State Standards, HS Functions (F-LE, F-BF)",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "Which is the factored form of x³ - 8?",
+     "options": [
+      "(x - 2)(x² + 2x + 4)",
+      "(x - 2)(x² - 2x + 4)",
+      "(x + 2)(x² - 2x + 4)",
+      "(x - 2)³"
+     ],
+     "answer": 0,
+     "why": "Difference of cubes: a³ - b³ = (a - b)(a² + ab + b²) with a = x and b = 2.",
+     "hint": "Difference of cubes pattern.",
+     "unit": "Polynomials",
+     "source": "Common Core State Standards, HS Algebra (A-APR)",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "What is the period of y = sin(x)?",
+     "options": [
+      "π",
+      "2π",
+      "π/2",
+      "1"
+     ],
+     "answer": 1,
+     "why": "Sine repeats after one full turn of the unit circle, which is 2π radians.",
+     "hint": "One full trip around the circle.",
+     "unit": "Trigonometric Functions",
+     "source": "Common Core State Standards, HS Functions (F-TF)",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "What is cos(π/3)?",
+     "options": [
+      "√3/2",
+      "√2/2",
+      "1/2",
+      "0"
+     ],
+     "answer": 2,
+     "why": "π/3 is 60°. On the unit circle the point is (1/2, √3/2), and cosine is the x-value.",
+     "hint": "Cosine is the x-coordinate.",
+     "unit": "Trigonometric Functions",
+     "source": "Common Core State Standards, HS Functions (F-TF)",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "A substance has a half-life of 5 years. How much of an 80 g sample is left after 15 years?",
+     "options": [
+      "20 g",
+      "40 g",
+      "5 g",
+      "10 g"
+     ],
+     "answer": 3,
+     "why": "15 years is 3 half-lives: 80 → 40 → 20 → 10 g.",
+     "hint": "Count the half-lives.",
+     "unit": "Exponential and Logarithmic Functions",
+     "source": "Common Core State Standards, HS Functions (F-LE, F-BF)",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "What is the amplitude of y = 3 sin(2x)?",
+     "options": [
+      "2",
+      "3",
+      "6",
+      "π"
+     ],
+     "answer": 1,
+     "why": "Amplitude is the number in front of sin. The 2 changes the period, not the height.",
+     "hint": "Which number stretches it vertically?",
+     "unit": "Trigonometric Functions",
+     "source": "Common Core State Standards, HS Functions (F-TF)",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "Solve e^(2x) = 7.",
+     "options": [
+      "ln(7/2)",
+      "2 ln 7",
+      "e^7 / 2",
+      "ln 7 / 2"
+     ],
+     "answer": 3,
+     "why": "Take ln of both sides: 2x = ln 7, so x = ln 7 / 2.",
+     "hint": "ln undoes e.",
+     "unit": "Exponential and Logarithmic Functions",
+     "source": "Common Core State Standards, HS Functions (F-LE, F-BF)",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "What is 150° in radians?",
+     "options": [
+      "2π/3",
+      "5π/3",
+      "5π/6",
+      "3π/4"
+     ],
+     "answer": 2,
+     "why": "Multiply by π/180: 150π/180 = 5π/6.",
+     "hint": "180° is π.",
+     "unit": "Trigonometric Functions",
+     "source": "Common Core State Standards, HS Functions (F-TF)",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "By the Rational Root Theorem, which is NOT a possible rational root of 2x³ - x + 3?",
+     "options": [
+      "3/2",
+      "1/2",
+      "2",
+      "-3"
+     ],
+     "answer": 2,
+     "why": "Candidates are factors of 3 over factors of 2: ±1, ±3, ±1/2, ±3/2. 2 is not on the list.",
+     "hint": "p from the constant, q from the leading coefficient.",
+     "unit": "Polynomials",
+     "source": "Common Core State Standards, HS Algebra (A-APR)",
+     "status": "draft",
+     "flag": "Rational Root Theorem is common in Algebra 2 courses but not named in CCSS; check it fits the course."
+    },
+    {
+     "rung": 14,
+     "q": "For f(x) = (x - 1)²(x + 2), what does the graph do at x = 1?",
+     "options": [
+      "Crosses the x-axis",
+      "Touches the x-axis and turns back",
+      "Has a vertical asymptote",
+      "Has a hole"
+     ],
+     "answer": 1,
+     "why": "A zero with even multiplicity (here 2) touches the axis and bounces back without crossing.",
+     "hint": "Look at the exponent on that factor.",
+     "unit": "Polynomials",
+     "source": "Common Core State Standards, HS Algebra (A-APR)",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "For positive a and b, which is NOT a true log rule?",
+     "options": [
+      "log(a + b) = log a · log b",
+      "log(ab) = log a + log b",
+      "log(a/b) = log a - log b",
+      "log(aⁿ) = n log a"
+     ],
+     "answer": 0,
+     "why": "There is no rule for the log of a sum. The other three are the product, quotient and power rules.",
+     "hint": "Logs break up products, not sums.",
+     "unit": "Exponential and Logarithmic Functions",
+     "source": "Common Core State Standards, HS Functions (F-LE, F-BF)",
+     "status": "draft"
+    }
+   ]
+  }
+ ],
+ "terminal": [
+  {
+   "word": "ASYMPTOTE",
+   "clue": "A line a graph gets closer and closer to but never reaches.",
+   "unit": "Rational Functions",
+   "status": "draft"
+  },
+  {
+   "word": "LOGARITHM",
+   "clue": "The exponent you need to raise a base to in order to get a number.",
+   "unit": "Exponential and Logarithmic Functions",
+   "status": "draft"
+  },
+  {
+   "word": "EXPONENT",
+   "clue": "The small raised number that says how many times to multiply the base.",
+   "unit": "Exponential and Logarithmic Functions",
+   "status": "draft"
+  },
+  {
+   "word": "POLYNOMIAL",
+   "clue": "A sum of terms with whole-number powers of x, like 3x³ - x + 7.",
+   "unit": "Polynomials",
+   "status": "draft"
+  },
+  {
+   "word": "RADICAL",
+   "clue": "The √ symbol, or an expression that uses it.",
+   "unit": "Radical and Rational Equations",
+   "status": "draft"
+  },
+  {
+   "word": "INVERSE",
+   "clue": "A function that undoes another; its graph is a reflection over y = x.",
+   "unit": "Functions",
+   "status": "draft"
+  },
+  {
+   "word": "PARABOLA",
+   "clue": "The U-shaped graph of a quadratic function.",
+   "unit": "Quadratic Functions",
+   "status": "draft"
+  },
+  {
+   "word": "IMAGINARY",
+   "clue": "Kind of number that is a nonzero real multiple of i, like 4i.",
+   "unit": "Complex Numbers",
+   "status": "draft"
+  },
+  {
+   "word": "SEQUENCE",
+   "clue": "An ordered list of numbers that follows a pattern.",
+   "unit": "Sequences and Series",
+   "status": "draft"
+  },
+  {
+   "word": "AMPLITUDE",
+   "clue": "Half the distance between the max and min of a sine or cosine graph.",
+   "unit": "Trigonometric Functions",
+   "status": "draft"
+  },
+  {
+   "word": "PERIOD",
+   "clue": "The horizontal length of one full cycle of a repeating graph.",
+   "unit": "Trigonometric Functions",
+   "status": "draft"
+  },
+  {
+   "word": "VERTEX",
+   "clue": "The turning point of a parabola.",
+   "unit": "Quadratic Functions",
+   "status": "draft"
+  },
+  {
+   "word": "CONJUGATE",
+   "clue": "a - bi is this to a + bi.",
+   "unit": "Complex Numbers",
+   "status": "draft"
+  },
+  {
+   "word": "RADIAN",
+   "clue": "Angle unit where a full turn is 2π.",
+   "unit": "Trigonometric Functions",
+   "status": "draft"
+  }
+ ],
+ "links": [
+  {
+   "groups": [
+    {
+     "name": "Function families",
+     "words": [
+      "LINEAR",
+      "QUADRATIC",
+      "CUBIC",
+      "EXPONENTIAL"
+     ],
+     "why": "Common parent function types."
+    },
+    {
+     "name": "Trig functions",
+     "words": [
+      "SINE",
+      "COSINE",
+      "TANGENT",
+      "SECANT"
+     ],
+     "why": "Trig ratios. TANGENT can look like a line touching a curve."
+    },
+    {
+     "name": "Parts of a parabola",
+     "words": [
+      "VERTEX",
+      "AXIS",
+      "FOCUS",
+      "DIRECTRIX"
+     ],
+     "why": "Features of a parabola, including its axis of symmetry."
+    },
+    {
+     "name": "Conic sections",
+     "words": [
+      "CIRCLE",
+      "ELLIPSE",
+      "HYPERBOLA",
+      "PARABOLA"
+     ],
+     "why": "Curves made by slicing a cone. PARABOLA looks like it belongs with QUADRATIC."
+    }
+   ],
+   "status": "draft",
+   "flag": "FOCUS and DIRECTRIX are in CCSS Geometry (G-GPE.2); check Algebra 2 students know them."
+  },
+  {
+   "groups": [
+    {
+     "name": "Sequence words",
+     "words": [
+      "ARITHMETIC",
+      "GEOMETRIC",
+      "SIGMA",
+      "RECURSIVE"
+     ],
+     "why": "Words for sequences and series, including sigma notation."
+    },
+    {
+     "name": "Number sets",
+     "words": [
+      "REAL",
+      "IMAGINARY",
+      "COMPLEX",
+      "RATIONAL"
+     ],
+     "why": "Sets of numbers. RATIONAL could look like rational functions."
+    },
+    {
+     "name": "Transformations",
+     "words": [
+      "SHIFT",
+      "STRETCH",
+      "REFLECTION",
+      "COMPRESSION"
+     ],
+     "why": "Ways to move or reshape a graph."
+    },
+    {
+     "name": "Exponential models",
+     "words": [
+      "GROWTH",
+      "DECAY",
+      "HALF-LIFE",
+      "COMPOUND"
+     ],
+     "why": "Real situations modeled with exponentials. GEOMETRIC growth is a trap."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Kinds of root",
+     "words": [
+      "SQUARE",
+      "CUBE",
+      "PRINCIPAL",
+      "EXTRANEOUS"
+     ],
+     "why": "Square root, cube root, principal root, extraneous root."
+    },
+    {
+     "name": "Log properties",
+     "words": [
+      "PRODUCT",
+      "QUOTIENT",
+      "POWER",
+      "CHANGE OF BASE"
+     ],
+     "why": "The rules for rewriting logs. POWER can look like an exponent word."
+    },
+    {
+     "name": "Polynomials by degree",
+     "words": [
+      "CONSTANT",
+      "LINEAR",
+      "CUBIC",
+      "QUARTIC"
+     ],
+     "why": "Degrees 0, 1, 3 and 4. CUBIC looks like it goes with CUBE."
+    },
+    {
+     "name": "Polynomial theorems",
+     "words": [
+      "REMAINDER",
+      "FACTOR",
+      "RATIONAL ROOT",
+      "FUNDAMENTAL"
+     ],
+     "why": "Remainder, Factor, Rational Root and Fundamental Theorem of Algebra."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Sinusoid features",
+     "words": [
+      "AMPLITUDE",
+      "PERIOD",
+      "MIDLINE",
+      "PHASE SHIFT"
+     ],
+     "why": "Words that describe a sine or cosine graph."
+    },
+    {
+     "name": "Function features",
+     "words": [
+      "DOMAIN",
+      "RANGE",
+      "INTERCEPT",
+      "END BEHAVIOR"
+     ],
+     "why": "Things you describe about any function. RANGE also sounds like a statistic."
+    },
+    {
+     "name": "Kinds of function",
+     "words": [
+      "INVERSE",
+      "COMPOSITE",
+      "PIECEWISE",
+      "STEP"
+     ],
+     "why": "Ways functions can be built or combined."
+    },
+    {
+     "name": "Normal distribution",
+     "words": [
+      "NORMAL",
+      "Z-SCORE",
+      "BELL CURVE",
+      "EMPIRICAL RULE"
+     ],
+     "why": "Words for the normal model in Algebra 2 statistics."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "___ formula",
+     "words": [
+      "EXPLICIT",
+      "RECURSIVE",
+      "QUADRATIC",
+      "DISTANCE"
+     ],
+     "why": "Each is a formula students use."
+    },
+    {
+     "name": "Symmetry words",
+     "words": [
+      "EVEN",
+      "ODD",
+      "ORIGIN",
+      "Y-AXIS"
+     ],
+     "why": "Even functions are symmetric about the y-axis, odd ones about the origin."
+    },
+    {
+     "name": "Kinds of notation",
+     "words": [
+      "INTERVAL",
+      "SET-BUILDER",
+      "SIGMA",
+      "SCIENTIFIC"
+     ],
+     "why": "Ways to write sets, sums and numbers. RECURSIVE looks like it could fit."
+    },
+    {
+     "name": "Shift directions",
+     "words": [
+      "UP",
+      "DOWN",
+      "LEFT",
+      "RIGHT"
+     ],
+     "why": "Directions a graph can be translated."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "___nomial",
+     "words": [
+      "MONOMIAL",
+      "BINOMIAL",
+      "TRINOMIAL",
+      "POLYNOMIAL"
+     ],
+     "why": "Names by number of terms."
+    },
+    {
+     "name": "Radical words",
+     "words": [
+      "INDEX",
+      "RADICAND",
+      "RATIONALIZE",
+      "NTH ROOT"
+     ],
+     "why": "Vocabulary for working with roots."
+    },
+    {
+     "name": "___ angle",
+     "words": [
+      "REFERENCE",
+      "COTERMINAL",
+      "CENTRAL",
+      "QUADRANTAL"
+     ],
+     "why": "Kinds of angles in trig."
+    },
+    {
+     "name": "Parts of a polynomial",
+     "words": [
+      "DEGREE",
+      "TERM",
+      "COEFFICIENT",
+      "CONSTANT"
+     ],
+     "why": "Words for pieces of a polynomial. DEGREE looks like an angle word."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Study types",
+     "words": [
+      "SURVEY",
+      "EXPERIMENT",
+      "OBSERVATIONAL",
+      "SIMULATION"
+     ],
+     "why": "Ways to collect or model data."
+    },
+    {
+     "name": "Counting",
+     "words": [
+      "PERMUTATION",
+      "COMBINATION",
+      "FACTORIAL",
+      "TREE DIAGRAM"
+     ],
+     "why": "Tools for counting outcomes."
+    },
+    {
+     "name": "Venn diagram words",
+     "words": [
+      "UNION",
+      "INTERSECTION",
+      "COMPLEMENT",
+      "SUBSET"
+     ],
+     "why": "Set ideas shown in a Venn diagram. TREE DIAGRAM is a trap."
+    },
+    {
+     "name": "Describing events",
+     "words": [
+      "INDEPENDENT",
+      "DEPENDENT",
+      "DISJOINT",
+      "CONDITIONAL"
+     ],
+     "why": "Words for how events relate in probability."
+    }
+   ],
+   "status": "draft",
+   "flag": "COMPLEMENT is also a probability word; check it can't be read as fitting Describing events."
+  }
+ ]
+}

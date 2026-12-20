@@ -1,0 +1,1149 @@
+{
+ "class": "AP Calculus BC",
+ "slug": "ap-calculus-bc",
+ "made": "2026-12-20",
+ "status": "draft",
+ "thinkrillion": [
+  {
+   "ladder": 1,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "What is the derivative of x⁴?",
+     "options": [
+      "x³",
+      "4x⁴",
+      "4x³",
+      "x⁵/5"
+     ],
+     "answer": 2,
+     "why": "Power rule: bring down the 4 and lower the exponent by 1.",
+     "hint": "Exponent comes down front.",
+     "unit": "Differentiation: Definition and Fundamental Properties",
+     "source": "College Board AP Calculus BC CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "What is the limit of (x² + 3) as x approaches 1?",
+     "options": [
+      "4",
+      "3",
+      "1",
+      "Does not exist"
+     ],
+     "answer": 0,
+     "why": "Polynomials are continuous, so substitute: 1 + 3 = 4.",
+     "hint": "Just plug in.",
+     "unit": "Limits and Continuity",
+     "source": "College Board AP Calculus BC CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "What is ∫ eˣ dx?",
+     "options": [
+      "x·eˣ + C",
+      "eˣ⁺¹/(x + 1) + C",
+      "ln x + C",
+      "eˣ + C"
+     ],
+     "answer": 3,
+     "why": "eˣ is its own derivative, so it is also its own antiderivative.",
+     "hint": "The reverse power rule does not apply to eˣ.",
+     "unit": "Integration and Accumulation of Change",
+     "source": "College Board AP Calculus BC CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "What is the sum of the series 1 + 1/2 + 1/4 + 1/8 + ...?",
+     "options": [
+      "1",
+      "2",
+      "Infinity",
+      "3/2"
+     ],
+     "answer": 1,
+     "why": "Geometric series with a = 1 and r = 1/2: sum = a/(1 − r) = 1/(1/2) = 2.",
+     "hint": "Use a/(1 − r).",
+     "unit": "Infinite Sequences and Series",
+     "source": "College Board AP Calculus BC CED, Unit 10",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "If x = t and y = t², what is dy/dx?",
+     "options": [
+      "t²",
+      "2t",
+      "2",
+      "1/(2t)"
+     ],
+     "answer": 1,
+     "why": "dy/dx = (dy/dt)/(dx/dt) = 2t/1 = 2t.",
+     "hint": "Divide dy/dt by dx/dt.",
+     "unit": "Parametric Equations, Polar Coordinates, and Vector-Valued Functions",
+     "source": "College Board AP Calculus BC CED, Unit 9",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "What is ∫ x·eˣ dx?",
+     "options": [
+      "x·eˣ + C",
+      "x²eˣ/2 + C",
+      "x·eˣ + eˣ + C",
+      "x·eˣ − eˣ + C"
+     ],
+     "answer": 3,
+     "why": "By parts with u = x, dv = eˣ dx: x·eˣ − ∫eˣ dx = x·eˣ − eˣ + C.",
+     "hint": "Let u = x so it gets simpler when you differentiate.",
+     "unit": "Integration and Accumulation of Change",
+     "source": "College Board AP Calculus BC CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "What does the harmonic series 1 + 1/2 + 1/3 + 1/4 + ... do?",
+     "options": [
+      "Diverges",
+      "Converges to 1",
+      "Converges to 2",
+      "Converges to ln 2"
+     ],
+     "answer": 0,
+     "why": "It is a p-series with p = 1, so it diverges even though its terms go to 0. ln 2 is the sum of the alternating version.",
+     "hint": "Terms going to 0 is not enough.",
+     "unit": "Infinite Sequences and Series",
+     "source": "College Board AP Calculus BC CED, Unit 10",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "Which is the Maclaurin series for eˣ?",
+     "options": [
+      "x − x³/3! + x⁵/5! − ...",
+      "1 − x²/2! + x⁴/4! − ...",
+      "1 + x + x²/2! + x³/3! + ...",
+      "1 + x + x² + x³ + ..."
+     ],
+     "answer": 2,
+     "why": "Every derivative of eˣ is 1 at x = 0, so the terms are xⁿ/n!. The others are sin x, cos x and 1/(1 − x).",
+     "hint": "All derivatives of eˣ at 0 are equal.",
+     "unit": "Infinite Sequences and Series",
+     "source": "College Board AP Calculus BC CED, Unit 10",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "What is the formula for the area inside a polar curve r = f(θ) from θ = a to θ = b?",
+     "options": [
+      "∫ r dθ",
+      "∫ r² dθ",
+      "π∫ r² dθ",
+      "(1/2)∫ r² dθ"
+     ],
+     "answer": 3,
+     "why": "Polar area adds up thin sectors, each with area (1/2)r² dθ.",
+     "hint": "Think of the area of a circular sector.",
+     "unit": "Parametric Equations, Polar Coordinates, and Vector-Valued Functions",
+     "source": "College Board AP Calculus BC CED, Unit 9",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "What does Σ from n = 1 to ∞ of 1/n² do?",
+     "options": [
+      "Diverges, since it is a p-series with p = 2",
+      "Converges, since it is a p-series with p = 2",
+      "Diverges by the nth term test",
+      "Converges to exactly 2"
+     ],
+     "answer": 1,
+     "why": "A p-series converges when p > 1. Its sum is π²/6, about 1.64, not 2.",
+     "hint": "Compare p to 1.",
+     "unit": "Infinite Sequences and Series",
+     "source": "College Board AP Calculus BC CED, Unit 10",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "What is the radius of convergence of Σ xⁿ/3ⁿ?",
+     "options": [
+      "1/3",
+      "1",
+      "3",
+      "Infinity"
+     ],
+     "answer": 2,
+     "why": "This is geometric with ratio x/3. It converges when |x/3| < 1, so |x| < 3.",
+     "hint": "Write it as Σ(x/3)ⁿ.",
+     "unit": "Infinite Sequences and Series",
+     "source": "College Board AP Calculus BC CED, Unit 10",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "What is the length of the path x = 3t, y = 4t for 0 ≤ t ≤ 2?",
+     "options": [
+      "10",
+      "14",
+      "5",
+      "7"
+     ],
+     "answer": 0,
+     "why": "Speed = √(3² + 4²) = 5, constant. Length = 5 × 2 = 10.",
+     "hint": "Integrate the speed over the time interval.",
+     "unit": "Parametric Equations, Polar Coordinates, and Vector-Valued Functions",
+     "source": "College Board AP Calculus BC CED, Unit 9",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "For an alternating series that passes the Alternating Series Test, the error of the partial sum Sₙ is at most:",
+     "options": [
+      "The last term used",
+      "The absolute value of the first term left out",
+      "The sum of the squares of the omitted terms",
+      "1/n"
+     ],
+     "answer": 1,
+     "why": "The Alternating Series Error Bound says |error| ≤ |aₙ₊₁|, the first unused term.",
+     "hint": "Look at the very next term after you stop.",
+     "unit": "Infinite Sequences and Series",
+     "source": "College Board AP Calculus BC CED, Unit 10",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "For dP/dt = 0.2P(1 − P/500), at what value of P is the population growing fastest?",
+     "options": [
+      "500",
+      "0",
+      "100",
+      "250"
+     ],
+     "answer": 3,
+     "why": "A logistic population grows fastest at half the carrying capacity: 500/2 = 250.",
+     "hint": "Find the carrying capacity first.",
+     "unit": "Differential Equations",
+     "source": "College Board AP Calculus BC CED, Unit 7",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "What is ∫ from 1 to ∞ of 1/x² dx?",
+     "options": [
+      "1",
+      "Diverges",
+      "1/2",
+      "2"
+     ],
+     "answer": 0,
+     "why": "lim b→∞ of [−1/x] from 1 to b = 0 − (−1) = 1. It converges.",
+     "hint": "Write it as a limit as the upper bound goes to infinity.",
+     "unit": "Integration and Accumulation of Change",
+     "source": "College Board AP Calculus BC CED, Unit 6",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 2,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "What is the derivative of cos x?",
+     "options": [
+      "sin x",
+      "−sin x",
+      "−cos x",
+      "sec x"
+     ],
+     "answer": 1,
+     "why": "d/dx cos x = −sin x.",
+     "hint": "Cosine starts at its top and goes down.",
+     "unit": "Differentiation: Definition and Fundamental Properties",
+     "source": "College Board AP Calculus BC CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "What is ∫ 3 dx?",
+     "options": [
+      "3 + C",
+      "0",
+      "x³ + C",
+      "3x + C"
+     ],
+     "answer": 3,
+     "why": "The antiderivative of a constant k is kx + C.",
+     "hint": "What has derivative 3?",
+     "unit": "Integration and Accumulation of Change",
+     "source": "College Board AP Calculus BC CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "If the terms aₙ approach 5 as n → ∞, what does Σ aₙ do?",
+     "options": [
+      "Diverges",
+      "Converges to 5",
+      "Converges to 0",
+      "Can't tell without more information"
+     ],
+     "answer": 0,
+     "why": "nth Term Test: if the terms do not approach 0, the series diverges.",
+     "hint": "Can you add infinitely many numbers near 5 and get a finite total?",
+     "unit": "Infinite Sequences and Series",
+     "source": "College Board AP Calculus BC CED, Unit 10",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "What is the polar point r = 2, θ = π/2 in rectangular coordinates?",
+     "options": [
+      "(2, 0)",
+      "(0, −2)",
+      "(0, 2)",
+      "(2, 2)"
+     ],
+     "answer": 2,
+     "why": "x = 2cos(π/2) = 0 and y = 2sin(π/2) = 2.",
+     "hint": "x = r cos θ, y = r sin θ.",
+     "unit": "Parametric Equations, Polar Coordinates, and Vector-Valued Functions",
+     "source": "College Board AP Calculus BC CED, Unit 9",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "dy/dx = x + y with y(0) = 1. Use Euler's method with one step of size 0.1 to estimate y(0.1).",
+     "options": [
+      "1.1",
+      "1.0",
+      "1.2",
+      "0.1"
+     ],
+     "answer": 0,
+     "why": "Slope at (0, 1) is 0 + 1 = 1. New y = 1 + 0.1(1) = 1.1.",
+     "hint": "New y = old y + step × slope.",
+     "unit": "Differential Equations",
+     "source": "College Board AP Calculus BC CED, Unit 7",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "Which is the Maclaurin series for sin x?",
+     "options": [
+      "1 − x²/2! + x⁴/4! − ...",
+      "x + x³/3! + x⁵/5! + ...",
+      "x − x³/3! + x⁵/5! − ...",
+      "1 + x + x²/2! + ..."
+     ],
+     "answer": 2,
+     "why": "sin x is odd, so it has only odd powers, with alternating signs.",
+     "hint": "sin 0 = 0, so there is no constant term.",
+     "unit": "Infinite Sequences and Series",
+     "source": "College Board AP Calculus BC CED, Unit 10",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "What is ∫ 1/(x(x + 1)) dx?",
+     "options": [
+      "ln|x + 1| − ln|x| + C",
+      "ln|x² + x| + C",
+      "arctan x + C",
+      "ln|x| − ln|x + 1| + C"
+     ],
+     "answer": 3,
+     "why": "Partial fractions: 1/(x(x + 1)) = 1/x − 1/(x + 1). Integrate each piece.",
+     "hint": "Split it into A/x + B/(x + 1).",
+     "unit": "Integration and Accumulation of Change",
+     "source": "College Board AP Calculus BC CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "If x = cos t and y = sin t, what is dy/dx?",
+     "options": [
+      "cot t",
+      "−cot t",
+      "−tan t",
+      "tan t"
+     ],
+     "answer": 1,
+     "why": "dy/dt = cos t and dx/dt = −sin t, so dy/dx = cos t/(−sin t) = −cot t.",
+     "hint": "Watch the sign of dx/dt.",
+     "unit": "Parametric Equations, Polar Coordinates, and Vector-Valued Functions",
+     "source": "College Board AP Calculus BC CED, Unit 9",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "Apply the Ratio Test to Σ 2ⁿ/n!. What is the limit and the result?",
+     "options": [
+      "Limit 0, so it converges",
+      "Limit 2, so it diverges",
+      "Limit 1, so the test is inconclusive",
+      "Limit is infinite, so it diverges"
+     ],
+     "answer": 0,
+     "why": "aₙ₊₁/aₙ = 2/(n + 1), which goes to 0. Since 0 < 1, the series converges.",
+     "hint": "Simplify 2ⁿ⁺¹/(n + 1)! divided by 2ⁿ/n!.",
+     "unit": "Infinite Sequences and Series",
+     "source": "College Board AP Calculus BC CED, Unit 10",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "A particle has x(t) = t² and y(t) = 3t. What is its velocity vector at t = 1?",
+     "options": [
+      "⟨1, 3⟩",
+      "⟨2, 6⟩",
+      "⟨2, 0⟩",
+      "⟨2, 3⟩"
+     ],
+     "answer": 3,
+     "why": "Velocity = ⟨x′(t), y′(t)⟩ = ⟨2t, 3⟩. At t = 1 that is ⟨2, 3⟩. ⟨1, 3⟩ is the position.",
+     "hint": "Differentiate each component.",
+     "unit": "Parametric Equations, Polar Coordinates, and Vector-Valued Functions",
+     "source": "College Board AP Calculus BC CED, Unit 9",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "What is the interval of convergence of Σ from n = 1 to ∞ of xⁿ/n?",
+     "options": [
+      "(−1, 1)",
+      "[−1, 1)",
+      "[−1, 1]",
+      "(−1, 1]"
+     ],
+     "answer": 1,
+     "why": "Radius 1. At x = 1 it is the harmonic series (diverges). At x = −1 it is the alternating harmonic series (converges).",
+     "hint": "Test both endpoints separately.",
+     "unit": "Infinite Sequences and Series",
+     "source": "College Board AP Calculus BC CED, Unit 10",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "If x = t² and y = t³ (t > 0), what is d²y/dx²?",
+     "options": [
+      "3/2",
+      "3t/2",
+      "3/(4t)",
+      "3/(2t)"
+     ],
+     "answer": 2,
+     "why": "dy/dx = 3t²/(2t) = 3t/2. Its t-derivative is 3/2. Divide by dx/dt = 2t: 3/(4t).",
+     "hint": "Take d/dt of dy/dx, then divide by dx/dt again.",
+     "unit": "Parametric Equations, Polar Coordinates, and Vector-Valued Functions",
+     "source": "College Board AP Calculus BC CED, Unit 9",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "The Lagrange error bound for a degree-n Taylor polynomial uses the maximum of which derivative?",
+     "options": [
+      "The nth derivative",
+      "The first derivative",
+      "The (n + 1)th derivative",
+      "The (n − 1)th derivative"
+     ],
+     "answer": 2,
+     "why": "Error ≤ max|f⁽ⁿ⁺¹⁾| · |x − a|ⁿ⁺¹/(n + 1)!. It uses the first derivative not in the polynomial.",
+     "hint": "Think about the next term you didn't include.",
+     "unit": "Infinite Sequences and Series",
+     "source": "College Board AP Calculus BC CED, Unit 10",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "For a polar curve r = f(θ), dy/dx equals:",
+     "options": [
+      "(dy/dθ)/(dx/dθ), using x = r cos θ and y = r sin θ",
+      "dr/dθ",
+      "r/θ",
+      "(dr/dθ)/r"
+     ],
+     "answer": 0,
+     "why": "Treat θ as a parameter. dr/dθ alone is how r changes, not the slope of the curve.",
+     "hint": "Polar curves are parametric in θ.",
+     "unit": "Parametric Equations, Polar Coordinates, and Vector-Valued Functions",
+     "source": "College Board AP Calculus BC CED, Unit 9",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "How does Σ from n = 1 to ∞ of (−1)ⁿ/n behave?",
+     "options": [
+      "Converges absolutely",
+      "Diverges",
+      "Converges to 0",
+      "Converges conditionally"
+     ],
+     "answer": 3,
+     "why": "It converges by the Alternating Series Test, but Σ1/n diverges, so it is conditional. Its sum is −ln 2, not 0.",
+     "hint": "Check the series of absolute values too.",
+     "unit": "Infinite Sequences and Series",
+     "source": "College Board AP Calculus BC CED, Unit 10",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 3,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "A slope field shows:",
+     "options": [
+      "Areas under a curve",
+      "Terms of a sequence",
+      "The graph of f″",
+      "Slopes of solution curves of a differential equation"
+     ],
+     "answer": 3,
+     "why": "Each tiny segment shows dy/dx at that point for the differential equation.",
+     "hint": "Each little dash is a slope.",
+     "unit": "Differential Equations",
+     "source": "College Board AP Calculus BC CED, Unit 7",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "What is the derivative of 2x³?",
+     "options": [
+      "6x³",
+      "6x²",
+      "2x²",
+      "3x²"
+     ],
+     "answer": 1,
+     "why": "Multiply 2 by 3 and lower the exponent by 1: 6x².",
+     "hint": "Keep the 2 as a constant multiple.",
+     "unit": "Differentiation: Definition and Fundamental Properties",
+     "source": "College Board AP Calculus BC CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "When does the geometric series Σ rⁿ converge?",
+     "options": [
+      "When r > 1",
+      "When r = 1",
+      "When |r| < 1",
+      "When |r| > 1"
+     ],
+     "answer": 2,
+     "why": "A geometric series converges exactly when the ratio is between −1 and 1.",
+     "hint": "The terms must shrink.",
+     "unit": "Infinite Sequences and Series",
+     "source": "College Board AP Calculus BC CED, Unit 10",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "What is ∫ from 0 to π of sin x dx?",
+     "options": [
+      "2",
+      "0",
+      "−2",
+      "1"
+     ],
+     "answer": 0,
+     "why": "[−cos x] from 0 to π = −cos π + cos 0 = 1 + 1 = 2.",
+     "hint": "The antiderivative of sin x is −cos x.",
+     "unit": "Integration and Accumulation of Change",
+     "source": "College Board AP Calculus BC CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "A particle has velocity vector ⟨3, 4⟩. What is its speed?",
+     "options": [
+      "7",
+      "1",
+      "5",
+      "25"
+     ],
+     "answer": 2,
+     "why": "Speed is the magnitude: √(3² + 4²) = √25 = 5.",
+     "hint": "Use the Pythagorean theorem.",
+     "unit": "Parametric Equations, Polar Coordinates, and Vector-Valued Functions",
+     "source": "College Board AP Calculus BC CED, Unit 9",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "What is the derivative of ln(x² + 1)?",
+     "options": [
+      "2x/(x² + 1)",
+      "1/(x² + 1)",
+      "2x",
+      "ln(2x)"
+     ],
+     "answer": 0,
+     "why": "Chain rule: 1/(x² + 1) times 2x.",
+     "hint": "Derivative of ln u is u′/u.",
+     "unit": "Differentiation: Composite, Implicit, and Inverse Functions",
+     "source": "College Board AP Calculus BC CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Which is the integration by parts formula?",
+     "options": [
+      "∫u dv = uv + ∫v du",
+      "∫u dv = uv − ∫v du",
+      "∫u dv = u′v′ − ∫uv",
+      "∫u dv = (∫u du)(∫v dv)"
+     ],
+     "answer": 1,
+     "why": "It comes from the product rule: (uv)′ = u′v + uv′.",
+     "hint": "There is a minus sign.",
+     "unit": "Integration and Accumulation of Change",
+     "source": "College Board AP Calculus BC CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "What is the degree 2 Maclaurin polynomial for cos x?",
+     "options": [
+      "1 + x²/2",
+      "x − x²/2",
+      "1 − x",
+      "1 − x²/2"
+     ],
+     "answer": 3,
+     "why": "cos 0 = 1, cos′(0) = 0 and cos″(0) = −1, so P₂(x) = 1 − x²/2.",
+     "hint": "cos x is even, so there are only even powers.",
+     "unit": "Infinite Sequences and Series",
+     "source": "College Board AP Calculus BC CED, Unit 10",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "What is the limit of (1 − cos x)/x² as x approaches 0?",
+     "options": [
+      "0",
+      "1/2",
+      "1",
+      "Does not exist"
+     ],
+     "answer": 1,
+     "why": "0/0, so use L'Hospital: sin x/(2x), still 0/0. Again: cos x/2 → 1/2.",
+     "hint": "You may need L'Hospital's Rule twice.",
+     "unit": "Contextual Applications of Differentiation",
+     "source": "College Board AP Calculus BC CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "Using the polar area formula, what is the area inside r = 3 for 0 ≤ θ ≤ 2π?",
+     "options": [
+      "9π",
+      "18π",
+      "3π",
+      "6π"
+     ],
+     "answer": 0,
+     "why": "(1/2)∫ from 0 to 2π of 9 dθ = (1/2)(9)(2π) = 9π, the area of a circle of radius 3.",
+     "hint": "Don't forget the 1/2.",
+     "unit": "Parametric Equations, Polar Coordinates, and Vector-Valued Functions",
+     "source": "College Board AP Calculus BC CED, Unit 9",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "What is the sum of Σ from n = 0 to ∞ of 3(2/3)ⁿ?",
+     "options": [
+      "3",
+      "6",
+      "Diverges",
+      "9"
+     ],
+     "answer": 3,
+     "why": "Geometric with a = 3 and r = 2/3: 3/(1 − 2/3) = 3/(1/3) = 9.",
+     "hint": "First term over (1 − ratio).",
+     "unit": "Infinite Sequences and Series",
+     "source": "College Board AP Calculus BC CED, Unit 10",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "What does Σ from n = 1 to ∞ of 1/(n² + 1) do?",
+     "options": [
+      "Diverges by comparison with Σ 1/n",
+      "Diverges by the nth term test",
+      "Converges by comparison with Σ 1/n²",
+      "Ratio Test limit is 0, so it converges"
+     ],
+     "answer": 2,
+     "why": "1/(n² + 1) < 1/n², and Σ1/n² converges. The Ratio Test limit here is 1, which is inconclusive.",
+     "hint": "Which known series is a little bigger?",
+     "unit": "Infinite Sequences and Series",
+     "source": "College Board AP Calculus BC CED, Unit 10",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "dP/dt = 0.5P(10 − P) and P(0) = 3. What is the limit of P(t) as t → ∞?",
+     "options": [
+      "10",
+      "5",
+      "0",
+      "Infinity"
+     ],
+     "answer": 0,
+     "why": "This is logistic with carrying capacity 10. Starting between 0 and 10, P rises toward 10.",
+     "hint": "Where is dP/dt = 0 with P > 0?",
+     "unit": "Differential Equations",
+     "source": "College Board AP Calculus BC CED, Unit 7",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "What is ∫ from 0 to 1 of 1/√x dx?",
+     "options": [
+      "Diverges",
+      "2",
+      "1",
+      "1/2"
+     ],
+     "answer": 1,
+     "why": "It is improper at 0. lim a→0⁺ of [2√x] from a to 1 = 2 − 0 = 2, so it converges.",
+     "hint": "An antiderivative of x^(−1/2) is 2x^(1/2).",
+     "unit": "Integration and Accumulation of Change",
+     "source": "College Board AP Calculus BC CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "The series 1 + x + x² + x³ + ... equals 1/(1 − x) only when:",
+     "options": [
+      "x is any real number",
+      "x > 0",
+      "−1 < x < 1",
+      "−1 ≤ x ≤ 1"
+     ],
+     "answer": 2,
+     "why": "It is geometric with ratio x, so it converges only for |x| < 1. At x = ±1 it diverges.",
+     "hint": "Check what happens at x = 1 and x = −1.",
+     "unit": "Infinite Sequences and Series",
+     "source": "College Board AP Calculus BC CED, Unit 10",
+     "status": "draft"
+    }
+   ]
+  }
+ ],
+ "terminal": [
+  {
+   "word": "SERIES",
+   "clue": "The sum of the terms of an infinite sequence.",
+   "unit": "Infinite Sequences and Series",
+   "status": "draft"
+  },
+  {
+   "word": "POLAR",
+   "clue": "Coordinates that use a distance r and an angle θ.",
+   "unit": "Parametric Equations, Polar Coordinates, and Vector-Valued Functions",
+   "status": "draft"
+  },
+  {
+   "word": "VECTOR",
+   "clue": "A quantity with both size and direction, like velocity in the plane.",
+   "unit": "Parametric Equations, Polar Coordinates, and Vector-Valued Functions",
+   "status": "draft"
+  },
+  {
+   "word": "TAYLOR",
+   "clue": "Polynomial or series built from a function's derivatives at one center.",
+   "unit": "Infinite Sequences and Series",
+   "status": "draft"
+  },
+  {
+   "word": "MACLAURIN",
+   "clue": "A Taylor series centered at x = 0.",
+   "unit": "Infinite Sequences and Series",
+   "status": "draft"
+  },
+  {
+   "word": "LOGISTIC",
+   "clue": "Growth model with a carrying capacity, dP/dt = kP(1 − P/L).",
+   "unit": "Differential Equations",
+   "status": "draft"
+  },
+  {
+   "word": "EULER",
+   "clue": "Method that estimates a solution to a differential equation with small tangent-line steps.",
+   "unit": "Differential Equations",
+   "status": "draft"
+  },
+  {
+   "word": "DIVERGE",
+   "clue": "What a series does when its partial sums do not approach a finite number.",
+   "unit": "Infinite Sequences and Series",
+   "status": "draft"
+  },
+  {
+   "word": "CONVERGE",
+   "clue": "What a series does when its partial sums approach a finite number.",
+   "unit": "Infinite Sequences and Series",
+   "status": "draft"
+  },
+  {
+   "word": "IMPROPER",
+   "clue": "Describes an integral with an infinite bound or an infinite discontinuity.",
+   "unit": "Integration and Accumulation of Change",
+   "status": "draft"
+  },
+  {
+   "word": "PARAMETRIC",
+   "clue": "Equations that give x and y each as functions of a third variable, often t.",
+   "unit": "Parametric Equations, Polar Coordinates, and Vector-Valued Functions",
+   "status": "draft"
+  },
+  {
+   "word": "RADIUS",
+   "clue": "Half the width of the interval where a power series converges.",
+   "unit": "Infinite Sequences and Series",
+   "status": "draft"
+  },
+  {
+   "word": "PARTS",
+   "clue": "Integration by ___ comes from the product rule.",
+   "unit": "Integration and Accumulation of Change",
+   "status": "draft"
+  },
+  {
+   "word": "RATIO",
+   "clue": "Series test that looks at the limit of |aₙ₊₁/aₙ|.",
+   "unit": "Infinite Sequences and Series",
+   "status": "draft"
+  }
+ ],
+ "links": [
+  {
+   "groups": [
+    {
+     "name": "Convergence tests",
+     "words": [
+      "RATIO",
+      "ROOT",
+      "INTEGRAL",
+      "COMPARISON"
+     ],
+     "why": "Tests that tell if a series converges. INTEGRAL also sounds like an integration technique."
+    },
+    {
+     "name": "BC graph systems",
+     "words": [
+      "POLAR",
+      "PARAMETRIC",
+      "VECTOR",
+      "RECTANGULAR"
+     ],
+     "why": "Ways to describe curves in the plane."
+    },
+    {
+     "name": "Integration techniques",
+     "words": [
+      "BY PARTS",
+      "U-SUB",
+      "PARTIAL FRACS",
+      "LONG DIVISION"
+     ],
+     "why": "Ways to find antiderivatives."
+    },
+    {
+     "name": "Famous series",
+     "words": [
+      "GEOMETRIC",
+      "HARMONIC",
+      "P-SERIES",
+      "TELESCOPING"
+     ],
+     "why": "Series types you should recognize."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Maclaurin series to memorize",
+     "words": [
+      "SINE",
+      "COSINE",
+      "E TO THE X",
+      "1/(1−X)"
+     ],
+     "why": "Functions whose Maclaurin series you should know by heart."
+    },
+    {
+     "name": "Polar curves",
+     "words": [
+      "ROSE",
+      "CARDIOID",
+      "LIMACON",
+      "LEMNISCATE"
+     ],
+     "why": "Named shapes of polar graphs."
+    },
+    {
+     "name": "Mathematicians in BC",
+     "words": [
+      "TAYLOR",
+      "MACLAURIN",
+      "EULER",
+      "LAGRANGE"
+     ],
+     "why": "Names behind series, a method and an error bound. MACLAURIN could look like it fits with the series."
+    },
+    {
+     "name": "Vector motion",
+     "words": [
+      "POSITION",
+      "VELOCITY",
+      "ACCELERATION",
+      "SPEED"
+     ],
+     "why": "Quantities for a particle moving in the plane."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "___ series",
+     "words": [
+      "POWER",
+      "TAYLOR",
+      "MACLAURIN",
+      "GEOMETRIC"
+     ],
+     "why": "Power, Taylor, Maclaurin and geometric series."
+    },
+    {
+     "name": "___ test",
+     "words": [
+      "NTH TERM",
+      "RATIO",
+      "ROOT",
+      "INTEGRAL"
+     ],
+     "why": "Series convergence tests."
+    },
+    {
+     "name": "Found with √(a² + b²)",
+     "words": [
+      "SPEED",
+      "MAGNITUDE",
+      "ARC LENGTH",
+      "DISTANCE"
+     ],
+     "why": "Each uses the Pythagorean form. ARC LENGTH integrates √((dx/dt)² + (dy/dt)²)."
+    },
+    {
+     "name": "Differential equation words",
+     "words": [
+      "SLOPE FIELD",
+      "EULER",
+      "LOGISTIC",
+      "SEPARABLE"
+     ],
+     "why": "Topics from Unit 7. EULER could look like a mathematician group."
+    }
+   ],
+   "status": "draft",
+   "flag": "Check that no tile fits two groups: DISTANCE (total distance traveled) and EULER (Euler's method) seemed fine but are worth a second look."
+  },
+  {
+   "groups": [
+    {
+     "name": "LIATE order for by parts",
+     "words": [
+      "LOG",
+      "INVERSE TRIG",
+      "ALGEBRAIC",
+      "EXPONENTIAL"
+     ],
+     "why": "Guide for choosing u in integration by parts (TRIG left out)."
+    },
+    {
+     "name": "Indeterminate forms",
+     "words": [
+      "ZERO OVER ZERO",
+      "INF OVER INF",
+      "ZERO TIMES INF",
+      "ONE TO THE INF"
+     ],
+     "why": "Forms that need more work, often L'Hospital's Rule."
+    },
+    {
+     "name": "Ways a sequence can behave",
+     "words": [
+      "INCREASING",
+      "DECREASING",
+      "BOUNDED",
+      "MONOTONIC"
+     ],
+     "why": "Properties of sequences. EXPONENTIAL could look like a growth word."
+    },
+    {
+     "name": "Parts of a vector",
+     "words": [
+      "X-COMPONENT",
+      "Y-COMPONENT",
+      "MAGNITUDE",
+      "DIRECTION"
+     ],
+     "why": "Pieces that describe a vector."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Found from parametric equations",
+     "words": [
+      "SLOPE",
+      "SPEED",
+      "ARC LENGTH",
+      "CONCAVITY"
+     ],
+     "why": "Things you can compute when x and y depend on t."
+    },
+    {
+     "name": "Taylor polynomial words",
+     "words": [
+      "CENTER",
+      "DEGREE",
+      "COEFFICIENT",
+      "REMAINDER"
+     ],
+     "why": "Vocabulary for Taylor polynomials. CENTER could look like a polar word."
+    },
+    {
+     "name": "___ solution",
+     "words": [
+      "GENERAL",
+      "PARTICULAR",
+      "EQUILIBRIUM",
+      "EXPLICIT"
+     ],
+     "why": "Kinds of solutions to a differential equation."
+    },
+    {
+     "name": "Words describing a series",
+     "words": [
+      "CONVERGENT",
+      "DIVERGENT",
+      "ALTERNATING",
+      "INFINITE"
+     ],
+     "why": "Labels you can give a series."
+    }
+   ],
+   "status": "draft",
+   "flag": "EXPLICIT solution is less common in the course than the other three. Check it feels fair."
+  },
+  {
+   "groups": [
+    {
+     "name": "Convergence words",
+     "words": [
+      "RADIUS",
+      "INTERVAL",
+      "ABSOLUTE",
+      "CONDITIONAL"
+     ],
+     "why": "Radius and interval of convergence, absolute and conditional convergence. ABSOLUTE could look like a vector word."
+    },
+    {
+     "name": "Vector words",
+     "words": [
+      "MAGNITUDE",
+      "COMPONENT",
+      "UNIT",
+      "DIRECTION"
+     ],
+     "why": "Words for describing vectors."
+    },
+    {
+     "name": "Partial ___",
+     "words": [
+      "FRACTIONS",
+      "SUMS",
+      "DERIVATIVE",
+      "CREDIT"
+     ],
+     "why": "Partial fractions, partial sums, partial derivative, and partial credit on a free-response question."
+    },
+    {
+     "name": "Polar ___",
+     "words": [
+      "COORDINATES",
+      "AREA",
+      "AXIS",
+      "BEAR"
+     ],
+     "why": "Polar coordinates, polar area, polar axis, and one just for fun."
+    }
+   ],
+   "status": "draft",
+   "flag": "Two playful tiles (CREDIT, BEAR) and PARTIAL DERIVATIVE is beyond BC. Check the tone is right for the game."
+  },
+  {
+   "groups": [
+    {
+     "name": "Greek letters in BC",
+     "words": [
+      "THETA",
+      "SIGMA",
+      "DELTA",
+      "PI"
+     ],
+     "why": "Letters for angles, sums, small changes and the circle constant."
+    },
+    {
+     "name": "Functions written with three letters",
+     "words": [
+      "SIN",
+      "COS",
+      "LOG",
+      "EXP"
+     ],
+     "why": "Short names for sine, cosine, logarithm and exponential."
+    },
+    {
+     "name": "Defined using a limit",
+     "words": [
+      "DERIVATIVE",
+      "INTEGRAL",
+      "CONTINUITY",
+      "ASYMPTOTE"
+     ],
+     "why": "Each one's definition uses a limit. SIGMA could look like it belongs, since an infinite sum is a limit too."
+    },
+    {
+     "name": "Euler's method words",
+     "words": [
+      "STEP SIZE",
+      "INITIAL VALUE",
+      "SLOPE",
+      "APPROXIMATION"
+     ],
+     "why": "Pieces of an Euler's method problem."
+    }
+   ],
+   "status": "draft"
+  }
+ ]
+}

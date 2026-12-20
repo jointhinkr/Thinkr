@@ -27,7 +27,7 @@
 [functions."admin-alerts"]
   schedule = "*/5 * * * *"
 
-# Session reminder emails to the tutor and the student or family, about 30 minutes before each paid session (session-reminders.js).
+# Session reminder emails to the tutor and the student or family, at 6 AM Eastern that day (6 PM the night before for a session before noon) and about 15 minutes before each paid session (session-reminders.js).
 [functions."session-reminders"]
   schedule = "*/5 * * * *"
 
@@ -38,3 +38,18 @@
 # Review request emails to the booking contact about an hour after each paid session ends (review-request.js).
 [functions."review-request"]
   schedule = "@hourly"
+
+# Dec 14 (Cami, "Build the fix"): the chat script and the pages that use it are always checked for a newer
+# version, so a fix reaches tutors as soon as the page loads.
+[[headers]]
+  for = "/chat-ui.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/portal/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/family/*"
+  [headers.values]
+    Cache-Control = "no-cache"

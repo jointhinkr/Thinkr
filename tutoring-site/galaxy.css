@@ -1,0 +1,155 @@
+/* ===== Dec 19, 2026 redesign (Cami): new menu, Tutoring page, homepage tiles, About jump links,
+   and Think Tanks, Study Hall and Arena in the Thinkr+ galaxy look. Everything stops under reduced motion. ===== */
+
+/* ---- menu: sections on the left, Thinkr+ and Tutoring on the right ---- */
+nav.links{flex:1 1 auto;margin-left:18px}
+nav.links .navgap{flex:1 1 auto}
+nav.links a.tutpill{font-weight:800;color:var(--pen);border:1.5px solid var(--pen);margin-left:6px}
+nav.links a.tutpill:hover,nav.links a.tutpill[aria-current="page"]{background:var(--pen);color:var(--pen-ink)}
+.mobilemenu a[href="#tutoring"]{font-weight:800;color:var(--pen)}
+
+/* ---- homepage tiles and teasers ---- */
+#homeTiles .head h2{margin:0}
+.htiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:24px}
+.htile{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:8px;padding:24px;border-radius:22px;background:var(--card);border:1px solid var(--rule);color:var(--ink);text-decoration:none;min-height:150px;transition:transform .25s ease,box-shadow .25s ease}
+.htile strong{font:800 1.5rem/1.1 var(--font-display)}
+.htile span{color:var(--ink-2);line-height:1.5}
+.htile.main{grid-column:span 2;grid-row:span 2;background:var(--pen);border-color:var(--pen);color:#fff;min-height:320px}
+.htile.main strong{font-size:2.1rem}
+.htile.main span{color:rgba(255,255,255,.88)}
+.htile .ey{font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--hl)!important}
+.htile em{margin-top:auto;font-style:normal;font-weight:700}
+.htile.dark{background:#0B0B14;border-color:#2A2619}
+.htile.dark strong{color:#fff}
+.htile.dark span{color:rgba(247,227,161,.85)}
+.htile::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.3) 50%,transparent 65%);transform:translateX(-110%);transition:transform .7s ease;pointer-events:none}
+.htile:hover{transform:translateY(-6px);box-shadow:0 22px 40px -22px rgba(18,21,43,.45)}
+.htile:hover::after{transform:translateX(110%)}
+@media (max-width:900px){.htiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.htiles{grid-template-columns:1fr}.htile.main{grid-column:auto;grid-row:auto;min-height:220px}}
+.hteasers .wrap{display:flex;flex-wrap:wrap;gap:16px}
+.hteasers a{flex:1 1 320px;display:flex;justify-content:space-between;gap:16px;padding:18px 0;border-top:2px solid var(--ink);color:var(--ink);text-decoration:none;font-size:1.1rem}
+.hteasers a:hover{color:var(--pen)}
+
+/* ---- About: jump links ---- */
+.aboutjump .wrap{display:flex;flex-wrap:wrap;gap:8px;padding-top:24px}
+.aboutjump a{padding:10px 16px;border-radius:999px;border:1.5px solid var(--rule);background:var(--card);color:var(--ink);font-weight:600;text-decoration:none}
+.aboutjump a:hover{border-color:var(--pen);color:var(--pen)}
+
+/* ---- Tutoring page ---- */
+.tuthero h1{font:800 clamp(2.4rem,5.4vw,4rem)/1.05 var(--font-display);letter-spacing:-.03em;margin:0 0 14px;max-width:900px}
+.tuthero .lede{max-width:640px}
+.tutbig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;margin-top:32px}
+.tb{display:flex;flex-direction:column;gap:14px;padding:40px;border-radius:28px;min-height:300px;text-decoration:none;transition:transform .25s ease,box-shadow .25s ease}
+.tb:hover{transform:translateY(-6px);box-shadow:0 26px 50px -26px rgba(18,21,43,.5)}
+.tb .ey{font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.tb strong{font:800 clamp(2.2rem,4vw,3rem)/1 var(--font-display);letter-spacing:-.02em}
+.tb span:not(.ey){font-size:1.1rem;line-height:1.5;max-width:440px}
+.tb em{margin-top:auto;align-self:flex-start;font-style:normal;font-weight:800;font-size:1.1rem;padding:16px 26px;border-radius:999px}
+.tb.book{background:#2A3BD1;color:#fff}.tb.book .ey{color:#FBE46A}.tb.book em{background:#fff;color:#2A3BD1}
+.tb.become{background:#FBE46A;color:#12152B}.tb.become em{background:#12152B;color:#fff}
+.tuth2{font:800 2rem/1.1 var(--font-display);margin:0 0 20px;width:100%}
+.tutwhy .wrap{flex-wrap:wrap}
+.tpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.tp{background:var(--card);border:1px solid var(--rule);border-radius:20px;padding:22px;display:grid;gap:6px}
+.tp span{color:var(--ink-2)}
+.tp strong{font:800 2.2rem/1 var(--font-display)}
+.tp small{font-size:1rem;color:var(--ink-2);font-family:var(--font-body)}
+.tutprice .hint{margin:14px 0 0}
+.tcomp{margin-top:28px;background:var(--card);border:1px solid var(--rule);border-radius:22px;padding:26px;display:grid;gap:16px}
+.tch{font:800 1.35rem/1.2 var(--font-display)}
+.tcr{display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr) 64px;gap:14px;align-items:center}
+.tcr b{text-align:right}
+.tcr.us span{font-weight:700}.tcr.us b{color:var(--pen)}
+.tcb{height:18px;border-radius:9px;background:var(--paper-2);overflow:hidden}
+.tcb i{display:block;height:100%;border-radius:9px;background:#B9BCCB;transform-origin:left}
+.tcr.us .tcb i{background:var(--pen)}
+.tcomp small{color:var(--ink-2)}
+.tladder{background:#131A44;color:#fff;border-radius:28px;padding:36px;display:flex;flex-wrap:wrap;gap:32px;align-items:flex-end}
+.tladder > div:first-child{flex:1 1 320px}
+.tladder .eyebrow{color:#F5C518;margin:0 0 8px}
+.tladder h2{font:800 2rem/1.1 var(--font-display);margin:0 0 12px;color:#fff}
+.tladder p{color:rgba(255,255,255,.8);margin:0}
+.tlbars{flex:1 1 360px;display:flex;gap:18px;align-items:flex-end;height:200px}
+.tlbars > div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;height:100%}
+.tlbars b{font-size:1.35rem}.tlbars b.g{color:#F5C518}
+.tlbars i{display:block;width:100%;background:rgba(255,255,255,.25);border-radius:12px 12px 4px 4px;transform-origin:bottom}
+.tlbars div:nth-child(2) i{background:rgba(245,197,24,.55)}
+.tlbars i.g{background:#F5C518}
+.tlbars small{font-size:.82rem;color:rgba(255,255,255,.75)}
+.tmore{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.tmore a{display:flex;flex-direction:column;gap:10px;padding:26px;border-radius:22px;background:var(--card);border:1px solid var(--rule);color:var(--ink);text-decoration:none;transition:transform .25s ease}
+.tmore a:hover{transform:translateY(-4px)}
+.tmore strong{font:800 1.5rem/1.1 var(--font-display)}
+.tmore span{color:var(--ink-2);line-height:1.5}
+.tmore em{margin-top:auto;font-style:normal;font-weight:700;color:var(--pen)}
+@keyframes gGrow{from{transform:scaleX(0)}}
+@keyframes gUp{from{transform:scaleY(0)}}
+body[data-view="tutoring"] .tcb i{animation:gGrow 1.4s .2s cubic-bezier(.2,.8,.2,1) both}
+body[data-view="tutoring"] .tcr.us .tcb i{animation-delay:.5s}
+body[data-view="tutoring"] .tlbars i{animation:gUp 1s .3s cubic-bezier(.34,1.56,.64,1) both}
+body[data-view="tutoring"] .tlbars div:nth-child(2) i{animation-delay:.5s}
+body[data-view="tutoring"] .tlbars div:nth-child(3) i{animation-delay:.7s}
+
+/* ---- Think Tanks, Study Hall, Arena: the Thinkr+ galaxy ---- */
+body[data-view="tanks"],body[data-view="hall"],body[data-view="arena"]{--paper:#07070D;--paper-2:#0F0F1A;--ink:#F5F1E6;--ink-2:#B9B3A3;--rule:#2A2619;--card:#12111C;
+  --pen:#E9C46A;--pen-2:#F7E3A1;--pen-ink:#140F03;--hl:#E9C46A;--hl-ink:#140F03;--pop:#B8862B;--pop-2:#F2CF6B;color-scheme:dark;background:#07070D}
+body[data-view="tanks"] header.site,body[data-view="hall"] header.site,body[data-view="arena"] header.site{background:color-mix(in srgb,#07070D 78%,transparent);border-bottom-color:rgba(233,196,106,.14)}
+body[data-view="tanks"] .btn.primary,body[data-view="hall"] .btn.primary,body[data-view="arena"] .btn.primary{color:#140F03}
+body[data-view="tanks"] footer,body[data-view="hall"] footer,body[data-view="arena"] footer{background:#07070D}
+.galaxy{position:relative;isolation:isolate;overflow:hidden;color:#F5F1E6;min-height:80vh}
+.galaxy section{position:relative;z-index:1}
+.galaxy .nebula{position:absolute;inset:-20% -10% auto;height:120vh;z-index:-1;pointer-events:none;filter:blur(60px);opacity:.75}
+.galaxy .nebula i{position:absolute;border-radius:50%;mix-blend-mode:screen;animation:gNeb 22s ease-in-out infinite alternate}
+.galaxy .nebula i:nth-child(1){width:46vw;height:46vw;left:48%;top:4%;background:radial-gradient(closest-side,rgba(123,97,255,.55),transparent)}
+.galaxy .nebula i:nth-child(2){width:38vw;height:38vw;left:64%;top:30%;background:radial-gradient(closest-side,rgba(233,196,106,.42),transparent);animation-duration:17s;animation-delay:-6s}
+.galaxy .nebula i:nth-child(3){width:34vw;height:34vw;left:-6%;top:18%;background:radial-gradient(closest-side,rgba(47,183,196,.28),transparent);animation-duration:26s}
+@keyframes gNeb{to{transform:translate3d(-6vw,4vh,0) scale(1.15)}}
+.galaxy .stars{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.8;
+  background-image:radial-gradient(1.5px 1.5px at 12% 18%,#FFF4CC,transparent),radial-gradient(1px 1px at 28% 64%,#fff,transparent),radial-gradient(1.5px 1.5px at 46% 32%,#F7E3A1,transparent),radial-gradient(1px 1px at 63% 78%,#fff,transparent),radial-gradient(2px 2px at 78% 22%,#FFF4CC,transparent),radial-gradient(1px 1px at 88% 58%,#fff,transparent),radial-gradient(1.5px 1.5px at 6% 84%,#F7E3A1,transparent),radial-gradient(1px 1px at 54% 92%,#fff,transparent);
+  background-size:520px 520px;animation:gTwinkle 6s ease-in-out infinite alternate,gDrift 120s linear infinite}
+@keyframes gTwinkle{to{opacity:.4}}
+@keyframes gDrift{to{background-position:520px 1040px}}
+.galaxy .gx{padding-top:80px;padding-bottom:96px;display:grid;gap:22px;max-width:980px}
+.galaxy .gey{margin:0;display:inline-flex;align-items:center;gap:10px;font:700 .8rem/1 var(--font-mono,monospace);letter-spacing:.16em;text-transform:uppercase;color:#E9C46A}
+.galaxy h1{font:800 clamp(2.4rem,6vw,4.4rem)/1.04 var(--font-display);letter-spacing:-.035em;margin:0;color:#F5F1E6}
+.galaxy .gold{background:linear-gradient(100deg,#B8862B,#FFF4CC 35%,#E9C46A 55%,#B8862B 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gShine 5s linear infinite}
+@keyframes gShine{to{background-position:-250% 0}}
+.galaxy .glede{margin:0;font-size:1.2rem;line-height:1.6;color:#CFC8B6;max-width:680px}
+.gfeat{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.gfeat li{padding:20px;border-radius:18px;background:rgba(20,19,32,.62);border:1px solid rgba(233,196,106,.22);color:#B9B3A3;line-height:1.5;display:grid;gap:6px;animation:gPop .6s cubic-bezier(.2,.8,.2,1) both}
+.gfeat li:nth-child(2){animation-delay:.1s}.gfeat li:nth-child(3){animation-delay:.2s}.gfeat li:nth-child(4){animation-delay:.3s}
+.gfeat strong{color:#F7E3A1;font:700 1.1rem/1.2 var(--font-display)}
+@keyframes gPop{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.gcta{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:8px}
+.glink{color:#F7E3A1;font-weight:700;text-decoration:none}
+.glink:hover{color:#FFF4CC}
+/* Think Tanks: class bubbles float and drift together */
+.orbit{position:relative;height:150px;margin:6px 0;max-width:760px}
+.orbit span{position:absolute;padding:10px 16px;border-radius:999px;background:rgba(20,19,32,.8);border:1px solid rgba(233,196,106,.4);color:#F7E3A1;font-weight:700;white-space:nowrap;animation:gFloat 5s ease-in-out infinite alternate;box-shadow:0 10px 30px -14px rgba(233,196,106,.6)}
+.orbit span:nth-child(1){left:2%;top:10%}.orbit span:nth-child(2){left:22%;top:58%;animation-delay:-1s}.orbit span:nth-child(3){left:40%;top:6%;animation-delay:-2s}
+.orbit span:nth-child(4){left:56%;top:62%;animation-delay:-3s}.orbit span:nth-child(5){left:70%;top:14%;animation-delay:-1.5s}.orbit span:nth-child(6){left:84%;top:56%;animation-delay:-2.5s}
+@keyframes gFloat{from{transform:translate(0,0) rotate(-2deg)}to{transform:translate(10px,-14px) rotate(2deg)}}
+@media (max-width:640px){.orbit{height:220px}.orbit span:nth-child(odd){left:4%}.orbit span:nth-child(even){left:auto;right:4%}.orbit span:nth-child(1),.orbit span:nth-child(2){top:0}.orbit span:nth-child(3),.orbit span:nth-child(4){top:38%}.orbit span:nth-child(5),.orbit span:nth-child(6){top:76%}}
+/* Study Hall: a live screen */
+.livedot{width:10px;height:10px;border-radius:50%;background:#FF4D4D;box-shadow:0 0 0 0 rgba(255,77,77,.7);animation:gLive 1.6s ease-out infinite}
+@keyframes gLive{80%,100%{box-shadow:0 0 0 12px rgba(255,77,77,0)}}
+.screen{position:relative;max-width:520px;aspect-ratio:16/8;border-radius:22px;background:linear-gradient(160deg,#1B1730,#0C0B14);border:1px solid rgba(233,196,106,.3);padding:22px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;box-shadow:0 30px 60px -30px rgba(123,97,255,.6)}
+.screen .lv{position:absolute;top:18px;left:18px;font:800 .75rem/1 var(--font-mono,monospace);letter-spacing:.12em;background:#FF4D4D;color:#fff;padding:6px 10px;border-radius:6px}
+.screen strong{font:800 1.4rem/1.2 var(--font-display);color:#F5F1E6}
+.screen small{color:#B9B3A3}
+.screen .eq{position:absolute;top:18px;right:18px;display:flex;gap:4px;align-items:flex-end;height:24px}
+.screen .eq i{width:4px;background:#E9C46A;border-radius:2px;animation:gEq 1s ease-in-out infinite alternate}
+.screen .eq i:nth-child(2){animation-delay:.2s}.screen .eq i:nth-child(3){animation-delay:.4s}.screen .eq i:nth-child(4){animation-delay:.1s}.screen .eq i:nth-child(5){animation-delay:.3s}
+@keyframes gEq{from{height:4px}to{height:24px}}
+/* Arena: the Thinkrillion ladder lights up rung by rung */
+.rungs{display:grid;gap:8px;max-width:380px}
+.rungs i{display:block;font:800 .95rem/1 var(--font-display);font-style:normal;padding:12px 18px;border-radius:12px;border:1px solid rgba(233,196,106,.3);background:rgba(20,19,32,.7);color:#B9B3A3;animation:gRung 5s ease-in-out infinite}
+.rungs i:nth-child(1){animation-delay:2s}.rungs i:nth-child(2){animation-delay:1.5s}.rungs i:nth-child(3){animation-delay:1s}.rungs i:nth-child(4){animation-delay:.5s}
+@keyframes gRung{0%,8%{background:rgba(20,19,32,.7);color:#B9B3A3}18%,70%{background:linear-gradient(90deg,#B8862B,#F7E3A1);color:#140F03;box-shadow:0 0 24px -6px rgba(233,196,106,.8)}85%,100%{background:rgba(20,19,32,.7);color:#B9B3A3}}
+
+@media (prefers-reduced-motion: reduce){
+  .htile,.htile::after,.tb,.tmore a{transition:none}
+  body[data-view="tutoring"] .tcb i,body[data-view="tutoring"] .tlbars i,.galaxy .nebula i,.galaxy .stars,.galaxy .gold,.gfeat li,.orbit span,.livedot,.screen .eq i,.rungs i{animation:none}
+  .screen .eq i{height:14px}
+}
