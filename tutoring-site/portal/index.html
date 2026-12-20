@@ -88,6 +88,9 @@ textarea{min-height:110px;resize:vertical}
 form.stack{display:grid;gap:16px}
 .msg{padding:10px 14px;border-radius:10px;font-size:.95rem}
 .msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.yay{margin:0;align-self:center;font-weight:700;font-size:1.05rem;color:var(--ok);animation:yayPop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes yayPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion: reduce){.yay{animation:none}}
 .msg.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
 .msg.info{background:var(--paper-2);color:var(--ink-2)}
 
@@ -1561,6 +1564,24 @@ function renderAmbHow(){
     ${ambHowHTML()}`;
 }
 
+/* Confetti burst from an element (Dec 19, 2026). Skipped when the person asks for reduced motion. */
+function confetti(from){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.createElement("canvas"), d = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+  c.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999";
+  c.width = W * d; c.height = H * d; document.body.appendChild(c);
+  const x = c.getContext("2d"); x.scale(d, d);
+  const r = from && from.getBoundingClientRect ? from.getBoundingClientRect() : {left:W/2, top:H/2, width:0, height:0};
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2, cols = ["#2B3FD6", "#F5C518", "#E9C46A", "#6C7BF0", "#FFFFFF"];
+  const P = Array.from({length: 160}, () => { const a = Math.random() * 6.283, v = Math.random() * 9 + 3;
+    return {x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6, s: Math.random() * 5 + 3, rot: Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)]}; });
+  const t0 = performance.now();
+  (function f(now){ const k = (now - t0) / 1800; x.clearRect(0, 0, W, H);
+    P.forEach(p => { p.vy += .25; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.rot += .15;
+      x.globalAlpha = Math.max(0, 1 - k); x.fillStyle = p.c; x.save(); x.translate(p.x, p.y); x.rotate(p.rot); x.fillRect(-p.s/2, -p.s/4, p.s, p.s/2); x.restore(); });
+    if (k < 1) requestAnimationFrame(f); else c.remove(); })(t0);
+}
+
 /* ---------------- reading: guide, guidelines, training ---------------- */
 function renderReading(){
   const sec = S.tab, items = S.content.filter(c => c.section === sec);
@@ -1586,10 +1607,11 @@ function renderReading(){
         ${cur.quiz && cur.quiz.length ? `<div class="quiz" id="quiz">${cur.quiz.map((q,i) => `
           <div class="q" data-i="${i}"><p>${esc(q.q)}</p><div class="opts">${q.options.map((o,j) => `<button data-j="${j}">${esc(o)}</button>`).join("")}</div><div class="why" hidden></div></div>`).join("")}</div>` : ""}
         <div class="row" style="margin-top:28px">
-          ${S.tutor && !isDone ? `<button class="btn primary" id="markBtn" ${cur.quiz?.length ? "disabled" : ""}>${next ? (sec === "training" ? "Complete and go to the next module" : "I've read this, next page") : (sec === "training" ? "Complete this module" : "I've read this")}</button>` : ""}
-          ${S.tutor && isDone ? `<span class="muted" style="align-self:center">Done ✓</span>` : ""}
+          ${S.tutor && !isDone ? `<button class="btn primary" id="markBtn" ${cur.quiz?.length ? "disabled" : ""}>Done ✓</button>` : ""}
+          ${S.tutor && isDone ? `<span class="muted" style="align-self:center">Completed ✓</span>` : ""}
           ${next ? `<button class="btn ${S.tutor && isDone ? "primary" : "quiet"}" id="nextBtn">Next: ${esc(next.title)}</button>` : ""}
-          ${S.tutor && cur.quiz?.length && !isDone ? `<span class="muted" style="align-self:center;font-size:.9rem">Answer every question to finish this module.</span>` : ""}
+          ${S.tutor && cur.quiz?.length && !isDone ? `<span class="muted" id="quizNote" style="align-self:center;font-size:.9rem">Answer every question to unlock Done.</span>` : ""}
+          <p class="yay" id="yay" hidden aria-live="polite"></p>
         </div>
         ${lastGuideline && S.tutor ? `<div class="card soft" style="margin-top:28px;display:grid;gap:12px">
           <strong>Confirm the guidelines</strong>
@@ -1602,17 +1624,22 @@ function renderReading(){
   app.querySelectorAll(".side button").forEach(b => b.onclick = () => go(sec + "/" + b.dataset.slug));
   const nb = document.getElementById("nextBtn"); if (nb) nb.onclick = () => go(sec + "/" + next.slug);
   const mb = document.getElementById("markBtn");
-  // Dec 19, 2026: one button marks the page done AND moves on, so tutors don't have to click twice.
-  // A quiz module marks itself done once every answer is right; the Next button then lights up.
-  const complete = async (andNext) => {
-    if (S.progress.has(cur.slug)) { if (andNext && next) go(sec + "/" + next.slug); return; }
+  // Dec 19, 2026: one Done button marks the page complete, throws confetti with a "Yay!", then moves on
+  // to the next page by itself, so tutors don't have to click twice. Quiz modules unlock Done once every answer is right.
+  const complete = async () => {
+    if (S.progress.has(cur.slug)) { if (next) go(sec + "/" + next.slug); return; }
     if (mb) mb.disabled = true;
     const { error } = await sb.from("portal_progress").insert({user_id:S.user.id, slug:cur.slug});
     if (error) { if (mb) mb.disabled = false; return; }
     S.progress.add(cur.slug);
-    if (andNext && next) go(sec + "/" + next.slug); else renderReading();
+    const left = items.filter(c => !S.progress.has(c.slug)).length;
+    const yay = document.getElementById("yay");
+    if (yay) { yay.textContent = left ? `Yay! ${left} to go.` : (sec === "training" ? "Yay! You finished training!" : "Yay! You read every page!"); yay.hidden = false; }
+    if (mb) mb.textContent = "Done ✓";
+    confetti(mb || yay);
+    setTimeout(() => { if (next) go(sec + "/" + next.slug); else renderReading(); }, left ? 1400 : 2400);
   };
-  if (mb) mb.onclick = () => complete(true);
+  if (mb) mb.onclick = complete;
   const ab = document.getElementById("agreeBtn");
   if (ab) ab.onclick = async () => {
     ab.disabled = true;
@@ -1631,7 +1658,7 @@ function renderReading(){
         if (j === q.answer) { b.classList.add("right"); why.textContent = "That's right. " + q.why; answered.add(qel.dataset.i); }
         else { b.classList.add("wrong"); why.textContent = "Not quite. Try again."; }
         why.hidden = false;
-        if (S.tutor && !S.progress.has(cur.slug) && answered.size === cur.quiz.length) setTimeout(() => complete(false), 1200);
+        if (mb && !S.progress.has(cur.slug) && answered.size === cur.quiz.length) { mb.disabled = false; const qn = document.getElementById("quizNote"); if (qn) qn.hidden = true; }
       });
     });
   }
