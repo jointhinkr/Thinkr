@@ -8,24 +8,24 @@ and must be checked by Cami or a tutor who aced the class before it goes into th
 
 Work top to bottom. A class is done when its file exists and passes the checklist below. Mark it `[x]` here when done.
 
-- [ ] sat-math — SAT Math
-- [ ] sat-reading-writing — SAT Reading and Writing
-- [ ] ap-calculus-ab — AP Calculus AB
-- [ ] ap-calculus-bc — AP Calculus BC
-- [ ] apush — AP US History
-- [ ] ap-biology — AP Biology
-- [ ] ap-chemistry — AP Chemistry
-- [ ] ap-world-history — AP World History: Modern
-- [ ] ap-english-language — AP English Language and Composition
-- [ ] ap-psychology — AP Psychology
-- [ ] ap-statistics — AP Statistics
-- [ ] ap-physics-1 — AP Physics 1
-- [ ] algebra-2 — Algebra 2
-- [ ] geometry — Geometry
-- [ ] precalculus — Precalculus
-- [ ] chemistry — Chemistry (high school)
-- [ ] biology — Biology (high school)
-- [ ] algebra-1 — Algebra 1
+- [ ] sat-math: SAT Math
+- [ ] sat-reading-writing: SAT Reading and Writing
+- [ ] ap-calculus-ab: AP Calculus AB
+- [ ] ap-calculus-bc: AP Calculus BC
+- [ ] apush: AP US History
+- [ ] ap-biology: AP Biology
+- [ ] ap-chemistry: AP Chemistry
+- [ ] ap-world-history: AP World History: Modern
+- [ ] ap-english-language: AP English Language and Composition
+- [ ] ap-psychology: AP Psychology
+- [ ] ap-statistics: AP Statistics
+- [ ] ap-physics-1: AP Physics 1
+- [ ] algebra-2: Algebra 2
+- [ ] geometry: Geometry
+- [ ] precalculus: Precalculus
+- [ ] chemistry: Chemistry (high school)
+- [ ] biology: Biology (high school)
+- [ ] algebra-1: Algebra 1
 
 ## One file per class: `<slug>.json`
 
