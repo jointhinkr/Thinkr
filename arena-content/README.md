@@ -8,7 +8,7 @@ and must be checked by Cami or a tutor who aced the class before it goes into th
 
 Work top to bottom. A class is done when its file exists and passes the checklist below. Mark it `[x]` here when done.
 
-- [ ] sat-math: SAT Math
+- [x] sat-math: SAT Math
 - [ ] sat-reading-writing: SAT Reading and Writing
 - [ ] ap-calculus-ab: AP Calculus AB
 - [ ] ap-calculus-bc: AP Calculus BC

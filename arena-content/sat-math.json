@@ -1,0 +1,1147 @@
+{
+ "class": "SAT Math",
+ "slug": "sat-math",
+ "made": "2026-12-20",
+ "status": "draft",
+ "thinkrillion": [
+  {
+   "ladder": 1,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "If 3x + 5 = 20, what is the value of x?",
+     "options": [
+      "5",
+      "15",
+      "25/3",
+      "3"
+     ],
+     "answer": 0,
+     "why": "Subtract 5 to get 3x = 15, then divide by 3: x = 5.",
+     "hint": "Undo the +5 first.",
+     "unit": "Algebra",
+     "source": "College Board SAT Suite Assessment Framework, Math: Algebra",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "What is the slope of the line through (1, 2) and (3, 8)?",
+     "options": [
+      "2",
+      "1/3",
+      "3",
+      "6"
+     ],
+     "answer": 2,
+     "why": "Slope = (8 − 2)/(3 − 1) = 6/2 = 3.",
+     "hint": "Change in y over change in x.",
+     "unit": "Algebra",
+     "source": "College Board SAT Suite Assessment Framework, Math: Algebra",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "What is 20% of 150?",
+     "options": [
+      "3",
+      "30",
+      "15",
+      "300"
+     ],
+     "answer": 1,
+     "why": "20% = 0.2, and 0.2 × 150 = 30.",
+     "hint": "Find 10% first, then double it.",
+     "unit": "Problem-Solving and Data Analysis",
+     "source": "College Board SAT Suite Assessment Framework, Math: Problem-Solving and Data Analysis",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "A rectangle has an area of 48 and a length of 8. What is its width?",
+     "options": [
+      "40",
+      "56",
+      "6",
+      "4"
+     ],
+     "answer": 2,
+     "why": "Area = length × width, so width = 48 ÷ 8 = 6.",
+     "hint": "Area is length times width.",
+     "unit": "Geometry and Trigonometry",
+     "source": "College Board SAT Suite Assessment Framework, Math: Geometry and Trigonometry",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "If f(x) = 2x² − 3, what is f(−2)?",
+     "options": [
+      "−11",
+      "5",
+      "13",
+      "−5"
+     ],
+     "answer": 1,
+     "why": "(−2)² = 4, so f(−2) = 2(4) − 3 = 5. Square before you multiply by 2.",
+     "hint": "Square −2 first.",
+     "unit": "Advanced Math",
+     "source": "College Board SAT Suite Assessment Framework, Math: Advanced Math",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "If x + y = 10 and x − y = 4, what is the value of x?",
+     "options": [
+      "3",
+      "6",
+      "7",
+      "14"
+     ],
+     "answer": 2,
+     "why": "Add the equations: 2x = 14, so x = 7 (and y = 3).",
+     "hint": "Add the two equations.",
+     "unit": "Algebra",
+     "source": "College Board SAT Suite Assessment Framework, Math: Algebra",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "What is the sum of the solutions of x² − 5x + 6 = 0?",
+     "options": [
+      "−5",
+      "6",
+      "5",
+      "−6"
+     ],
+     "answer": 2,
+     "why": "It factors as (x − 2)(x − 3) = 0, so x = 2 or 3. Their sum is 5.",
+     "hint": "Factor, then add the roots.",
+     "unit": "Advanced Math",
+     "source": "College Board SAT Suite Assessment Framework, Math: Advanced Math",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "The mean of 4, 8, 10, and x is 8. What is x?",
+     "options": [
+      "8",
+      "10",
+      "12",
+      "6"
+     ],
+     "answer": 1,
+     "why": "Four numbers with mean 8 add to 32. 4 + 8 + 10 = 22, so x = 10.",
+     "hint": "Mean times count gives the total.",
+     "unit": "Problem-Solving and Data Analysis",
+     "source": "College Board SAT Suite Assessment Framework, Math: Problem-Solving and Data Analysis",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "A right triangle has legs of 5 and 12. How long is the hypotenuse?",
+     "options": [
+      "13",
+      "17",
+      "√119",
+      "60"
+     ],
+     "answer": 0,
+     "why": "5² + 12² = 25 + 144 = 169, and √169 = 13.",
+     "hint": "Use a² + b² = c².",
+     "unit": "Geometry and Trigonometry",
+     "source": "College Board SAT Suite Assessment Framework, Math: Geometry and Trigonometry",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "Which line is parallel to y = 2x + 3?",
+     "options": [
+      "y = −2x + 1",
+      "y = (1/2)x + 3",
+      "y = −(1/2)x + 3",
+      "y = 2x − 7"
+     ],
+     "answer": 3,
+     "why": "Parallel lines have equal slopes. Only y = 2x − 7 has slope 2.",
+     "hint": "Parallel means same slope.",
+     "unit": "Algebra",
+     "source": "College Board SAT Suite Assessment Framework, Math: Algebra",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "If (x + 3)² = 49 and x < 0, what is the value of x?",
+     "options": [
+      "−4",
+      "−10",
+      "−7",
+      "−3"
+     ],
+     "answer": 1,
+     "why": "x + 3 = 7 or x + 3 = −7, so x = 4 or x = −10. Since x < 0, x = −10.",
+     "hint": "A square root has two signs.",
+     "unit": "Advanced Math",
+     "source": "College Board SAT Suite Assessment Framework, Math: Advanced Math",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "The circle x² + y² − 6x + 4y = 12 has what radius?",
+     "options": [
+      "5",
+      "√12",
+      "25",
+      "√13"
+     ],
+     "answer": 0,
+     "why": "Complete the square: (x − 3)² + (y + 2)² = 12 + 9 + 4 = 25, so the radius is 5.",
+     "hint": "Complete the square for x and for y.",
+     "unit": "Geometry and Trigonometry",
+     "source": "College Board SAT Suite Assessment Framework, Math: Geometry and Trigonometry",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "If sin(x°) = 0.6, what is cos((90 − x)°)?",
+     "options": [
+      "0.8",
+      "0.4",
+      "0.6",
+      "1.67"
+     ],
+     "answer": 2,
+     "why": "Sine of an angle equals cosine of its complement, so cos((90 − x)°) = 0.6.",
+     "hint": "Think complementary angles.",
+     "unit": "Geometry and Trigonometry",
+     "source": "College Board SAT Suite Assessment Framework, Math: Geometry and Trigonometry",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "How many solutions does the system 2x + 3y = 6 and 4x + 6y = 10 have?",
+     "options": [
+      "Exactly one",
+      "Exactly two",
+      "Infinitely many",
+      "Zero"
+     ],
+     "answer": 3,
+     "why": "Doubling the first gives 4x + 6y = 12, which can't also equal 10. Same slope, different intercepts: parallel lines, no solution.",
+     "hint": "Multiply the first equation by 2.",
+     "unit": "Algebra",
+     "source": "College Board SAT Suite Assessment Framework, Math: Algebra",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "A circle has radius 4. What is the length of an arc with central angle π/2 radians?",
+     "options": [
+      "π/2",
+      "2π",
+      "4π",
+      "8π"
+     ],
+     "answer": 1,
+     "why": "Arc length = radius × angle in radians = 4 × π/2 = 2π.",
+     "hint": "s = rθ when θ is in radians.",
+     "unit": "Geometry and Trigonometry",
+     "source": "College Board SAT Suite Assessment Framework, Math: Geometry and Trigonometry",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 2,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "If 2(x − 4) = 10, what is the value of x?",
+     "options": [
+      "7",
+      "9",
+      "3",
+      "14"
+     ],
+     "answer": 1,
+     "why": "Divide by 2: x − 4 = 5, so x = 9.",
+     "hint": "Divide both sides by 2 first.",
+     "unit": "Algebra",
+     "source": "College Board SAT Suite Assessment Framework, Math: Algebra",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "A $40 shirt is on sale for 25% off. What is the sale price?",
+     "options": [
+      "$30",
+      "$10",
+      "$35",
+      "$15"
+     ],
+     "answer": 0,
+     "why": "25% of 40 is 10, so the price is 40 − 10 = $30. ($10 is the discount, not the price.)",
+     "hint": "Subtract the discount.",
+     "unit": "Problem-Solving and Data Analysis",
+     "source": "College Board SAT Suite Assessment Framework, Math: Problem-Solving and Data Analysis",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "What is the y-intercept of y = −4x + 7?",
+     "options": [
+      "−4",
+      "4",
+      "7",
+      "−7"
+     ],
+     "answer": 2,
+     "why": "In y = mx + b, b is the y-intercept. Here b = 7. The −4 is the slope.",
+     "hint": "Set x = 0.",
+     "unit": "Algebra",
+     "source": "College Board SAT Suite Assessment Framework, Math: Algebra",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "Which expression is equivalent to (x³)(x⁴)?",
+     "options": [
+      "x¹²",
+      "2x⁷",
+      "x",
+      "x⁷"
+     ],
+     "answer": 3,
+     "why": "When multiplying powers with the same base, add exponents: 3 + 4 = 7.",
+     "hint": "Add, don't multiply, the exponents.",
+     "unit": "Advanced Math",
+     "source": "College Board SAT Suite Assessment Framework, Math: Advanced Math",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "What is the median of 3, 9, 4, 7, 13?",
+     "options": [
+      "4",
+      "7.2",
+      "7",
+      "9"
+     ],
+     "answer": 2,
+     "why": "In order: 3, 4, 7, 9, 13. The middle value is 7. (7.2 is the mean.)",
+     "hint": "Put the numbers in order first.",
+     "unit": "Problem-Solving and Data Analysis",
+     "source": "College Board SAT Suite Assessment Framework, Math: Problem-Solving and Data Analysis",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "Two angles of a triangle measure 50° and 60°. What is the third angle?",
+     "options": [
+      "70°",
+      "90°",
+      "110°",
+      "80°"
+     ],
+     "answer": 0,
+     "why": "Angles in a triangle add to 180°: 180 − 50 − 60 = 70.",
+     "hint": "Triangle angles sum to 180°.",
+     "unit": "Geometry and Trigonometry",
+     "source": "College Board SAT Suite Assessment Framework, Math: Geometry and Trigonometry",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "If f(x) = x² + 1 and g(x) = x − 3, what is f(g(5))?",
+     "options": [
+      "23",
+      "5",
+      "26",
+      "3"
+     ],
+     "answer": 1,
+     "why": "g(5) = 2, then f(2) = 4 + 1 = 5. Work from the inside out.",
+     "hint": "Start with g(5).",
+     "unit": "Advanced Math",
+     "source": "College Board SAT Suite Assessment Framework, Math: Advanced Math",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "A car travels 150 miles in 2.5 hours. What is its average speed?",
+     "options": [
+      "60 mph",
+      "375 mph",
+      "55 mph",
+      "65 mph"
+     ],
+     "answer": 0,
+     "why": "Speed = distance ÷ time = 150 ÷ 2.5 = 60 mph.",
+     "hint": "Divide miles by hours.",
+     "unit": "Problem-Solving and Data Analysis",
+     "source": "College Board SAT Suite Assessment Framework, Math: Problem-Solving and Data Analysis",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "Which expression is equivalent to (x + 4)(x − 4)?",
+     "options": [
+      "x² + 16",
+      "x² − 8x − 16",
+      "x² − 16",
+      "x² + 8x − 16"
+     ],
+     "answer": 2,
+     "why": "Difference of squares: (a + b)(a − b) = a² − b², so x² − 16.",
+     "hint": "The middle terms cancel.",
+     "unit": "Advanced Math",
+     "source": "College Board SAT Suite Assessment Framework, Math: Advanced Math",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "What is the vertex of the parabola y = (x − 2)² + 5?",
+     "options": [
+      "(−2, 5)",
+      "(2, −5)",
+      "(5, 2)",
+      "(2, 5)"
+     ],
+     "answer": 3,
+     "why": "Vertex form y = (x − h)² + k has vertex (h, k). Here h = 2 and k = 5.",
+     "hint": "Watch the sign inside the parentheses.",
+     "unit": "Advanced Math",
+     "source": "College Board SAT Suite Assessment Framework, Math: Advanced Math",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "If 4ˣ = 8, what is the value of x?",
+     "options": [
+      "2",
+      "3/2",
+      "2/3",
+      "1/2"
+     ],
+     "answer": 1,
+     "why": "Write both as powers of 2: 2²ˣ = 2³, so 2x = 3 and x = 3/2.",
+     "hint": "Rewrite 4 and 8 as powers of 2.",
+     "unit": "Advanced Math",
+     "source": "College Board SAT Suite Assessment Framework, Math: Advanced Math",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "A bag has 4 red and 6 blue marbles. Two are drawn without replacement. What is P(both red)?",
+     "options": [
+      "4/25",
+      "2/15",
+      "2/5",
+      "1/5"
+     ],
+     "answer": 1,
+     "why": "4/10 × 3/9 = 12/90 = 2/15. (4/25 would be with replacement.)",
+     "hint": "The second draw has one fewer marble.",
+     "unit": "Problem-Solving and Data Analysis",
+     "source": "College Board SAT Suite Assessment Framework, Math: Problem-Solving and Data Analysis",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "For what value of c does x² + 6x + c = 0 have exactly one real solution?",
+     "options": [
+      "6",
+      "36",
+      "3",
+      "9"
+     ],
+     "answer": 3,
+     "why": "One solution means the discriminant b² − 4ac = 0: 36 − 4c = 0, so c = 9.",
+     "hint": "Set the discriminant equal to 0.",
+     "unit": "Advanced Math",
+     "source": "College Board SAT Suite Assessment Framework, Math: Advanced Math",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "A price rises 20%, then the new price falls 20%. What is the overall change?",
+     "options": [
+      "4% decrease",
+      "No change",
+      "4% increase",
+      "2% decrease"
+     ],
+     "answer": 0,
+     "why": "1.20 × 0.80 = 0.96, so the final price is 96% of the original: a 4% decrease.",
+     "hint": "Multiply the growth factors.",
+     "unit": "Problem-Solving and Data Analysis",
+     "source": "College Board SAT Suite Assessment Framework, Math: Problem-Solving and Data Analysis",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "Two similar triangles have side lengths in a 2:3 ratio. What is the ratio of their areas?",
+     "options": [
+      "2:3",
+      "8:27",
+      "4:9",
+      "4:6"
+     ],
+     "answer": 2,
+     "why": "Areas of similar figures scale by the square of the side ratio: 2²:3² = 4:9.",
+     "hint": "Area is two-dimensional.",
+     "unit": "Geometry and Trigonometry",
+     "source": "College Board SAT Suite Assessment Framework, Math: Geometry and Trigonometry",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 3,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "If x/4 = 3, what is the value of x?",
+     "options": [
+      "12",
+      "3/4",
+      "7",
+      "4/3"
+     ],
+     "answer": 0,
+     "why": "Multiply both sides by 4: x = 12.",
+     "hint": "Undo division with multiplication.",
+     "unit": "Algebra",
+     "source": "College Board SAT Suite Assessment Framework, Math: Algebra",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "15 is what percent of 60?",
+     "options": [
+      "4%",
+      "25%",
+      "40%",
+      "15%"
+     ],
+     "answer": 1,
+     "why": "15/60 = 0.25 = 25%.",
+     "hint": "Part over whole.",
+     "unit": "Problem-Solving and Data Analysis",
+     "source": "College Board SAT Suite Assessment Framework, Math: Problem-Solving and Data Analysis",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "What is the perimeter of a square with side length 7?",
+     "options": [
+      "49",
+      "14",
+      "28",
+      "21"
+     ],
+     "answer": 2,
+     "why": "A square has 4 equal sides: 4 × 7 = 28. (49 is the area.)",
+     "hint": "Add all four sides.",
+     "unit": "Geometry and Trigonometry",
+     "source": "College Board SAT Suite Assessment Framework, Math: Geometry and Trigonometry",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "Which point lies on the line y = 3x − 1?",
+     "options": [
+      "(1, 3)",
+      "(0, 1)",
+      "(3, 9)",
+      "(2, 5)"
+     ],
+     "answer": 3,
+     "why": "Plug in x = 2: 3(2) − 1 = 5. The other points don't satisfy the equation.",
+     "hint": "Plug each x into the equation.",
+     "unit": "Algebra",
+     "source": "College Board SAT Suite Assessment Framework, Math: Algebra",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "7 pens cost $10.50. At the same rate, how much do 4 pens cost?",
+     "options": [
+      "$6.00",
+      "$4.50",
+      "$7.00",
+      "$6.50"
+     ],
+     "answer": 0,
+     "why": "One pen costs 10.50 ÷ 7 = $1.50, so 4 pens cost $6.00.",
+     "hint": "Find the price of one pen.",
+     "unit": "Problem-Solving and Data Analysis",
+     "source": "College Board SAT Suite Assessment Framework, Math: Problem-Solving and Data Analysis",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "Which is the solution to 2x − 3 > 7?",
+     "options": [
+      "x > 2",
+      "x > 5",
+      "x < 5",
+      "x > 10"
+     ],
+     "answer": 1,
+     "why": "Add 3: 2x > 10. Divide by 2 (positive, so the sign stays): x > 5.",
+     "hint": "Solve it like an equation.",
+     "unit": "Algebra",
+     "source": "College Board SAT Suite Assessment Framework, Math: Algebra",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Which is a factored form of x² + 7x + 12?",
+     "options": [
+      "(x + 2)(x + 6)",
+      "(x + 3)(x + 4)",
+      "(x + 1)(x + 12)",
+      "(x − 3)(x − 4)"
+     ],
+     "answer": 1,
+     "why": "You need two numbers that multiply to 12 and add to 7: 3 and 4.",
+     "hint": "Multiply to 12, add to 7.",
+     "unit": "Advanced Math",
+     "source": "College Board SAT Suite Assessment Framework, Math: Advanced Math",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "What is the volume of a cube with edge length 3?",
+     "options": [
+      "9",
+      "18",
+      "27",
+      "54"
+     ],
+     "answer": 2,
+     "why": "Volume = edge³ = 3 × 3 × 3 = 27. (54 is the surface area.)",
+     "hint": "Cube the edge length.",
+     "unit": "Geometry and Trigonometry",
+     "source": "College Board SAT Suite Assessment Framework, Math: Geometry and Trigonometry",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "Which is the equation of the line with slope −2 and y-intercept 4?",
+     "options": [
+      "y = 4x − 2",
+      "y = 2x + 4",
+      "y = −2x − 4",
+      "y = −2x + 4"
+     ],
+     "answer": 3,
+     "why": "Slope-intercept form is y = mx + b with m = −2 and b = 4.",
+     "hint": "y = mx + b.",
+     "unit": "Algebra",
+     "source": "College Board SAT Suite Assessment Framework, Math: Algebra",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "A right triangle has sides 3, 4, and 5. What is the sine of the angle opposite the side of length 3?",
+     "options": [
+      "4/5",
+      "3/4",
+      "3/5",
+      "5/3"
+     ],
+     "answer": 2,
+     "why": "Sine = opposite/hypotenuse = 3/5.",
+     "hint": "SOH: opposite over hypotenuse.",
+     "unit": "Geometry and Trigonometry",
+     "source": "College Board SAT Suite Assessment Framework, Math: Geometry and Trigonometry",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "If f(x) = ax + 4 and f(3) = 19, what is f(5)?",
+     "options": [
+      "25",
+      "29",
+      "31",
+      "24"
+     ],
+     "answer": 1,
+     "why": "3a + 4 = 19, so a = 5. Then f(5) = 5(5) + 4 = 29.",
+     "hint": "Find a first.",
+     "unit": "Algebra",
+     "source": "College Board SAT Suite Assessment Framework, Math: Algebra",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "A population of 500 doubles every 3 years. What is the population after 12 years?",
+     "options": [
+      "4,000",
+      "2,000",
+      "16,000",
+      "8,000"
+     ],
+     "answer": 3,
+     "why": "12 years is 4 doubling periods: 500 × 2⁴ = 8,000.",
+     "hint": "Count the doubling periods.",
+     "unit": "Advanced Math",
+     "source": "College Board SAT Suite Assessment Framework, Math: Advanced Math",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "A data set has 9 different values. If the largest is increased by 50, which must stay the same?",
+     "options": [
+      "Mean",
+      "Range",
+      "Median",
+      "Standard deviation"
+     ],
+     "answer": 2,
+     "why": "The middle (5th) value doesn't move, so the median stays the same. Mean, range and spread all grow.",
+     "hint": "Which measure ignores the extremes?",
+     "unit": "Problem-Solving and Data Analysis",
+     "source": "College Board SAT Suite Assessment Framework, Math: Problem-Solving and Data Analysis",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "How many degrees are in 5π/6 radians?",
+     "options": [
+      "150°",
+      "120°",
+      "300°",
+      "135°"
+     ],
+     "answer": 0,
+     "why": "Multiply by 180/π: (5π/6)(180/π) = 150°.",
+     "hint": "π radians = 180°.",
+     "unit": "Geometry and Trigonometry",
+     "source": "College Board SAT Suite Assessment Framework, Math: Geometry and Trigonometry",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "At how many points do the circle x² + y² = 25 and the line y = 5 intersect?",
+     "options": [
+      "0",
+      "2",
+      "1",
+      "Infinitely many"
+     ],
+     "answer": 2,
+     "why": "Plug in y = 5: x² + 25 = 25, so x = 0 only. The line is tangent at (0, 5).",
+     "hint": "Substitute y = 5 into the circle.",
+     "unit": "Geometry and Trigonometry",
+     "source": "College Board SAT Suite Assessment Framework, Math: Geometry and Trigonometry",
+     "status": "draft"
+    }
+   ]
+  }
+ ],
+ "terminal": [
+  {
+   "word": "SLOPE",
+   "clue": "Rise over run for a line.",
+   "unit": "Algebra",
+   "status": "draft"
+  },
+  {
+   "word": "MEDIAN",
+   "clue": "The middle value when data are put in order.",
+   "unit": "Problem-Solving and Data Analysis",
+   "status": "draft"
+  },
+  {
+   "word": "RADIUS",
+   "clue": "Distance from the center of a circle to any point on it.",
+   "unit": "Geometry and Trigonometry",
+   "status": "draft"
+  },
+  {
+   "word": "VERTEX",
+   "clue": "The turning point of a parabola.",
+   "unit": "Advanced Math",
+   "status": "draft"
+  },
+  {
+   "word": "FACTOR",
+   "clue": "To rewrite an expression as a product, like x² − 9 = (x + 3)(x − 3).",
+   "unit": "Advanced Math",
+   "status": "draft"
+  },
+  {
+   "word": "PERCENT",
+   "clue": "Per hundred; 0.35 written with a % sign.",
+   "unit": "Problem-Solving and Data Analysis",
+   "status": "draft"
+  },
+  {
+   "word": "EXPONENT",
+   "clue": "The small raised number that tells how many times to multiply a base.",
+   "unit": "Advanced Math",
+   "status": "draft"
+  },
+  {
+   "word": "INTERCEPT",
+   "clue": "A point where a graph crosses an axis.",
+   "unit": "Algebra",
+   "status": "draft"
+  },
+  {
+   "word": "HYPOTENUSE",
+   "clue": "The longest side of a right triangle, across from the 90° angle.",
+   "unit": "Geometry and Trigonometry",
+   "status": "draft"
+  },
+  {
+   "word": "QUADRATIC",
+   "clue": "A polynomial of degree 2, whose graph is a parabola.",
+   "unit": "Advanced Math",
+   "status": "draft"
+  },
+  {
+   "word": "RADIAN",
+   "clue": "Angle unit where π of them make a half turn.",
+   "unit": "Geometry and Trigonometry",
+   "status": "draft"
+  },
+  {
+   "word": "PERIMETER",
+   "clue": "The total distance around a shape.",
+   "unit": "Geometry and Trigonometry",
+   "status": "draft"
+  },
+  {
+   "word": "PROPORTION",
+   "clue": "An equation stating that two ratios are equal.",
+   "unit": "Problem-Solving and Data Analysis",
+   "status": "draft"
+  },
+  {
+   "word": "INEQUALITY",
+   "clue": "A statement using <, >, ≤ or ≥ instead of =.",
+   "unit": "Algebra",
+   "status": "draft"
+  }
+ ],
+ "links": [
+  {
+   "groups": [
+    {
+     "name": "Parts of a circle",
+     "words": [
+      "RADIUS",
+      "CHORD",
+      "ARC",
+      "DIAMETER"
+     ],
+     "why": "Pieces that are part of the circle itself. A tangent line only touches it."
+    },
+    {
+     "name": "Trig functions",
+     "words": [
+      "SINE",
+      "COSINE",
+      "TANGENT",
+      "SECANT"
+     ],
+     "why": "Trig ratios. TANGENT and SECANT are also names of lines near a circle, but they're needed here."
+    },
+    {
+     "name": "Data summaries",
+     "words": [
+      "MEAN",
+      "MEDIAN",
+      "MODE",
+      "RANGE"
+     ],
+     "why": "Numbers that describe the center or spread of data."
+    },
+    {
+     "name": "Kinds of numbers",
+     "words": [
+      "PRIME",
+      "INTEGER",
+      "RATIONAL",
+      "REAL"
+     ],
+     "why": "Sets of numbers."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Function types",
+     "words": [
+      "LINEAR",
+      "QUADRATIC",
+      "EXPONENTIAL",
+      "ABSOLUTE VALUE"
+     ],
+     "why": "Families of functions on the SAT. LINEAR pair is an angle term too, but this group needs it."
+    },
+    {
+     "name": "Quadrilaterals",
+     "words": [
+      "RHOMBUS",
+      "TRAPEZOID",
+      "KITE",
+      "PARALLELOGRAM"
+     ],
+     "why": "Four-sided shapes."
+    },
+    {
+     "name": "Angle pair names",
+     "words": [
+      "VERTICAL",
+      "SUPPLEMENTARY",
+      "COMPLEMENTARY",
+      "ADJACENT"
+     ],
+     "why": "Ways two angles can be related."
+    },
+    {
+     "name": "Graph features",
+     "words": [
+      "VERTEX",
+      "ASYMPTOTE",
+      "INTERCEPT",
+      "MAXIMUM"
+     ],
+     "why": "Things you look for on a graph."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Data displays",
+     "words": [
+      "HISTOGRAM",
+      "SCATTERPLOT",
+      "BOX PLOT",
+      "DOT PLOT"
+     ],
+     "why": "Ways to graph data."
+    },
+    {
+     "name": "One-number summaries",
+     "words": [
+      "MEAN",
+      "MEDIAN",
+      "RANGE",
+      "MAXIMUM"
+     ],
+     "why": "Single numbers that summarize a data set."
+    },
+    {
+     "name": "Sampling words",
+     "words": [
+      "RANDOM",
+      "BIAS",
+      "POPULATION",
+      "SAMPLE"
+     ],
+     "why": "Terms for how data are collected."
+    },
+    {
+     "name": "Describing a scatterplot trend",
+     "words": [
+      "POSITIVE",
+      "NEGATIVE",
+      "STRONG",
+      "WEAK"
+     ],
+     "why": "Words for the direction and strength of an association."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "___ form",
+     "words": [
+      "STANDARD",
+      "VERTEX",
+      "FACTORED",
+      "POINT-SLOPE"
+     ],
+     "why": "Forms for writing lines and quadratics."
+    },
+    {
+     "name": "Parts of an expression",
+     "words": [
+      "TERM",
+      "COEFFICIENT",
+      "CONSTANT",
+      "VARIABLE"
+     ],
+     "why": "Vocabulary for pieces of an algebraic expression."
+    },
+    {
+     "name": "Inequality phrases",
+     "words": [
+      "AT LEAST",
+      "AT MOST",
+      "NO MORE THAN",
+      "FEWER THAN"
+     ],
+     "why": "Word-problem phrases that signal ≥, ≤ or <."
+    },
+    {
+     "name": "Parabola features",
+     "words": [
+      "ROOTS",
+      "ZEROS",
+      "Y-INTERCEPT",
+      "MAXIMUM"
+     ],
+     "why": "Points you can find on a parabola. VERTEX fits too, but it's needed for ___ form."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "3D solids",
+     "words": [
+      "CYLINDER",
+      "CONE",
+      "SPHERE",
+      "PRISM"
+     ],
+     "why": "Three-dimensional solids."
+    },
+    {
+     "name": "Things you measure",
+     "words": [
+      "AREA",
+      "VOLUME",
+      "PERIMETER",
+      "SURFACE AREA"
+     ],
+     "why": "Measurements of shapes and solids."
+    },
+    {
+     "name": "___ angle",
+     "words": [
+      "CENTRAL",
+      "INSCRIBED",
+      "EXTERIOR",
+      "RIGHT"
+     ],
+     "why": "Kinds of angles."
+    },
+    {
+     "name": "Polygons",
+     "words": [
+      "PENTAGON",
+      "HEXAGON",
+      "OCTAGON",
+      "DECAGON"
+     ],
+     "why": "Shapes with 5, 6, 8 and 10 sides."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Percent of a price",
+     "words": [
+      "DISCOUNT",
+      "TAX",
+      "TIP",
+      "MARKUP"
+     ],
+     "why": "Amounts found as a percent of a price."
+    },
+    {
+     "name": "Rates",
+     "words": [
+      "SPEED",
+      "DENSITY",
+      "UNIT PRICE",
+      "WAGE"
+     ],
+     "why": "Each compares two different units."
+    },
+    {
+     "name": "Exponential words",
+     "words": [
+      "DOUBLING",
+      "HALF-LIFE",
+      "COMPOUND",
+      "DECAY"
+     ],
+     "why": "Words that signal exponential growth or decay. COMPOUND sounds like money, but it's here."
+    },
+    {
+     "name": "Means multiply",
+     "words": [
+      "TIMES",
+      "PRODUCT",
+      "OF",
+      "TWICE"
+     ],
+     "why": "Word-problem words that signal multiplication."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Perfect squares",
+     "words": [
+      "36",
+      "49",
+      "81",
+      "100"
+     ],
+     "why": "6², 7², 9², 10²."
+    },
+    {
+     "name": "Perfect cubes",
+     "words": [
+      "8",
+      "27",
+      "64",
+      "125"
+     ],
+     "why": "2³, 3³, 4³, 5³. 64 is also 8², but the squares group is full."
+    },
+    {
+     "name": "Primes",
+     "words": [
+      "2",
+      "23",
+      "41",
+      "97"
+     ],
+     "why": "Each has exactly two factors. 2 is the only even prime."
+    },
+    {
+     "name": "Multiples of 11",
+     "words": [
+      "22",
+      "33",
+      "55",
+      "77"
+     ],
+     "why": "11 × 2, 3, 5, 7."
+    }
+   ],
+   "status": "draft",
+   "flag": "All tiles are numbers. Check the game shows number-only tiles well."
+  }
+ ]
+}
