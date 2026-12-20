@@ -1,0 +1,1149 @@
+{
+ "class": "AP Statistics",
+ "slug": "ap-statistics",
+ "made": "2026-12-20",
+ "status": "draft",
+ "thinkrillion": [
+  {
+   "ladder": 1,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "Which measure of center is resistant to outliers?",
+     "options": [
+      "Mean",
+      "Median",
+      "Range",
+      "Standard deviation"
+     ],
+     "answer": 1,
+     "why": "The median depends only on the middle position, so extreme values barely move it.",
+     "hint": "Think middle, not average.",
+     "unit": "Exploring One-Variable Data",
+     "source": "College Board AP Statistics CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "A histogram has a long tail stretching to the right. The distribution is...",
+     "options": [
+      "Skewed left",
+      "Symmetric",
+      "Uniform",
+      "Skewed right"
+     ],
+     "answer": 3,
+     "why": "Skew is named for the side of the long tail.",
+     "hint": "Follow the tail.",
+     "unit": "Exploring One-Variable Data",
+     "source": "College Board AP Statistics CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "The correlation r always falls between...",
+     "options": [
+      "-1 and 1",
+      "0 and 1",
+      "-10 and 10",
+      "0 and 100"
+     ],
+     "answer": 0,
+     "why": "r = 1 or -1 is a perfect line; values near 0 mean weak linear association.",
+     "hint": "It can be negative.",
+     "unit": "Exploring Two-Variable Data",
+     "source": "College Board AP Statistics CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "In an experiment, random assignment of treatments is mainly used to...",
+     "options": [
+      "Let results apply to the whole population",
+      "Remove the need for a control group",
+      "Balance other variables across the groups",
+      "Increase the sample size"
+     ],
+     "answer": 2,
+     "why": "Random assignment makes groups roughly equal so differences can be blamed on the treatment. Random sampling is what lets you generalize.",
+     "hint": "Assignment vs. sampling.",
+     "unit": "Collecting Data",
+     "source": "College Board AP Statistics CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "If P(A) = 0.3, what is P(not A)?",
+     "options": [
+      "0.3",
+      "0.7",
+      "1.3",
+      "0.03"
+     ],
+     "answer": 1,
+     "why": "Complement rule: P(not A) = 1 - P(A) = 0.7.",
+     "hint": "Probabilities add to 1.",
+     "unit": "Probability, Random Variables, and Probability Distributions",
+     "source": "College Board AP Statistics CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "A z-score of -2 means the value is...",
+     "options": [
+      "2 units below the mean",
+      "2% below the mean",
+      "2 standard deviations below the mean",
+      "In the bottom 2% of the data"
+     ],
+     "answer": 2,
+     "why": "A z-score counts standard deviations from the mean; negative means below.",
+     "hint": "z measures in SDs.",
+     "unit": "Exploring One-Variable Data",
+     "source": "College Board AP Statistics CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "In regression, a residual equals...",
+     "options": [
+      "Predicted y minus actual y",
+      "x minus the mean of x",
+      "y minus the mean of y",
+      "Actual y minus predicted y"
+     ],
+     "answer": 3,
+     "why": "Residual = y - ŷ. Positive residuals sit above the line.",
+     "hint": "Observed minus expected.",
+     "unit": "Exploring Two-Variable Data",
+     "source": "College Board AP Statistics CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "If p = 0.4 and n = 100, about what is the standard deviation of the sample proportion?",
+     "options": [
+      "0.049",
+      "0.024",
+      "0.24",
+      "0.0024"
+     ],
+     "answer": 0,
+     "why": "SD = √(p(1-p)/n) = √(0.24/100) = √0.0024 ≈ 0.049.",
+     "hint": "Don't forget the square root.",
+     "unit": "Sampling Distributions",
+     "source": "College Board AP Statistics CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "A 95% confidence interval for a proportion is (0.42, 0.50). What is the margin of error?",
+     "options": [
+      "0.08",
+      "0.46",
+      "0.02",
+      "0.04"
+     ],
+     "answer": 3,
+     "why": "Margin of error is half the width: (0.50 - 0.42) / 2 = 0.04.",
+     "hint": "Half the width.",
+     "unit": "Inference for Categorical Data: Proportions",
+     "source": "College Board AP Statistics CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "A and B are independent, P(A) = 0.5 and P(B) = 0.4. What is P(A and B)?",
+     "options": [
+      "0.90",
+      "0.20",
+      "0.70",
+      "0.10"
+     ],
+     "answer": 1,
+     "why": "For independent events, P(A and B) = P(A) × P(B) = 0.20.",
+     "hint": "Multiply.",
+     "unit": "Probability, Random Variables, and Probability Distributions",
+     "source": "College Board AP Statistics CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "A test at α = 0.05 gives a p-value of 0.03. Which conclusion is right?",
+     "options": [
+      "Reject H0; there is convincing evidence for Ha",
+      "Fail to reject H0",
+      "Accept H0 as true",
+      "There is a 3% chance H0 is true"
+     ],
+     "answer": 0,
+     "why": "p-value < α, so reject H0. The p-value is not the chance H0 is true.",
+     "hint": "Compare p to α.",
+     "unit": "Inference for Categorical Data: Proportions",
+     "source": "College Board AP Statistics CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "All else equal, going from sample size n to 4n changes the margin of error by...",
+     "options": [
+      "Cutting it to one quarter",
+      "Doubling it",
+      "Cutting it in half",
+      "Not changing it"
+     ],
+     "answer": 2,
+     "why": "Margin of error shrinks with √n, and √4 = 2, so it is halved.",
+     "hint": "Square root of 4.",
+     "unit": "Inference for Categorical Data: Proportions",
+     "source": "College Board AP Statistics CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "How does a chi-square test for homogeneity differ from one for independence?",
+     "options": [
+      "Independence uses separate samples; homogeneity uses one sample",
+      "Homogeneity needs quantitative data",
+      "Homogeneity uses separate samples; independence uses one sample, two variables",
+      "Only independence uses expected counts"
+     ],
+     "answer": 2,
+     "why": "Same math, different design: homogeneity compares several populations, independence checks two variables in one sample.",
+     "hint": "Count the samples.",
+     "unit": "Inference for Categorical Data: Chi-Square",
+     "source": "College Board AP Statistics CED, Unit 8",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "A t test for the slope of a regression line uses n = 20 points. How many degrees of freedom?",
+     "options": [
+      "19",
+      "20",
+      "1",
+      "18"
+     ],
+     "answer": 3,
+     "why": "Slope inference uses df = n - 2, since the line estimates two values (slope and intercept).",
+     "hint": "Two parameters estimated.",
+     "unit": "Inference for Quantitative Data: Slopes",
+     "source": "College Board AP Statistics CED, Unit 9",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "Which change increases the power of a significance test?",
+     "options": [
+      "Using a smaller sample",
+      "Raising the significance level α",
+      "Lowering α",
+      "A true value closer to the null value"
+     ],
+     "answer": 1,
+     "why": "A larger α makes rejecting H0 easier, so power rises (along with Type I error risk).",
+     "hint": "Easier to reject.",
+     "unit": "Inference for Categorical Data: Proportions",
+     "source": "College Board AP Statistics CED, Unit 6",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 2,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "The largest value minus the smallest value is the...",
+     "options": [
+      "IQR",
+      "Variance",
+      "Range",
+      "Mode"
+     ],
+     "answer": 2,
+     "why": "Range = max - min, the simplest measure of spread.",
+     "hint": "Whole spread.",
+     "unit": "Exploring One-Variable Data",
+     "source": "College Board AP Statistics CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "A sample where every group of n individuals has an equal chance of being chosen is a...",
+     "options": [
+      "Simple random sample",
+      "Stratified random sample",
+      "Cluster sample",
+      "Convenience sample"
+     ],
+     "answer": 0,
+     "why": "That is the definition of an SRS.",
+     "hint": "SRS.",
+     "unit": "Collecting Data",
+     "source": "College Board AP Statistics CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "The five-number summary is min, Q1, median, Q3, and...",
+     "options": [
+      "Mean",
+      "Mode",
+      "Standard deviation",
+      "Maximum"
+     ],
+     "answer": 3,
+     "why": "A boxplot is drawn from these five values.",
+     "hint": "The other end.",
+     "unit": "Exploring One-Variable Data",
+     "source": "College Board AP Statistics CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "In a scatterplot, the explanatory variable usually goes on the...",
+     "options": [
+      "Vertical (y) axis",
+      "Horizontal (x) axis",
+      "Either axis, it doesn't matter",
+      "Legend"
+     ],
+     "answer": 1,
+     "why": "Explanatory goes on x, response on y.",
+     "hint": "x explains y.",
+     "unit": "Exploring Two-Variable Data",
+     "source": "College Board AP Statistics CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "A fair six-sided die is rolled once. What is P(even number)?",
+     "options": [
+      "1/3",
+      "1/6",
+      "2/3",
+      "1/2"
+     ],
+     "answer": 3,
+     "why": "Three of the six faces (2, 4, 6) are even: 3/6 = 1/2.",
+     "hint": "Count the evens.",
+     "unit": "Probability, Random Variables, and Probability Distributions",
+     "source": "College Board AP Statistics CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "By the 1.5 × IQR rule, a value is a high outlier if it is above...",
+     "options": [
+      "Q3 + 1.5 × IQR",
+      "Q3 + 2 × IQR",
+      "Mean + 1.5 × SD",
+      "Q1 + 1.5 × IQR"
+     ],
+     "answer": 0,
+     "why": "High fence = Q3 + 1.5 × IQR; low fence = Q1 - 1.5 × IQR.",
+     "hint": "Start from Q3.",
+     "unit": "Exploring One-Variable Data",
+     "source": "College Board AP Statistics CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "If r = 0.8, what percent of the variation in y is explained by the linear model?",
+     "options": [
+      "80%",
+      "64%",
+      "8%",
+      "89%"
+     ],
+     "answer": 1,
+     "why": "r² = 0.8² = 0.64, so 64% of the variation in y is explained.",
+     "hint": "Square r.",
+     "unit": "Exploring Two-Variable Data",
+     "source": "College Board AP Statistics CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "A game pays $10 with probability 0.2 and $0 otherwise. What is the expected payout?",
+     "options": [
+      "$10",
+      "$8",
+      "$2",
+      "$5"
+     ],
+     "answer": 2,
+     "why": "E(X) = 10(0.2) + 0(0.8) = $2.",
+     "hint": "Weight by probability.",
+     "unit": "Probability, Random Variables, and Probability Distributions",
+     "source": "College Board AP Statistics CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "X is binomial with n = 10 and p = 0.3. What is the mean of X?",
+     "options": [
+      "3",
+      "0.3",
+      "7",
+      "2.1"
+     ],
+     "answer": 0,
+     "why": "Binomial mean = np = 10 × 0.3 = 3.",
+     "hint": "n times p.",
+     "unit": "Probability, Random Variables, and Probability Distributions",
+     "source": "College Board AP Statistics CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "The main purpose of blocking in an experiment is to...",
+     "options": [
+      "Replace random assignment",
+      "Let results apply to the population",
+      "Prevent the placebo effect",
+      "Reduce variability from a known variable"
+     ],
+     "answer": 3,
+     "why": "Blocking groups similar units, then randomizes within blocks, removing that variable's noise.",
+     "hint": "Similar units together.",
+     "unit": "Collecting Data",
+     "source": "College Board AP Statistics CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "X is binomial with n = 100 and p = 0.5. What is the standard deviation of X?",
+     "options": [
+      "25",
+      "50",
+      "5",
+      "0.5"
+     ],
+     "answer": 2,
+     "why": "SD = √(np(1-p)) = √(100 × 0.5 × 0.5) = √25 = 5.",
+     "hint": "25 is the variance.",
+     "unit": "Probability, Random Variables, and Probability Distributions",
+     "source": "College Board AP Statistics CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "A school randomly picks 3 homerooms and surveys every student in them. This is a...",
+     "options": [
+      "Stratified random sample",
+      "Cluster sample",
+      "Systematic random sample",
+      "Simple random sample"
+     ],
+     "answer": 1,
+     "why": "Whole groups are chosen at random and everyone in them is sampled: that is cluster sampling.",
+     "hint": "Whole groups picked.",
+     "unit": "Collecting Data",
+     "source": "College Board AP Statistics CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "When sampling without replacement, the 10% condition lets us...",
+     "options": [
+      "Treat observations as independent",
+      "Use a normal approximation",
+      "Assume the population is normal",
+      "Ignore bias in the sample"
+     ],
+     "answer": 0,
+     "why": "If n is at most 10% of the population, the usual SD formulas still work as if draws were independent.",
+     "hint": "It's about independence.",
+     "unit": "Sampling Distributions",
+     "source": "College Board AP Statistics CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "A phone survey only calls landline numbers, missing many young adults. This is...",
+     "options": [
+      "Nonresponse bias",
+      "Undercoverage",
+      "Response bias",
+      "Voluntary response bias"
+     ],
+     "answer": 1,
+     "why": "Part of the population has little or no chance of being in the sample.",
+     "hint": "Who could never be picked?",
+     "unit": "Collecting Data",
+     "source": "College Board AP Statistics CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "A data set has SD 4. Every value is multiplied by 3 and then 2 is added. What is the new SD?",
+     "options": [
+      "14",
+      "4",
+      "36",
+      "12"
+     ],
+     "answer": 3,
+     "why": "Multiplying scales the SD by 3; adding a constant doesn't change spread. 4 × 3 = 12.",
+     "hint": "Adding shifts, it doesn't spread.",
+     "unit": "Exploring One-Variable Data",
+     "source": "College Board AP Statistics CED, Unit 1",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 3,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "The value that appears most often in a data set is the...",
+     "options": [
+      "Median",
+      "Mean",
+      "Range",
+      "Mode"
+     ],
+     "answer": 3,
+     "why": "Mode = most frequent value.",
+     "hint": "Most popular.",
+     "unit": "Exploring One-Variable Data",
+     "source": "College Board AP Statistics CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "A study where researchers observe but do not assign treatments is a(n)...",
+     "options": [
+      "Experiment",
+      "Observational study",
+      "Census",
+      "Simulation"
+     ],
+     "answer": 1,
+     "why": "No treatment is imposed, so it can't show cause and effect.",
+     "hint": "Watch only.",
+     "unit": "Collecting Data",
+     "source": "College Board AP Statistics CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "The null hypothesis usually says...",
+     "options": [
+      "There is an effect",
+      "The sample statistic is the true value",
+      "There is no effect or no difference",
+      "The p-value is small"
+     ],
+     "answer": 2,
+     "why": "H0 is the claim of no change; Ha is what we look for evidence of.",
+     "hint": "Null means nothing.",
+     "unit": "Inference for Categorical Data: Proportions",
+     "source": "College Board AP Statistics CED, Unit 6",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "The line AP Statistics uses to model a linear relationship is usually the...",
+     "options": [
+      "Least-squares regression line",
+      "Line through the first and last points",
+      "Line with slope 1",
+      "Line through the origin"
+     ],
+     "answer": 0,
+     "why": "The LSRL makes the sum of squared residuals as small as possible.",
+     "hint": "Squared residuals.",
+     "unit": "Exploring Two-Variable Data",
+     "source": "College Board AP Statistics CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "A and B are mutually exclusive, P(A) = 0.2 and P(B) = 0.5. What is P(A or B)?",
+     "options": [
+      "0.7",
+      "0.1",
+      "0.6",
+      "0.3"
+     ],
+     "answer": 0,
+     "why": "Disjoint events can't overlap, so just add: 0.2 + 0.5 = 0.7.",
+     "hint": "No overlap to subtract.",
+     "unit": "Probability, Random Variables, and Probability Distributions",
+     "source": "College Board AP Statistics CED, Unit 4",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "In a normal distribution, about what percent of values fall within 1 SD of the mean?",
+     "options": [
+      "95%",
+      "99.7%",
+      "50%",
+      "68%"
+     ],
+     "answer": 3,
+     "why": "Empirical rule: 68% within 1 SD, 95% within 2, 99.7% within 3.",
+     "hint": "68-95-99.7.",
+     "unit": "Exploring One-Variable Data",
+     "source": "College Board AP Statistics CED, Unit 1",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Slope b = r(sy/sx). If r = 0.5, sy = 10 and sx = 2, what is the slope?",
+     "options": [
+      "10",
+      "5",
+      "2.5",
+      "1"
+     ],
+     "answer": 2,
+     "why": "b = 0.5 × 10 / 2 = 2.5.",
+     "hint": "Plug in carefully.",
+     "unit": "Exploring Two-Variable Data",
+     "source": "College Board AP Statistics CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "Giving a control group a placebo helps researchers...",
+     "options": [
+      "Make the study double-blind by itself",
+      "Account for the effect of just getting a treatment",
+      "Increase the sample size",
+      "Randomly select subjects"
+     ],
+     "answer": 1,
+     "why": "People can improve just from thinking they're treated; a placebo lets you measure that.",
+     "hint": "Sugar pill.",
+     "unit": "Collecting Data",
+     "source": "College Board AP Statistics CED, Unit 3",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "Which procedure compares the means of two independent groups?",
+     "options": [
+      "Paired t test",
+      "Chi-square goodness-of-fit test",
+      "Two-sample t test",
+      "One-proportion z test"
+     ],
+     "answer": 2,
+     "why": "Two separate groups with quantitative data call for a two-sample t test.",
+     "hint": "Two groups, means.",
+     "unit": "Inference for Quantitative Data: Means",
+     "source": "College Board AP Statistics CED, Unit 7",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "The mean of the sampling distribution of x̄ equals...",
+     "options": [
+      "The population mean μ",
+      "The mean of one sample",
+      "μ divided by √n",
+      "The population SD σ"
+     ],
+     "answer": 0,
+     "why": "x̄ is an unbiased estimator of μ.",
+     "hint": "Unbiased.",
+     "unit": "Sampling Distributions",
+     "source": "College Board AP Statistics CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "If σ = 12 and n = 36, what is the standard deviation of x̄?",
+     "options": [
+      "0.33",
+      "2",
+      "12",
+      "6"
+     ],
+     "answer": 1,
+     "why": "σ/√n = 12/6 = 2.",
+     "hint": "Divide by √n.",
+     "unit": "Sampling Distributions",
+     "source": "College Board AP Statistics CED, Unit 5",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "Students are tested before and after a course, and the differences are analyzed. Which procedure fits?",
+     "options": [
+      "Two-sample t procedure",
+      "Chi-square test for independence",
+      "Two-proportion z procedure",
+      "Paired t procedure"
+     ],
+     "answer": 3,
+     "why": "Each student gives two linked measurements, so analyze the differences with paired t.",
+     "hint": "Same people twice.",
+     "unit": "Inference for Quantitative Data: Means",
+     "source": "College Board AP Statistics CED, Unit 7",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "A common rule of thumb: sample means are roughly normal, even from a skewed population, once n is at least...",
+     "options": [
+      "10",
+      "30",
+      "5",
+      "100"
+     ],
+     "answer": 1,
+     "why": "By the Central Limit Theorem, n ≥ 30 is the usual guideline in AP Statistics.",
+     "hint": "CLT rule of thumb.",
+     "unit": "Sampling Distributions",
+     "source": "College Board AP Statistics CED, Unit 5",
+     "status": "draft",
+     "flag": "Check the n ≥ 30 guideline matches how the course states the Central Limit Theorem condition."
+    },
+    {
+     "rung": 14,
+     "q": "A point is influential in regression if...",
+     "options": [
+      "Removing it changes the slope a lot",
+      "It has a large residual",
+      "It sits at the mean of x",
+      "Its y-value is 0"
+     ],
+     "answer": 0,
+     "why": "Influential points, often far out in x, pull the line. A large residual alone makes an outlier, not always influential.",
+     "hint": "Remove it and look.",
+     "unit": "Exploring Two-Variable Data",
+     "source": "College Board AP Statistics CED, Unit 2",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "In a 95% confidence interval, what does 95% describe?",
+     "options": [
+      "The chance this one interval contains the parameter",
+      "The share of data inside the interval",
+      "How often this method captures the parameter in the long run",
+      "The chance x̄ is inside the interval"
+     ],
+     "answer": 2,
+     "why": "Confidence level is about the method: 95% of intervals made this way capture the true parameter.",
+     "hint": "It's about the method.",
+     "unit": "Inference for Categorical Data: Proportions",
+     "source": "College Board AP Statistics CED, Unit 6",
+     "status": "draft"
+    }
+   ]
+  }
+ ],
+ "terminal": [
+  {
+   "word": "MEDIAN",
+   "clue": "The middle value when data are put in order.",
+   "unit": "Exploring One-Variable Data",
+   "status": "draft"
+  },
+  {
+   "word": "OUTLIER",
+   "clue": "A value far from the rest of the data.",
+   "unit": "Exploring One-Variable Data",
+   "status": "draft"
+  },
+  {
+   "word": "RESIDUAL",
+   "clue": "Observed y minus predicted y.",
+   "unit": "Exploring Two-Variable Data",
+   "status": "draft"
+  },
+  {
+   "word": "SKEWED",
+   "clue": "Describes a distribution with one long tail.",
+   "unit": "Exploring One-Variable Data",
+   "status": "draft"
+  },
+  {
+   "word": "VARIANCE",
+   "clue": "The square of the standard deviation.",
+   "unit": "Exploring One-Variable Data",
+   "status": "draft"
+  },
+  {
+   "word": "BINOMIAL",
+   "clue": "Distribution for the number of successes in a fixed number of independent trials.",
+   "unit": "Probability, Random Variables, and Probability Distributions",
+   "status": "draft"
+  },
+  {
+   "word": "PLACEBO",
+   "clue": "A fake treatment given to a control group.",
+   "unit": "Collecting Data",
+   "status": "draft"
+  },
+  {
+   "word": "BLOCKING",
+   "clue": "Grouping similar experimental units before random assignment.",
+   "unit": "Collecting Data",
+   "status": "draft"
+  },
+  {
+   "word": "STRATIFIED",
+   "clue": "Sampling that splits the population into groups and takes an SRS from each.",
+   "unit": "Collecting Data",
+   "status": "draft"
+  },
+  {
+   "word": "PARAMETER",
+   "clue": "A number that describes a whole population.",
+   "unit": "Sampling Distributions",
+   "status": "draft"
+  },
+  {
+   "word": "STATISTIC",
+   "clue": "A number calculated from a sample.",
+   "unit": "Sampling Distributions",
+   "status": "draft"
+  },
+  {
+   "word": "QUARTILE",
+   "clue": "Q1 or Q3, for example.",
+   "unit": "Exploring One-Variable Data",
+   "status": "draft"
+  },
+  {
+   "word": "CENSUS",
+   "clue": "Collecting data from every member of the population.",
+   "unit": "Collecting Data",
+   "status": "draft"
+  },
+  {
+   "word": "HISTOGRAM",
+   "clue": "A graph of bars showing counts in intervals of quantitative data.",
+   "unit": "Exploring One-Variable Data",
+   "status": "draft"
+  }
+ ],
+ "links": [
+  {
+   "groups": [
+    {
+     "name": "Measures of center",
+     "words": [
+      "MEAN",
+      "MEDIAN",
+      "MODE",
+      "MIDRANGE"
+     ],
+     "why": "Ways to describe the middle. MIDRANGE looks like RANGE but is the average of min and max."
+    },
+    {
+     "name": "Measures of spread",
+     "words": [
+      "RANGE",
+      "IQR",
+      "VARIANCE",
+      "STD DEV"
+     ],
+     "why": "Ways to describe how spread out data are."
+    },
+    {
+     "name": "Sampling methods",
+     "words": [
+      "SRS",
+      "STRATIFIED",
+      "CLUSTER",
+      "SYSTEMATIC"
+     ],
+     "why": "Ways to pick a random sample."
+    },
+    {
+     "name": "Graphs of quantitative data",
+     "words": [
+      "HISTOGRAM",
+      "BOXPLOT",
+      "DOTPLOT",
+      "STEMPLOT"
+     ],
+     "why": "Displays for one quantitative variable."
+    }
+   ],
+   "status": "draft",
+   "flag": "MIDRANGE is a real measure of center but isn't named in the CED; check it is fair."
+  },
+  {
+   "groups": [
+    {
+     "name": "Kinds of bias",
+     "words": [
+      "UNDERCOVERAGE",
+      "NONRESPONSE",
+      "RESPONSE",
+      "VOLUNTARY"
+     ],
+     "why": "Ways a sample or survey can be biased."
+    },
+    {
+     "name": "Principles of experimental design",
+     "words": [
+      "COMPARISON",
+      "RANDOMIZATION",
+      "REPLICATION",
+      "CONTROL"
+     ],
+     "why": "The four principles listed in the course."
+    },
+    {
+     "name": "What's given or tested",
+     "words": [
+      "FACTOR",
+      "LEVEL",
+      "TREATMENT",
+      "PLACEBO"
+     ],
+     "why": "Experiment words for the treatments themselves. CONTROL looks like it fits here."
+    },
+    {
+     "name": "Ways to collect data",
+     "words": [
+      "CENSUS",
+      "SURVEY",
+      "EXPERIMENT",
+      "OBSERVATIONAL"
+     ],
+     "why": "Types of studies and data collection."
+    }
+   ],
+   "status": "draft",
+   "flag": "CONTROL could read as experiment vocabulary; check the group names make it clear."
+  },
+  {
+   "groups": [
+    {
+     "name": "Shapes of a distribution",
+     "words": [
+      "SYMMETRIC",
+      "SKEWED",
+      "BIMODAL",
+      "UNIMODAL"
+     ],
+     "why": "Words for the shape. NORMAL looks like a shape too."
+    },
+    {
+     "name": "Probability distributions",
+     "words": [
+      "NORMAL",
+      "BINOMIAL",
+      "GEOMETRIC",
+      "CHI-SQUARE"
+     ],
+     "why": "Named distributions used in the course."
+    },
+    {
+     "name": "Describing a scatterplot",
+     "words": [
+      "DIRECTION",
+      "FORM",
+      "STRENGTH",
+      "UNUSUAL"
+     ],
+     "why": "Direction, form, strength and unusual features."
+    },
+    {
+     "name": "Pieces of a confidence interval",
+     "words": [
+      "POINT ESTIMATE",
+      "MARGIN",
+      "CRITICAL VALUE",
+      "STANDARD ERROR"
+     ],
+     "why": "Estimate ± critical value × standard error."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Probability terms",
+     "words": [
+      "INDEPENDENT",
+      "DISJOINT",
+      "COMPLEMENT",
+      "CONDITIONAL"
+     ],
+     "why": "Words from probability rules. CONDITIONAL also shows up with two-way tables."
+    },
+    {
+     "name": "Significance test risks",
+     "words": [
+      "TYPE I",
+      "TYPE II",
+      "POWER",
+      "ALPHA"
+     ],
+     "why": "Errors and error rates in testing."
+    },
+    {
+     "name": "Regression output",
+     "words": [
+      "SLOPE",
+      "INTERCEPT",
+      "RESIDUAL",
+      "R-SQUARED"
+     ],
+     "why": "Parts of a linear regression."
+    },
+    {
+     "name": "Displays for categorical data",
+     "words": [
+      "BAR GRAPH",
+      "PIE CHART",
+      "MOSAIC PLOT",
+      "TWO-WAY TABLE"
+     ],
+     "why": "Ways to show categorical data."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Types of variables",
+     "words": [
+      "CATEGORICAL",
+      "QUANTITATIVE",
+      "DISCRETE",
+      "CONTINUOUS"
+     ],
+     "why": "Ways to classify a variable."
+    },
+    {
+     "name": "Conditions for inference",
+     "words": [
+      "RANDOM",
+      "TEN PERCENT",
+      "LARGE COUNTS",
+      "NEARLY NORMAL"
+     ],
+     "why": "Checks before building an interval or test. RANDOM also sounds like a sample word."
+    },
+    {
+     "name": "Hypothesis test words",
+     "words": [
+      "NULL",
+      "ALTERNATIVE",
+      "P-VALUE",
+      "SIGNIFICANCE"
+     ],
+     "why": "Vocabulary of a significance test."
+    },
+    {
+     "name": "Who or what is studied",
+     "words": [
+      "POPULATION",
+      "SAMPLE",
+      "SUBJECTS",
+      "UNITS"
+     ],
+     "why": "The people or things data come from."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Resistant to outliers",
+     "words": [
+      "MEDIAN",
+      "IQR",
+      "Q1",
+      "Q3"
+     ],
+     "why": "Based on positions, so extreme values barely move them."
+    },
+    {
+     "name": "Not resistant to outliers",
+     "words": [
+      "MEAN",
+      "RANGE",
+      "STD DEV",
+      "CORRELATION"
+     ],
+     "why": "Each one can be pulled hard by an extreme value."
+    },
+    {
+     "name": "Inference procedures",
+     "words": [
+      "Z INTERVAL",
+      "T INTERVAL",
+      "Z TEST",
+      "T TEST"
+     ],
+     "why": "Named intervals and tests."
+    },
+    {
+     "name": "Words in a test conclusion",
+     "words": [
+      "REJECT",
+      "FAIL TO REJECT",
+      "CONVINCING",
+      "EVIDENCE"
+     ],
+     "why": "How a conclusion in context is phrased."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Describing a distribution",
+     "words": [
+      "SHAPE",
+      "OUTLIERS",
+      "CENTER",
+      "SPREAD"
+     ],
+     "why": "Shape, outliers, center, spread."
+    },
+    {
+     "name": "Four-step inference process",
+     "words": [
+      "STATE",
+      "PLAN",
+      "DO",
+      "CONCLUDE"
+     ],
+     "why": "State, Plan, Do, Conclude."
+    },
+    {
+     "name": "Probability model words",
+     "words": [
+      "SAMPLE SPACE",
+      "EVENT",
+      "OUTCOME",
+      "TRIAL"
+     ],
+     "why": "Building blocks of a chance process. INDEPENDENT looks like it belongs here."
+    },
+    {
+     "name": "Conditions for slope inference",
+     "words": [
+      "LINEAR",
+      "INDEPENDENT",
+      "NORMAL",
+      "EQUAL SD"
+     ],
+     "why": "The LINE conditions for regression inference (plus Random)."
+    }
+   ],
+   "status": "draft"
+  }
+ ]
+}
