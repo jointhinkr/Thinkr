@@ -1,0 +1,1150 @@
+{
+ "class": "Biology (high school)",
+ "slug": "biology",
+ "made": "2026-12-21",
+ "status": "draft",
+ "thinkrillion": [
+  {
+   "ladder": 1,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "What is the basic unit of life?",
+     "options": [
+      "Atom",
+      "Cell",
+      "Organ",
+      "Tissue"
+     ],
+     "answer": 1,
+     "why": "All living things are made of one or more cells, the smallest unit that is alive.",
+     "hint": "Cell theory.",
+     "unit": "Cells",
+     "source": "NGSS HS-LS1-2 (From Molecules to Organisms)",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "Which organelle is the site of photosynthesis?",
+     "options": [
+      "Mitochondrion",
+      "Ribosome",
+      "Nucleus",
+      "Chloroplast"
+     ],
+     "answer": 3,
+     "why": "Chloroplasts hold chlorophyll and carry out photosynthesis in plant and algae cells.",
+     "hint": "It's green.",
+     "unit": "Photosynthesis and Respiration",
+     "source": "NGSS HS-LS1-5 (From Molecules to Organisms)",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "What shape is a DNA molecule?",
+     "options": [
+      "Double helix",
+      "Single strand",
+      "Triple helix",
+      "Flat sheet"
+     ],
+     "answer": 0,
+     "why": "DNA is two strands twisted around each other, held by base pairs.",
+     "hint": "Two twisted strands.",
+     "unit": "Genetics",
+     "source": "NGSS HS-LS1-1 (From Molecules to Organisms)",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "Which gas do plants take in to make sugar in photosynthesis?",
+     "options": [
+      "Oxygen",
+      "Nitrogen",
+      "Carbon dioxide",
+      "Hydrogen"
+     ],
+     "answer": 2,
+     "why": "6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂. Carbon dioxide is a reactant; oxygen is released.",
+     "hint": "It's what you breathe out.",
+     "unit": "Photosynthesis and Respiration",
+     "source": "NGSS HS-LS1-5 (From Molecules to Organisms)",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "An organism that makes its own food from sunlight is a...",
+     "options": [
+      "Consumer",
+      "Producer",
+      "Decomposer",
+      "Predator"
+     ],
+     "answer": 1,
+     "why": "Producers (autotrophs) like plants make food by photosynthesis and start food chains.",
+     "hint": "It produces food.",
+     "unit": "Ecology",
+     "source": "NGSS HS-LS2-4 (Ecosystems)",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "In DNA, adenine pairs with...",
+     "options": [
+      "Thymine",
+      "Uracil",
+      "Guanine",
+      "Cytosine"
+     ],
+     "answer": 0,
+     "why": "A pairs with T and G pairs with C in DNA. Uracil replaces thymine only in RNA.",
+     "hint": "A with T.",
+     "unit": "Genetics",
+     "source": "NGSS HS-LS1-1 (From Molecules to Organisms)",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Purple (P) is dominant to white (p). What fraction of Pp × pp offspring are white?",
+     "options": [
+      "1/4",
+      "3/4",
+      "1/2",
+      "0"
+     ],
+     "answer": 2,
+     "why": "Pp × pp gives half Pp (purple) and half pp (white).",
+     "hint": "Draw a 2×2 Punnett square.",
+     "unit": "Genetics",
+     "source": "NGSS HS-LS3-3 (Heredity)",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "Which organelle makes most of a eukaryotic cell's ATP?",
+     "options": [
+      "Chloroplast",
+      "Golgi apparatus",
+      "Lysosome",
+      "Mitochondrion"
+     ],
+     "answer": 3,
+     "why": "Mitochondria carry out aerobic cellular respiration, which makes most ATP.",
+     "hint": "The powerhouse.",
+     "unit": "Photosynthesis and Respiration",
+     "source": "NGSS HS-LS1-7 (From Molecules to Organisms)",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "About what percent of energy passes from one trophic level to the next?",
+     "options": [
+      "90%",
+      "10%",
+      "50%",
+      "1%"
+     ],
+     "answer": 1,
+     "why": "Roughly 10% moves up; most is lost as heat from metabolism.",
+     "hint": "The 10% rule.",
+     "unit": "Ecology",
+     "source": "NGSS HS-LS2-4 (Ecosystems)",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "What does mitosis produce from one body cell?",
+     "options": [
+      "Two identical diploid cells",
+      "Four haploid cells",
+      "Two haploid cells",
+      "Four identical diploid cells"
+     ],
+     "answer": 0,
+     "why": "Mitosis makes two genetically identical cells with the full chromosome number. Meiosis makes four haploid cells.",
+     "hint": "Used for growth and repair.",
+     "unit": "Cells",
+     "source": "NGSS HS-LS1-4 (From Molecules to Organisms)",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "A codon changes from GAA to GAG, but the protein is unchanged. Why?",
+     "options": [
+      "Ribosomes skip changed codons",
+      "More than one codon can code for the same amino acid",
+      "The cell repairs the protein after translation",
+      "mRNA is not used to make proteins"
+     ],
+     "answer": 1,
+     "why": "The genetic code is redundant: GAA and GAG both code for glutamic acid. This is a silent mutation.",
+     "hint": "The code has backups.",
+     "unit": "Genetics",
+     "source": "NGSS HS-LS3-2 (Heredity)",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "Why does antibiotic resistance spread through a bacterial population?",
+     "options": [
+      "Bacteria try hard to adapt to the drug",
+      "The drug tells bacteria to become resistant",
+      "Resistant bacteria survive and reproduce more",
+      "Bacteria remember past doses"
+     ],
+     "answer": 2,
+     "why": "Natural selection: resistant variants already exist, survive the drug and pass on their genes.",
+     "hint": "Think natural selection, not effort.",
+     "unit": "Evolution",
+     "source": "NGSS HS-LS4-4 (Biological Evolution)",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "In photosynthesis, the oxygen gas released comes from...",
+     "options": [
+      "Carbon dioxide",
+      "Water",
+      "Glucose",
+      "Chlorophyll"
+     ],
+     "answer": 1,
+     "why": "The light reactions split water molecules, which releases O₂. The carbon from CO₂ goes into sugar.",
+     "hint": "Something gets split in the light reactions.",
+     "unit": "Photosynthesis and Respiration",
+     "source": "NGSS HS-LS1-5 (From Molecules to Organisms)",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "Which amino acid does the start codon AUG code for?",
+     "options": [
+      "Glycine",
+      "Leucine",
+      "None; it only signals start",
+      "Methionine"
+     ],
+     "answer": 3,
+     "why": "AUG starts translation and also codes for methionine, so new proteins begin with it.",
+     "hint": "It's not just a signal.",
+     "unit": "Genetics",
+     "source": "NGSS HS-LS1-1 (From Molecules to Organisms)",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "Mitochondrial DNA is usually inherited from...",
+     "options": [
+      "Both parents equally",
+      "The father only",
+      "The mother only",
+      "Neither parent"
+     ],
+     "answer": 2,
+     "why": "Mitochondria come from the egg's cytoplasm, so mitochondrial DNA passes down the maternal line.",
+     "hint": "Which gamete brings most of the cytoplasm?",
+     "unit": "Genetics",
+     "source": "NGSS HS-LS3-1 (Heredity)",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 2,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "Which organelle holds most of a eukaryotic cell's DNA?",
+     "options": [
+      "Nucleus",
+      "Ribosome",
+      "Cell membrane",
+      "Vacuole"
+     ],
+     "answer": 0,
+     "why": "The nucleus stores the chromosomes. Mitochondria and chloroplasts hold a little DNA too.",
+     "hint": "The control center.",
+     "unit": "Cells",
+     "source": "NGSS HS-LS1-1 (From Molecules to Organisms)",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "Which organisms break down dead matter and return nutrients to the soil?",
+     "options": [
+      "Producers",
+      "Herbivores",
+      "Decomposers",
+      "Carnivores"
+     ],
+     "answer": 2,
+     "why": "Decomposers like fungi and bacteria recycle nutrients from dead organisms.",
+     "hint": "They decompose.",
+     "unit": "Ecology",
+     "source": "NGSS HS-LS2-3 (Ecosystems)",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "What are different versions of the same gene called?",
+     "options": [
+      "Codons",
+      "Alleles",
+      "Chromosomes",
+      "Traits"
+     ],
+     "answer": 1,
+     "why": "Alleles are variants of a gene, like the purple and white flower alleles.",
+     "hint": "B and b are two of them.",
+     "unit": "Genetics",
+     "source": "NGSS HS-LS3-1 (Heredity)",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "Which molecule do cells spend directly to power most of their work?",
+     "options": [
+      "DNA",
+      "Glucose",
+      "ATP",
+      "Water"
+     ],
+     "answer": 2,
+     "why": "Glucose stores energy, but cells release it into ATP, which directly powers cell work.",
+     "hint": "Glucose gets converted to this.",
+     "unit": "Photosynthesis and Respiration",
+     "source": "NGSS HS-LS1-7 (From Molecules to Organisms)",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "Who proposed evolution by natural selection in On the Origin of Species?",
+     "options": [
+      "Gregor Mendel",
+      "Charles Darwin",
+      "Louis Pasteur",
+      "Robert Hooke"
+     ],
+     "answer": 1,
+     "why": "Darwin published the idea in 1859. Mendel studied inheritance in peas.",
+     "hint": "He visited the Galápagos.",
+     "unit": "Evolution",
+     "source": "NGSS HS-LS4-2 (Biological Evolution)",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "The cell membrane is mainly made of...",
+     "options": [
+      "Cellulose",
+      "Starch",
+      "A phospholipid bilayer",
+      "Protein only"
+     ],
+     "answer": 2,
+     "why": "Two layers of phospholipids form the membrane, with proteins embedded in it. Cellulose makes plant cell walls.",
+     "hint": "Two layers of lipids.",
+     "unit": "Cells",
+     "source": "NGSS HS-LS1-2 (From Molecules to Organisms)",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Human body cells have 46 chromosomes. How many does a human sperm cell have?",
+     "options": [
+      "23",
+      "46",
+      "92",
+      "22"
+     ],
+     "answer": 0,
+     "why": "Meiosis halves the number, so gametes are haploid with 23. Fertilization restores 46.",
+     "hint": "Half.",
+     "unit": "Genetics",
+     "source": "NGSS HS-LS3-2 (Heredity)",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "Transcription copies a gene's DNA into...",
+     "options": [
+      "Protein",
+      "mRNA",
+      "A new DNA strand",
+      "Lipids"
+     ],
+     "answer": 1,
+     "why": "Transcription makes mRNA from DNA. Translation then uses mRNA to build protein.",
+     "hint": "It makes an RNA copy.",
+     "unit": "Genetics",
+     "source": "NGSS HS-LS1-1 (From Molecules to Organisms)",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "A cow with a mix of red hairs and white hairs (roan) shows...",
+     "options": [
+      "Incomplete dominance",
+      "Sex linkage",
+      "Polygenic inheritance",
+      "Codominance"
+     ],
+     "answer": 3,
+     "why": "Both alleles show fully and separately. Incomplete dominance would give one blended pink color.",
+     "hint": "Both, side by side.",
+     "unit": "Genetics",
+     "source": "NGSS HS-LS3-3 (Heredity)",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "A human arm and a bat wing share the same bone pattern. These are...",
+     "options": [
+      "Analogous structures",
+      "Vestigial structures",
+      "Homologous structures",
+      "Convergent traits"
+     ],
+     "answer": 2,
+     "why": "Homologous structures share structure from a common ancestor even if they do different jobs.",
+     "hint": "Same origin, different use.",
+     "unit": "Evolution",
+     "source": "NGSS HS-LS4-1 (Biological Evolution)",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "A colorblind father and a mother with no colorblind allele have a son. Chance he is colorblind?",
+     "options": [
+      "0%",
+      "25%",
+      "50%",
+      "100%"
+     ],
+     "answer": 0,
+     "why": "Colorblindness is X-linked. A son gets his X from his mother, who has no colorblind allele.",
+     "hint": "Where does a son's X come from?",
+     "unit": "Genetics",
+     "source": "NGSS HS-LS3-3 (Heredity)",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "Which statement about plant cells is true?",
+     "options": [
+      "They do photosynthesis but not respiration",
+      "They do both photosynthesis and cellular respiration",
+      "They respire only at night",
+      "Only animal cells have mitochondria"
+     ],
+     "answer": 1,
+     "why": "Plants have chloroplasts and mitochondria and respire all the time, day and night.",
+     "hint": "Plants need ATP too.",
+     "unit": "Photosynthesis and Respiration",
+     "source": "NGSS HS-LS1-7 (From Molecules to Organisms)",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "Most of the dry mass of a tree comes from...",
+     "options": [
+      "Minerals in the soil",
+      "Water",
+      "Carbon dioxide from the air",
+      "Sunlight"
+     ],
+     "answer": 2,
+     "why": "Photosynthesis builds sugars, then wood, from the carbon in CO₂. Sunlight supplies energy, not mass.",
+     "hint": "Wood is mostly carbon.",
+     "unit": "Photosynthesis and Respiration",
+     "source": "NGSS HS-LS2-5 (Ecosystems)",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "How many different three-base mRNA codons are possible?",
+     "options": [
+      "20",
+      "61",
+      "4",
+      "64"
+     ],
+     "answer": 3,
+     "why": "4 bases in 3 positions gives 4³ = 64 codons. 61 code for amino acids and 3 are stop codons.",
+     "hint": "4 × 4 × 4.",
+     "unit": "Genetics",
+     "source": "NGSS HS-LS1-1 (From Molecules to Organisms)",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "Crossing over between homologous chromosomes happens in...",
+     "options": [
+      "Anaphase I",
+      "Prophase I",
+      "Metaphase II",
+      "Prophase of mitosis"
+     ],
+     "answer": 1,
+     "why": "Homologs pair up and swap segments in prophase I of meiosis, which adds genetic variation.",
+     "hint": "Early meiosis I, when homologs pair.",
+     "unit": "Genetics",
+     "source": "NGSS HS-LS3-2 (Heredity)",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 3,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "Which structure gives a plant cell its rigid shape?",
+     "options": [
+      "Nucleus",
+      "Cell wall",
+      "Mitochondrion",
+      "Cell membrane"
+     ],
+     "answer": 1,
+     "why": "The cellulose cell wall outside the membrane supports plant cells. Animal cells lack one.",
+     "hint": "Animal cells don't have it.",
+     "unit": "Cells",
+     "source": "NGSS HS-LS1-2 (From Molecules to Organisms)",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "Which body system exchanges oxygen and carbon dioxide with the air?",
+     "options": [
+      "Digestive",
+      "Nervous",
+      "Respiratory",
+      "Skeletal"
+     ],
+     "answer": 2,
+     "why": "The lungs of the respiratory system take in O₂ and release CO₂.",
+     "hint": "Breathing.",
+     "unit": "Homeostasis",
+     "source": "NGSS HS-LS1-2 (From Molecules to Organisms)",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "Proteins are made of chains of...",
+     "options": [
+      "Amino acids",
+      "Nucleotides",
+      "Fatty acids",
+      "Simple sugars"
+     ],
+     "answer": 0,
+     "why": "Amino acids are the monomers of proteins. Nucleotides build nucleic acids.",
+     "hint": "There are 20 kinds.",
+     "unit": "Molecules of Life",
+     "source": "NGSS HS-LS1-6 (From Molecules to Organisms)",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "In the food chain grass → rabbit → fox, the rabbit is a...",
+     "options": [
+      "Producer",
+      "Primary consumer",
+      "Secondary consumer",
+      "Decomposer"
+     ],
+     "answer": 1,
+     "why": "The rabbit eats the producer (grass), so it is the first consumer.",
+     "hint": "It eats the plant.",
+     "unit": "Ecology",
+     "source": "NGSS HS-LS2-4 (Ecosystems)",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "Enzymes speed up reactions by...",
+     "options": [
+      "Adding heat",
+      "Getting used up",
+      "Changing the products",
+      "Lowering activation energy"
+     ],
+     "answer": 3,
+     "why": "Enzymes lower the energy needed to start a reaction and are not used up.",
+     "hint": "They make it easier to start.",
+     "unit": "Molecules of Life",
+     "source": "Typical HS biology course (NGSS HS-LS1)",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "The largest population an environment can support long-term is its...",
+     "options": [
+      "Carrying capacity",
+      "Niche",
+      "Biomass",
+      "Growth rate"
+     ],
+     "answer": 0,
+     "why": "Carrying capacity (K) is set by limits like food, space and water.",
+     "hint": "Its letter is K.",
+     "unit": "Ecology",
+     "source": "NGSS HS-LS2-1 (Ecosystems)",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Aa × Aa, with A dominant. What is the phenotype ratio of offspring?",
+     "options": [
+      "1:2:1",
+      "3:1",
+      "1:1",
+      "All dominant"
+     ],
+     "answer": 1,
+     "why": "Genotypes are 1 AA : 2 Aa : 1 aa, so phenotypes are 3 dominant : 1 recessive.",
+     "hint": "1:2:1 is the genotype ratio.",
+     "unit": "Genetics",
+     "source": "NGSS HS-LS3-3 (Heredity)",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "Two populations are separate species when they...",
+     "options": [
+      "Look different",
+      "Live in different places",
+      "Can no longer interbreed to make fertile offspring",
+      "Eat different food"
+     ],
+     "answer": 2,
+     "why": "The biological species concept is about reproductive isolation, not looks or location.",
+     "hint": "Think fertile offspring.",
+     "unit": "Evolution",
+     "source": "NGSS HS-LS4-5 (Biological Evolution)",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "Which process returns carbon to the atmosphere?",
+     "options": [
+      "Photosynthesis",
+      "Cellular respiration",
+      "Nitrogen fixation",
+      "Transpiration"
+     ],
+     "answer": 1,
+     "why": "Respiration releases CO₂. Photosynthesis removes it, and transpiration moves water.",
+     "hint": "What do you exhale?",
+     "unit": "Ecology",
+     "source": "NGSS HS-LS2-5 (Ecosystems)",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "Your nerve and skin cells have the same DNA. Why are they different?",
+     "options": [
+      "They express different genes",
+      "They have different genes",
+      "Nerve cells lost some DNA",
+      "Skin cells have extra chromosomes"
+     ],
+     "answer": 0,
+     "why": "Cell differentiation comes from turning different genes on and off, not from different DNA.",
+     "hint": "Same book, different chapters read.",
+     "unit": "Cells",
+     "source": "NGSS HS-LS1-4 (From Molecules to Organisms)",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "Which most likely increases genetic variation in a population?",
+     "options": [
+      "Inbreeding",
+      "A population bottleneck",
+      "Sexual reproduction with crossing over",
+      "Asexual budding"
+     ],
+     "answer": 2,
+     "why": "Meiosis with crossing over and random fertilization makes new allele combinations.",
+     "hint": "Shuffling genes.",
+     "unit": "Genetics",
+     "source": "NGSS HS-LS3-2 (Heredity)",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "A red blood cell is placed in very salty water. What happens?",
+     "options": [
+      "It swells and bursts",
+      "It shrinks as water leaves",
+      "Nothing changes",
+      "Salt rushes in and it swells"
+     ],
+     "answer": 1,
+     "why": "The salty water is hypertonic, so water moves out of the cell by osmosis and it shrinks.",
+     "hint": "Water moves toward more solute.",
+     "unit": "Homeostasis",
+     "source": "Typical HS biology course (NGSS HS-LS1)",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "Why does the sickle-cell allele stay common where malaria is common?",
+     "options": [
+      "Malaria causes the mutation",
+      "People with two copies are healthy and protected",
+      "The allele is dominant",
+      "Carriers with one copy resist malaria better"
+     ],
+     "answer": 3,
+     "why": "Heterozygotes have mild or no disease and better malaria survival, so selection keeps the allele.",
+     "hint": "Heterozygote advantage.",
+     "unit": "Evolution",
+     "source": "NGSS HS-LS4-4 (Biological Evolution)",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "Which enzyme captures CO₂ in the Calvin cycle?",
+     "options": [
+      "Rubisco",
+      "ATP synthase",
+      "Helicase",
+      "Amylase"
+     ],
+     "answer": 0,
+     "why": "Rubisco attaches CO₂ to a 5-carbon sugar. It may be the most common protein on Earth.",
+     "hint": "Short for ribulose bisphosphate carboxylase.",
+     "unit": "Photosynthesis and Respiration",
+     "source": "NGSS HS-LS1-5 (From Molecules to Organisms)",
+     "status": "draft",
+     "flag": "Rubisco is a common HS detail but NGSS does not name it."
+    },
+    {
+     "rung": 15,
+     "q": "16% of a population shows a recessive trait (aa). Under Hardy-Weinberg, what is the frequency of allele a?",
+     "options": [
+      "0.16",
+      "0.84",
+      "0.6",
+      "0.4"
+     ],
+     "answer": 3,
+     "why": "q² = 0.16, so q = √0.16 = 0.4.",
+     "hint": "The 16% is q², not q.",
+     "unit": "Evolution",
+     "source": "NGSS HS-LS4-3 (Biological Evolution)",
+     "status": "draft",
+     "flag": "Hardy-Weinberg is in many HS courses but not named in NGSS HS-LS4."
+    }
+   ]
+  }
+ ],
+ "terminal": [
+  {
+   "word": "MITOSIS",
+   "clue": "Cell division that makes two identical body cells.",
+   "unit": "Cells",
+   "status": "draft"
+  },
+  {
+   "word": "MEIOSIS",
+   "clue": "Cell division that makes four haploid gametes.",
+   "unit": "Genetics",
+   "status": "draft"
+  },
+  {
+   "word": "ENZYME",
+   "clue": "A protein that speeds up a reaction by lowering activation energy.",
+   "unit": "Molecules of Life",
+   "status": "draft"
+  },
+  {
+   "word": "ALLELE",
+   "clue": "One version of a gene, such as B or b.",
+   "unit": "Genetics",
+   "status": "draft"
+  },
+  {
+   "word": "GENOTYPE",
+   "clue": "The pair of alleles an organism has, like Bb.",
+   "unit": "Genetics",
+   "status": "draft"
+  },
+  {
+   "word": "OSMOSIS",
+   "clue": "Diffusion of water across a membrane.",
+   "unit": "Homeostasis",
+   "status": "draft"
+  },
+  {
+   "word": "PRODUCER",
+   "clue": "An organism that makes its own food, like a plant.",
+   "unit": "Ecology",
+   "status": "draft"
+  },
+  {
+   "word": "MUTATION",
+   "clue": "A change in the DNA sequence.",
+   "unit": "Genetics",
+   "status": "draft"
+  },
+  {
+   "word": "RIBOSOME",
+   "clue": "The organelle where proteins are built.",
+   "unit": "Cells",
+   "status": "draft"
+  },
+  {
+   "word": "NUCLEUS",
+   "clue": "The organelle that holds a eukaryotic cell's chromosomes.",
+   "unit": "Cells",
+   "status": "draft"
+  },
+  {
+   "word": "ECOSYSTEM",
+   "clue": "All the living things in an area plus their nonliving surroundings.",
+   "unit": "Ecology",
+   "status": "draft"
+  },
+  {
+   "word": "PROTEIN",
+   "clue": "A macromolecule built from amino acids.",
+   "unit": "Molecules of Life",
+   "status": "draft"
+  },
+  {
+   "word": "SPECIES",
+   "clue": "A group that can interbreed and make fertile offspring.",
+   "unit": "Evolution",
+   "status": "draft"
+  },
+  {
+   "word": "BIOME",
+   "clue": "A large region like tundra or desert with a typical climate and life.",
+   "unit": "Ecology",
+   "status": "draft"
+  }
+ ],
+ "links": [
+  {
+   "groups": [
+    {
+     "name": "Phases of mitosis",
+     "words": [
+      "PROPHASE",
+      "METAPHASE",
+      "ANAPHASE",
+      "TELOPHASE"
+     ],
+     "why": "The four stages of mitosis in order."
+    },
+    {
+     "name": "Organelles",
+     "words": [
+      "NUCLEUS",
+      "RIBOSOME",
+      "LYSOSOME",
+      "VACUOLE"
+     ],
+     "why": "Structures inside a cell. NUCLEUS sounds like NUCLEIC ACID but is an organelle."
+    },
+    {
+     "name": "DNA bases",
+     "words": [
+      "ADENINE",
+      "GUANINE",
+      "CYTOSINE",
+      "THYMINE"
+     ],
+     "why": "The four bases in DNA."
+    },
+    {
+     "name": "Macromolecules",
+     "words": [
+      "PROTEIN",
+      "LIPID",
+      "CARBOHYDRATE",
+      "NUCLEIC ACID"
+     ],
+     "why": "The four big classes of biological molecules."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Trophic roles",
+     "words": [
+      "PRODUCER",
+      "HERBIVORE",
+      "CARNIVORE",
+      "DECOMPOSER"
+     ],
+     "why": "Roles in a food web."
+    },
+    {
+     "name": "Species interactions",
+     "words": [
+      "MUTUALISM",
+      "COMMENSALISM",
+      "PARASITISM",
+      "PREDATION"
+     ],
+     "why": "Ways two species interact. PREDATION sounds like a carnivore but is the interaction."
+    },
+    {
+     "name": "Biomes",
+     "words": [
+      "TUNDRA",
+      "TAIGA",
+      "DESERT",
+      "SAVANNA"
+     ],
+     "why": "Large climate regions."
+    },
+    {
+     "name": "___ cycle",
+     "words": [
+      "CARBON",
+      "NITROGEN",
+      "WATER",
+      "PHOSPHORUS"
+     ],
+     "why": "Cycles that move matter through ecosystems."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Mutation types",
+     "words": [
+      "DELETION",
+      "INSERTION",
+      "SUBSTITUTION",
+      "DUPLICATION"
+     ],
+     "why": "Ways DNA can change."
+    },
+    {
+     "name": "Genetics scientists",
+     "words": [
+      "MENDEL",
+      "WATSON",
+      "CRICK",
+      "FRANKLIN"
+     ],
+     "why": "Pea genetics (Mendel) and DNA structure (Watson, Crick, Franklin)."
+    },
+    {
+     "name": "Mendel's pea traits",
+     "words": [
+      "SEED SHAPE",
+      "SEED COLOR",
+      "FLOWER COLOR",
+      "POD SHAPE"
+     ],
+     "why": "Traits Mendel tracked in pea plants."
+    },
+    {
+     "name": "Patterns of inheritance",
+     "words": [
+      "CODOMINANCE",
+      "POLYGENIC",
+      "SEX-LINKED",
+      "MENDELIAN"
+     ],
+     "why": "Ways traits are inherited. MENDELIAN looks like it goes with MENDEL."
+    }
+   ],
+   "status": "draft",
+   "flag": "MENDELIAN as an inheritance pattern may read as a stretch; check the herring with MENDEL."
+  },
+  {
+   "groups": [
+    {
+     "name": "___ selection",
+     "words": [
+      "NATURAL",
+      "ARTIFICIAL",
+      "DIRECTIONAL",
+      "STABILIZING"
+     ],
+     "why": "Kinds of selection."
+    },
+    {
+     "name": "Reproductive isolation",
+     "words": [
+      "GEOGRAPHIC",
+      "BEHAVIORAL",
+      "TEMPORAL",
+      "MECHANICAL"
+     ],
+     "why": "Barriers that can lead to new species."
+    },
+    {
+     "name": "Gene pool changes besides selection",
+     "words": [
+      "MUTATION",
+      "GENE FLOW",
+      "GENETIC DRIFT",
+      "FOUNDER EFFECT"
+     ],
+     "why": "Other ways allele frequencies change."
+    },
+    {
+     "name": "Evidence for evolution",
+     "words": [
+      "FOSSILS",
+      "DNA",
+      "EMBRYOLOGY",
+      "ANATOMY"
+     ],
+     "why": "Lines of evidence for common ancestry. DNA looks like it fits with MUTATION."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Body systems",
+     "words": [
+      "NERVOUS",
+      "DIGESTIVE",
+      "IMMUNE",
+      "ENDOCRINE"
+     ],
+     "why": "Organ systems of the human body."
+    },
+    {
+     "name": "Hormones",
+     "words": [
+      "INSULIN",
+      "GLUCAGON",
+      "ADRENALINE",
+      "ESTROGEN"
+     ],
+     "why": "Chemical signals from glands. ADRENALINE looks like it fits NERVOUS."
+    },
+    {
+     "name": "Parts of blood",
+     "words": [
+      "PLASMA",
+      "PLATELETS",
+      "RED CELLS",
+      "WHITE CELLS"
+     ],
+     "why": "What blood is made of."
+    },
+    {
+     "name": "Body temperature responses",
+     "words": [
+      "SWEATING",
+      "SHIVERING",
+      "FLUSHING",
+      "GOOSEBUMPS"
+     ],
+     "why": "Ways the body warms or cools itself to keep homeostasis."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Building blocks",
+     "words": [
+      "AMINO ACID",
+      "NUCLEOTIDE",
+      "GLUCOSE",
+      "FATTY ACID"
+     ],
+     "why": "Small units that build larger molecules."
+    },
+    {
+     "name": "Polysaccharides",
+     "words": [
+      "STARCH",
+      "CELLULOSE",
+      "GLYCOGEN",
+      "CHITIN"
+     ],
+     "why": "Long chains of sugars. GLUCOSE is their unit, not one of them."
+    },
+    {
+     "name": "Energy and electron carriers",
+     "words": [
+      "ATP",
+      "NADH",
+      "NADPH",
+      "FADH2"
+     ],
+     "why": "Molecules that carry energy in photosynthesis and respiration."
+    },
+    {
+     "name": "Ways things cross membranes",
+     "words": [
+      "DIFFUSION",
+      "OSMOSIS",
+      "ENDOCYTOSIS",
+      "EXOCYTOSIS"
+     ],
+     "why": "Passive and active transport."
+    }
+   ],
+   "status": "draft",
+   "flag": "FATTY ACID is not a true monomer of lipids; FADH2 tile has a digit."
+  },
+  {
+   "groups": [
+    {
+     "name": "Taxonomy levels",
+     "words": [
+      "KINGDOM",
+      "PHYLUM",
+      "FAMILY",
+      "GENUS"
+     ],
+     "why": "Ranks in classification."
+    },
+    {
+     "name": "Kingdoms",
+     "words": [
+      "FUNGI",
+      "PLANTAE",
+      "ANIMALIA",
+      "PROTISTA"
+     ],
+     "why": "Kingdoms of eukaryotes. KINGDOM itself is a rank, not one of them."
+    },
+    {
+     "name": "Vertebrate groups",
+     "words": [
+      "MAMMALS",
+      "BIRDS",
+      "REPTILES",
+      "AMPHIBIANS"
+     ],
+     "why": "Classes of animals with backbones."
+    },
+    {
+     "name": "Describes cells or diet",
+     "words": [
+      "PROKARYOTE",
+      "EUKARYOTE",
+      "AUTOTROPH",
+      "HETEROTROPH"
+     ],
+     "why": "Cell type or how an organism gets food."
+    }
+   ],
+   "status": "draft"
+  }
+ ]
+}
