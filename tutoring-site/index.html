@@ -2155,6 +2155,8 @@ body.srch-open{overflow:hidden}
           <label>Pronouns<select name="pronouns" id="ap-pron" data-pron="ap-pronwrap" required><option value="">Choose one</option><option>She/her</option><option>He/him</option><option>They/them</option><option>Other</option><option>Prefer not to say</option></select></label>
         </div>
         <label id="ap-pronwrap" hidden>Which pronouns?<input name="pronouns_other" id="ap-pronother" maxlength="60"></label>
+        <label>Pick your Thinkr username <span class="req" aria-hidden="true">*</span><input name="username" id="ap-user" maxlength="21" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sofia.r" required aria-required="true" aria-describedby="ap-userhint"></label>
+        <p class="hint" id="ap-userhint">How students will see you on Arena leaderboards, in Think Tanks and in Study Hall. 3 to 20 letters, numbers, dots or underscores. Keep it school-friendly. <span id="ap-usercheck" aria-live="polite"></span></p>
         <p class="hint">Your pronouns show on your tutor card once you're approved. Pick Prefer not to say to leave them off. Only the Thinkr team sees your nickname.</p>
         <div class="two">
           <label>State you live in <span class="req" aria-hidden="true">*</span><select name="state" id="ap-state" required aria-required="true"><option value="">Choose one</option><option>Alabama</option><option>Alaska</option><option>Arizona</option><option>Arkansas</option><option>California</option><option>Colorado</option><option>Connecticut</option><option>Delaware</option><option>District of Columbia</option><option>Florida</option><option>Georgia</option><option>Hawaii</option><option>Idaho</option><option>Illinois</option><option>Indiana</option><option>Iowa</option><option>Kansas</option><option>Kentucky</option><option>Louisiana</option><option>Maine</option><option>Maryland</option><option>Massachusetts</option><option>Michigan</option><option>Minnesota</option><option>Mississippi</option><option>Missouri</option><option>Montana</option><option>Nebraska</option><option>Nevada</option><option>New Hampshire</option><option>New Jersey</option><option>New Mexico</option><option>New York</option><option>North Carolina</option><option>North Dakota</option><option>Ohio</option><option>Oklahoma</option><option>Oregon</option><option>Pennsylvania</option><option>Puerto Rico</option><option>Rhode Island</option><option>South Carolina</option><option>South Dakota</option><option>Tennessee</option><option>Texas</option><option>Utah</option><option>Vermont</option><option>Virginia</option><option>Washington</option><option>West Virginia</option><option>Wisconsin</option><option>Wyoming</option><option>Outside the US</option></select></label>
@@ -3053,6 +3055,12 @@ body.srch-open{overflow:hidden}
   (function(){
     var form=$("applyform");if(!form)return;
     var AP={step:1},STEPS=6,chosen=[];
+    // Username (Dec 21, 2026): checked as they type. It's saved with the application and filled in at their first login.
+    (function(){var u=$("ap-user"),out=$("ap-usercheck"),tm=null,seq=0;if(!u)return;
+      u.addEventListener("input",function(){u.value=u.value.replace(/\s/g,"").toLowerCase();clearTimeout(tm);var v=u.value.replace(/^@/,"");if(!v){out.textContent="";return}
+        tm=setTimeout(function(){var my=++seq;fetch(SB_URL+"/rest/v1/rpc/public_username_available",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({p:v})})
+          .then(function(r){return r.json()}).then(function(d){if(my!==seq)return;AP.userTaken=d&&d.ok?null:(/already has/.test(d&&d.reason||"")?v:null);
+            out.textContent=d&&d.ok?"@"+d.username+" is available ✓":(d&&d.reason)||"";out.style.color=d&&d.ok?"#1a7f45":"#b3261e";out.style.fontWeight="600"}).catch(function(){})},350)});})();
     var KIND={};(window.THINKR_CLASSES||[]).forEach(function(c){KIND[c[0]]=c[1]});
     var HINTS={ap:["5","4","3"],ib:["7","6","5"],ibcore:["A","B","C"],aice:["A","B","C"],test:[],grade:["A+","A","A-","B+","B"]};
     var PH={ap:"AP score, like 5",ib:"IB score, like 7",ibcore:"Grade, like A",aice:"Grade, like A",test:"Your score",grade:"Grade, like A"};
@@ -3089,6 +3097,9 @@ body.srch-open{overflow:hidden}
       if(bad)return fail(bad.type==="radio"?"Please answer Yes or No to every question.":bad.type==="checkbox"?"Please tick the box to go on.":bad.type==="file"?"Please add a profile photo. Every tutor needs one.":"Please fill in the required fields.",bad);
       var em=null;box.querySelectorAll('input[type="email"]').forEach(function(f){if(!em&&f.value.trim()&&!/^\S+@\S+\.\S+$/.test(f.value.trim()))em=f});
       if(em)return fail("Please check that email address.",em);
+      var un=box.querySelector("#ap-user");if(un){var uv=un.value.trim().replace(/^@/,"").toLowerCase();
+        if(!/^[a-z0-9][a-z0-9._]{1,18}[a-z0-9]$/.test(uv)||/[._]{2}/.test(uv))return fail("Usernames are 3 to 20 letters, numbers, dots or underscores, starting and ending with a letter or number.",un);
+        if(AP.userTaken===uv)return fail("Someone already has @"+uv+". Please pick another username.",un);}
       var tel=box.querySelector('input[type="tel"][required]');
       if(tel&&!PHONE_OK(tel.value))return fail("Please enter your phone number with the area code.",tel);
       if(n===1&&$("ap-age").value==="Under 16")return fail("Tutors need to be at least 16.",$("ap-age"));
@@ -3421,7 +3432,7 @@ body.srch-open{overflow:hidden}
 <script src="/helper.js?v=20261216b" defer></script>
 <script src="/motion.js" defer></script>
 <script src="/plus.js" defer></script>
-<script src="/vault.js" defer></script>
+<script src="/vault.js?v=un1" defer></script>
 <script src="/review-thinkr.js?v=20261216a" defer></script>
 <script>
 // "Like Thinkr?" pop-up (Dec 15, 2026, Cami): at most once a week, never again after a rating, and not while booking.

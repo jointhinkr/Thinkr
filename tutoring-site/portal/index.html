@@ -441,6 +441,8 @@ async function loadMe(){
   // Anyone else signed in is a student or family: their sessions, our tutors and booking.
   if (FAM_ONLY()) {
     if (FROM_RESET_LINK && !S.resetDone) return showNewPassword();
+    // Usernames for students and families too (Dec 21, 2026): leaderboards, Think Tanks and Thinkr+ use them.
+    if (!(await usernameOnFile())) return showUsername();
     if ((S.user.user_metadata || {}).made_in === "vault" && !STAY_PORTAL) { location.replace(VAULT_URL); return; }
     if (!(await phoneOnFile())) return showPhone();
     if (!(await locationOnFile())) return showLocation();
@@ -455,7 +457,7 @@ async function loadMe(){
   if (!(await phoneOnFile())) return showPhone();
   if (S.tutor && !(await birthdayOnFile())) return showBirthday();
   if (!(await locationOnFile())) return showLocation();
-  if ((S.tutor || S.amb) && !(await usernameOnFile())) return showUsername();
+  if (!(await usernameOnFile())) return showUsername();
   const [c, p] = await Promise.all([
     sb.from("portal_content").select("*").order("sort"),
     sb.from("portal_progress").select("slug").eq("user_id", uid)
@@ -644,7 +646,7 @@ function showUsername(){
   app.innerHTML = `
   <div class="login">
     <div><p class="eyebrow">One more thing</p><h1>Pick your Thinkr username</h1>
-    <p class="muted" style="margin-top:10px">Your username is how people will see you around Thinkr: on Arena leaderboards, in Think Tanks and in Study Hall. You can change it once every 30 days.</p></div>
+    <p class="muted" style="margin-top:10px">Your username is how people will see you around Thinkr: on Arena leaderboards, in Think Tanks and in Study Hall. It never shows your real name or email. You can change it once every 30 days.</p></div>
     <form class="stack card" id="unForm">
       ${usernameFieldHTML(usernameSuggest())}
       <div id="unMsg"></div>
@@ -652,6 +654,8 @@ function showUsername(){
     </form>
   </div>`;
   const f = document.getElementById("unForm"); wireUsernameField(f);
+  sb.rpc("portal_my_requested_username").then(({ data }) => { const i = f.querySelector("#unIn"); if (data && i && !S.unTyped) { i.value = data; i.dispatchEvent(new Event("input")); } });
+  f.querySelector("#unIn").addEventListener("keydown", () => { S.unTyped = true; });
   f.onsubmit = async e => {
     e.preventDefault();
     const v = new FormData(f).get("username"), m = document.getElementById("unMsg"), btn = f.querySelector("button[type=submit]"); btn.disabled = true;
@@ -879,7 +883,7 @@ async function accountUsername(){
 function renderAccount(){
   const role = S.tutor ? "tutor" : S.amb ? "ambassador" : "family";
   app.innerHTML = `<p class="eyebrow">Account</p><h1>Your account</h1>
-    ${(S.tutor || S.amb || S.admin) ? `<div class="card" style="max-width:560px" id="acUn"><strong>Thinkr username</strong><p class="muted" style="margin:4px 0 0">Loading…</p></div>` : ""}
+    ${true ? `<div class="card" style="max-width:560px" id="acUn"><strong>Thinkr username</strong><p class="muted" style="margin:4px 0 0">Loading…</p></div>` : ""}
     <div class="card" style="max-width:560px"><strong>Login email</strong><p style="margin:4px 0 14px">${esc(S.user?.email || "")}</p>
       <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn small" id="acPw">Change my password</button><button class="btn small" id="acOut">Sign out</button></div>
       <div id="acPwMsg" style="margin-top:10px"></div></div>

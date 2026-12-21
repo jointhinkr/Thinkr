@@ -91,6 +91,32 @@
     $("[data-vlede]",box).textContent=user?"Download guides here. Your portal is one tap away.":"Use the same login as the student portal. New here? Make a free account in a minute.";
     if(user) $("[data-vwho]",box).textContent="Logged in as "+(user.email||"");
     load();
+    if(user) username();
+  }
+
+  /* ---------- Thinkr username (Dec 21, 2026): everyone with an account picks one ---------- */
+  function username(){
+    var old=$("[data-vuser]",box); if(old) old.remove();
+    sb.rpc("portal_my_username").then(function(r){
+      if(r&&r.data){ $("[data-vwho]",box).textContent="Logged in as @"+r.data; return; }
+      return sb.rpc("portal_username_needed").then(function(n){ if(n&&n.data===true) picker(); });
+    });
+  }
+  function picker(){
+    var f=document.createElement("form"); f.className="vform"; f.setAttribute("data-vuser",""); f.noValidate=true;
+    f.innerHTML='<p class="q">Pick your Thinkr username</p><p class="fine">It\'s how you show up on Arena leaderboards and in Think Tanks. It never shows your real name or email. 3 to 20 letters, numbers, dots or underscores. Keep it school-friendly.</p>'+
+      '<label for="vUser">Username</label><input id="vUser" maxlength="21" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="mathwhiz.22" required>'+
+      '<p class="fine" data-vucheck aria-live="polite"></p><button class="btn primary" type="submit">Save my username</button><p class="err" role="alert" hidden></p><p class="ok" role="status" hidden></p>';
+    var done=$("[data-vin-done]",box); done.insertBefore(f,done.firstChild);
+    var inp=$("#vUser",f),out=$("[data-vucheck]",f),tm=null,seq=0;
+    inp.addEventListener("input",function(){ inp.value=inp.value.replace(/\s/g,"").toLowerCase(); clearTimeout(tm); var v=inp.value; if(!v){out.textContent="";return}
+      tm=setTimeout(function(){ var my=++seq; sb.rpc("portal_username_available",{p:v}).then(function(r){ if(my!==seq)return; var d=r&&r.data;
+        out.textContent=d&&d.ok?"@"+d.username+" is available ✓":(d&&d.reason)||""; }); },300); });
+    f.addEventListener("submit",function(e){ e.preventDefault(); var b=$("button[type=submit]",f); busy(b,true,"Saving");
+      sb.rpc("portal_set_my_username",{p:inp.value}).then(function(r){ busy(b,false);
+        if(r.error){ say(f,"err",r.error.message); return; }
+        f.remove(); $("[data-vwho]",box).textContent="Logged in as @"+r.data; });
+    });
   }
 
   function wire(){
