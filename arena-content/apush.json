@@ -1,1150 +1,1149 @@
 {
- "class": "AP US History",
- "slug": "apush",
- "made": "2026-12-20",
- "status": "draft",
- "thinkrillion": [
-  {
-   "ladder": 1,
-   "questions": [
+  "class": "AP US History",
+  "slug": "apush",
+  "made": "2026-12-20",
+  "status": "draft",
+  "thinkrillion": [
     {
-     "rung": 1,
-     "q": "Which settlement, founded in 1607, was the first permanent English colony in North America?",
-     "options": [
-      "Jamestown",
-      "Plymouth",
-      "Roanoke",
-      "St. Augustine"
-     ],
-     "answer": 0,
-     "why": "Jamestown, Virginia, lasted. Roanoke vanished, Plymouth came in 1620, and St. Augustine was Spanish.",
-     "hint": "Virginia, named for a king.",
-     "unit": "Period 2: 1607 to 1754",
-     "source": "College Board AP US History CED, Unit 2",
-     "status": "draft"
+      "ladder": 1,
+      "questions": [
+        {
+          "rung": 1,
+          "q": "Which settlement, founded in 1607, was the first permanent English colony in North America?",
+          "options": [
+            "Jamestown",
+            "Plymouth",
+            "Roanoke",
+            "St. Augustine"
+          ],
+          "answer": 0,
+          "why": "Jamestown, Virginia, lasted. Roanoke vanished, Plymouth came in 1620, and St. Augustine was Spanish.",
+          "hint": "Virginia, named for a king.",
+          "unit": "Period 2: 1607 to 1754",
+          "source": "College Board AP US History CED, Unit 2",
+          "status": "draft"
+        },
+        {
+          "rung": 2,
+          "q": "In what year was the Declaration of Independence adopted?",
+          "options": [
+            "1775",
+            "1781",
+            "1776",
+            "1787"
+          ],
+          "answer": 2,
+          "why": "Congress adopted it on July 4, 1776. Fighting began in 1775; the Constitution was written in 1787.",
+          "hint": "Think of the Fourth of July.",
+          "unit": "Period 3: 1754 to 1800",
+          "source": "College Board AP US History CED, Unit 3",
+          "status": "draft"
+        },
+        {
+          "rung": 3,
+          "q": "Which document created the first national government of the United States?",
+          "options": [
+            "Bill of Rights",
+            "Federalist Papers",
+            "Mayflower Compact",
+            "Articles of Confederation"
+          ],
+          "answer": 3,
+          "why": "The Articles (ratified 1781) came before the Constitution and made a weak central government.",
+          "hint": "It came before the Constitution.",
+          "unit": "Period 3: 1754 to 1800",
+          "source": "College Board AP US History CED, Unit 3",
+          "status": "draft"
+        },
+        {
+          "rung": 4,
+          "q": "Which 1803 deal with France roughly doubled the size of the United States?",
+          "options": [
+            "Gadsden Purchase",
+            "Louisiana Purchase",
+            "Alaska Purchase",
+            "Adams-Onís Treaty"
+          ],
+          "answer": 1,
+          "why": "Jefferson bought the Louisiana Territory from Napoleon for about $15 million.",
+          "hint": "Named for a French king.",
+          "unit": "Period 4: 1800 to 1848",
+          "source": "College Board AP US History CED, Unit 4",
+          "status": "draft"
+        },
+        {
+          "rung": 5,
+          "q": "Which amendment abolished slavery in the United States?",
+          "options": [
+            "14th Amendment",
+            "15th Amendment",
+            "13th Amendment",
+            "19th Amendment"
+          ],
+          "answer": 2,
+          "why": "The 13th (1865) ended slavery. The 14th gave citizenship and equal protection; the 15th addressed voting.",
+          "hint": "First of the three Reconstruction Amendments.",
+          "unit": "Period 5: 1844 to 1877",
+          "source": "College Board AP US History CED, Unit 5",
+          "status": "draft"
+        },
+        {
+          "rung": 6,
+          "q": "The Columbian Exchange was the transfer of what between the Americas and the Eastern Hemisphere?",
+          "options": [
+            "Plants, animals, diseases and people",
+            "Only gold and silver",
+            "Only ideas about religion",
+            "Treaties between empires"
+          ],
+          "answer": 0,
+          "why": "Crops like maize and potatoes went east; horses, cattle and smallpox came west.",
+          "hint": "Think horses, potatoes and smallpox.",
+          "unit": "Period 1: 1491 to 1607",
+          "source": "College Board AP US History CED, Unit 1",
+          "status": "draft"
+        },
+        {
+          "rung": 7,
+          "q": "What did the Missouri Compromise of 1820 do?",
+          "options": [
+            "Let settlers in Kansas vote on slavery",
+            "Banned slavery in every territory",
+            "Ended the Atlantic slave trade",
+            "Admitted Missouri as a slave state and Maine as a free state"
+          ],
+          "answer": 3,
+          "why": "It kept the balance of free and slave states and banned slavery north of 36°30' in the Louisiana Territory.",
+          "hint": "Two new states, one balance.",
+          "unit": "Period 4: 1800 to 1848",
+          "source": "College Board AP US History CED, Unit 4",
+          "status": "draft"
+        },
+        {
+          "rung": 8,
+          "q": "What was the main goal of the Marshall Plan (1948)?",
+          "options": [
+            "Build up the US nuclear arsenal",
+            "Integrate southern public schools",
+            "Rebuild Western European economies",
+            "Fund the space race"
+          ],
+          "answer": 2,
+          "why": "US aid helped Europe recover so communism would be less appealing.",
+          "hint": "Economic aid after World War II.",
+          "unit": "Period 8: 1945 to 1980",
+          "source": "College Board AP US History CED, Unit 8",
+          "status": "draft"
+        },
+        {
+          "rung": 9,
+          "q": "Which Supreme Court case ruled that segregated public schools were unconstitutional?",
+          "options": [
+            "Plessy v. Ferguson",
+            "Brown v. Board of Education",
+            "Marbury v. Madison",
+            "Dred Scott v. Sandford"
+          ],
+          "answer": 1,
+          "why": "Brown (1954) said separate schools are inherently unequal, overturning Plessy's 'separate but equal' for schools.",
+          "hint": "1954, Topeka, Kansas.",
+          "unit": "Period 8: 1945 to 1980",
+          "source": "College Board AP US History CED, Unit 8",
+          "status": "draft"
+        },
+        {
+          "rung": 10,
+          "q": "What was the aim of the Dawes Act (1887)?",
+          "options": [
+            "Move tribes west of the Mississippi",
+            "Grant citizenship to all Native Americans",
+            "Create the first reservations",
+            "Break up tribal land into individual allotments"
+          ],
+          "answer": 3,
+          "why": "It split reservations into family plots to push assimilation; 'surplus' land was sold to settlers.",
+          "hint": "Allotment.",
+          "unit": "Period 6: 1865 to 1898",
+          "source": "College Board AP US History CED, Unit 6",
+          "status": "draft"
+        },
+        {
+          "rung": 11,
+          "q": "What did the Puritan Half-Way Covenant (1662) allow?",
+          "options": [
+            "Children of baptized but unconverted members to be baptized",
+            "Women to serve as ministers",
+            "Separation of church and colony government",
+            "Non-Christians to vote in town meetings"
+          ],
+          "answer": 0,
+          "why": "Falling conversion rates led churches to grant partial membership so the next generation stayed in the church.",
+          "hint": "Partial church membership.",
+          "unit": "Period 2: 1607 to 1754",
+          "source": "College Board AP US History CED, Unit 2",
+          "status": "draft"
+        },
+        {
+          "rung": 12,
+          "q": "What did the Wade-Davis Bill (1864) require before a Confederate state could rejoin the Union?",
+          "options": [
+            "10% of its 1860 voters to swear loyalty",
+            "A majority of its white men to swear a loyalty oath",
+            "Ratifying the 15th Amendment",
+            "Giving 40 acres to each freed family"
+          ],
+          "answer": 1,
+          "why": "Radical Republicans wanted a stricter plan than Lincoln's Ten Percent Plan. Lincoln pocket-vetoed it.",
+          "hint": "Stricter than Lincoln's plan.",
+          "unit": "Period 5: 1844 to 1877",
+          "source": "College Board AP US History CED, Unit 5",
+          "status": "draft"
+        },
+        {
+          "rung": 13,
+          "q": "Who proposed the Albany Plan of Union in 1754?",
+          "options": [
+            "George Washington",
+            "John Adams",
+            "Benjamin Franklin",
+            "Thomas Jefferson"
+          ],
+          "answer": 2,
+          "why": "Franklin proposed uniting the colonies for defense during the French and Indian War. It was rejected.",
+          "hint": "Famous 'Join, or Die' cartoon.",
+          "unit": "Period 3: 1754 to 1800",
+          "source": "College Board AP US History CED, Unit 3",
+          "status": "draft"
+        },
+        {
+          "rung": 14,
+          "q": "What did Andrew Jackson's Specie Circular (1836) require?",
+          "options": [
+            "Banks to keep paper money reserves",
+            "Tariffs to be paid in paper notes",
+            "The national bank to be rechartered",
+            "Federal land to be bought with gold or silver"
+          ],
+          "answer": 3,
+          "why": "It aimed to curb land speculation with paper money and helped trigger the Panic of 1837.",
+          "hint": "Specie means coin.",
+          "unit": "Period 4: 1800 to 1848",
+          "source": "College Board AP US History CED, Unit 4",
+          "status": "draft"
+        },
+        {
+          "rung": 15,
+          "q": "Under the Gentlemen's Agreement (1907), what did Japan agree to do?",
+          "options": [
+            "Open its ports to US trade",
+            "Limit emigration of Japanese laborers to the US",
+            "Give up its claims in Korea",
+            "Join the Allies in World War I"
+          ],
+          "answer": 1,
+          "why": "In return, San Francisco ended its segregation of Japanese students. It reflects nativism of the era.",
+          "hint": "An immigration deal.",
+          "unit": "Period 7: 1890 to 1945",
+          "source": "College Board AP US History CED, Unit 7",
+          "status": "draft",
+          "flag": "Gentlemen's Agreement is a real course detail but not named in the CED; confirm it is fair as a niche rung."
+        }
+      ]
     },
     {
-     "rung": 2,
-     "q": "In what year was the Declaration of Independence adopted?",
-     "options": [
-      "1775",
-      "1781",
-      "1776",
-      "1787"
-     ],
-     "answer": 2,
-     "why": "Congress adopted it on July 4, 1776. Fighting began in 1775; the Constitution was written in 1787.",
-     "hint": "Think of the Fourth of July.",
-     "unit": "Period 3: 1754 to 1800",
-     "source": "College Board AP US History CED, Unit 3",
-     "status": "draft"
+      "ladder": 2,
+      "questions": [
+        {
+          "rung": 1,
+          "q": "Which war ended with the Treaty of Paris of 1783?",
+          "options": [
+            "French and Indian War",
+            "War of 1812",
+            "American Revolution",
+            "Mexican-American War"
+          ],
+          "answer": 2,
+          "why": "Britain recognized US independence in 1783. A different Treaty of Paris (1763) ended the French and Indian War.",
+          "hint": "Independence was recognized.",
+          "unit": "Period 3: 1754 to 1800",
+          "source": "College Board AP US History CED, Unit 3",
+          "status": "draft"
+        },
+        {
+          "rung": 2,
+          "q": "Who wrote the pamphlet Common Sense (1776)?",
+          "options": [
+            "Thomas Jefferson",
+            "Samuel Adams",
+            "Patrick Henry",
+            "Thomas Paine"
+          ],
+          "answer": 3,
+          "why": "Paine argued in plain language for independence from Britain, and it sold widely.",
+          "hint": "Same first name as the Declaration's author.",
+          "unit": "Period 3: 1754 to 1800",
+          "source": "College Board AP US History CED, Unit 3",
+          "status": "draft"
+        },
+        {
+          "rung": 3,
+          "q": "Which 1929 event is often seen as the start of the Great Depression?",
+          "options": [
+            "The Dust Bowl",
+            "The stock market crash",
+            "The Bonus Army march",
+            "The national bank holiday"
+          ],
+          "answer": 1,
+          "why": "Stock prices collapsed in October 1929. The Dust Bowl, Bonus Army and bank holiday came in the 1930s.",
+          "hint": "Black Tuesday.",
+          "unit": "Period 7: 1890 to 1945",
+          "source": "College Board AP US History CED, Unit 7",
+          "status": "draft"
+        },
+        {
+          "rung": 4,
+          "q": "Where did the Emancipation Proclamation (1863) declare enslaved people free?",
+          "options": [
+            "In every state",
+            "Only in the border states",
+            "In Confederate areas still in rebellion",
+            "Only in Washington, DC"
+          ],
+          "answer": 2,
+          "why": "It applied to areas in rebellion, not loyal border states. It also let Black men join the Union army.",
+          "hint": "It was a war measure.",
+          "unit": "Period 5: 1844 to 1877",
+          "source": "College Board AP US History CED, Unit 5",
+          "status": "draft"
+        },
+        {
+          "rung": 5,
+          "q": "What was the Underground Railroad?",
+          "options": [
+            "A secret network helping enslaved people escape",
+            "The first US subway system",
+            "A Confederate supply line",
+            "A railroad built by Chinese workers"
+          ],
+          "answer": 0,
+          "why": "Conductors like Harriet Tubman guided people north to freedom through safe houses.",
+          "hint": "Harriet Tubman was a conductor.",
+          "unit": "Period 4: 1800 to 1848",
+          "source": "College Board AP US History CED, Unit 4",
+          "status": "draft"
+        },
+        {
+          "rung": 6,
+          "q": "What was the US policy of stopping the spread of communism after World War II called?",
+          "options": [
+            "Isolationism",
+            "Manifest Destiny",
+            "Dollar diplomacy",
+            "Containment"
+          ],
+          "answer": 3,
+          "why": "Containment, from George Kennan's ideas, shaped the Truman Doctrine and Marshall Plan.",
+          "hint": "Keep it from spreading.",
+          "unit": "Period 8: 1945 to 1980",
+          "source": "College Board AP US History CED, Unit 8",
+          "status": "draft"
+        },
+        {
+          "rung": 7,
+          "q": "The Seneca Falls Convention (1848) is best known for what?",
+          "options": [
+            "Founding the Republican Party",
+            "Ending the Mexican-American War",
+            "The Declaration of Sentiments on women's rights",
+            "Passing a state ban on alcohol"
+          ],
+          "answer": 2,
+          "why": "Elizabeth Cady Stanton and others modeled it on the Declaration of Independence and called for women's suffrage.",
+          "hint": "Women's rights, New York, 1848.",
+          "unit": "Period 4: 1800 to 1848",
+          "source": "College Board AP US History CED, Unit 4",
+          "status": "draft"
+        },
+        {
+          "rung": 8,
+          "q": "What did the Indian Removal Act (1830) authorize?",
+          "options": [
+            "Splitting tribal land into family plots",
+            "Moving southeastern tribes west of the Mississippi",
+            "Granting citizenship to Native Americans",
+            "Ending all treaties with tribes"
+          ],
+          "answer": 1,
+          "why": "It led to forced removals such as the Cherokee Trail of Tears.",
+          "hint": "Trail of Tears.",
+          "unit": "Period 4: 1800 to 1848",
+          "source": "College Board AP US History CED, Unit 4",
+          "status": "draft"
+        },
+        {
+          "rung": 9,
+          "q": "Which 1890s party of farmers wanted free coinage of silver and government control of railroads?",
+          "options": [
+            "Progressive Party",
+            "Know-Nothing Party",
+            "Federalist Party",
+            "Populist Party"
+          ],
+          "answer": 3,
+          "why": "The People's (Populist) Party grew from farmers' alliances and wrote the Omaha Platform of 1892.",
+          "hint": "The People's Party.",
+          "unit": "Period 6: 1865 to 1898",
+          "source": "College Board AP US History CED, Unit 6",
+          "status": "draft"
+        },
+        {
+          "rung": 10,
+          "q": "What did the Gulf of Tonkin Resolution (1964) do?",
+          "options": [
+            "Gave the president broad power to use force in Vietnam",
+            "Ended the Vietnam War",
+            "Limited the president's war powers",
+            "Started the draft lottery"
+          ],
+          "answer": 0,
+          "why": "Congress approved it after reported attacks on US ships. The 1973 War Powers Act later tried to limit such power.",
+          "hint": "It expanded the war.",
+          "unit": "Period 8: 1945 to 1980",
+          "source": "College Board AP US History CED, Unit 8",
+          "status": "draft"
+        },
+        {
+          "rung": 11,
+          "q": "What idea was central to the Virginia and Kentucky Resolutions (1798)?",
+          "options": [
+            "Slavery should end gradually",
+            "States can judge federal laws unconstitutional",
+            "The federal government should build roads",
+            "The national bank is necessary and proper"
+          ],
+          "answer": 1,
+          "why": "Jefferson and Madison wrote them against the Alien and Sedition Acts, an early argument for nullification.",
+          "hint": "A response to the Alien and Sedition Acts.",
+          "unit": "Period 3: 1754 to 1800",
+          "source": "College Board AP US History CED, Unit 3",
+          "status": "draft"
+        },
+        {
+          "rung": 12,
+          "q": "Under mercantilism, colonies mainly existed to do what?",
+          "options": [
+            "Trade freely with every nation",
+            "Govern themselves without interference",
+            "Supply raw materials and buy goods from the home country",
+            "Pay for the home country's army"
+          ],
+          "answer": 2,
+          "why": "Mercantilism aimed for a favorable trade balance, which is why Britain passed the Navigation Acts.",
+          "hint": "Think Navigation Acts.",
+          "unit": "Period 2: 1607 to 1754",
+          "source": "College Board AP US History CED, Unit 2",
+          "status": "draft"
+        },
+        {
+          "rung": 13,
+          "q": "Who met at the Hartford Convention (1814 to 1815)?",
+          "options": [
+            "Southern planters seeking new slave states",
+            "Abolitionists planning the Liberty Party",
+            "Western farmers protesting a whiskey tax",
+            "New England Federalists against the War of 1812"
+          ],
+          "answer": 3,
+          "why": "Their complaints looked disloyal once the war ended, and the Federalist Party faded.",
+          "hint": "It helped end a party.",
+          "unit": "Period 4: 1800 to 1848",
+          "source": "College Board AP US History CED, Unit 4",
+          "status": "draft"
+        },
+        {
+          "rung": 14,
+          "q": "What did the Ostend Manifesto (1854) propose?",
+          "options": [
+            "Annexing the Republic of Texas",
+            "That the US buy Cuba or take it from Spain",
+            "Buying Alaska from Russia",
+            "Building a canal across Panama"
+          ],
+          "answer": 1,
+          "why": "Southerners saw Cuba as a possible slave state. Once public, the plan drew outrage in the North.",
+          "hint": "An island 90 miles from Florida.",
+          "unit": "Period 5: 1844 to 1877",
+          "source": "College Board AP US History CED, Unit 5",
+          "status": "draft"
+        },
+        {
+          "rung": 15,
+          "q": "The Zimmermann Telegram (1917) proposed an alliance between Germany and which country?",
+          "options": [
+            "Mexico",
+            "Cuba",
+            "Spain",
+            "Canada"
+          ],
+          "answer": 0,
+          "why": "Germany offered to help that country regain land lost to the US. Its release pushed the US toward war.",
+          "hint": "Lost land in Texas and Arizona.",
+          "unit": "Period 7: 1890 to 1945",
+          "source": "College Board AP US History CED, Unit 7",
+          "status": "draft"
+        }
+      ]
     },
     {
-     "rung": 3,
-     "q": "Which document created the first national government of the United States?",
-     "options": [
-      "Bill of Rights",
-      "Federalist Papers",
-      "Mayflower Compact",
-      "Articles of Confederation"
-     ],
-     "answer": 3,
-     "why": "The Articles (ratified 1781) came before the Constitution and made a weak central government.",
-     "hint": "It came before the Constitution.",
-     "unit": "Period 3: 1754 to 1800",
-     "source": "College Board AP US History CED, Unit 3",
-     "status": "draft"
-    },
-    {
-     "rung": 4,
-     "q": "Which 1803 deal with France roughly doubled the size of the United States?",
-     "options": [
-      "Gadsden Purchase",
-      "Louisiana Purchase",
-      "Alaska Purchase",
-      "Adams-Onís Treaty"
-     ],
-     "answer": 1,
-     "why": "Jefferson bought the Louisiana Territory from Napoleon for about $15 million.",
-     "hint": "Named for a French king.",
-     "unit": "Period 4: 1800 to 1848",
-     "source": "College Board AP US History CED, Unit 4",
-     "status": "draft"
-    },
-    {
-     "rung": 5,
-     "q": "Which amendment abolished slavery in the United States?",
-     "options": [
-      "14th Amendment",
-      "15th Amendment",
-      "13th Amendment",
-      "19th Amendment"
-     ],
-     "answer": 2,
-     "why": "The 13th (1865) ended slavery. The 14th gave citizenship and equal protection; the 15th addressed voting.",
-     "hint": "First of the three Reconstruction Amendments.",
-     "unit": "Period 5: 1844 to 1877",
-     "source": "College Board AP US History CED, Unit 5",
-     "status": "draft"
-    },
-    {
-     "rung": 6,
-     "q": "The Columbian Exchange was the transfer of what between the Americas and the Eastern Hemisphere?",
-     "options": [
-      "Plants, animals, diseases and people",
-      "Only gold and silver",
-      "Only ideas about religion",
-      "Treaties between empires"
-     ],
-     "answer": 0,
-     "why": "Crops like maize and potatoes went east; horses, cattle and smallpox came west.",
-     "hint": "Think horses, potatoes and smallpox.",
-     "unit": "Period 1: 1491 to 1607",
-     "source": "College Board AP US History CED, Unit 1",
-     "status": "draft"
-    },
-    {
-     "rung": 7,
-     "q": "What did the Missouri Compromise of 1820 do?",
-     "options": [
-      "Let settlers in Kansas vote on slavery",
-      "Banned slavery in every territory",
-      "Ended the Atlantic slave trade",
-      "Admitted Missouri as a slave state and Maine as a free state"
-     ],
-     "answer": 3,
-     "why": "It kept the balance of free and slave states and banned slavery north of 36°30' in the Louisiana Territory.",
-     "hint": "Two new states, one balance.",
-     "unit": "Period 4: 1800 to 1848",
-     "source": "College Board AP US History CED, Unit 4",
-     "status": "draft"
-    },
-    {
-     "rung": 8,
-     "q": "What was the main goal of the Marshall Plan (1948)?",
-     "options": [
-      "Build up the US nuclear arsenal",
-      "Integrate southern public schools",
-      "Rebuild Western European economies",
-      "Fund the space race"
-     ],
-     "answer": 2,
-     "why": "US aid helped Europe recover so communism would be less appealing.",
-     "hint": "Economic aid after World War II.",
-     "unit": "Period 8: 1945 to 1980",
-     "source": "College Board AP US History CED, Unit 8",
-     "status": "draft"
-    },
-    {
-     "rung": 9,
-     "q": "Which Supreme Court case ruled that segregated public schools were unconstitutional?",
-     "options": [
-      "Plessy v. Ferguson",
-      "Brown v. Board of Education",
-      "Marbury v. Madison",
-      "Dred Scott v. Sandford"
-     ],
-     "answer": 1,
-     "why": "Brown (1954) said separate schools are inherently unequal, overturning Plessy's 'separate but equal' for schools.",
-     "hint": "1954, Topeka, Kansas.",
-     "unit": "Period 8: 1945 to 1980",
-     "source": "College Board AP US History CED, Unit 8",
-     "status": "draft"
-    },
-    {
-     "rung": 10,
-     "q": "What was the aim of the Dawes Act (1887)?",
-     "options": [
-      "Move tribes west of the Mississippi",
-      "Grant citizenship to all Native Americans",
-      "Create the first reservations",
-      "Break up tribal land into individual allotments"
-     ],
-     "answer": 3,
-     "why": "It split reservations into family plots to push assimilation; 'surplus' land was sold to settlers.",
-     "hint": "Allotment.",
-     "unit": "Period 6: 1865 to 1898",
-     "source": "College Board AP US History CED, Unit 6",
-     "status": "draft"
-    },
-    {
-     "rung": 11,
-     "q": "What did the Puritan Half-Way Covenant (1662) allow?",
-     "options": [
-      "Children of baptized but unconverted members to be baptized",
-      "Women to serve as ministers",
-      "Separation of church and colony government",
-      "Non-Christians to vote in town meetings"
-     ],
-     "answer": 0,
-     "why": "Falling conversion rates led churches to grant partial membership so the next generation stayed in the church.",
-     "hint": "Partial church membership.",
-     "unit": "Period 2: 1607 to 1754",
-     "source": "College Board AP US History CED, Unit 2",
-     "status": "draft"
-    },
-    {
-     "rung": 12,
-     "q": "What did the Wade-Davis Bill (1864) require before a Confederate state could rejoin the Union?",
-     "options": [
-      "10% of its 1860 voters to swear loyalty",
-      "A majority of its white men to swear a loyalty oath",
-      "Ratifying the 15th Amendment",
-      "Giving 40 acres to each freed family"
-     ],
-     "answer": 1,
-     "why": "Radical Republicans wanted a stricter plan than Lincoln's Ten Percent Plan. Lincoln pocket-vetoed it.",
-     "hint": "Stricter than Lincoln's plan.",
-     "unit": "Period 5: 1844 to 1877",
-     "source": "College Board AP US History CED, Unit 5",
-     "status": "draft"
-    },
-    {
-     "rung": 13,
-     "q": "Who proposed the Albany Plan of Union in 1754?",
-     "options": [
-      "George Washington",
-      "John Adams",
-      "Benjamin Franklin",
-      "Thomas Jefferson"
-     ],
-     "answer": 2,
-     "why": "Franklin proposed uniting the colonies for defense during the French and Indian War. It was rejected.",
-     "hint": "Famous 'Join, or Die' cartoon.",
-     "unit": "Period 3: 1754 to 1800",
-     "source": "College Board AP US History CED, Unit 3",
-     "status": "draft"
-    },
-    {
-     "rung": 14,
-     "q": "What did Andrew Jackson's Specie Circular (1836) require?",
-     "options": [
-      "Banks to keep paper money reserves",
-      "Tariffs to be paid in paper notes",
-      "The national bank to be rechartered",
-      "Federal land to be bought with gold or silver"
-     ],
-     "answer": 3,
-     "why": "It aimed to curb land speculation with paper money and helped trigger the Panic of 1837.",
-     "hint": "Specie means coin.",
-     "unit": "Period 4: 1800 to 1848",
-     "source": "College Board AP US History CED, Unit 4",
-     "status": "draft"
-    },
-    {
-     "rung": 15,
-     "q": "Under the Gentlemen's Agreement (1907), what did Japan agree to do?",
-     "options": [
-      "Open its ports to US trade",
-      "Limit emigration of Japanese laborers to the US",
-      "Give up its claims in Korea",
-      "Join the Allies in World War I"
-     ],
-     "answer": 1,
-     "why": "In return, San Francisco ended its segregation of Japanese students. It reflects nativism of the era.",
-     "hint": "An immigration deal.",
-     "unit": "Period 7: 1890 to 1945",
-     "source": "College Board AP US History CED, Unit 7",
-     "status": "draft",
-     "flag": "Gentlemen's Agreement is a real course detail but not named in the CED; confirm it is fair as a niche rung."
+      "ladder": 3,
+      "questions": [
+        {
+          "rung": 1,
+          "q": "Which agreement did the Pilgrims sign aboard their ship in 1620?",
+          "options": [
+            "Bill of Rights",
+            "Fundamental Orders of Connecticut",
+            "Articles of Confederation",
+            "Mayflower Compact"
+          ],
+          "answer": 3,
+          "why": "The signers agreed to form a 'civil body politic', an early example of self-government.",
+          "hint": "Named after the ship.",
+          "unit": "Period 2: 1607 to 1754",
+          "source": "College Board AP US History CED, Unit 2",
+          "status": "draft"
+        },
+        {
+          "rung": 2,
+          "q": "Who was the first President of the United States?",
+          "options": [
+            "John Adams",
+            "George Washington",
+            "Thomas Jefferson",
+            "Benjamin Franklin"
+          ],
+          "answer": 1,
+          "why": "Washington served from 1789 to 1797. Adams was the first vice president.",
+          "hint": "Face on the one-dollar bill.",
+          "unit": "Period 3: 1754 to 1800",
+          "source": "College Board AP US History CED, Unit 3",
+          "status": "draft"
+        },
+        {
+          "rung": 3,
+          "q": "In which war did the United States gain California and much of the Southwest?",
+          "options": [
+            "War of 1812",
+            "Spanish-American War",
+            "Mexican-American War",
+            "French and Indian War"
+          ],
+          "answer": 2,
+          "why": "The Treaty of Guadalupe Hidalgo (1848) gave the US the Mexican Cession.",
+          "hint": "Treaty of Guadalupe Hidalgo.",
+          "unit": "Period 5: 1844 to 1877",
+          "source": "College Board AP US History CED, Unit 5",
+          "status": "draft"
+        },
+        {
+          "rung": 4,
+          "q": "What did the 19th Amendment (1920) do?",
+          "options": [
+            "Gave women the right to vote",
+            "Banned the sale of alcohol",
+            "Created a federal income tax",
+            "Made senators directly elected"
+          ],
+          "answer": 0,
+          "why": "It barred denying the vote based on sex. Prohibition was the 18th; the income tax was the 16th.",
+          "hint": "Suffrage.",
+          "unit": "Period 7: 1890 to 1945",
+          "source": "College Board AP US History CED, Unit 7",
+          "status": "draft"
+        },
+        {
+          "rung": 5,
+          "q": "What was the main purpose of the Monroe Doctrine (1823)?",
+          "options": [
+            "Buy Florida from Spain",
+            "Ban slavery in the West",
+            "Recharter the national bank",
+            "Warn Europe against new colonies in the Americas"
+          ],
+          "answer": 3,
+          "why": "It told European powers to stay out of the Western Hemisphere, while the US stayed out of Europe.",
+          "hint": "Hands off the Western Hemisphere.",
+          "unit": "Period 4: 1800 to 1848",
+          "source": "College Board AP US History CED, Unit 4",
+          "status": "draft"
+        },
+        {
+          "rung": 6,
+          "q": "In the 20th century, what does the Great Migration refer to?",
+          "options": [
+            "Dust Bowl farmers moving to California",
+            "Irish immigrants fleeing famine",
+            "Millions of Black Southerners moving to northern and western cities",
+            "Settlers moving along the Oregon Trail"
+          ],
+          "answer": 2,
+          "why": "Seeking jobs and escaping Jim Crow, Black Americans moved to cities like Chicago, Detroit and New York.",
+          "hint": "North and west, from the South.",
+          "unit": "Period 7: 1890 to 1945",
+          "source": "College Board AP US History CED, Unit 7",
+          "status": "draft"
+        },
+        {
+          "rung": 7,
+          "q": "What did the Homestead Act (1862) offer settlers?",
+          "options": [
+            "Free train tickets west",
+            "160 acres of western land if they farmed it for five years",
+            "Gold mining claims in California",
+            "Loans to build factories"
+          ],
+          "answer": 1,
+          "why": "It encouraged western settlement and small farming.",
+          "hint": "Free land, with a condition.",
+          "unit": "Period 6: 1865 to 1898",
+          "source": "College Board AP US History CED, Unit 6",
+          "status": "draft"
+        },
+        {
+          "rung": 8,
+          "q": "What did the Social Security Act (1935) provide?",
+          "options": [
+            "Jobs building dams in the Tennessee Valley",
+            "Insurance for bank deposits",
+            "Payments to farmers to grow less",
+            "Old-age pensions and unemployment insurance"
+          ],
+          "answer": 3,
+          "why": "Social Security was a lasting New Deal reform. Bank deposits were insured by the FDIC.",
+          "hint": "Think retirement checks.",
+          "unit": "Period 7: 1890 to 1945",
+          "source": "College Board AP US History CED, Unit 7",
+          "status": "draft"
+        },
+        {
+          "rung": 9,
+          "q": "Which 1944 Supreme Court case upheld the internment of Japanese Americans?",
+          "options": [
+            "Korematsu v. United States",
+            "Schenck v. United States",
+            "Miranda v. Arizona",
+            "Brown v. Board of Education"
+          ],
+          "answer": 0,
+          "why": "The Court accepted the order as a wartime necessity. The US later apologized and paid reparations in 1988.",
+          "hint": "Named for a man who refused to report.",
+          "unit": "Period 7: 1890 to 1945",
+          "source": "College Board AP US History CED, Unit 7",
+          "status": "draft"
+        },
+        {
+          "rung": 10,
+          "q": "How did the Cuban Missile Crisis (1962) end?",
+          "options": [
+            "The US invaded Cuba",
+            "USSR removed missiles and the US pledged not to invade Cuba",
+            "Fidel Castro was overthrown",
+            "The UN took control of Cuba"
+          ],
+          "answer": 1,
+          "why": "Kennedy and Khrushchev reached a deal after a naval 'quarantine'. The US also quietly removed missiles from Turkey.",
+          "hint": "A deal, not a war.",
+          "unit": "Period 8: 1945 to 1980",
+          "source": "College Board AP US History CED, Unit 8",
+          "status": "draft"
+        },
+        {
+          "rung": 11,
+          "q": "Which 1786 to 1787 uprising of Massachusetts farmers exposed weaknesses of the Articles of Confederation?",
+          "options": [
+            "Whiskey Rebellion",
+            "Bacon's Rebellion",
+            "Shays' Rebellion",
+            "Stono Rebellion"
+          ],
+          "answer": 2,
+          "why": "Indebted farmers closed courts. The weak national government's response helped push for a new constitution.",
+          "hint": "Led by a Revolutionary War veteran named Daniel.",
+          "unit": "Period 3: 1754 to 1800",
+          "source": "College Board AP US History CED, Unit 3",
+          "status": "draft"
+        },
+        {
+          "rung": 12,
+          "q": "What did the encomienda system give Spanish colonists?",
+          "options": [
+            "Land grants for Native families",
+            "Freedom of religion for settlers",
+            "A monopoly on trade with England",
+            "The right to demand labor and tribute from Native people"
+          ],
+          "answer": 3,
+          "why": "It was a system of forced labor that devastated Native communities and was later replaced.",
+          "hint": "It was about labor.",
+          "unit": "Period 1: 1491 to 1607",
+          "source": "College Board AP US History CED, Unit 1",
+          "status": "draft"
+        },
+        {
+          "rung": 13,
+          "q": "Which 1676 uprising in Virginia pitted frontier settlers against Governor Berkeley?",
+          "options": [
+            "Pueblo Revolt",
+            "Bacon's Rebellion",
+            "Stono Rebellion",
+            "Leisler's Rebellion"
+          ],
+          "answer": 1,
+          "why": "Frontier settlers, including poor whites and servants, burned Jamestown. Planters then relied more on enslaved labor.",
+          "hint": "Named for Nathaniel.",
+          "unit": "Period 2: 1607 to 1754",
+          "source": "College Board AP US History CED, Unit 2",
+          "status": "draft"
+        },
+        {
+          "rung": 14,
+          "q": "Which Progressive Era reform lets citizens put a new law on the ballot by petition?",
+          "options": [
+            "Initiative",
+            "Referendum",
+            "Recall",
+            "Direct primary"
+          ],
+          "answer": 0,
+          "why": "Initiative starts a law from the people. A referendum is a vote on a law, and recall removes officials.",
+          "hint": "The people start it.",
+          "unit": "Period 7: 1890 to 1945",
+          "source": "College Board AP US History CED, Unit 7",
+          "status": "draft"
+        },
+        {
+          "rung": 15,
+          "q": "Who led the Pueblo Revolt of 1680 against Spanish rule?",
+          "options": [
+            "Metacom",
+            "Pontiac",
+            "Popé",
+            "Tecumseh"
+          ],
+          "answer": 2,
+          "why": "Popé led a revolt that drove the Spanish out of New Mexico for about 12 years.",
+          "hint": "A Pueblo religious leader.",
+          "unit": "Period 2: 1607 to 1754",
+          "source": "College Board AP US History CED, Unit 2",
+          "status": "draft"
+        }
+      ]
     }
-   ]
-  },
-  {
-   "ladder": 2,
-   "questions": [
+  ],
+  "terminal": [
     {
-     "rung": 1,
-     "q": "Which war ended with the Treaty of Paris of 1783?",
-     "options": [
-      "French and Indian War",
-      "War of 1812",
-      "American Revolution",
-      "Mexican-American War"
-     ],
-     "answer": 2,
-     "why": "Britain recognized US independence in 1783. A different Treaty of Paris (1763) ended the French and Indian War.",
-     "hint": "Independence was recognized.",
-     "unit": "Period 3: 1754 to 1800",
-     "source": "College Board AP US History CED, Unit 3",
-     "status": "draft"
+      "word": "FEDERALIST",
+      "clue": "Supporter of ratifying the Constitution and a strong central government.",
+      "unit": "Period 3: 1754 to 1800",
+      "status": "draft"
     },
     {
-     "rung": 2,
-     "q": "Who wrote the pamphlet Common Sense (1776)?",
-     "options": [
-      "Thomas Jefferson",
-      "Samuel Adams",
-      "Patrick Henry",
-      "Thomas Paine"
-     ],
-     "answer": 3,
-     "why": "Paine argued in plain language for independence from Britain, and it sold widely.",
-     "hint": "Same first name as the Declaration's author.",
-     "unit": "Period 3: 1754 to 1800",
-     "source": "College Board AP US History CED, Unit 3",
-     "status": "draft"
+      "word": "TARIFF",
+      "clue": "A tax on imported goods, like the 1828 one critics called an abomination.",
+      "unit": "Period 4: 1800 to 1848",
+      "status": "draft"
     },
     {
-     "rung": 3,
-     "q": "Which 1929 event is often seen as the start of the Great Depression?",
-     "options": [
-      "The Dust Bowl",
-      "The stock market crash",
-      "The Bonus Army march",
-      "The national bank holiday"
-     ],
-     "answer": 1,
-     "why": "Stock prices collapsed in October 1929. The Dust Bowl, Bonus Army and bank holiday came in the 1930s.",
-     "hint": "Black Tuesday.",
-     "unit": "Period 7: 1890 to 1945",
-     "source": "College Board AP US History CED, Unit 7",
-     "status": "draft"
+      "word": "ABOLITION",
+      "clue": "The movement to end slavery, led by figures like Garrison and Douglass.",
+      "unit": "Period 4: 1800 to 1848",
+      "status": "draft"
     },
     {
-     "rung": 4,
-     "q": "Where did the Emancipation Proclamation (1863) declare enslaved people free?",
-     "options": [
-      "In every state",
-      "Only in the border states",
-      "In Confederate areas still in rebellion",
-      "Only in Washington, DC"
-     ],
-     "answer": 2,
-     "why": "It applied to areas in rebellion, not loyal border states. It also let Black men join the Union army.",
-     "hint": "It was a war measure.",
-     "unit": "Period 5: 1844 to 1877",
-     "source": "College Board AP US History CED, Unit 5",
-     "status": "draft"
+      "word": "SUFFRAGE",
+      "clue": "The right to vote, won by women nationwide in 1920.",
+      "unit": "Period 7: 1890 to 1945",
+      "status": "draft"
     },
     {
-     "rung": 5,
-     "q": "What was the Underground Railroad?",
-     "options": [
-      "A secret network helping enslaved people escape",
-      "The first US subway system",
-      "A Confederate supply line",
-      "A railroad built by Chinese workers"
-     ],
-     "answer": 0,
-     "why": "Conductors like Harriet Tubman guided people north to freedom through safe houses.",
-     "hint": "Harriet Tubman was a conductor.",
-     "unit": "Period 4: 1800 to 1848",
-     "source": "College Board AP US History CED, Unit 4",
-     "status": "draft"
+      "word": "MUCKRAKER",
+      "clue": "Progressive Era journalist who exposed corruption and abuses.",
+      "unit": "Period 7: 1890 to 1945",
+      "status": "draft"
     },
     {
-     "rung": 6,
-     "q": "What was the US policy of stopping the spread of communism after World War II called?",
-     "options": [
-      "Isolationism",
-      "Manifest Destiny",
-      "Dollar diplomacy",
-      "Containment"
-     ],
-     "answer": 3,
-     "why": "Containment, from George Kennan's ideas, shaped the Truman Doctrine and Marshall Plan.",
-     "hint": "Keep it from spreading.",
-     "unit": "Period 8: 1945 to 1980",
-     "source": "College Board AP US History CED, Unit 8",
-     "status": "draft"
+      "word": "LOYALIST",
+      "clue": "Colonist who sided with Britain during the Revolution.",
+      "unit": "Period 3: 1754 to 1800",
+      "status": "draft"
     },
     {
-     "rung": 7,
-     "q": "The Seneca Falls Convention (1848) is best known for what?",
-     "options": [
-      "Founding the Republican Party",
-      "Ending the Mexican-American War",
-      "The Declaration of Sentiments on women's rights",
-      "Passing a state ban on alcohol"
-     ],
-     "answer": 2,
-     "why": "Elizabeth Cady Stanton and others modeled it on the Declaration of Independence and called for women's suffrage.",
-     "hint": "Women's rights, New York, 1848.",
-     "unit": "Period 4: 1800 to 1848",
-     "source": "College Board AP US History CED, Unit 4",
-     "status": "draft"
+      "word": "DETENTE",
+      "clue": "The easing of Cold War tensions in the 1970s under Nixon.",
+      "unit": "Period 8: 1945 to 1980",
+      "status": "draft"
     },
     {
-     "rung": 8,
-     "q": "What did the Indian Removal Act (1830) authorize?",
-     "options": [
-      "Splitting tribal land into family plots",
-      "Moving southeastern tribes west of the Mississippi",
-      "Granting citizenship to Native Americans",
-      "Ending all treaties with tribes"
-     ],
-     "answer": 1,
-     "why": "It led to forced removals such as the Cherokee Trail of Tears.",
-     "hint": "Trail of Tears.",
-     "unit": "Period 4: 1800 to 1848",
-     "source": "College Board AP US History CED, Unit 4",
-     "status": "draft"
+      "word": "NATIVISM",
+      "clue": "Hostility toward immigrants, seen in the Know-Nothing Party.",
+      "unit": "Period 4: 1800 to 1848",
+      "status": "draft"
     },
     {
-     "rung": 9,
-     "q": "Which 1890s party of farmers wanted free coinage of silver and government control of railroads?",
-     "options": [
-      "Progressive Party",
-      "Know-Nothing Party",
-      "Federalist Party",
-      "Populist Party"
-     ],
-     "answer": 3,
-     "why": "The People's (Populist) Party grew from farmers' alliances and wrote the Omaha Platform of 1892.",
-     "hint": "The People's Party.",
-     "unit": "Period 6: 1865 to 1898",
-     "source": "College Board AP US History CED, Unit 6",
-     "status": "draft"
+      "word": "TEMPERANCE",
+      "clue": "Reform movement to reduce or ban alcohol drinking.",
+      "unit": "Period 4: 1800 to 1848",
+      "status": "draft"
     },
     {
-     "rung": 10,
-     "q": "What did the Gulf of Tonkin Resolution (1964) do?",
-     "options": [
-      "Gave the president broad power to use force in Vietnam",
-      "Ended the Vietnam War",
-      "Limited the president's war powers",
-      "Started the draft lottery"
-     ],
-     "answer": 0,
-     "why": "Congress approved it after reported attacks on US ships. The 1973 War Powers Act later tried to limit such power.",
-     "hint": "It expanded the war.",
-     "unit": "Period 8: 1945 to 1980",
-     "source": "College Board AP US History CED, Unit 8",
-     "status": "draft"
+      "word": "BOYCOTT",
+      "clue": "Refusing to buy goods as protest, as colonists did and Montgomery riders did.",
+      "unit": "Period 3: 1754 to 1800",
+      "status": "draft"
     },
     {
-     "rung": 11,
-     "q": "What idea was central to the Virginia and Kentucky Resolutions (1798)?",
-     "options": [
-      "Slavery should end gradually",
-      "States can judge federal laws unconstitutional",
-      "The federal government should build roads",
-      "The national bank is necessary and proper"
-     ],
-     "answer": 1,
-     "why": "Jefferson and Madison wrote them against the Alien and Sedition Acts, an early argument for nullification.",
-     "hint": "A response to the Alien and Sedition Acts.",
-     "unit": "Period 3: 1754 to 1800",
-     "source": "College Board AP US History CED, Unit 3",
-     "status": "draft"
+      "word": "SECESSION",
+      "clue": "A state formally leaving the Union, as eleven did in 1860 and 1861.",
+      "unit": "Period 5: 1844 to 1877",
+      "status": "draft"
     },
     {
-     "rung": 12,
-     "q": "Under mercantilism, colonies mainly existed to do what?",
-     "options": [
-      "Trade freely with every nation",
-      "Govern themselves without interference",
-      "Supply raw materials and buy goods from the home country",
-      "Pay for the home country's army"
-     ],
-     "answer": 2,
-     "why": "Mercantilism aimed for a favorable trade balance, which is why Britain passed the Navigation Acts.",
-     "hint": "Think Navigation Acts.",
-     "unit": "Period 2: 1607 to 1754",
-     "source": "College Board AP US History CED, Unit 2",
-     "status": "draft"
+      "word": "SCALAWAG",
+      "clue": "Insulting name for a white Southerner who backed Reconstruction.",
+      "unit": "Period 5: 1844 to 1877",
+      "status": "draft"
     },
     {
-     "rung": 13,
-     "q": "Who met at the Hartford Convention (1814 to 1815)?",
-     "options": [
-      "Southern planters seeking new slave states",
-      "Abolitionists planning the Liberty Party",
-      "Western farmers protesting a whiskey tax",
-      "New England Federalists against the War of 1812"
-     ],
-     "answer": 3,
-     "why": "Their complaints looked disloyal once the war ended, and the Federalist Party faded.",
-     "hint": "It helped end a party.",
-     "unit": "Period 4: 1800 to 1848",
-     "source": "College Board AP US History CED, Unit 4",
-     "status": "draft"
+      "word": "EMBARGO",
+      "clue": "Jefferson's 1807 ban on foreign trade that hurt American merchants.",
+      "unit": "Period 4: 1800 to 1848",
+      "status": "draft"
     },
     {
-     "rung": 14,
-     "q": "What did the Ostend Manifesto (1854) propose?",
-     "options": [
-      "Annexing the Republic of Texas",
-      "That the US buy Cuba or take it from Spain",
-      "Buying Alaska from Russia",
-      "Building a canal across Panama"
-     ],
-     "answer": 1,
-     "why": "Southerners saw Cuba as a possible slave state. Once public, the plan drew outrage in the North.",
-     "hint": "An island 90 miles from Florida.",
-     "unit": "Period 5: 1844 to 1877",
-     "source": "College Board AP US History CED, Unit 5",
-     "status": "draft"
-    },
-    {
-     "rung": 15,
-     "q": "The Zimmermann Telegram (1917) proposed an alliance between Germany and which country?",
-     "options": [
-      "Mexico",
-      "Cuba",
-      "Spain",
-      "Canada"
-     ],
-     "answer": 0,
-     "why": "Germany offered to help that country regain land lost to the US. Its release pushed the US toward war.",
-     "hint": "Lost land in Texas and Arizona.",
-     "unit": "Period 7: 1890 to 1945",
-     "source": "College Board AP US History CED, Unit 7",
-     "status": "draft"
+      "word": "PURITAN",
+      "clue": "Member of the group that founded Massachusetts Bay to reform the Church of England.",
+      "unit": "Period 2: 1607 to 1754",
+      "status": "draft"
     }
-   ]
-  },
-  {
-   "ladder": 3,
-   "questions": [
+  ],
+  "links": [
     {
-     "rung": 1,
-     "q": "Which agreement did the Pilgrims sign aboard their ship in 1620?",
-     "options": [
-      "Bill of Rights",
-      "Fundamental Orders of Connecticut",
-      "Articles of Confederation",
-      "Mayflower Compact"
-     ],
-     "answer": 3,
-     "why": "The signers agreed to form a 'civil body politic', an early example of self-government.",
-     "hint": "Named after the ship.",
-     "unit": "Period 2: 1607 to 1754",
-     "source": "College Board AP US History CED, Unit 2",
-     "status": "draft"
+      "groups": [
+        {
+          "name": "___ Rebellion",
+          "words": [
+            "BACON'S",
+            "SHAYS'",
+            "WHISKEY",
+            "STONO"
+          ],
+          "why": "Colonial and early national uprisings."
+        },
+        {
+          "name": "New Deal agencies",
+          "words": [
+            "CCC",
+            "WPA",
+            "TVA",
+            "FDIC"
+          ],
+          "why": "Programs created under FDR."
+        },
+        {
+          "name": "Civil War battles",
+          "words": [
+            "GETTYSBURG",
+            "ANTIETAM",
+            "SHILOH",
+            "VICKSBURG"
+          ],
+          "why": "Major battles of 1861 to 1865."
+        },
+        {
+          "name": "Revolutionary War battles",
+          "words": [
+            "SARATOGA",
+            "YORKTOWN",
+            "LEXINGTON",
+            "BUNKER HILL"
+          ],
+          "why": "Battles of the War for Independence. Watch out for the other battle group."
+        }
+      ],
+      "status": "draft"
     },
     {
-     "rung": 2,
-     "q": "Who was the first President of the United States?",
-     "options": [
-      "John Adams",
-      "George Washington",
-      "Thomas Jefferson",
-      "Benjamin Franklin"
-     ],
-     "answer": 1,
-     "why": "Washington served from 1789 to 1797. Adams was the first vice president.",
-     "hint": "Face on the one-dollar bill.",
-     "unit": "Period 3: 1754 to 1800",
-     "source": "College Board AP US History CED, Unit 3",
-     "status": "draft"
+      "groups": [
+        {
+          "name": "Abolitionists",
+          "words": [
+            "DOUGLASS",
+            "GARRISON",
+            "TUBMAN",
+            "JOHN BROWN"
+          ],
+          "why": "Leaders in the fight to end slavery."
+        },
+        {
+          "name": "Gilded Age industrialists",
+          "words": [
+            "CARNEGIE",
+            "ROCKEFELLER",
+            "MORGAN",
+            "VANDERBILT"
+          ],
+          "why": "Steel, oil, banking and railroads."
+        },
+        {
+          "name": "Muckrakers",
+          "words": [
+            "SINCLAIR",
+            "TARBELL",
+            "RIIS",
+            "STEFFENS"
+          ],
+          "why": "Writers who exposed abuses. TARBELL wrote about Rockefeller's company, but she is a muckraker."
+        },
+        {
+          "name": "Labor leaders",
+          "words": [
+            "GOMPERS",
+            "DEBS",
+            "POWDERLY",
+            "CHAVEZ"
+          ],
+          "why": "AFL, American Railway Union, Knights of Labor, United Farm Workers."
+        }
+      ],
+      "status": "draft",
+      "flag": "CHAVEZ is post-1945 while the other labor leaders are Gilded Age; check that the mix is fine."
     },
     {
-     "rung": 3,
-     "q": "In which war did the United States gain California and much of the Southwest?",
-     "options": [
-      "War of 1812",
-      "Spanish-American War",
-      "Mexican-American War",
-      "French and Indian War"
-     ],
-     "answer": 2,
-     "why": "The Treaty of Guadalupe Hidalgo (1848) gave the US the Mexican Cession.",
-     "hint": "Treaty of Guadalupe Hidalgo.",
-     "unit": "Period 5: 1844 to 1877",
-     "source": "College Board AP US History CED, Unit 5",
-     "status": "draft"
+      "groups": [
+        {
+          "name": "___ Act (angered colonists)",
+          "words": [
+            "STAMP",
+            "SUGAR",
+            "TEA",
+            "TOWNSHEND"
+          ],
+          "why": "British laws before the Revolution."
+        },
+        {
+          "name": "Famous compromises",
+          "words": [
+            "GREAT",
+            "1850",
+            "THREE-FIFTHS",
+            "1877"
+          ],
+          "why": "The Great and Three-Fifths Compromises (1787), the Compromise of 1850 and the Compromise of 1877."
+        },
+        {
+          "name": "Slave states that stayed in the Union",
+          "words": [
+            "MARYLAND",
+            "KENTUCKY",
+            "DELAWARE",
+            "MISSOURI"
+          ],
+          "why": "Border states. TEA and STAMP sound like goods, but they are British Acts."
+        },
+        {
+          "name": "Western trails",
+          "words": [
+            "OREGON",
+            "SANTA FE",
+            "MORMON",
+            "CHISHOLM"
+          ],
+          "why": "Routes west or cattle drives."
+        }
+      ],
+      "status": "draft"
     },
     {
-     "rung": 4,
-     "q": "What did the 19th Amendment (1920) do?",
-     "options": [
-      "Gave women the right to vote",
-      "Banned the sale of alcohol",
-      "Created a federal income tax",
-      "Made senators directly elected"
-     ],
-     "answer": 0,
-     "why": "It barred denying the vote based on sex. Prohibition was the 18th; the income tax was the 16th.",
-     "hint": "Suffrage.",
-     "unit": "Period 7: 1890 to 1945",
-     "source": "College Board AP US History CED, Unit 7",
-     "status": "draft"
+      "groups": [
+        {
+          "name": "Cold War ideas",
+          "words": [
+            "CONTAINMENT",
+            "DETENTE",
+            "BRINKMANSHIP",
+            "DOMINO THEORY"
+          ],
+          "why": "Policies and theories. DOMINO THEORY was used to justify Vietnam but is a general idea."
+        },
+        {
+          "name": "WWII conferences",
+          "words": [
+            "YALTA",
+            "POTSDAM",
+            "TEHRAN",
+            "CASABLANCA"
+          ],
+          "why": "Allied leader meetings."
+        },
+        {
+          "name": "Vietnam War",
+          "words": [
+            "TET OFFENSIVE",
+            "MY LAI",
+            "GULF OF TONKIN",
+            "VIETNAMIZATION"
+          ],
+          "why": "Events and policies of the war."
+        },
+        {
+          "name": "Civil rights sites",
+          "words": [
+            "MONTGOMERY",
+            "SELMA",
+            "GREENSBORO",
+            "LITTLE ROCK"
+          ],
+          "why": "Bus boycott, voting march, sit-ins, school integration."
+        }
+      ],
+      "status": "draft"
     },
     {
-     "rung": 5,
-     "q": "What was the main purpose of the Monroe Doctrine (1823)?",
-     "options": [
-      "Buy Florida from Spain",
-      "Ban slavery in the West",
-      "Recharter the national bank",
-      "Warn Europe against new colonies in the Americas"
-     ],
-     "answer": 3,
-     "why": "It told European powers to stay out of the Western Hemisphere, while the US stayed out of Europe.",
-     "hint": "Hands off the Western Hemisphere.",
-     "unit": "Period 4: 1800 to 1848",
-     "source": "College Board AP US History CED, Unit 4",
-     "status": "draft"
+      "groups": [
+        {
+          "name": "Supreme Court cases",
+          "words": [
+            "MARBURY",
+            "DRED SCOTT",
+            "PLESSY",
+            "WORCESTER"
+          ],
+          "why": "WORCESTER v. Georgia was about the Cherokee, but it is a court case."
+        },
+        {
+          "name": "Native American leaders",
+          "words": [
+            "TECUMSEH",
+            "METACOM",
+            "SITTING BULL",
+            "PONTIAC"
+          ],
+          "why": "Leaders who resisted colonial or US expansion."
+        },
+        {
+          "name": "Colony founders",
+          "words": [
+            "PENN",
+            "OGLETHORPE",
+            "CALVERT",
+            "ROGER WILLIAMS"
+          ],
+          "why": "Pennsylvania, Georgia, Maryland, Rhode Island."
+        },
+        {
+          "name": "Political parties",
+          "words": [
+            "WHIG",
+            "FEDERALIST",
+            "KNOW-NOTHING",
+            "FREE-SOIL"
+          ],
+          "why": "Parties from before the Civil War."
+        }
+      ],
+      "status": "draft"
     },
     {
-     "rung": 6,
-     "q": "In the 20th century, what does the Great Migration refer to?",
-     "options": [
-      "Dust Bowl farmers moving to California",
-      "Irish immigrants fleeing famine",
-      "Millions of Black Southerners moving to northern and western cities",
-      "Settlers moving along the Oregon Trail"
-     ],
-     "answer": 2,
-     "why": "Seeking jobs and escaping Jim Crow, Black Americans moved to cities like Chicago, Detroit and New York.",
-     "hint": "North and west, from the South.",
-     "unit": "Period 7: 1890 to 1945",
-     "source": "College Board AP US History CED, Unit 7",
-     "status": "draft"
+      "groups": [
+        {
+          "name": "Inventors",
+          "words": [
+            "EDISON",
+            "BELL",
+            "WHITNEY",
+            "MORSE"
+          ],
+          "why": "Light bulb, telephone, cotton gin, telegraph."
+        },
+        {
+          "name": "Religious revival preachers",
+          "words": [
+            "EDWARDS",
+            "WHITEFIELD",
+            "FINNEY",
+            "MOODY"
+          ],
+          "why": "Great Awakening and later revivals. WHITEFIELD is not WHITNEY."
+        },
+        {
+          "name": "Transcendentalists",
+          "words": [
+            "EMERSON",
+            "THOREAU",
+            "FULLER",
+            "ALCOTT"
+          ],
+          "why": "Writers who valued nature and self-reliance (Bronson Alcott)."
+        },
+        {
+          "name": "Women of the Revolution era",
+          "words": [
+            "ABIGAIL ADAMS",
+            "MERCY WARREN",
+            "WHEATLEY",
+            "BETSY ROSS"
+          ],
+          "why": "Letter writer, historian, poet and flag maker."
+        }
+      ],
+      "status": "draft",
+      "flag": "WHITEFIELD, FINNEY and MOODY span different revival eras and MOODY is not named in the CED; a tutor may want a better-known fourth preacher."
     },
     {
-     "rung": 7,
-     "q": "What did the Homestead Act (1862) offer settlers?",
-     "options": [
-      "Free train tickets west",
-      "160 acres of western land if they farmed it for five years",
-      "Gold mining claims in California",
-      "Loans to build factories"
-     ],
-     "answer": 1,
-     "why": "It encouraged western settlement and small farming.",
-     "hint": "Free land, with a condition.",
-     "unit": "Period 6: 1865 to 1898",
-     "source": "College Board AP US History CED, Unit 6",
-     "status": "draft"
-    },
-    {
-     "rung": 8,
-     "q": "What did the Social Security Act (1935) provide?",
-     "options": [
-      "Jobs building dams in the Tennessee Valley",
-      "Insurance for bank deposits",
-      "Payments to farmers to grow less",
-      "Old-age pensions and unemployment insurance"
-     ],
-     "answer": 3,
-     "why": "Social Security was a lasting New Deal reform. Bank deposits were insured by the FDIC.",
-     "hint": "Think retirement checks.",
-     "unit": "Period 7: 1890 to 1945",
-     "source": "College Board AP US History CED, Unit 7",
-     "status": "draft"
-    },
-    {
-     "rung": 9,
-     "q": "Which 1944 Supreme Court case upheld the internment of Japanese Americans?",
-     "options": [
-      "Korematsu v. United States",
-      "Schenck v. United States",
-      "Miranda v. Arizona",
-      "Brown v. Board of Education"
-     ],
-     "answer": 0,
-     "why": "The Court accepted the order as a wartime necessity. The US later apologized and paid reparations in 1988.",
-     "hint": "Named for a man who refused to report.",
-     "unit": "Period 7: 1890 to 1945",
-     "source": "College Board AP US History CED, Unit 7",
-     "status": "draft"
-    },
-    {
-     "rung": 10,
-     "q": "How did the Cuban Missile Crisis (1962) end?",
-     "options": [
-      "The US invaded Cuba",
-      "USSR removed missiles and the US pledged not to invade Cuba",
-      "Fidel Castro was overthrown",
-      "The UN took control of Cuba"
-     ],
-     "answer": 1,
-     "why": "Kennedy and Khrushchev reached a deal after a naval 'quarantine'. The US also quietly removed missiles from Turkey.",
-     "hint": "A deal, not a war.",
-     "unit": "Period 8: 1945 to 1980",
-     "source": "College Board AP US History CED, Unit 8",
-     "status": "draft"
-    },
-    {
-     "rung": 11,
-     "q": "Which 1786 to 1787 uprising of Massachusetts farmers exposed weaknesses of the Articles of Confederation?",
-     "options": [
-      "Whiskey Rebellion",
-      "Bacon's Rebellion",
-      "Shays' Rebellion",
-      "Stono Rebellion"
-     ],
-     "answer": 2,
-     "why": "Indebted farmers closed courts. The weak national government's response helped push for a new constitution.",
-     "hint": "Led by a Revolutionary War veteran named Daniel.",
-     "unit": "Period 3: 1754 to 1800",
-     "source": "College Board AP US History CED, Unit 3",
-     "status": "draft"
-    },
-    {
-     "rung": 12,
-     "q": "What did the encomienda system give Spanish colonists?",
-     "options": [
-      "Land grants for Native families",
-      "Freedom of religion for settlers",
-      "A monopoly on trade with England",
-      "The right to demand labor and tribute from Native people"
-     ],
-     "answer": 3,
-     "why": "It was a system of forced labor that devastated Native communities and was later replaced.",
-     "hint": "It was about labor.",
-     "unit": "Period 1: 1491 to 1607",
-     "source": "College Board AP US History CED, Unit 1",
-     "status": "draft"
-    },
-    {
-     "rung": 13,
-     "q": "Which 1676 uprising in Virginia pitted frontier settlers against Governor Berkeley?",
-     "options": [
-      "Pueblo Revolt",
-      "Bacon's Rebellion",
-      "Stono Rebellion",
-      "Leisler's Rebellion"
-     ],
-     "answer": 1,
-     "why": "Frontier settlers, including poor whites and servants, burned Jamestown. Planters then relied more on enslaved labor.",
-     "hint": "Named for Nathaniel.",
-     "unit": "Period 2: 1607 to 1754",
-     "source": "College Board AP US History CED, Unit 2",
-     "status": "draft"
-    },
-    {
-     "rung": 14,
-     "q": "Which Progressive Era reform lets citizens put a new law on the ballot by petition?",
-     "options": [
-      "Initiative",
-      "Referendum",
-      "Recall",
-      "Direct primary"
-     ],
-     "answer": 0,
-     "why": "Initiative starts a law from the people. A referendum is a vote on a law, and recall removes officials.",
-     "hint": "The people start it.",
-     "unit": "Period 7: 1890 to 1945",
-     "source": "College Board AP US History CED, Unit 7",
-     "status": "draft"
-    },
-    {
-     "rung": 15,
-     "q": "Who led the Pueblo Revolt of 1680 against Spanish rule?",
-     "options": [
-      "Metacom",
-      "Pontiac",
-      "Popé",
-      "Tecumseh"
-     ],
-     "answer": 2,
-     "why": "Popé led a revolt that drove the Spanish out of New Mexico for about 12 years.",
-     "hint": "A Pueblo religious leader.",
-     "unit": "Period 2: 1607 to 1754",
-     "source": "College Board AP US History CED, Unit 2",
-     "status": "draft"
+      "groups": [
+        {
+          "name": "Harlem Renaissance",
+          "words": [
+            "HUGHES",
+            "HURSTON",
+            "ELLINGTON",
+            "MCKAY"
+          ],
+          "why": "Writers and musicians of 1920s Harlem."
+        },
+        {
+          "name": "1920s culture",
+          "words": [
+            "FLAPPER",
+            "SPEAKEASY",
+            "BOOTLEGGER",
+            "MODEL T"
+          ],
+          "why": "Prohibition era life and mass consumer goods."
+        },
+        {
+          "name": "Space race",
+          "words": [
+            "SPUTNIK",
+            "APOLLO",
+            "NASA",
+            "MERCURY"
+          ],
+          "why": "Cold War space programs. APOLLO is also a Harlem theater, but here it is the moon program."
+        },
+        {
+          "name": "Great Society programs",
+          "words": [
+            "MEDICARE",
+            "MEDICAID",
+            "HEAD START",
+            "VISTA"
+          ],
+          "why": "LBJ's 1960s programs."
+        }
+      ],
+      "status": "draft"
     }
-   ]
-  }
- ],
- "terminal": [
-  {
-   "word": "FEDERALIST",
-   "clue": "Supporter of ratifying the Constitution and a strong central government.",
-   "unit": "Period 3: 1754 to 1800",
-   "status": "draft"
-  },
-  {
-   "word": "TARIFF",
-   "clue": "A tax on imported goods, like the 1828 one critics called an abomination.",
-   "unit": "Period 4: 1800 to 1848",
-   "status": "draft"
-  },
-  {
-   "word": "ABOLITION",
-   "clue": "The movement to end slavery, led by figures like Garrison and Douglass.",
-   "unit": "Period 4: 1800 to 1848",
-   "status": "draft"
-  },
-  {
-   "word": "SUFFRAGE",
-   "clue": "The right to vote, won by women nationwide in 1920.",
-   "unit": "Period 7: 1890 to 1945",
-   "status": "draft"
-  },
-  {
-   "word": "MUCKRAKER",
-   "clue": "Progressive Era journalist who exposed corruption and abuses.",
-   "unit": "Period 7: 1890 to 1945",
-   "status": "draft"
-  },
-  {
-   "word": "LOYALIST",
-   "clue": "Colonist who sided with Britain during the Revolution.",
-   "unit": "Period 3: 1754 to 1800",
-   "status": "draft"
-  },
-  {
-   "word": "DETENTE",
-   "clue": "The easing of Cold War tensions in the 1970s under Nixon.",
-   "unit": "Period 8: 1945 to 1980",
-   "status": "draft"
-  },
-  {
-   "word": "NATIVISM",
-   "clue": "Hostility toward immigrants, seen in the Know-Nothing Party.",
-   "unit": "Period 4: 1800 to 1848",
-   "status": "draft"
-  },
-  {
-   "word": "TEMPERANCE",
-   "clue": "Reform movement to reduce or ban alcohol drinking.",
-   "unit": "Period 4: 1800 to 1848",
-   "status": "draft"
-  },
-  {
-   "word": "BOYCOTT",
-   "clue": "Refusing to buy goods as protest, as colonists did and Montgomery riders did.",
-   "unit": "Period 3: 1754 to 1800",
-   "status": "draft"
-  },
-  {
-   "word": "SECESSION",
-   "clue": "A state formally leaving the Union, as eleven did in 1860 and 1861.",
-   "unit": "Period 5: 1844 to 1877",
-   "status": "draft"
-  },
-  {
-   "word": "SCALAWAG",
-   "clue": "Insulting name for a white Southerner who backed Reconstruction.",
-   "unit": "Period 5: 1844 to 1877",
-   "status": "draft"
-  },
-  {
-   "word": "EMBARGO",
-   "clue": "Jefferson's 1807 ban on foreign trade that hurt American merchants.",
-   "unit": "Period 4: 1800 to 1848",
-   "status": "draft"
-  },
-  {
-   "word": "PURITAN",
-   "clue": "Member of the group that founded Massachusetts Bay to reform the Church of England.",
-   "unit": "Period 2: 1607 to 1754",
-   "status": "draft"
-  }
- ],
- "links": [
-  {
-   "groups": [
-    {
-     "name": "___ Rebellion",
-     "words": [
-      "BACON'S",
-      "SHAYS'",
-      "WHISKEY",
-      "STONO"
-     ],
-     "why": "Colonial and early national uprisings."
-    },
-    {
-     "name": "New Deal agencies",
-     "words": [
-      "CCC",
-      "WPA",
-      "TVA",
-      "FDIC"
-     ],
-     "why": "Programs created under FDR."
-    },
-    {
-     "name": "Civil War battles",
-     "words": [
-      "GETTYSBURG",
-      "ANTIETAM",
-      "SHILOH",
-      "VICKSBURG"
-     ],
-     "why": "Major battles of 1861 to 1865."
-    },
-    {
-     "name": "Revolutionary War battles",
-     "words": [
-      "SARATOGA",
-      "YORKTOWN",
-      "LEXINGTON",
-      "BUNKER HILL"
-     ],
-     "why": "Battles of the War for Independence. Watch out for the other battle group."
-    }
-   ],
-   "status": "draft"
-  },
-  {
-   "groups": [
-    {
-     "name": "Abolitionists",
-     "words": [
-      "DOUGLASS",
-      "GARRISON",
-      "TUBMAN",
-      "JOHN BROWN"
-     ],
-     "why": "Leaders in the fight to end slavery."
-    },
-    {
-     "name": "Gilded Age industrialists",
-     "words": [
-      "CARNEGIE",
-      "ROCKEFELLER",
-      "MORGAN",
-      "VANDERBILT"
-     ],
-     "why": "Steel, oil, banking and railroads."
-    },
-    {
-     "name": "Muckrakers",
-     "words": [
-      "SINCLAIR",
-      "TARBELL",
-      "RIIS",
-      "STEFFENS"
-     ],
-     "why": "Writers who exposed abuses. TARBELL wrote about Rockefeller's company, but she is a muckraker."
-    },
-    {
-     "name": "Labor leaders",
-     "words": [
-      "GOMPERS",
-      "DEBS",
-      "POWDERLY",
-      "CHAVEZ"
-     ],
-     "why": "AFL, American Railway Union, Knights of Labor, United Farm Workers."
-    }
-   ],
-   "status": "draft",
-   "flag": "CHAVEZ is post-1945 while the other labor leaders are Gilded Age; check that the mix is fine."
-  },
-  {
-   "groups": [
-    {
-     "name": "___ Act (angered colonists)",
-     "words": [
-      "STAMP",
-      "SUGAR",
-      "TEA",
-      "TOWNSHEND"
-     ],
-     "why": "British laws before the Revolution."
-    },
-    {
-     "name": "Famous compromises",
-     "words": [
-      "GREAT",
-      "1850",
-      "THREE-FIFTHS",
-      "1877"
-     ],
-     "why": "The Great and Three-Fifths Compromises (1787), the Compromise of 1850 and the Compromise of 1877."
-    },
-    {
-     "name": "Slave states that stayed in the Union",
-     "words": [
-      "MARYLAND",
-      "KENTUCKY",
-      "DELAWARE",
-      "WEST VIRGINIA"
-     ],
-     "why": "Border states. TEA and STAMP sound like goods, but they are British Acts."
-    },
-    {
-     "name": "Western trails",
-     "words": [
-      "OREGON",
-      "SANTA FE",
-      "MORMON",
-      "CHISHOLM"
-     ],
-     "why": "Routes west or cattle drives."
-    }
-   ],
-   "status": "draft",
-   "flag": "WEST VIRGINIA became a state in 1863 with a gradual emancipation plan; check it reads fairly as a slave border state."
-  },
-  {
-   "groups": [
-    {
-     "name": "Cold War ideas",
-     "words": [
-      "CONTAINMENT",
-      "DETENTE",
-      "BRINKMANSHIP",
-      "DOMINO THEORY"
-     ],
-     "why": "Policies and theories. DOMINO THEORY was used to justify Vietnam but is a general idea."
-    },
-    {
-     "name": "WWII conferences",
-     "words": [
-      "YALTA",
-      "POTSDAM",
-      "TEHRAN",
-      "CASABLANCA"
-     ],
-     "why": "Allied leader meetings."
-    },
-    {
-     "name": "Vietnam War",
-     "words": [
-      "TET OFFENSIVE",
-      "MY LAI",
-      "GULF OF TONKIN",
-      "VIETNAMIZATION"
-     ],
-     "why": "Events and policies of the war."
-    },
-    {
-     "name": "Civil rights sites",
-     "words": [
-      "MONTGOMERY",
-      "SELMA",
-      "GREENSBORO",
-      "LITTLE ROCK"
-     ],
-     "why": "Bus boycott, voting march, sit-ins, school integration."
-    }
-   ],
-   "status": "draft"
-  },
-  {
-   "groups": [
-    {
-     "name": "Supreme Court cases",
-     "words": [
-      "MARBURY",
-      "DRED SCOTT",
-      "PLESSY",
-      "WORCESTER"
-     ],
-     "why": "WORCESTER v. Georgia was about the Cherokee, but it is a court case."
-    },
-    {
-     "name": "Native American leaders",
-     "words": [
-      "TECUMSEH",
-      "METACOM",
-      "SITTING BULL",
-      "PONTIAC"
-     ],
-     "why": "Leaders who resisted colonial or US expansion."
-    },
-    {
-     "name": "Colony founders",
-     "words": [
-      "PENN",
-      "OGLETHORPE",
-      "CALVERT",
-      "ROGER WILLIAMS"
-     ],
-     "why": "Pennsylvania, Georgia, Maryland, Rhode Island."
-    },
-    {
-     "name": "Political parties",
-     "words": [
-      "WHIG",
-      "FEDERALIST",
-      "KNOW-NOTHING",
-      "FREE-SOIL"
-     ],
-     "why": "Parties from before the Civil War."
-    }
-   ],
-   "status": "draft"
-  },
-  {
-   "groups": [
-    {
-     "name": "Inventors",
-     "words": [
-      "EDISON",
-      "BELL",
-      "WHITNEY",
-      "MORSE"
-     ],
-     "why": "Light bulb, telephone, cotton gin, telegraph."
-    },
-    {
-     "name": "Religious revival preachers",
-     "words": [
-      "EDWARDS",
-      "WHITEFIELD",
-      "FINNEY",
-      "MOODY"
-     ],
-     "why": "Great Awakening and later revivals. WHITEFIELD is not WHITNEY."
-    },
-    {
-     "name": "Transcendentalists",
-     "words": [
-      "EMERSON",
-      "THOREAU",
-      "FULLER",
-      "ALCOTT"
-     ],
-     "why": "Writers who valued nature and self-reliance (Bronson Alcott)."
-    },
-    {
-     "name": "Women of the Revolution era",
-     "words": [
-      "ABIGAIL ADAMS",
-      "MERCY WARREN",
-      "WHEATLEY",
-      "BETSY ROSS"
-     ],
-     "why": "Letter writer, historian, poet and flag maker."
-    }
-   ],
-   "status": "draft",
-   "flag": "WHITEFIELD, FINNEY and MOODY span different revival eras and MOODY is not named in the CED; a tutor may want a better-known fourth preacher."
-  },
-  {
-   "groups": [
-    {
-     "name": "Harlem Renaissance",
-     "words": [
-      "HUGHES",
-      "HURSTON",
-      "ELLINGTON",
-      "MCKAY"
-     ],
-     "why": "Writers and musicians of 1920s Harlem."
-    },
-    {
-     "name": "1920s culture",
-     "words": [
-      "FLAPPER",
-      "SPEAKEASY",
-      "BOOTLEGGER",
-      "MODEL T"
-     ],
-     "why": "Prohibition era life and mass consumer goods."
-    },
-    {
-     "name": "Space race",
-     "words": [
-      "SPUTNIK",
-      "APOLLO",
-      "NASA",
-      "MERCURY"
-     ],
-     "why": "Cold War space programs. APOLLO is also a Harlem theater, but here it is the moon program."
-    },
-    {
-     "name": "Great Society programs",
-     "words": [
-      "MEDICARE",
-      "MEDICAID",
-      "HEAD START",
-      "VISTA"
-     ],
-     "why": "LBJ's 1960s programs."
-    }
-   ],
-   "status": "draft"
-  }
- ]
+  ]
 }
