@@ -25,7 +25,7 @@ Work top to bottom. A class is done when its file exists and passes the checklis
 - [x] precalculus: Precalculus
 - [x] chemistry: Chemistry (high school)
 - [x] biology: Biology (high school)
-- [ ] algebra-1: Algebra 1
+- [x] algebra-1: Algebra 1
 
 ## One file per class: `<slug>.json`
 

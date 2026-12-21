@@ -1,0 +1,1148 @@
+{
+ "class": "Algebra 1",
+ "slug": "algebra-1",
+ "made": "2026-12-21",
+ "status": "draft",
+ "thinkrillion": [
+  {
+   "ladder": 1,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "Solve 2x + 3 = 11.",
+     "options": [
+      "x = 4",
+      "x = 7",
+      "x = 5.5",
+      "x = 16"
+     ],
+     "answer": 0,
+     "why": "Subtract 3 to get 2x = 8, then divide by 2.",
+     "hint": "Undo the +3 first.",
+     "unit": "Linear Equations and Inequalities",
+     "source": "CCSS A-REI.3 (Reasoning with Equations and Inequalities)",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "What is the slope of y = 3x − 5?",
+     "options": [
+      "−5",
+      "3",
+      "5",
+      "−3"
+     ],
+     "answer": 1,
+     "why": "In y = mx + b, the slope is m, the number multiplying x.",
+     "hint": "m in y = mx + b.",
+     "unit": "Linear Functions",
+     "source": "CCSS F-IF.6 (Interpreting Functions)",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "Simplify 3(x + 4).",
+     "options": [
+      "3x + 4",
+      "x + 12",
+      "3x + 12",
+      "3x + 7"
+     ],
+     "answer": 2,
+     "why": "Distribute: 3·x + 3·4 = 3x + 12.",
+     "hint": "Multiply both terms.",
+     "unit": "Expressions and Polynomials",
+     "source": "CCSS A-SSE.2 (Seeing Structure in Expressions)",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "Which point is on the line y = 2x + 1?",
+     "options": [
+      "(1, 2)",
+      "(2, 5)",
+      "(3, 6)",
+      "(0, 2)"
+     ],
+     "answer": 1,
+     "why": "2(2) + 1 = 5, so (2, 5) works. The others don't satisfy the equation.",
+     "hint": "Plug in x and check y.",
+     "unit": "Linear Functions",
+     "source": "CCSS A-REI.10 (Reasoning with Equations and Inequalities)",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "If f(x) = x² − 1, what is f(3)?",
+     "options": [
+      "5",
+      "9",
+      "10",
+      "8"
+     ],
+     "answer": 3,
+     "why": "f(3) = 3² − 1 = 9 − 1 = 8.",
+     "hint": "Square first, then subtract.",
+     "unit": "Functions",
+     "source": "CCSS F-IF.2 (Interpreting Functions)",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "Solve −2x > 6.",
+     "options": [
+      "x > −3",
+      "x < −3",
+      "x > 3",
+      "x < 3"
+     ],
+     "answer": 1,
+     "why": "Divide by −2 and flip the sign: x < −3.",
+     "hint": "Dividing by a negative flips it.",
+     "unit": "Linear Equations and Inequalities",
+     "source": "CCSS A-REI.3 (Reasoning with Equations and Inequalities)",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Factor x² + 5x + 6.",
+     "options": [
+      "(x + 2)(x + 3)",
+      "(x + 1)(x + 6)",
+      "(x − 2)(x − 3)",
+      "(x + 5)(x + 1)"
+     ],
+     "answer": 0,
+     "why": "Find two numbers that multiply to 6 and add to 5: 2 and 3.",
+     "hint": "Multiply to 6, add to 5.",
+     "unit": "Expressions and Polynomials",
+     "source": "CCSS A-SSE.2 (Seeing Structure in Expressions)",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "Solve the system x + y = 10 and x − y = 4. What is x?",
+     "options": [
+      "3",
+      "6",
+      "7",
+      "14"
+     ],
+     "answer": 2,
+     "why": "Add the equations: 2x = 14, so x = 7 (and y = 3).",
+     "hint": "Add the two equations.",
+     "unit": "Systems of Equations",
+     "source": "CCSS A-REI.6 (Reasoning with Equations and Inequalities)",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "Which function is exponential?",
+     "options": [
+      "y = 3x + 2",
+      "y = x³",
+      "y = 3ˣ",
+      "y = 3/x"
+     ],
+     "answer": 2,
+     "why": "In an exponential function the variable is in the exponent. y = x³ is a cubic.",
+     "hint": "Where is the x?",
+     "unit": "Exponential Functions",
+     "source": "CCSS F-LE.1 (Linear and Exponential Models)",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "Simplify x³ · x⁴.",
+     "options": [
+      "x¹²",
+      "2x⁷",
+      "7x",
+      "x⁷"
+     ],
+     "answer": 3,
+     "why": "When multiplying powers with the same base, add the exponents: 3 + 4 = 7.",
+     "hint": "Add, don't multiply, the exponents.",
+     "unit": "Expressions and Polynomials",
+     "source": "CCSS A-SSE.2 (Seeing Structure in Expressions)",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "What are the solutions of x² − 4x − 12 = 0?",
+     "options": [
+      "x = 6 and x = −2",
+      "x = −6 and x = 2",
+      "x = 4 and x = 3",
+      "x = 12 and x = −1"
+     ],
+     "answer": 0,
+     "why": "Factor: (x − 6)(x + 2) = 0, so x = 6 or x = −2.",
+     "hint": "Multiply to −12, add to −4.",
+     "unit": "Quadratic Functions",
+     "source": "CCSS A-REI.4b (Reasoning with Equations and Inequalities)",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "What is the vertex of y = (x − 3)² + 5?",
+     "options": [
+      "(−3, 5)",
+      "(3, −5)",
+      "(3, 5)",
+      "(5, 3)"
+     ],
+     "answer": 2,
+     "why": "Vertex form y = (x − h)² + k has vertex (h, k), so (3, 5).",
+     "hint": "Watch the sign inside the parentheses.",
+     "unit": "Quadratic Functions",
+     "source": "CCSS F-IF.8a (Interpreting Functions)",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "If b² − 4ac < 0 for a quadratic equation, it has...",
+     "options": [
+      "Two real solutions",
+      "One real solution",
+      "No real solutions",
+      "Infinitely many solutions"
+     ],
+     "answer": 2,
+     "why": "A negative discriminant means a negative under the square root, so no real solutions.",
+     "hint": "You can't take a real square root of a negative.",
+     "unit": "Quadratic Functions",
+     "source": "CCSS A-REI.4b (Reasoning with Equations and Inequalities)",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "The sum of a rational number and an irrational number is always...",
+     "options": [
+      "Rational",
+      "Irrational",
+      "An integer",
+      "Sometimes rational"
+     ],
+     "answer": 1,
+     "why": "If it were rational, subtracting the rational number would make the irrational one rational, which is impossible.",
+     "hint": "Try 1 + √2.",
+     "unit": "Real Numbers",
+     "source": "CCSS N-RN.3 (The Real Number System)",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "A correlation coefficient of r = −0.95 means...",
+     "options": [
+      "A weak negative linear relationship",
+      "A strong positive relationship",
+      "No relationship",
+      "A strong negative linear relationship"
+     ],
+     "answer": 3,
+     "why": "r near −1 is a strong negative linear association. The sign gives direction; closeness to ±1 gives strength.",
+     "hint": "Sign is direction, size is strength.",
+     "unit": "Statistics",
+     "source": "CCSS S-ID.8 (Interpreting Data)",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 2,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "Solve x/4 = 5.",
+     "options": [
+      "x = 1.25",
+      "x = 9",
+      "x = 20",
+      "x = 1"
+     ],
+     "answer": 2,
+     "why": "Multiply both sides by 4: x = 20.",
+     "hint": "Undo dividing by 4.",
+     "unit": "Linear Equations and Inequalities",
+     "source": "CCSS A-REI.3 (Reasoning with Equations and Inequalities)",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "What is the y-intercept of y = −2x + 7?",
+     "options": [
+      "−2",
+      "7",
+      "2",
+      "−7"
+     ],
+     "answer": 1,
+     "why": "In y = mx + b, b is the y-intercept, so the line crosses the y-axis at 7.",
+     "hint": "b in y = mx + b.",
+     "unit": "Linear Functions",
+     "source": "CCSS F-IF.7a (Interpreting Functions)",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "Combine like terms: 4x + 3 − x + 2.",
+     "options": [
+      "3x + 5",
+      "5x + 5",
+      "3x + 1",
+      "4x + 5"
+     ],
+     "answer": 0,
+     "why": "4x − x = 3x and 3 + 2 = 5.",
+     "hint": "Group x terms and numbers.",
+     "unit": "Expressions and Polynomials",
+     "source": "CCSS A-SSE.1 (Seeing Structure in Expressions)",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "Which relation is NOT a function?",
+     "options": [
+      "{(1, 2), (2, 3), (3, 4)}",
+      "{(1, 2), (1, 3), (2, 4)}",
+      "{(0, 0), (1, 1), (2, 4)}",
+      "{(5, 1), (6, 1), (7, 1)}"
+     ],
+     "answer": 1,
+     "why": "The input 1 goes to two outputs, 2 and 3. Repeated outputs are fine; repeated inputs are not.",
+     "hint": "Look for a repeated x.",
+     "unit": "Functions",
+     "source": "CCSS F-IF.1 (Interpreting Functions)",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "What is the slope of the line through (1, 2) and (3, 8)?",
+     "options": [
+      "6",
+      "2",
+      "3",
+      "1/3"
+     ],
+     "answer": 2,
+     "why": "(8 − 2)/(3 − 1) = 6/2 = 3.",
+     "hint": "Rise over run.",
+     "unit": "Linear Functions",
+     "source": "CCSS F-IF.6 (Interpreting Functions)",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "Multiply (x + 3)(x − 3).",
+     "options": [
+      "x² + 9",
+      "x² − 6x + 9",
+      "x² − 3",
+      "x² − 9"
+     ],
+     "answer": 3,
+     "why": "Difference of squares: the middle terms +3x and −3x cancel, leaving x² − 9.",
+     "hint": "The middle terms cancel.",
+     "unit": "Expressions and Polynomials",
+     "source": "CCSS A-APR.1 (Arithmetic with Polynomials)",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "Which line has slope 2 and passes through (0, −1)?",
+     "options": [
+      "y = 2x − 1",
+      "y = −x + 2",
+      "y = 2x + 1",
+      "y = x − 2"
+     ],
+     "answer": 0,
+     "why": "Slope 2 and y-intercept −1 give y = 2x − 1.",
+     "hint": "(0, −1) is the y-intercept.",
+     "unit": "Linear Functions",
+     "source": "CCSS A-CED.2 (Creating Equations)",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "What is the 10th term of the sequence 5, 9, 13, ...?",
+     "options": [
+      "45",
+      "41",
+      "40",
+      "50"
+     ],
+     "answer": 1,
+     "why": "aₙ = 5 + 4(n − 1), so a₁₀ = 5 + 4·9 = 41.",
+     "hint": "You add 4 nine times, not ten.",
+     "unit": "Functions",
+     "source": "CCSS F-BF.2 (Building Functions)",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "$100 grows 5% each year. Which models the amount after x years?",
+     "options": [
+      "y = 100 + 5x",
+      "y = 100(1.05)ˣ",
+      "y = 100(0.05)ˣ",
+      "y = 105x"
+     ],
+     "answer": 1,
+     "why": "Each year multiplies by 1 + 0.05 = 1.05. Percent growth is exponential.",
+     "hint": "Multiply by the growth factor.",
+     "unit": "Exponential Functions",
+     "source": "CCSS F-LE.2 (Linear and Exponential Models)",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "What are the solutions of |x − 2| = 5?",
+     "options": [
+      "x = 7 only",
+      "x = 3 and x = −7",
+      "x = −3 only",
+      "x = 7 and x = −3"
+     ],
+     "answer": 3,
+     "why": "x − 2 = 5 or x − 2 = −5, so x = 7 or x = −3.",
+     "hint": "Absolute value equations split in two.",
+     "unit": "Linear Equations and Inequalities",
+     "source": "CCSS A-CED.1 (Creating Equations)",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "Which number makes x² + 6x + ___ a perfect square trinomial?",
+     "options": [
+      "3",
+      "6",
+      "9",
+      "36"
+     ],
+     "answer": 2,
+     "why": "Take half of 6 and square it: 3² = 9, giving (x + 3)².",
+     "hint": "Half the middle coefficient, squared.",
+     "unit": "Quadratic Functions",
+     "source": "CCSS A-REI.4a (Reasoning with Equations and Inequalities)",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "What is the average rate of change of f(x) = x² from x = 1 to x = 3?",
+     "options": [
+      "2",
+      "4",
+      "8",
+      "6"
+     ],
+     "answer": 1,
+     "why": "(f(3) − f(1))/(3 − 1) = (9 − 1)/2 = 4.",
+     "hint": "Change in y over change in x.",
+     "unit": "Functions",
+     "source": "CCSS F-IF.6 (Interpreting Functions)",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "What is 8^(2/3)?",
+     "options": [
+      "4",
+      "16/3",
+      "2",
+      "64"
+     ],
+     "answer": 0,
+     "why": "The cube root of 8 is 2, and 2² = 4.",
+     "hint": "Denominator is the root, numerator the power.",
+     "unit": "Real Numbers",
+     "source": "CCSS N-RN.2 (The Real Number System)",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "The graph of y = (x + 3)² is the graph of y = x² shifted...",
+     "options": [
+      "Up 3",
+      "Left 3",
+      "Right 3",
+      "Down 3"
+     ],
+     "answer": 1,
+     "why": "Adding inside the function shifts it horizontally the opposite way: x + 3 moves it left 3.",
+     "hint": "Inside changes go the opposite way.",
+     "unit": "Functions",
+     "source": "CCSS F-BF.3 (Building Functions)",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "In a linear regression, a residual is...",
+     "options": [
+      "Actual minus predicted",
+      "Predicted minus actual",
+      "The slope of the fit line",
+      "The correlation squared"
+     ],
+     "answer": 0,
+     "why": "Residual = observed y − predicted y. Positive means the point is above the line.",
+     "hint": "Positive means above the line.",
+     "unit": "Statistics",
+     "source": "CCSS S-ID.6b (Interpreting Data)",
+     "status": "draft"
+    }
+   ]
+  },
+  {
+   "ladder": 3,
+   "questions": [
+    {
+     "rung": 1,
+     "q": "Solve 5x − 2 = 3x + 8.",
+     "options": [
+      "x = 3",
+      "x = 5",
+      "x = 10",
+      "x = 1.25"
+     ],
+     "answer": 1,
+     "why": "Subtract 3x and add 2: 2x = 10, so x = 5.",
+     "hint": "Get x on one side first.",
+     "unit": "Linear Equations and Inequalities",
+     "source": "CCSS A-REI.3 (Reasoning with Equations and Inequalities)",
+     "status": "draft"
+    },
+    {
+     "rung": 2,
+     "q": "Which function is linear?",
+     "options": [
+      "y = x² + 1",
+      "y = 2ˣ",
+      "y = 4x − 1",
+      "y = 1/x"
+     ],
+     "answer": 2,
+     "why": "A linear function has x to the first power and a constant rate of change.",
+     "hint": "Constant slope.",
+     "unit": "Linear Functions",
+     "source": "CCSS F-LE.1 (Linear and Exponential Models)",
+     "status": "draft"
+    },
+    {
+     "rung": 3,
+     "q": "Which expression is a binomial?",
+     "options": [
+      "x² + x + 1",
+      "3x",
+      "7",
+      "3x + 2"
+     ],
+     "answer": 3,
+     "why": "A binomial has exactly two terms. 3x + 2 has two.",
+     "hint": "Bi means two.",
+     "unit": "Expressions and Polynomials",
+     "source": "CCSS A-SSE.1a (Seeing Structure in Expressions)",
+     "status": "draft"
+    },
+    {
+     "rung": 4,
+     "q": "What is 2⁰?",
+     "options": [
+      "0",
+      "2",
+      "1",
+      "Undefined"
+     ],
+     "answer": 2,
+     "why": "Any nonzero number to the zero power is 1.",
+     "hint": "Not zero.",
+     "unit": "Real Numbers",
+     "source": "CCSS A-SSE.2 (Seeing Structure in Expressions)",
+     "status": "draft"
+    },
+    {
+     "rung": 5,
+     "q": "Which expression means \"5 more than twice a number n\"?",
+     "options": [
+      "2n + 5",
+      "5n + 2",
+      "2(n + 5)",
+      "2n − 5"
+     ],
+     "answer": 0,
+     "why": "Twice n is 2n, and 5 more adds 5: 2n + 5.",
+     "hint": "Twice the number comes first.",
+     "unit": "Expressions and Polynomials",
+     "source": "CCSS A-SSE.1a (Seeing Structure in Expressions)",
+     "status": "draft"
+    },
+    {
+     "rung": 6,
+     "q": "Solve A = lw for w.",
+     "options": [
+      "w = A − l",
+      "w = Al",
+      "w = A/l",
+      "w = l/A"
+     ],
+     "answer": 2,
+     "why": "Divide both sides by l: w = A/l.",
+     "hint": "Undo multiplying by l.",
+     "unit": "Linear Equations and Inequalities",
+     "source": "CCSS A-CED.4 (Creating Equations)",
+     "status": "draft"
+    },
+    {
+     "rung": 7,
+     "q": "What are the zeros of f(x) = (x − 4)(x + 1)?",
+     "options": [
+      "4 and −1",
+      "−4 and 1",
+      "4 and 1",
+      "−4 and −1"
+     ],
+     "answer": 0,
+     "why": "Set each factor to zero: x − 4 = 0 gives 4 and x + 1 = 0 gives −1.",
+     "hint": "Set each factor equal to 0.",
+     "unit": "Quadratic Functions",
+     "source": "CCSS A-APR.3 (Arithmetic with Polynomials)",
+     "status": "draft"
+    },
+    {
+     "rung": 8,
+     "q": "A plant's height in mm after t days is h = 50 + 20t. What does 20 mean?",
+     "options": [
+      "Starting height",
+      "Growth per day in mm",
+      "Height after 20 days",
+      "Total days of growth"
+     ],
+     "answer": 1,
+     "why": "20 is the slope: the height goes up 20 mm each day. 50 is the starting height.",
+     "hint": "It multiplies t.",
+     "unit": "Linear Functions",
+     "source": "CCSS F-LE.5 (Linear and Exponential Models)",
+     "status": "draft"
+    },
+    {
+     "rung": 9,
+     "q": "What does y = 200(0.8)ˣ show?",
+     "options": [
+      "Growth of 80% per step",
+      "Decay of 80% per step",
+      "Decay of 20% per step",
+      "Growth of 20% per step"
+     ],
+     "answer": 2,
+     "why": "0.8 = 1 − 0.2, so 20% is lost each step and 80% remains.",
+     "hint": "1 minus the rate is the factor.",
+     "unit": "Exponential Functions",
+     "source": "CCSS F-LE.5 (Linear and Exponential Models)",
+     "status": "draft"
+    },
+    {
+     "rung": 10,
+     "q": "How do you graph x ≥ −2 on a number line?",
+     "options": [
+      "Open circle at −2, shade left",
+      "Closed circle at −2, shade right",
+      "Open circle at −2, shade right",
+      "Closed circle at −2, shade left"
+     ],
+     "answer": 1,
+     "why": "≥ includes −2, so the circle is closed, and greater values are to the right.",
+     "hint": "Does the solution include −2?",
+     "unit": "Linear Equations and Inequalities",
+     "source": "CCSS A-REI.3 (Reasoning with Equations and Inequalities)",
+     "status": "draft"
+    },
+    {
+     "rung": 11,
+     "q": "What are the solutions of x² + 2x − 1 = 0?",
+     "options": [
+      "x = −1 ± √2",
+      "x = 1 ± √2",
+      "x = −2 ± √2",
+      "x = −1 ± 2√2"
+     ],
+     "answer": 0,
+     "why": "Quadratic formula: x = (−2 ± √8)/2 = (−2 ± 2√2)/2 = −1 ± √2.",
+     "hint": "Simplify √8 = 2√2, then divide by 2.",
+     "unit": "Quadratic Functions",
+     "source": "CCSS A-REI.4b (Reasoning with Equations and Inequalities)",
+     "status": "draft"
+    },
+    {
+     "rung": 12,
+     "q": "If f(x) = 2x − 3, what is f(f(2))?",
+     "options": [
+      "1",
+      "5",
+      "−1",
+      "3"
+     ],
+     "answer": 2,
+     "why": "f(2) = 1, then f(1) = 2(1) − 3 = −1.",
+     "hint": "Work from the inside out.",
+     "unit": "Functions",
+     "source": "CCSS F-IF.2 (Interpreting Functions)",
+     "status": "draft"
+    },
+    {
+     "rung": 13,
+     "q": "Which product is rational?",
+     "options": [
+      "√2 · √3",
+      "√2 · √8",
+      "π · 2",
+      "√5 · 3"
+     ],
+     "answer": 1,
+     "why": "√2 · √8 = √16 = 4. The others are irrational.",
+     "hint": "Multiply under the roots.",
+     "unit": "Real Numbers",
+     "source": "CCSS N-RN.3 (The Real Number System)",
+     "status": "draft"
+    },
+    {
+     "rung": 14,
+     "q": "In a two-way table, a joint relative frequency is a cell count divided by...",
+     "options": [
+      "The row total",
+      "The column total",
+      "The grand total",
+      "The largest cell"
+     ],
+     "answer": 2,
+     "why": "Joint uses the grand total. Dividing by a row or column total gives a conditional relative frequency.",
+     "hint": "Joint means out of everyone.",
+     "unit": "Statistics",
+     "source": "CCSS S-ID.5 (Interpreting Data)",
+     "status": "draft"
+    },
+    {
+     "rung": 15,
+     "q": "A ball's height is h(t) = −16t² + 64t, launched from the ground. Which domain makes sense?",
+     "options": [
+      "All real numbers",
+      "t ≥ 0",
+      "0 ≤ t ≤ 64",
+      "0 ≤ t ≤ 4"
+     ],
+     "answer": 3,
+     "why": "h = 0 at t = 0 and t = 4. Time can't be negative, and the ball lands at t = 4.",
+     "hint": "When does it hit the ground?",
+     "unit": "Functions",
+     "source": "CCSS F-IF.5 (Interpreting Functions)",
+     "status": "draft"
+    }
+   ]
+  }
+ ],
+ "terminal": [
+  {
+   "word": "SLOPE",
+   "clue": "The steepness of a line, rise over run.",
+   "unit": "Linear Functions",
+   "status": "draft"
+  },
+  {
+   "word": "FUNCTION",
+   "clue": "A rule that gives exactly one output for each input.",
+   "unit": "Functions",
+   "status": "draft"
+  },
+  {
+   "word": "VARIABLE",
+   "clue": "A letter that stands for an unknown or changing number.",
+   "unit": "Linear Equations and Inequalities",
+   "status": "draft"
+  },
+  {
+   "word": "EQUATION",
+   "clue": "A math sentence that says two expressions are equal.",
+   "unit": "Linear Equations and Inequalities",
+   "status": "draft"
+  },
+  {
+   "word": "EXPONENT",
+   "clue": "The small raised number that tells how many times to multiply the base.",
+   "unit": "Expressions and Polynomials",
+   "status": "draft"
+  },
+  {
+   "word": "BINOMIAL",
+   "clue": "A polynomial with exactly two terms, like x + 5.",
+   "unit": "Expressions and Polynomials",
+   "status": "draft"
+  },
+  {
+   "word": "QUADRATIC",
+   "clue": "A polynomial of degree 2, whose graph is a parabola.",
+   "unit": "Quadratic Functions",
+   "status": "draft"
+  },
+  {
+   "word": "DOMAIN",
+   "clue": "The set of all inputs of a function.",
+   "unit": "Functions",
+   "status": "draft"
+  },
+  {
+   "word": "RANGE",
+   "clue": "The set of all outputs of a function.",
+   "unit": "Functions",
+   "status": "draft"
+  },
+  {
+   "word": "VERTEX",
+   "clue": "The turning point of a parabola.",
+   "unit": "Quadratic Functions",
+   "status": "draft"
+  },
+  {
+   "word": "FACTOR",
+   "clue": "To write an expression as a product, like x² − 9 = (x − 3)(x + 3).",
+   "unit": "Expressions and Polynomials",
+   "status": "draft"
+  },
+  {
+   "word": "INTERCEPT",
+   "clue": "Where a graph crosses an axis.",
+   "unit": "Linear Functions",
+   "status": "draft"
+  },
+  {
+   "word": "RESIDUAL",
+   "clue": "Actual value minus predicted value on a fit line.",
+   "unit": "Statistics",
+   "status": "draft"
+  },
+  {
+   "word": "SEQUENCE",
+   "clue": "An ordered list of numbers that follows a pattern.",
+   "unit": "Functions",
+   "status": "draft"
+  }
+ ],
+ "links": [
+  {
+   "groups": [
+    {
+     "name": "Function words",
+     "words": [
+      "DOMAIN",
+      "RANGE",
+      "INPUT",
+      "OUTPUT"
+     ],
+     "why": "Words for what goes into and comes out of a function."
+    },
+    {
+     "name": "Polynomials by number of terms",
+     "words": [
+      "MONOMIAL",
+      "BINOMIAL",
+      "TRINOMIAL",
+      "POLYNOMIAL"
+     ],
+     "why": "One, two, three, or any number of terms."
+    },
+    {
+     "name": "Polynomials by degree",
+     "words": [
+      "CONSTANT",
+      "LINEAR",
+      "QUADRATIC",
+      "CUBIC"
+     ],
+     "why": "Degree 0, 1, 2 and 3."
+    },
+    {
+     "name": "Sequence words",
+     "words": [
+      "ARITHMETIC",
+      "GEOMETRIC",
+      "RECURSIVE",
+      "EXPLICIT"
+     ],
+     "why": "Kinds of sequences and ways to write their rules. CONSTANT looks like it fits (constant difference) but names degree 0."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Phrases meaning ≥",
+     "words": [
+      "AT LEAST",
+      "NO LESS THAN",
+      "OR MORE",
+      "NOT UNDER"
+     ],
+     "why": "Each means greater than or equal to."
+    },
+    {
+     "name": "Phrases meaning ≤",
+     "words": [
+      "AT MOST",
+      "NO MORE THAN",
+      "OR FEWER",
+      "NOT OVER"
+     ],
+     "why": "Each means less than or equal to."
+    },
+    {
+     "name": "Parabola features",
+     "words": [
+      "VERTEX",
+      "ZEROS",
+      "AXIS",
+      "Y-INTERCEPT"
+     ],
+     "why": "Key parts of a quadratic graph."
+    },
+    {
+     "name": "Kinds of slope",
+     "words": [
+      "POSITIVE",
+      "NEGATIVE",
+      "ZERO",
+      "UNDEFINED"
+     ],
+     "why": "A line's slope can be any of these. ZERO looks like it goes with ZEROS."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Exponent rules",
+     "words": [
+      "PRODUCT",
+      "QUOTIENT",
+      "POWER",
+      "NEGATIVE"
+     ],
+     "why": "Product, quotient, power and negative exponent rules."
+    },
+    {
+     "name": "Number sets",
+     "words": [
+      "NATURAL",
+      "WHOLE",
+      "INTEGER",
+      "RATIONAL"
+     ],
+     "why": "Nested sets of real numbers."
+    },
+    {
+     "name": "Function families",
+     "words": [
+      "ABSOLUTE VALUE",
+      "SQUARE ROOT",
+      "STEP",
+      "PIECEWISE"
+     ],
+     "why": "Function types graphed in Algebra 1. SQUARE ROOT looks like a number word."
+    },
+    {
+     "name": "Graph transformations",
+     "words": [
+      "TRANSLATION",
+      "REFLECTION",
+      "STRETCH",
+      "COMPRESSION"
+     ],
+     "why": "Ways to move or reshape a parent graph."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Measures of spread",
+     "words": [
+      "RANGE",
+      "IQR",
+      "STANDARD DEV",
+      "MAD"
+     ],
+     "why": "How spread out data is. MAD is mean absolute deviation."
+    },
+    {
+     "name": "Data displays",
+     "words": [
+      "DOT PLOT",
+      "HISTOGRAM",
+      "BOX PLOT",
+      "SCATTER PLOT"
+     ],
+     "why": "Ways to show data. BOX PLOT looks like it fits with IQR."
+    },
+    {
+     "name": "Describing an association",
+     "words": [
+      "STRONG",
+      "WEAK",
+      "LINEAR",
+      "NONLINEAR"
+     ],
+     "why": "Words for the pattern in a scatter plot."
+    },
+    {
+     "name": "Regression words",
+     "words": [
+      "RESIDUAL",
+      "LINE OF FIT",
+      "CORRELATION",
+      "SLOPE"
+     ],
+     "why": "Terms for fitting a line to data."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Properties of operations",
+     "words": [
+      "COMMUTATIVE",
+      "ASSOCIATIVE",
+      "DISTRIBUTIVE",
+      "IDENTITY"
+     ],
+     "why": "Rules for rewriting expressions."
+    },
+    {
+     "name": "Parts of an expression",
+     "words": [
+      "TERM",
+      "COEFFICIENT",
+      "CONSTANT",
+      "VARIABLE"
+     ],
+     "why": "Names for the pieces of 3x + 7."
+    },
+    {
+     "name": "Words that mean add",
+     "words": [
+      "SUM",
+      "TOTAL",
+      "MORE THAN",
+      "INCREASED BY"
+     ],
+     "why": "Signal words for addition in word problems."
+    },
+    {
+     "name": "Words that mean multiply",
+     "words": [
+      "PRODUCT",
+      "TIMES",
+      "TWICE",
+      "DOUBLE"
+     ],
+     "why": "Signal words for multiplication. MORE THAN looks like an inequality phrase but means add."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "groups": [
+    {
+     "name": "Exponential model words",
+     "words": [
+      "GROWTH",
+      "DECAY",
+      "HALF-LIFE",
+      "COMPOUND"
+     ],
+     "why": "Words for exponential change."
+    },
+    {
+     "name": "Rational numbers",
+     "words": [
+      "√9",
+      "0.5",
+      "−3",
+      "2/7"
+     ],
+     "why": "Each can be written as a fraction of integers. √9 = 3."
+    },
+    {
+     "name": "Irrational numbers",
+     "words": [
+      "PI",
+      "√2",
+      "√7",
+      "√11"
+     ],
+     "why": "Non-repeating, non-ending decimals. √9 looks like it belongs here but equals 3."
+    },
+    {
+     "name": "Coordinate plane",
+     "words": [
+      "ORIGIN",
+      "X-AXIS",
+      "Y-AXIS",
+      "QUADRANT"
+     ],
+     "why": "Parts of the coordinate grid."
+    }
+   ],
+   "status": "draft",
+   "flag": "Number and symbol tiles (√9, 0.5, −3, 2/7, √2); check the game can show them."
+  },
+  {
+   "groups": [
+    {
+     "name": "Factoring methods",
+     "words": [
+      "GCF",
+      "GROUPING",
+      "AC METHOD",
+      "PERFECT SQUARE"
+     ],
+     "why": "Ways to factor polynomials."
+    },
+    {
+     "name": "Values where f(x) = 0",
+     "words": [
+      "ROOT",
+      "ZERO",
+      "X-INTERCEPT",
+      "SOLUTION"
+     ],
+     "why": "Different names for where a graph crosses the x-axis. PERFECT SQUARE looks like it fits with ROOT."
+    },
+    {
+     "name": "Graphing an inequality",
+     "words": [
+      "SHADING",
+      "BOUNDARY",
+      "DASHED LINE",
+      "SOLID LINE"
+     ],
+     "why": "Parts of a graphed linear inequality."
+    },
+    {
+     "name": "Slope words",
+     "words": [
+      "RISE",
+      "RUN",
+      "STEEPNESS",
+      "RATE OF CHANGE"
+     ],
+     "why": "Words used to describe slope."
+    }
+   ],
+   "status": "draft",
+   "flag": "SOLUTION could also read as part of graphing an inequality (the shaded region is the solution set)."
+  }
+ ]
+}
