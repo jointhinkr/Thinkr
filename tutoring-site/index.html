@@ -776,6 +776,7 @@ body.srch-open{overflow:hidden}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Thinkr online or in person?","acceptedAnswer":{"@type":"Answer","text":"Online and one-on-one on Google Meet, so you can join from anywhere. We also run live online classes on one unit for 3 to 30 students."}},{"@type":"Question","name":"How much does tutoring cost?","acceptedAnswer":{"@type":"Answer","text":"Sessions start at $50 an hour, and get cheaper the more you book. One-on-one sessions are $50 an hour with a high school tutor, $65 with a college tutor and $75 with a graduate tutor. Packages of 5 to 20 sessions cost less per session."}},{"@type":"Question","name":"Who are the tutors?","acceptedAnswer":{"@type":"Answer","text":"High school, college and graduate students who took the exact class recently and aced it. We check their grades or scores before they teach."}},{"@type":"Question","name":"Is it safe?","acceptedAnswer":{"@type":"Answer","text":"Yes. For students under 18, a parent approves the tutor and the schedule. Thinkr chat is moderated and blocks phone numbers, emails and links, every tutor passes a public sex offender registry check, and every session is recorded on Google Meet."}},{"@type":"Question","name":"Can I book last minute?","acceptedAnswer":{"@type":"Answer","text":"Often, yes. Tutors set their own hours, and many take same-day sessions. Look for the Last-minute OK badge on a tutor's profile. For one assignment, 30-minute homework help goes to the first tutor who's free."}},{"@type":"Question","name":"What grades do you tutor?","acceptedAnswer":{"@type":"Answer","text":"We tutor students in 5th through 12th grade, along with college students."}},{"@type":"Question","name":"Is the first call really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. The 10-minute call on Google Meet is free, with no commitment. We get to know the student, find out what they need and suggest a tutor. If you already know what you need, you can skip it and book a tutor directly."}},{"@type":"Question","name":"How do you check your tutors?","acceptedAnswer":{"@type":"Answer","text":"Before anyone tutors, we check their grades with a transcript or score report and search the public sex offender registry. We also check that the birthday they gave us matches their legal government ID. Most tutors also meet us on a short video call where they show ID. Tutors can only teach courses they have shown proof for."}},{"@type":"Question","name":"When do I pay, and what if we need to cancel?","acceptedAnswer":{"@type":"Answer","text":"Nothing is charged when you book. Once a tutor accepts, you pay by card through Stripe on your family page, at that tutor's rate, and the Google Meet link appears. Let us know at least 24 hours before the session and we will refund it or move it to another time."}},{"@type":"Question","name":"What if my tutor gets sick right before a test?","acceptedAnswer":{"@type":"Answer","text":"Another Thinkr tutor covers that session. They read the notes from your past sessions first, so you pick up where you left off. The time and Google Meet link stay the same, and we tell you in Thinkr chat who is covering."}},{"@type":"Question","name":"Do I get notes after each session?","acceptedAnswer":{"@type":"Answer","text":"Yes. Your tutor writes down what you covered, what to work on next and any tests coming up. The notes are in My sessions in your Thinkr account, and they stay with you if you ever switch tutors."}}]}</script>
 <link rel="stylesheet" href="/motion.css">
 <link rel="stylesheet" href="/galaxy.css">
+<link rel="stylesheet" href="/arena.css?v=1">
 <link rel="stylesheet" href="/plus.css">
 </head>
 <body>
@@ -999,19 +1000,12 @@ body.srch-open{overflow:hidden}
 
 <div class="view galaxy" id="v-arena" data-view="arena">
   <div class="nebula" aria-hidden="true"><i></i><i></i><i></i></div><div class="stars" aria-hidden="true"></div>
-  <section><div class="wrap gx">
-    <p class="gey">Coming soon</p>
-    <h1>The Arena: games for <span class="gold">your classes</span>.</h1>
-    <p class="glede">Climb to one Thinkrillion, play the Daily Spark, and battle other students in Brainstorm. Built around the classes you're actually taking.</p>
-    <div class="rungs" aria-hidden="true"><i>15</i><i>12</i><i>9</i><i>6</i><i>3</i></div>
-    <ul class="gfeat">
-      <li><strong>Thinkrillion</strong>A 15-rung question ladder, up to the niche concepts that show up on tests.</li>
-      <li><strong>Daily Spark</strong>One free game a day for everyone, with a daily leaderboard.</li>
-      <li><strong>Brainstorm</strong>Live trivia battles and races. 3 free matches a week.</li>
-      <li><strong>More with Thinkr+</strong>Unlimited play, ranked matches and leaderboards.</li>
-    </ul>
-    <div class="gcta"><a class="btn primary big" href="#plus">Get on the list</a><a class="glink" href="#plus">See Thinkr+ →</a></div>
+  <section><div class="wrap gx" style="padding-top:44px;padding-bottom:18px">
+    <p class="gey">Thinkr Arena ✦ Beta</p>
+    <h1>Play <span class="gold">your classes</span>.</h1>
+    <p class="glede">Daily Spark is free every day: guess the class term in Terminal and find the groups in Think Links. Then climb Thinkrillion, 15 questions up to the niche concepts that show up on tests.</p>
   </div></section>
+  <section><div class="wrap"><div id="arenaApp" class="aapp"></div></div></section>
 </div>
 
 <!-- HOW IT WORKS -->
@@ -3433,6 +3427,7 @@ body.srch-open{overflow:hidden}
 <script src="/motion.js" defer></script>
 <script src="/plus.js" defer></script>
 <script src="/vault.js?v=un1" defer></script>
+<script src="/arena.js?v=1" defer></script>
 <script src="/review-thinkr.js?v=20261216a" defer></script>
 <script>
 // "Like Thinkr?" pop-up (Dec 15, 2026, Cami): at most once a week, never again after a rating, and not while booking.
