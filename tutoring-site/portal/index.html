@@ -3098,6 +3098,83 @@ async function renderPhonesAdmin(){
       : `<tr><td colspan="5" class="muted">No one yet.</td></tr>`}</tbody></table></div></details>`;
 }
 
+// Arena review (Dec 22, 2026): approve, fix or retire Arena questions before they go live. Flagged ones first.
+const AR = { cls: null, kind: "question" };
+async function renderArenaAdmin(){
+  const box = document.getElementById("arAdm"); if (!box) return;
+  const { data, error } = await sb.rpc("arena_admin_overview");
+  if (error || !Array.isArray(data)) { box.innerHTML = `<p class="msg bad">Arena didn't load${error ? ": " + esc(error.message) : ""}.</p>`; return; }
+  if (!AR.cls && data[0]) AR.cls = data[0].slug;
+  const c = data.find(x => x.slug === AR.cls) || data[0] || {};
+  const ready = c.q && c.q.rungs === 15 && c.w && c.w.live > 0 && c.l && c.l.live > 0;
+  box.innerHTML = `<details class="card soft" style="margin:0 0 24px" ${AR.open ? "open" : ""} id="arDet"><summary style="cursor:pointer;font-weight:600">Arena questions: ${data.filter(x => x.live).length} of ${data.length} classes live${data.some(x => x.reports) ? ` · <span style="color:var(--bad)">${data.reduce((a, x) => a + x.reports, 0)} reports</span>` : ""}</summary>
+    <p class="muted" style="margin:10px 0 12px;font-size:.92rem">Nothing goes into the games until it's approved here. Check the answer is right and only one option could be right. Flagged items are first, with a note on what to double-check.</p>
+    <div class="row" style="gap:6px;flex-wrap:wrap">${data.map(x => `<button class="btn small${x.slug === AR.cls ? " primary" : ""}" data-arc="${esc(x.slug)}">${esc(x.name)}${x.live ? " ✓" : ""}${x.reports ? ` (${x.reports}!)` : ""}</button>`).join("")}</div>
+    <div class="card" style="margin:12px 0">
+      <strong>${esc(c.name || "")}</strong> <span class="muted">· ${c.live ? "Live in the Arena" : "Not live yet"}</span>
+      <p class="muted" style="margin:6px 0 10px;font-size:.92rem">Thinkrillion: ${c.q ? `${c.q.live} approved, ${c.q.draft} to check (${c.q.flagged} flagged), ${c.q.rungs}/15 rungs covered` : "none"} · Terminal: ${c.w ? `${c.w.live} approved, ${c.w.draft} to check` : "none"} · Think Links: ${c.l ? `${c.l.live} approved, ${c.l.draft} to check` : "none"}</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <button class="btn small ${c.live ? "" : "primary"}" id="arLive" ${!c.live && !ready ? "disabled" : ""}>${c.live ? "Take this class out of the Arena" : "Put this class in the Arena"}</button>
+        ${!c.live && !ready ? `<span class="muted" style="font-size:.88rem">Needs at least one approved question on every rung, one Terminal word and one Think Links puzzle.</span>` : ""}
+      </div>
+    </div>
+    <div class="row" style="gap:6px;margin:0 0 10px">${[["question","Thinkrillion"],["word","Terminal"],["links","Think Links"]].map(k => `<button class="btn small${AR.kind === k[0] ? " primary" : ""}" data-ark="${k[0]}">${k[1]}</button>`).join("")}
+      <button class="btn small" id="arBulk" style="margin-left:auto">Approve all that aren't flagged</button></div>
+    <div id="arBulkMsg"></div><div id="arItems"><p class="muted">Loading…</p></div></details>`;
+  document.getElementById("arDet").addEventListener("toggle", e => { AR.open = e.target.open; });
+  box.querySelectorAll("[data-arc]").forEach(b => b.onclick = () => { AR.cls = b.dataset.arc; AR.open = true; renderArenaAdmin(); });
+  box.querySelectorAll("[data-ark]").forEach(b => b.onclick = () => { AR.kind = b.dataset.ark; AR.open = true; renderArenaAdmin(); });
+  document.getElementById("arLive").onclick = async () => { const { error } = await sb.rpc("arena_admin_set_class", { p_class: c.slug, p_live: !c.live }); if (error) return alertMsg(error.message); renderArenaAdmin(); };
+  const bulk = document.getElementById("arBulk");
+  bulk.onclick = () => {
+    const m = document.getElementById("arBulkMsg");
+    m.innerHTML = `<div class="card" style="margin:0 0 10px;border-color:var(--gold,#E9C46A)"><p style="margin:0 0 8px">This approves every ${AR.kind === "question" ? "Thinkrillion question" : AR.kind === "word" ? "Terminal word" : "Think Links puzzle"} in ${esc(c.name)} that isn't flagged. Only do this if you or a tutor already checked them.</p>
+      <div class="row" style="gap:8px"><button class="btn small primary" id="arBulkGo">Yes, approve them</button><button class="btn small" id="arBulkNo">Cancel</button></div></div>`;
+    document.getElementById("arBulkNo").onclick = () => { m.innerHTML = ""; };
+    document.getElementById("arBulkGo").onclick = async () => { const { data: n, error } = await sb.rpc("arena_admin_approve_unflagged", { p_class: c.slug, p_kind: AR.kind }); m.innerHTML = error ? `<p class="msg bad">${esc(error.message)}</p>` : `<p class="msg ok">Approved ${n}.</p>`; renderArenaItems(c); setTimeout(renderArenaAdmin, 1200); };
+  };
+  function alertMsg(t){ document.getElementById("arBulkMsg").innerHTML = `<p class="msg bad">${esc(t)}</p>`; }
+  renderArenaItems(c);
+}
+async function renderArenaItems(c){
+  const el = document.getElementById("arItems"); if (!el || !c.slug) return;
+  const { data, error } = await sb.rpc("arena_admin_items", { p_class: c.slug, p_kind: AR.kind });
+  if (error) { el.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
+  const badge = s => `<span style="font-size:.78rem;font-weight:700;padding:2px 8px;border-radius:999px;${s === "live" ? "background:#dff3e7;color:#1a7f45" : s === "retired" ? "background:#eee;color:#666" : "background:#fff3d6;color:#8a5a00"}">${s === "live" ? "Approved" : s === "retired" ? "Retired" : "To check"}</span>`;
+  const extra = x => `${x.flag ? `<p style="margin:6px 0 0;font-size:.88rem;color:#8a5a00"><strong>Flag:</strong> ${esc(x.flag)}</p>` : ""}${(x.reports || []).length ? `<p style="margin:6px 0 0;font-size:.88rem;color:var(--bad)"><strong>Reports:</strong> ${x.reports.map(r => esc(r || "(no note)")).join(" · ")}</p>` : ""}`;
+  const acts = x => `<div class="row" style="gap:6px;margin-top:8px">${x.status !== "live" ? `<button class="btn small primary" data-st="live" data-id="${x.id}">Approve</button>` : ""}<button class="btn small" data-ed="${x.id}">Edit</button>${x.status !== "retired" ? `<button class="btn small" data-st="retired" data-id="${x.id}">Retire</button>` : ""}${x.status === "retired" ? `<button class="btn small" data-st="draft" data-id="${x.id}">Bring back</button>` : ""}</div><div data-edbox="${x.id}"></div>`;
+  let html = "";
+  if (AR.kind === "question") html = data.map(x => `<div class="card" style="margin:0 0 10px"><div class="row" style="gap:8px;justify-content:space-between"><span class="muted" style="font-size:.85rem">Rung ${x.rung}${x.rung >= 13 ? " ✦ niche" : ""} · ladder ${x.ladder} · ${esc(x.unit || "")}</span>${badge(x.status)}</div>
+      <p style="margin:6px 0;font-weight:600">${esc(x.q)}</p><ol type="A" style="margin:0;padding-left:22px">${x.options.map((o, k) => `<li style="${k === x.answer ? "color:#1a7f45;font-weight:700" : ""}">${esc(o)}${k === x.answer ? " ✓" : ""}</li>`).join("")}</ol>
+      <p class="muted" style="margin:6px 0 0;font-size:.9rem">Why: ${esc(x.why || "")}</p><p class="muted" style="margin:2px 0 0;font-size:.85rem">Hint: ${esc(x.hint || "")} · Source: ${esc(x.source || "")}</p>${extra(x)}${acts(x)}</div>`).join("");
+  else if (AR.kind === "word") html = data.map(x => `<div class="card" style="margin:0 0 10px"><div class="row" style="gap:8px;justify-content:space-between"><strong style="letter-spacing:.08em">${esc(x.word)}</strong>${badge(x.status)}</div><p class="muted" style="margin:6px 0 0">Clue: ${esc(x.clue)}</p>${extra(x)}${acts(x)}</div>`).join("");
+  else html = data.map(x => `<div class="card" style="margin:0 0 10px"><div class="row" style="justify-content:flex-end">${badge(x.status)}</div>${x.groups.map(g => `<p style="margin:6px 0 0"><strong>${esc(g.name)}:</strong> ${g.words.map(esc).join(", ")}<br><span class="muted" style="font-size:.88rem">${esc(g.why || "")}</span></p>`).join("")}${extra(x)}${acts(x)}</div>`).join("");
+  el.innerHTML = html || `<p class="muted">Nothing here yet.</p>`;
+  el.querySelectorAll("[data-st]").forEach(b => b.onclick = async () => { b.disabled = true; const { error } = await sb.rpc("arena_admin_save", { p_kind: AR.kind, p_id: +b.dataset.id, p_status: b.dataset.st, p_data: {} }); if (error) { b.disabled = false; return; } renderArenaItems(c); });
+  el.querySelectorAll("[data-ed]").forEach(b => b.onclick = () => {
+    const x = data.find(i => i.id === +b.dataset.ed), slot = el.querySelector(`[data-edbox="${x.id}"]`);
+    const inp = (n, v, ta) => ta ? `<textarea name="${n}" rows="2" style="width:100%">${esc(v || "")}</textarea>` : `<input name="${n}" value="${esc(v || "")}" style="width:100%">`;
+    let f = "";
+    if (AR.kind === "question") f = `<label>Question${inp("q", x.q, true)}</label>${x.options.map((o, k) => `<label class="row" style="gap:6px;align-items:center"><input type="radio" name="answer" value="${k}" ${k === x.answer ? "checked" : ""} style="width:auto"> Option ${"ABCD"[k]} ${inp("o" + k, o)}</label>`).join("")}<label>Why${inp("why", x.why, true)}</label><label>Hint${inp("hint", x.hint)}</label>`;
+    else if (AR.kind === "word") f = `<label>Word (4 to 10 letters)${inp("word", x.word)}</label><label>Clue${inp("clue", x.clue, true)}</label>`;
+    else f = x.groups.map((g, i) => `<label>Group ${i + 1} name${inp("gn" + i, g.name)}</label><label>4 words, separated by commas${inp("gw" + i, g.words.join(", "))}</label><label>Why${inp("gy" + i, g.why)}</label>`).join("");
+    slot.innerHTML = `<form class="stack card soft" style="margin-top:8px">${f}<label class="row" style="gap:6px"><input type="checkbox" name="clearflag" style="width:auto" ${x.flag ? "" : "disabled"}> Clear the flag</label><div class="row" style="gap:6px"><button class="btn small primary" type="submit">Save and approve</button><button class="btn small" type="button" data-cancel>Cancel</button></div><div data-err></div></form>`;
+    const form = slot.querySelector("form");
+    form.querySelector("[data-cancel]").onclick = () => { slot.innerHTML = ""; };
+    form.onsubmit = async e => {
+      e.preventDefault(); const F = new FormData(form); let d = {};
+      if (AR.kind === "question") d = { q: F.get("q"), options: [0, 1, 2, 3].map(k => F.get("o" + k).trim()), answer: +F.get("answer"), why: F.get("why"), hint: F.get("hint") };
+      else if (AR.kind === "word") d = { word: F.get("word").trim().toUpperCase(), clue: F.get("clue") };
+      else { d = { groups: x.groups.map((g, i) => ({ name: F.get("gn" + i).trim(), why: F.get("gy" + i).trim(), words: F.get("gw" + i).split(",").map(w => w.trim().toUpperCase()).filter(Boolean) })) };
+        const all = d.groups.flatMap(g => g.words); if (d.groups.some(g => g.words.length !== 4) || new Set(all).size !== 16) { form.querySelector("[data-err]").innerHTML = `<p class="msg bad">Each group needs exactly 4 words, and no word can repeat.</p>`; return; } }
+      if (F.get("clearflag")) d.flag = "";
+      const { error } = await sb.rpc("arena_admin_save", { p_kind: AR.kind, p_id: x.id, p_status: "live", p_data: d });
+      if (error) { form.querySelector("[data-err]").innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
+      renderArenaItems(c);
+    };
+  });
+}
+
 // Usernames (Dec 19, 2026). Every active tutor and ambassador; anyone without one is asked at their next login.
 async function renderUsernamesAdmin(){
   const box = document.getElementById("unAdm"); if (!box) return;
@@ -4045,8 +4122,8 @@ async function renderAdmin(){
     <div id="newApps"></div>
     <div id="waitLogin"></div>
     <div id="bkAdm"></div><div id="sbAdm"></div>
-    <div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="unAdm"></div><div id="revAdm"></div><div id="plusAdm"></div><div id="ntcAdm"></div>`;
-  renderPhonesAdmin(); renderBirthdaysAdmin(); renderUsernamesAdmin(); renderNoticesAdmin(); renderReviewsAdmin(); renderPlusAdmin(); renderAlertSetting(); siteReviewsAdm(); wireAdminJump(); renderAdminStats(); wireAdminFind();
+    <div id="arAdm"></div><div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="unAdm"></div><div id="revAdm"></div><div id="plusAdm"></div><div id="ntcAdm"></div>`;
+  renderArenaAdmin(); renderPhonesAdmin(); renderBirthdaysAdmin(); renderUsernamesAdmin(); renderNoticesAdmin(); renderReviewsAdmin(); renderPlusAdmin(); renderAlertSetting(); siteReviewsAdm(); wireAdminJump(); renderAdminStats(); wireAdminFind();
   S.ambReady = renderAmbassadors();
   adminScrollTo();
   renderPending();
