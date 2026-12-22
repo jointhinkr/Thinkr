@@ -127,3 +127,29 @@
 .amist ol{margin:8px 0 0;padding-left:20px}.amist li.ok{color:#9fe2bf;font-weight:700}
 .anote{font-size:.85rem;color:var(--a-mute);margin-top:18px}
 @media (prefers-reduced-motion: reduce){.aapp *{animation:none!important;transition:none!important}}
+
+/* Think Tanks (Dec 22, 2026) */
+.tkhubs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:720px){.tkhubs{grid-template-columns:1fr}}
+.tkhub{display:flex;flex-direction:column;gap:6px;text-align:left;border:1px solid var(--a-line);border-radius:22px;padding:22px;background:linear-gradient(160deg,rgba(233,196,106,.08),rgba(255,255,255,.02));color:var(--a-ink);transition:transform .2s,border-color .2s}
+.tkhub:hover{transform:translateY(-3px);border-color:var(--a-gold)}
+.tkhub strong{font:800 1.5rem/1.1 "Bricolage Grotesque",sans-serif}
+.tkhub em{font-style:normal;font-weight:700;color:var(--a-gold);margin-top:6px}
+.tkpost{margin:0 0 12px;cursor:pointer;transition:border-color .2s}
+.tkpost:hover{border-color:rgba(233,196,106,.5)}
+.tkpost h3{font-size:1.15rem;margin:6px 0 4px}
+.tkclip{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tkmeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.88rem}
+.tkkind{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px}
+.tk-question{background:rgba(108,123,240,.2);color:#B9C2FF}.tk-tip{background:rgba(233,196,106,.18);color:var(--a-gold)}.tk-resource{background:rgba(60,198,176,.18);color:#8BE7D6}
+.tktutor{font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:999px;background:linear-gradient(135deg,#C89B3C,#F5D98B);color:#1A1406}
+.tkheld{font-size:.75rem;font-weight:700;color:#ffb4a9}
+.tkacts{display:flex;gap:14px;align-items:center;margin-top:10px;font-size:.9rem}
+.tklike{border:1px solid var(--a-line);background:transparent;border-radius:999px;padding:4px 12px;font-weight:700;color:var(--a-mute)}
+.tklike.on{border-color:var(--a-gold);color:var(--a-gold)}
+.tkbody p{margin:0 0 10px;line-height:1.6}
+.tkreply{border-top:1px solid var(--a-line);padding:14px 0}
+.tkreply p{margin:6px 0 0;line-height:1.55}
+.tkform label{display:block;font-weight:600;margin:12px 0 4px}
+.tkform input:not([type=checkbox]):not([type=radio]),.tkform textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--a-line);background:#0d0e17;color:var(--a-ink);font:inherit}
+.tkrules ol{margin:12px 0 0;padding-left:20px;line-height:1.6}.tkrules li{margin:6px 0}
