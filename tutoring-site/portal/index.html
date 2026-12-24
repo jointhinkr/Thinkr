@@ -466,7 +466,7 @@ async function loadMe(){
   S.progress = new Set((p.data || []).map(r => r.slug));
   await checkReady();
   // Arena tab (Dec 25, 2026): shows for tutors who check a class, and for every tutor once suggestions are open.
-  if (S.tutor) { const h = await sb.rpc("arena_tutor_home"); S.arena = h.data && h.data.show ? h.data : null; }
+  if (S.tutor) { const h = await sb.rpc("arena_tutor_home"); S.arena = h.data && h.data.show ? h.data : null; const l = await sb.rpc("hall_tutor_home"); S.hall = !!(l.data && l.data.show); }
   buildTabs();
   const startTab = location.hash.replace("#","");
   go(startTab && !startTab.includes("=") ? startTab : AMB_ONLY() ? "amb" : (S.ready ? "board" : "home"));
@@ -722,6 +722,7 @@ function buildTabs(){
   if (S.tutor) tabs.push(["earnings","Earnings"],["recordings","Recordings"]);
   if (S.amb) tabs.push(["amb","Ambassador"],["ourtutors","Our tutors"]);
   if (S.arena) tabs.push(["arena","Arena"]);
+  if (S.hall) tabs.push(["live","Go live"]);
   if (S.tutor) tabs.push(["profile","My profile"]);
   tabs.push(["guide","Guide"],["guidelines","Guidelines"],["training","Training"],["templates","Templates"]);
   if (S.admin) tabs.push(["admintutors","Tutors"],["admin","Admin"]);
@@ -745,8 +746,9 @@ function go(tab){
   if (t === "admintutors" && !S.admin) return go("home");
   if (t === "recordings" && !S.tutor) return go("home");
   if (t === "arena" && !S.arena) return go("home");
+  if (t === "live" && !S.hall) return go("home");
   ({amb:renderAmbassador, ambhow:renderAmbHow, home:renderHome, board:renderBoard, profile:renderProfile, guide:renderReading, guidelines:renderReading, training:renderReading,
-    templates:renderTemplates, likethinkr:renderLikeThinkr, account:renderAccount, admin:renderAdmin, earnings:renderEarnings, recordings:renderRecordings, messages:renderMessages, mysessions:renderMySessions, ourtutors:renderOurTutors, admintutors:renderAdminTutors, studybank:renderStudyBank, notes:renderNotes, arena:renderArenaTutor}[t] || renderHome)();
+    templates:renderTemplates, likethinkr:renderLikeThinkr, account:renderAccount, admin:renderAdmin, earnings:renderEarnings, recordings:renderRecordings, messages:renderMessages, mysessions:renderMySessions, ourtutors:renderOurTutors, admintutors:renderAdminTutors, studybank:renderStudyBank, notes:renderNotes, arena:renderArenaTutor, live:renderHallTutor}[t] || renderHome)();
 }
 window.addEventListener("hashchange", () => { if (S.user && (S.content.length || FAM_ONLY())) { const t = location.hash.slice(1); if (t && t !== S.tab + (S.page[S.tab] ? "/" + S.page[S.tab] : "")) go(t); } });
 
@@ -3147,6 +3149,73 @@ async function renderTanksAdmin(){
     if (error) { b.disabled = false; return msg(`<p class="msg bad">${esc(error.message)}</p>`); } renderTanksAdmin(); });
 }
 
+// Study Hall livestreams (Dec 28, 2026). Tutors Thinkr picked schedule them here and go live on the Study Hall page. Times are Miami time.
+const hallWhen = t => new Date(t).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+// What Miami's clock says, turned into a real moment, whatever time zone the tutor's computer is on.
+function miamiTime(day, time){
+  const guess = new Date(`${day}T${time}:00Z`); if (isNaN(guess)) return null;
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(guess).map(x => [x.type, x.value]));
+  return new Date(2 * guess - Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute));
+}
+async function hallEnd(id){
+  const { data } = await sb.auth.getSession(), r = await fetch("/.netlify/functions/hall-live", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (data && data.session ? data.session.access_token : "") }, body: JSON.stringify({ do: "end", id }) }).then(x => x.json()).catch(() => ({}));
+  return !!r.ok;
+}
+async function renderHallTutor(msg){
+  app.innerHTML = `<p class="eyebrow">Study Hall</p><h1>Go live</h1><div id="hlT"><p class="muted">Loading…</p></div>`;
+  const { data: h, error } = await sb.rpc("hall_tutor_home"), box = document.getElementById("hlT"); if (!box) return;
+  if (error || !h || !h.show) { box.innerHTML = `<p class="msg bad">This didn't load. Refresh the page to try again.</p>`; return; }
+  const day = d => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(d);
+  box.innerHTML = `<p class="muted" style="max-width:62ch">Teach a review to everyone at once. Schedule it here, and Study Hall lists it for students. Only you can be seen and heard, and students write in the chat.</p>
+    ${h.open ? "" : `<p class="msg">Livestreams aren't open to students yet. You can schedule now, and students will see it once they open.</p>`}
+    <h2>Your streams</h2>${h.streams.length ? h.streams.map(s => `<div class="card row" style="justify-content:space-between;gap:12px;margin:0 0 10px;flex-wrap:wrap"><div><strong>${esc(s.title)}</strong><p class="muted" style="margin:4px 0 0">${esc(s.class)} · ${esc(hallWhen(s.starts_at))} · ${s.minutes} min${s.status === "live" ? " · live now" : ""}</p></div>
+      <div class="row" style="gap:8px">${new Date(s.starts_at) - Date.now() < 15 * 60000 || s.status === "live" ? `<a class="btn small primary" href="/#hall">Open Study Hall to go live</a>` : ""}<button class="btn small" data-hlx="${s.id}">${s.status === "live" ? "End it" : "Cancel"}</button></div></div>`).join("") : `<p class="muted">Nothing scheduled.</p>`}
+    <h2 style="margin-top:28px">Schedule a stream</h2>
+    <form id="hlNew" class="card" style="display:grid;gap:12px;max-width:560px">
+      <label>Title<input name="title" maxlength="80" required placeholder="Unit 5 review: derivatives in context"></label>
+      <label>Class<select name="cls" required><option value="">Pick a class</option>${h.classes.map(c => `<option>${esc(c)}</option>`).join("")}</select></label>
+      <div class="row" style="gap:12px;flex-wrap:wrap"><label>Day<input type="date" name="day" required min="${day(new Date())}" max="${day(new Date(Date.now() + 21 * 864e5))}"></label><label>Start, Miami time<input type="time" name="time" required step="300"></label><label>Length<select name="mins">${[15, 30, 45, 60, 75, 90].map(m => `<option value="${m}" ${m === 45 ? "selected" : ""}>${m} min</option>`).join("")}</select></label></div>
+      <button class="btn primary" type="submit" style="justify-self:start">Schedule it</button><div id="hlTm">${typeof msg === "string" ? msg : ""}</div></form>
+    <h2 style="margin-top:28px">Before you go live</h2><ul style="max-width:62ch"><li>Open Study Hall on a computer up to 15 minutes early, turn on your mic, and share your screen. Your camera can stay off.</li><li>Close anything private first, like messages, grades or your email.</li><li>Don't share your phone number, email or social media, and don't say teachers' names.</li><li>You can hide a chat message, mute someone or remove them. If a student says something worrying, tell us right away.</li></ul>
+    ${h.past.length ? `<p class="muted" style="margin-top:18px">Past streams: ${h.past.map(p => esc(p.title)).join(", ")}</p>` : ""}`;
+  box.querySelectorAll("[data-hlx]").forEach(b => b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Yes, " + (b.textContent === "Cancel" ? "cancel it" : "end it"); return; } b.disabled = true; const ok = await hallEnd(b.dataset.hlx); renderHallTutor(ok ? "" : `<p class="msg bad">That didn't go through. Try again.</p>`); });
+  document.getElementById("hlNew").onsubmit = async e => {
+    e.preventDefault(); const F = new FormData(e.target), at = miamiTime(F.get("day"), F.get("time")), m = document.getElementById("hlTm"), b = e.target.querySelector("[type=submit]");
+    if (!at) { m.innerHTML = `<p class="msg bad">Pick a day and a time.</p>`; return; }
+    b.disabled = true; const { error } = await sb.rpc("hall_schedule", { p_title: F.get("title"), p_class: F.get("cls"), p_starts: at.toISOString(), p_minutes: +F.get("mins") });
+    if (error) { b.disabled = false; m.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
+    renderHallTutor(`<p class="msg ok">Scheduled for ${esc(hallWhen(at))}.</p>`);
+  };
+}
+async function renderHallAdmin(msg){
+  const box = document.getElementById("hlAdm"); if (!box) return;
+  const { data: d, error } = await sb.rpc("hall_admin");
+  if (error || !d) { box.innerHTML = `<p class="msg bad">Study Hall didn't load${error ? ": " + esc(error.message) : ""}.</p>`; return; }
+  const live = d.streams.filter(s => s.status === "live"), open = box.querySelector("details") ? box.querySelector("details").open : live.length + d.reports.length > 0;
+  box.innerHTML = `<details class="card soft" style="margin:0 0 24px" ${open ? "open" : ""}><summary style="cursor:pointer;font-weight:600">Study Hall: ${d.open ? "open" : "closed"}, livestreams ${d.live_open ? "open" : "closed"}${live.length ? ` · <span style="color:var(--bad)">${live.length} live now</span>` : ""}${d.reports.length ? ` · <span style="color:var(--bad)">${d.reports.length} reported</span>` : ""}</summary>
+    <p class="muted" style="margin:10px 0 12px;font-size:.92rem">${d.studying} in the focus room now. Livestreams used ${d.used} of ${d.cap} watching minutes this month${d.capped ? ", so they're resting until next month" : ""}. One hour with 20 students is 1,260 minutes, counting the tutor.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 14px"><button class="btn small ${d.open ? "" : "primary"}" id="hlO">${d.open ? "Close Study Hall" : "Open Study Hall"}</button><button class="btn small ${d.live_open ? "" : "primary"}" id="hlL">${d.live_open ? "Turn off livestreams" : "Turn on livestreams"}</button>
+      <form id="hlCap" class="row" style="gap:6px;align-items:center"><label class="row" style="gap:6px;align-items:center">Stop at <input name="cap" type="number" min="0" step="100" value="${d.cap}" style="width:110px"> minutes a month</label><button class="btn small" type="submit">Save</button></form></div>
+    <h3 style="margin:8px 0">Streams</h3>${d.streams.length ? d.streams.map(s => `<div class="card row" style="justify-content:space-between;gap:12px;margin:0 0 8px;flex-wrap:wrap"><span><strong>${esc(s.title)}</strong> <span class="muted">${esc(s.class)} with ${esc(s.tutor)} · ${s.status === "live" ? `live now, ${s.watching} there` : esc(hallWhen(s.starts_at))}</span></span><button class="btn small" data-hlx="${s.id}">${s.status === "live" ? "End it now" : "Cancel"}</button></div>`).join("") : `<p class="muted">None scheduled.</p>`}
+    <h3 style="margin:16px 0 8px">Who can go live</h3><p class="muted" style="margin:0 0 8px;font-size:.92rem">Many students watch at once, so for a tutor under 18, check with their parent first.</p>
+    ${d.hosts.length ? `<p>${d.hosts.map(h => `${esc(h.name)} <button class="btn small" data-hlh="${h.id}">Remove</button>`).join(" ")}</p>` : `<p class="muted">Nobody yet.</p>`}
+    <form id="hlHost" class="row" style="gap:6px"><select name="t" required style="max-width:280px"><option value="">Pick a tutor</option>${d.tutors.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join("")}</select><button class="btn small" type="submit">Let them go live</button></form>
+    <h3 style="margin:16px 0 8px">Study videos</h3>${d.videos.map(v => `<p style="margin:0 0 6px">${esc(v.title)} <span class="muted">${esc(v.class || "")}</span> <button class="btn small" data-hlv="${v.id}">Take down</button></p>`).join("")}
+    <form id="hlVid" class="row" style="gap:6px;flex-wrap:wrap"><input name="title" placeholder="Title" required maxlength="100" style="max-width:220px"><select name="cls" style="max-width:200px"><option value="">Any class</option>${d.classes.map(c => `<option>${esc(c)}</option>`).join("")}</select><input name="link" placeholder="YouTube link" required style="max-width:260px"><button class="btn small" type="submit">Add video</button></form>
+    <h3 style="margin:16px 0 8px">Reports</h3>${d.reports.length ? d.reports.map(x => `<div class="card" style="margin:0 0 8px"><p style="margin:0 0 8px;white-space:pre-wrap">${esc(x.detail)}</p><button class="btn small" data-hldone="${x.id}">Done</button></div>`).join("") : `<p class="muted">Nothing reported.</p>`}
+    <div id="hlAm">${typeof msg === "string" ? msg : ""}</div></details>`;
+  const act = async (fn, args, done) => { const { error } = await sb.rpc(fn, args); renderHallAdmin(error ? `<p class="msg bad">${esc(error.message)}</p>` : done ? `<p class="msg ok">${done}</p>` : ""); }, set = (o, l, c) => ({ p_open: o, p_live: l, p_cap: c });
+  document.getElementById("hlO").onclick = () => act("hall_admin_set", set(!d.open, null, null));
+  document.getElementById("hlL").onclick = () => act("hall_admin_set", set(null, !d.live_open, null));
+  document.getElementById("hlCap").onsubmit = e => { e.preventDefault(); act("hall_admin_set", set(null, null, +new FormData(e.target).get("cap")), "Saved."); };
+  document.getElementById("hlHost").onsubmit = e => { e.preventDefault(); act("hall_admin_host", { p_user: new FormData(e.target).get("t"), p_on: true }, "They can schedule a stream now."); };
+  document.getElementById("hlVid").onsubmit = e => { e.preventDefault(); const F = new FormData(e.target); act("hall_admin_video", { p_title: F.get("title"), p_class: F.get("cls") || null, p_link: F.get("link"), p_remove: null }, "Added."); };
+  box.querySelectorAll("[data-hlh]").forEach(b => b.onclick = () => act("hall_admin_host", { p_user: b.dataset.hlh, p_on: false }));
+  box.querySelectorAll("[data-hlv]").forEach(b => b.onclick = () => act("hall_admin_video", { p_title: null, p_class: null, p_link: null, p_remove: +b.dataset.hlv }));
+  box.querySelectorAll("[data-hldone]").forEach(b => b.onclick = () => act("thinkr_admin_safety_done", { p_id: +b.dataset.hldone }));
+  box.querySelectorAll("[data-hlx]").forEach(b => b.onclick = async () => { b.disabled = true; const ok = await hallEnd(b.dataset.hlx); renderHallAdmin(ok ? `<p class="msg ok">It's ended.</p>` : `<p class="msg bad">That didn't go through. Try again.</p>`); });
+}
+
 // Thinky (Dec 27, 2026): open or close it, the monthly spending limit, answers students reported, and the switch for a parent who emails us.
 async function renderThinkyAdmin(msg){
   const box = document.getElementById("thAdm"); if (!box) return;
@@ -4273,8 +4342,8 @@ async function renderAdmin(){
     <div id="newApps"></div>
     <div id="waitLogin"></div>
     <div id="bkAdm"></div><div id="sbAdm"></div>
-    <div id="sfAdm"></div><div id="tkAdm"></div><div id="arAdm"></div><div id="thAdm"></div><div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="unAdm"></div><div id="revAdm"></div><div id="plusPaidAdm"></div><div id="plusAdm"></div><div id="ntcAdm"></div>`;
-  renderSafetyAdmin(); renderTanksAdmin(); renderArenaAdmin(); renderThinkyAdmin(); renderPhonesAdmin(); renderBirthdaysAdmin(); renderUsernamesAdmin(); renderNoticesAdmin(); renderReviewsAdmin(); renderPlusPaidAdmin(); renderPlusAdmin(); renderAlertSetting(); siteReviewsAdm(); wireAdminJump(); renderAdminStats(); wireAdminFind();
+    <div id="sfAdm"></div><div id="tkAdm"></div><div id="arAdm"></div><div id="thAdm"></div><div id="hlAdm"></div><div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="unAdm"></div><div id="revAdm"></div><div id="plusPaidAdm"></div><div id="plusAdm"></div><div id="ntcAdm"></div>`;
+  renderSafetyAdmin(); renderTanksAdmin(); renderArenaAdmin(); renderThinkyAdmin(); renderHallAdmin(); renderPhonesAdmin(); renderBirthdaysAdmin(); renderUsernamesAdmin(); renderNoticesAdmin(); renderReviewsAdmin(); renderPlusPaidAdmin(); renderPlusAdmin(); renderAlertSetting(); siteReviewsAdm(); wireAdminJump(); renderAdminStats(); wireAdminFind();
   S.ambReady = renderAmbassadors();
   adminScrollTo();
   renderPending();
