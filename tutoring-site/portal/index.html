@@ -3236,6 +3236,77 @@ async function renderThinkyAdmin(msg){
   document.getElementById("thCap").onsubmit = e => { e.preventDefault(); act("thinky_admin_set", { p_open: null, p_cap_cents: Math.round(+new FormData(e.target).get("cap") * 100) }, "Saved."); };
   document.getElementById("thPerson").onsubmit = e => { e.preventDefault(); act("thinky_admin_person", { p_email: new FormData(e.target).get("email"), p_action: (e.submitter && e.submitter.value) || "off" }, "Done."); };
   box.querySelectorAll("[data-thdone]").forEach(b => b.onclick = () => act("thinkr_admin_safety_done", { p_id: +b.dataset.thdone }));
+  renderThinkyTrain();
+}
+
+// Train Thinky (Dec 30, 2026): rules, example answers, a place to try it, and what students asked (no names).
+const TT = { cls: "", free: false, chat: [], open: false, tab: "try" };
+async function renderThinkyTrain(msg){
+  const box = document.getElementById("thTrain"); if (!box) return;
+  const { data: d, error } = await sb.rpc("thinky_coach_admin", { p_class: TT.cls || null });
+  if (error || !d) { box.innerHTML = `<p class="msg bad">Training didn't load${error ? ": " + esc(error.message) : ""}.</p>`; return; }
+  const g = d.guides, waiting = g.total - g.read, sel = (id, all) => `<select id="${id}" aria-label="Class" style="width:auto;max-width:100%"><option value="">${all}</option>${d.classes.map(c => `<option value="${esc(c.id)}"${c.id === TT.cls ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select>`;
+  const T = { try: "Try it", rules: `Rules (${d.rules.length})`, examples: `Example answers (${d.examples.length})`, recent: "What students asked" };
+  box.innerHTML = `<details class="card soft" style="margin:0 0 24px" ${TT.open ? "open" : ""} id="thTrDet"><summary style="cursor:pointer;font-weight:600">Train Thinky: ${g.read} of ${g.total} guides read${waiting ? ` · <span style="color:var(--bad)">${waiting} to read</span>` : ""}</summary>
+    <p class="muted" style="margin:10px 0 12px;font-size:.92rem">Thinky teaches from approved Made by Thinkr guides. It reads new ones once a day, or right now with the button. Reading them is free.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px"><button class="btn small${waiting ? " primary" : ""}" id="thRead" ${waiting ? "" : "disabled"}>${waiting ? "Read new guides now" : "All guides read"}</button><span id="thReadM" class="muted" role="status"></span></div>
+    ${g.failed.length ? `<p class="msg bad">Thinky couldn't read: ${g.failed.map(esc).join(", ")}. Upload ${g.failed.length === 1 ? "it" : "them"} again as a PDF with real text, not a scan.</p>` : ""}
+    <div class="row" role="tablist" style="gap:6px;flex-wrap:wrap;margin:0 0 14px">${Object.keys(T).map(k => `<button class="btn small${TT.tab === k ? " primary" : ""}" role="tab" aria-selected="${TT.tab === k}" data-tt="${k}">${T[k]}</button>`).join("")}</div>
+    <div id="thTab"></div><div id="thTrMsg">${msg || ""}</div></details>`;
+  const $ = s => box.querySelector(s), say = (t, ok) => { $("#thTrMsg").innerHTML = `<p class="msg ${ok ? "ok" : "bad"}">${esc(t)}</p>`; };
+  $("#thTrDet").addEventListener("toggle", e => { TT.open = e.target.open; });
+  box.querySelectorAll("[data-tt]").forEach(b => b.onclick = () => { TT.tab = b.dataset.tt; TT.open = true; renderThinkyTrain(); });
+  const save = async (kind, id, p, ok) => { const { error } = await sb.rpc("thinky_coach_save", { p_kind: kind, p_id: id, p }); if (error) return say(error.message); TT.open = true; renderThinkyTrain(`<p class="msg ok">${ok}</p>`); };
+  const drop = async (kind, id) => { const { error } = await sb.rpc("thinky_coach_drop", { p_kind: kind, p_id: id }); if (error) return say(error.message); TT.open = true; renderThinkyTrain(); };
+  const post = async (fn, body) => { const { data } = await sb.auth.getSession(); const r = await fetch("/.netlify/functions/" + fn, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (data.session ? data.session.access_token : "") }, body: JSON.stringify(body) }); return r.json(); };
+  $("#thRead").onclick = async () => {
+    const m = $("#thReadM"); $("#thRead").disabled = true; m.textContent = "Reading…"; let n = 0;
+    try { for (let i = 0; i < 80; i++) { const r = await post("thinky-read", {}); if (!r.ok) throw new Error(r.error); n += r.read; m.textContent = `Read ${n}. ${r.left} to go…`; if (!r.left || (!r.read && !r.failed)) break; } TT.open = true; renderThinkyTrain(`<p class="msg ok">Done. Thinky read ${n} guide${n === 1 ? "" : "s"}.</p>`); }
+    catch (e) { m.textContent = e.message || "The guides couldn't be read. Try again in a minute."; $("#thRead").disabled = false; }
+  };
+  const tab = $("#thTab");
+  // The box for a better answer, used under a test answer and under a student's question.
+  const teach = (el, asked, said, cls) => {
+    el.innerHTML = `<form class="card" style="margin:8px 0 0"><label>The student says<textarea name="said" rows="2" maxlength="500">${esc(asked.slice(0, 500))}</textarea></label><label>Thinky should say<textarea name="better" rows="5" maxlength="1200">${esc(said.slice(0, 1200))}</textarea></label>
+      <label class="row" style="gap:8px;align-items:center;font-size:.92rem"><input type="checkbox" name="all" style="width:auto"> Use this in every class, not only ${esc((d.classes.find(c => c.id === cls) || {}).name || "this one")}</label><button class="btn small primary" type="submit" style="margin-top:8px">Save as an example</button></form>`;
+    const fm = el.querySelector("form"); fm.querySelector("[name=better]").focus();
+    fm.onsubmit = e => { e.preventDefault(); const v = new FormData(fm); save("example", null, { said: v.get("said"), better: v.get("better"), class: v.get("all") ? "" : cls || "" }, "Saved. Thinky uses it from the next message on."); };
+  };
+  if (TT.tab === "try") {
+    tab.innerHTML = `<p class="muted" style="margin:0 0 10px;font-size:.92rem">Write to Thinky like a student would. Each answer costs what a real message costs, and none of this shows up as a student's chat.</p>
+      <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 10px">${sel("ttC", "Pick a class")}<label class="row" style="gap:6px;align-items:center;font-size:.92rem"><input type="checkbox" id="ttF" style="width:auto" ${TT.free ? "checked" : ""}> Answer like it would for a free account</label></div>
+      <div id="ttLog">${TT.chat.map((m, i) => m.role === "user" ? `<p style="margin:0 0 8px"><strong>Student:</strong> ${esc(m.content)}</p>` : `<div class="card" style="margin:0 0 10px"><p style="margin:0 0 8px;white-space:pre-wrap">${esc(m.content)}</p><p class="muted" style="margin:0 0 8px;font-size:.88rem">${m.sources.length ? "Taught from: " + m.sources.map(esc).join(", ") : "Didn't use a guide."}${m.tutor ? " Suggested a tutor." : ""} Cost about ${(m.micros / 1e4).toFixed(2)}¢.</p>
+        <div class="row" style="gap:6px"><button class="btn small" data-good="${i}">Good answer, keep it as an example</button><button class="btn small" data-fix="${i}">Write a better one</button></div><div data-slot="${i}"></div></div>`).join("")}</div>
+      <form id="ttForm" class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap"><textarea name="q" rows="2" maxlength="2000" placeholder="Like: teach me limits" aria-label="Message as a student" style="flex:1 1 260px"></textarea><button class="btn small primary" type="submit">Send</button>${TT.chat.length ? `<button class="btn small" type="button" id="ttNew">Start over</button>` : ""}</form>`;
+    $("#ttC").onchange = e => { TT.cls = e.target.value; TT.chat = []; renderThinkyTrain(); };
+    $("#ttF").onchange = e => { TT.free = e.target.checked; };
+    const nw = $("#ttNew"); if (nw) nw.onclick = () => { TT.chat = []; renderThinkyTrain(); };
+    $("#ttForm").onsubmit = async e => {
+      e.preventDefault(); const q = new FormData(e.target).get("q").trim(), b = e.target.querySelector("[type=submit]"); if (!q) return; if (!TT.cls) return say("Pick a class first.");
+      b.disabled = true; b.textContent = "Thinking…"; let r; try { r = await post("thinky", { try: true, class: TT.cls, free: TT.free, history: TT.chat.map(m => ({ role: m.role, content: m.content })).concat({ role: "user", content: q }) }); } catch { r = { ok: false }; }
+      if (r.ok) { TT.chat.push({ role: "user", content: q }, { role: "assistant", content: r.reply, sources: r.sources, tutor: r.tutor, micros: r.micros }); TT.open = true; return renderThinkyTrain(); }
+      b.disabled = false; b.textContent = "Send"; say({ help: "A student who wrote this would see the help lines, and you'd get an alert.", resting: "Thinky hit this month's spending limit.", closed: "The AI isn't set up yet." }[r.why] || r.error || "That didn't go through. Try again.");
+    };
+    tab.querySelectorAll("[data-good]").forEach(b => b.onclick = () => { const i = +b.dataset.good; save("example", null, { said: TT.chat[i - 1].content.slice(0, 500), better: TT.chat[i].content.slice(0, 1200), class: TT.cls }, "Saved. Thinky will answer more like that."); });
+    tab.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => { const i = +b.dataset.fix; teach(tab.querySelector(`[data-slot="${i}"]`), TT.chat[i - 1].content, TT.chat[i].content, TT.cls); });
+  } else if (TT.tab === "rules") {
+    tab.innerHTML = `<p class="muted" style="margin:0 0 10px;font-size:.92rem">One short rule each, in plain words. Thinky follows them in every class. They can't turn off its safety rules, like not writing essays.</p>
+      ${d.rules.map(r => `<div class="card row" style="margin:0 0 8px;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span style="flex:1 1 240px;${r.active ? "" : "opacity:.5"}">${esc(r.body)}</span><span class="row" style="gap:6px"><button class="btn small" data-ron="${r.id}" data-to="${!r.active}">${r.active ? "Pause" : "Use again"}</button><button class="btn small" data-rdel="${r.id}">Delete</button></span></div>`).join("") || `<p class="muted">No rules yet. Try one like: Use sports examples when you explain a hard idea.</p>`}
+      <form id="ttRule" class="row" style="gap:8px;flex-wrap:wrap"><input name="body" maxlength="300" required placeholder="Add a rule" aria-label="New rule" style="flex:1 1 260px"><button class="btn small primary" type="submit">Add</button></form>`;
+    $("#ttRule").onsubmit = e => { e.preventDefault(); save("rule", null, { body: new FormData(e.target).get("body") }, "Added. Thinky follows it from the next message on."); };
+    tab.querySelectorAll("[data-ron]").forEach(b => b.onclick = () => save("rule", +b.dataset.ron, { active: b.dataset.to === "true" }, "Saved."));
+    tab.querySelectorAll("[data-rdel]").forEach(b => b.onclick = () => drop("rule", +b.dataset.rdel));
+  } else if (TT.tab === "examples") {
+    tab.innerHTML = `<p class="muted" style="margin:0 0 10px;font-size:.92rem">Thinky copies the tone and approach of the newest 20 for each class. Add them from Try it or What students asked.</p>
+      ${d.examples.map(x => `<div class="card" style="margin:0 0 8px;${x.active ? "" : "opacity:.6"}"><p class="muted" style="margin:0 0 6px;font-size:.88rem">${esc(x.class || "Every class")}</p><p style="margin:0 0 6px"><strong>Student:</strong> ${esc(x.said)}</p><p style="margin:0 0 8px;white-space:pre-wrap"><strong>Thinky:</strong> ${esc(x.better)}</p><div class="row" style="gap:6px"><button class="btn small" data-eon="${x.id}" data-to="${!x.active}">${x.active ? "Pause" : "Use again"}</button><button class="btn small" data-edel="${x.id}">Delete</button></div></div>`).join("") || `<p class="muted">No examples yet.</p>`}`;
+    tab.querySelectorAll("[data-eon]").forEach(b => b.onclick = () => save("example", +b.dataset.eon, { active: b.dataset.to === "true" }, "Saved."));
+    tab.querySelectorAll("[data-edel]").forEach(b => b.onclick = () => drop("example", +b.dataset.edel));
+  } else {
+    tab.innerHTML = `<p class="muted" style="margin:0 0 10px;font-size:.92rem">The last 25 questions, with no accounts shown. Names, emails and phone numbers are taken out where we can spot them. Messages about someone's safety only go to your alerts.</p><div style="margin:0 0 10px">${sel("ttC", "Every class")}</div>
+      ${d.recent.map(x => `<div class="card" style="margin:0 0 8px"><p class="muted" style="margin:0 0 6px;font-size:.88rem">${esc(x.class || "")} · ${esc(x.day)}${x.sources && x.sources.length ? " · from " + x.sources.map(s => esc(s.title)).join(", ") : ""}</p><p style="margin:0 0 6px"><strong>Student:</strong> ${esc(x.asked)}</p><p style="margin:0 0 8px;white-space:pre-wrap"><strong>Thinky:</strong> ${esc(x.said)}</p><button class="btn small" data-rfix="${x.id}">Write a better answer</button><div data-slot="${x.id}"></div></div>`).join("") || `<p class="muted">Nobody has asked anything yet.</p>`}`;
+    $("#ttC").onchange = e => { TT.cls = e.target.value; TT.chat = []; renderThinkyTrain(); };
+    tab.querySelectorAll("[data-rfix]").forEach(b => b.onclick = () => { const x = d.recent.find(y => y.id === +b.dataset.rfix); teach(tab.querySelector(`[data-slot="${x.id}"]`), x.asked, x.said, x.class_id); });
+  }
 }
 
 // Arena review (Dec 22, 2026): approve, fix or retire Arena questions before they go live. Flagged ones first.
@@ -4342,7 +4413,7 @@ async function renderAdmin(){
     <div id="newApps"></div>
     <div id="waitLogin"></div>
     <div id="bkAdm"></div><div id="sbAdm"></div>
-    <div id="sfAdm"></div><div id="tkAdm"></div><div id="arAdm"></div><div id="thAdm"></div><div id="hlAdm"></div><div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="unAdm"></div><div id="revAdm"></div><div id="plusPaidAdm"></div><div id="plusAdm"></div><div id="ntcAdm"></div>`;
+    <div id="sfAdm"></div><div id="tkAdm"></div><div id="arAdm"></div><div id="thAdm"></div><div id="thTrain"></div><div id="hlAdm"></div><div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="unAdm"></div><div id="revAdm"></div><div id="plusPaidAdm"></div><div id="plusAdm"></div><div id="ntcAdm"></div>`;
   renderSafetyAdmin(); renderTanksAdmin(); renderArenaAdmin(); renderThinkyAdmin(); renderHallAdmin(); renderPhonesAdmin(); renderBirthdaysAdmin(); renderUsernamesAdmin(); renderNoticesAdmin(); renderReviewsAdmin(); renderPlusPaidAdmin(); renderPlusAdmin(); renderAlertSetting(); siteReviewsAdm(); wireAdminJump(); renderAdminStats(); wireAdminFind();
   S.ambReady = renderAmbassadors();
   adminScrollTo();

@@ -37,3 +37,23 @@
 .tyform textarea:focus,.tyhead select:focus{outline:2px solid var(--a-gold);outline-offset:1px}
 .tyfoot{display:flex;gap:14px;flex-wrap:wrap;padding:4px 16px 12px;font-size:.8rem;color:var(--a-mute)}.tyfoot span{flex:1 1 260px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* guides, voice and study plan (Dec 30, 2026) */
+.tytools{display:flex;gap:8px;order:2}.tytools button{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--a-line);background:#171827;color:var(--a-ink);border-radius:12px;padding:9px 12px;font:600 .88rem/1.2 Figtree,sans-serif}
+.tytools button[hidden],.aapp .areport[hidden],.alink[hidden]{display:none}.tytools button:hover{border-color:var(--a-gold)}.tytools [aria-pressed=true]{border-color:var(--a-gold);color:var(--a-gold)}
+.tysrc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:.82rem;color:var(--a-mute)}
+.tysrc button,.tydo button,.tydo a{border:1px solid rgba(233,196,106,.45);background:rgba(233,196,106,.08);color:var(--a-gold);border-radius:10px;padding:6px 10px;font:600 .82rem/1.25 Figtree,sans-serif;text-align:left;text-decoration:none}
+.tysrc button:hover,.tydo button:hover,.tydo a:hover{background:rgba(233,196,106,.18)}
+.tyact{display:flex;gap:14px;margin-top:8px}.aapp .tyact .areport{margin:0;padding:4px 0}
+.tyface.talk{animation:tytalk .5s ease-in-out infinite alternate;box-shadow:0 0 0 2px var(--a-gold),0 0 18px rgba(245,217,139,.6)}@keyframes tytalk{to{transform:scale(1.07) rotate(-2deg)}}
+@media (prefers-reduced-motion:reduce){.tyface.talk{animation:none}}
+.typlan{max-width:760px;margin:0 auto}.typlan>.alink{margin-bottom:18px}.typh{display:flex;justify-content:space-between;gap:16px;align-items:center}.typh .tyface{width:76px;height:76px;border-radius:20px}
+.aapp .typlan label{display:block;font-weight:600;margin:16px 0 6px}.typlan select,.typlan input[type=date],.typlan textarea{font:inherit;color:var(--a-ink);background:#171827;border:1px solid var(--a-line);border-radius:12px;padding:11px 13px;width:100%;max-width:420px;color-scheme:dark}.typlan textarea{max-width:none;resize:vertical}
+.typlan fieldset{border:0;padding:0;margin:16px 0 0}.typlan legend{font-weight:600;padding:0 0 6px}.tydays{display:flex;flex-wrap:wrap;gap:8px}
+.aapp .typlan .tydays label{margin:0}.tydays input{position:absolute;opacity:0}.tydays span{display:block;border:1px solid var(--a-line);border-radius:12px;padding:10px 13px;cursor:pointer;color:var(--a-mute)}.tydays :checked+span{border-color:var(--a-gold);color:var(--a-gold);background:rgba(233,196,106,.1)}.tydays :focus-visible+span{outline:2px solid var(--a-gold);outline-offset:2px}
+.tybar{height:10px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:16px}.tybar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#C89B3C,#F5D98B);transition:width .5s}
+.tyday{border:1px solid var(--a-line);border-radius:18px;padding:16px 18px;margin-top:14px;background:rgba(255,255,255,.025)}.tyday.now{border-color:var(--a-gold);box-shadow:0 0 40px -18px rgba(233,196,106,.7)}.tyday h3{font-size:1.05rem}
+.tyday ul{list-style:none;margin:6px 0 0;padding:0}.tyday li{padding:12px 0;border-top:1px solid var(--a-line)}.tyday li:first-child{border-top:0}
+.aapp .typlan .tyday label{display:flex;gap:12px;margin:0;font-weight:500;line-height:1.45;cursor:pointer}.tyday input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:#E9C46A}
+.tyday em{display:block;font:700 .74rem/1.4 Figtree,sans-serif;letter-spacing:.04em;color:var(--a-gold)}.tyday .did label span{opacity:.55;text-decoration:line-through}.tyday .did em{text-decoration:none}
+.tydo{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0 34px}.tyday .did .tydo{display:none}.tyold{margin-top:16px}.tyold summary{cursor:pointer;color:var(--a-mute);font-weight:600}.tyfree{margin:16px 0 0}
+@media (max-width:560px){.tytools{order:4;flex:1 1 100%}.tytools button{flex:1;justify-content:center}.tydo{margin-left:0}}

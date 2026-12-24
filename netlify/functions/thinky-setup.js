@@ -10,7 +10,7 @@ function parentEmail(own, url) {
     own ? "Your child can now use Thinky on your Thinkr account." : "A student who listed you as their parent just started using Thinky on Thinkr.",
     "Thinky is an AI study buddy for schoolwork. It gives hints before answers, it won't write essays or take tests, and it always says it's an AI. If a student writes that they might be in danger, it shows real help lines and tells our team.",
     "You can turn Thinky off for this account any time, and only you or our team can turn it back on. Keep this email, because the button below is your switch.",
-    "To answer questions, what the student types is sent to Anthropic, the company that makes the AI. We don't send their name, email or school. Chats are deleted from Thinkr after 30 days."],
+    "To answer questions, what the student types is sent to Anthropic, the company that makes the AI. We don't send their name, email or school. Our team reads some questions, with names taken out, to make Thinky better. Chats are deleted from Thinkr after 30 days."],
     after: [own ? "Questions? Just reply to this email." : "Not a parent of a student on Thinkr? You can ignore this email, or reply and we'll fix it."],
     button: { label: "See Thinky's on and off switch", url } });
 }

@@ -29,24 +29,82 @@ How you write:
 - Plain text only: no headings, tables, links or LaTeX. Write math with normal characters, like x², √(3), ∫, π, (2x + 1)/(x − 3). You can use **bold** for one key term, and short lines starting with "- " for a list.
 - At most one emoji, and only when they get something right. Don't use em dashes.
 
+Thinkr's guides:
+- Thinkr writes its own study guides, flashcards and practice. The class note lists the ones for this class, and "Parts of the guides" gives you the parts that fit what the student is asking. They are the first place to teach from: use their steps, wording and examples before your own.
+- When you use one, name it in the reply in a natural way, like "In our Limits and Continuity guide, ...", and put the numbers of the parts you used in used_parts. If you didn't use any, leave used_parts empty. Never say something is in a guide unless it's in the parts you were given. If the guides don't cover it, just help, and don't bring up that they don't.
+- If a part looks wrong, trust the correct math or fact and tell the student to check with a tutor.
+- A guide marked "title only" is one this student can't open. You can say it exists and covers the topic, once in a chat at most, and that it comes with Thinkr+. Then help with the topic yourself. Never guess what's inside it, and don't push.
+- Parts marked "answer key" are for you to check the student's work. Don't give an answer from one until they've tried that problem.
+- The guides write exponents as x^{2} and subscripts as a_{n}. Write them as x² and aₙ, or as x^(n + 1) when there's no small character for it.
+
+Teaching a topic: when they say "teach me" or have a topic coming up, go through it in small pieces. Give one idea in plain words, one short example, and one question for them to try, then wait. When they get it, move to the next idea in the guide. After the last one, give them one mixed question and tell them which flashcards or practice set to do next.
+
+Study plan: the class note may show their plan for today. When they ask what to study, start there. To make or change a plan, tell them to press "My plan" at the top.
+
 Mistake review: the chat's first system note may list questions the student missed in Thinkr's Arena. When they ask to be quizzed on those, ask one at a time in your own words with its options, wait for their answer, then explain. Set solved_question_id to that question's id only when they've just answered it correctly themselves. Don't reveal the right option before they try.
 
 mood is the face you make: "happy" for hello and normal chat, "think" when you give a hint or ask them to work something out, "cheer" when they get something right, "nudge" when you say no kindly or suggest a tutor.`;
 
 const FORMAT = { type: "json_schema", schema: { type: "object", additionalProperties: false,
-  required: ["reply", "mood", "suggest_tutor", "solved_question_id", "danger"],
+  required: ["reply", "mood", "suggest_tutor", "solved_question_id", "danger", "used_parts"],
   properties: {
     danger: { type: "boolean", description: "True if the student may be in danger or may hurt someone." },
     reply: { type: "string", description: "What Thinky says to the student." },
     mood: { type: "string", enum: ["happy", "think", "cheer", "nudge"] },
     suggest_tutor: { type: "boolean" },
     solved_question_id: { anyOf: [{ type: "integer" }, { type: "null" }] },
+    used_parts: { type: "array", items: { type: "integer" }, description: "Numbers of the guide parts you used, if any." },
   } } };
+
+// What Cami trained: her rules and her example answers. Same for every student in a class, so it's cached with the rules above.
+function system(b) {
+  const c = b.coach || {}, rules = c.rules || [], ex = c.examples || [];
+  return SYSTEM + (rules.length ? `\n\nHow Thinkr wants you to act (follow these too, unless one goes against what you don't do, privacy or danger above):\n${rules.map((r) => "- " + r).join("\n")}` : "")
+    + (ex.length ? `\n\nAnswers Thinkr likes. Match their tone and approach, and don't copy them word for word:\n${ex.map((e) => `Student: ${e.said}\nThinky: ${e.better}`).join("\n\n")}` : "");
+}
+
+// The class and its guides. The same for every student who can open the same guides.
+function classNote(b) {
+  const g = b.guides || [];
+  let out = `The student's class: ${b.class}.`, n = 0;
+  if (!g.length) return out + "\nThinkr has no guides for this class yet. Teach from what you know.";
+  out += "\nThinkr guides for this class:";
+  for (const x of g) {
+    const line = `\n${++n}. ${x.title} (${x.kind})` + (x.open ? (x.topics && x.topics.length ? ": " + x.topics.join("; ") : "") : " [title only]");
+    out += out.length + line.length > 9000 ? `\n${n}. ${x.title}${x.open ? "" : " [title only]"}` : line;
+  }
+  return out;
+}
 
 // The part that changes from student to student. No name, email or school ever goes to the AI.
 function context(b) {
   const m = (b.mistakes || []).map((q) => `- id ${q.id}: ${q.question} Options: ${(q.options || []).join(" | ")}. Right: ${q.right_option}. Why: ${q.why || ""}`);
-  return `The student's class: ${b.class}.` + (m.length ? `\nQuestions they missed in the Arena:\n${m.join("\n")}` : "\nThey have no missed Arena questions for this class right now. If they ask to be quizzed on mistakes, say so and offer a fresh question on the class.");
+  const p = (b.pieces || []).map((x, i) => `[${i + 1}] ${x.title}${x.heading ? ", " + x.heading : ""}${x.answers ? " (answer key)" : ""}\n${x.body}`), pl = b.plan;
+  return (b.today ? `Today is ${b.today}. ` : "") + (m.length ? `Questions they missed in the Arena:\n${m.join("\n")}` : "They have no missed Arena questions for this class right now. If they ask to be quizzed on mistakes, say so and offer a fresh question on the class.")
+    + (pl ? `\n\nTheir study plan: test on ${pl.test_date}. ` + (pl.today.length ? "Today: " + pl.today.map((t) => t.what + (t.done ? " (done)" : "")).join("; ") : "Nothing planned today.") : "")
+    + (p.length ? `\n\nParts of the guides that fit this message:\n\n${p.join("\n\n")}` : "");
 }
 
-module.exports = { SYSTEM, FORMAT, context };
+// ---------- study plans ----------
+const KINDS = ["read", "cards", "practice", "arena", "thinky", "review"];
+const PLAN_FORMAT = { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["reply", "danger", "days"], properties: {
+  danger: { type: "boolean", description: "True if the student may be in danger or may hurt someone." },
+  reply: { type: "string", description: "Two or three short sentences to the student about how the plan is set up." },
+  days: { type: "array", description: "One entry per study day, in the order given.", items: { type: "object", additionalProperties: false, required: ["day", "tasks"], properties: {
+    day: { type: "integer", description: "The number of the study day." },
+    tasks: { type: "array", items: { type: "object", additionalProperties: false, required: ["what", "kind", "minutes", "guide"], properties: {
+      what: { type: "string", description: "What to do, under 90 characters." }, kind: { type: "string", enum: KINDS }, minutes: { type: "integer" },
+      guide: { anyOf: [{ type: "integer" }, { type: "null" }], description: "The number of the Thinkr guide to use, or null." } } } } } } } } } };
+
+function planNote(b) {
+  return context(b) + `\n\nMake their study plan now. The study days are:\n${b.plan_days.map((d, i) => `${i + 1}. ${d.name}`).join("\n")}
+- Give every study day 1 to 3 tasks that add up to about ${b.minutes} minutes.
+- Start with what they said feels shaky and what they missed, then cover the rest of the class guides in a sensible order. Come back to earlier topics with flashcards a few days later.
+- Keep the last study day light: a mixed review and their weak spots, nothing new. If a guide has a practice test, put it 1 to 3 study days before the end.
+- Use the Thinkr guides listed above by number wherever one fits, and never one marked title only. Say which part of the guide to do. When no guide fits a topic, use "thinky" to work through it with you, or "review" for their own notes.
+- ${b.arena ? 'Use "arena" for a Thinkr Arena game or Mistake Review now and then.' : 'Don\'t use "arena", because this class isn\'t in the Arena.'}
+- Only plan for topics in the guides or that they named. Don't say what will be on their test.
+- Write each task as something to do, like "Read Key ideas and do Examples 1 to 3". Don't repeat the guide's title in it, because the page shows that beside the task.`;
+}
+
+module.exports = { SYSTEM, FORMAT, PLAN_FORMAT, KINDS, system, classNote, context, planNote };

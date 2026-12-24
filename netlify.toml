@@ -35,6 +35,10 @@
 [functions."review-request"]
   schedule = "@hourly"
 
+# Thinky reads Made by Thinkr guides that were added or replaced that day. No AI, no cost (thinky-read-daily.js).
+[functions."thinky-read-daily"]
+  schedule = "@daily"
+
 # Dec 14 (Cami, "Build the fix"): the chat script and the pages that use it are always checked for a newer
 # version, so a fix reaches tutors as soon as the page loads.
 [[headers]]
