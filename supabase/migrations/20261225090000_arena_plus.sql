@@ -549,3 +549,9 @@ begin
     execute 'revoke all on function public.' || f || ' from public, anon, authenticated';
   end loop;
 end $g$;
+
+-- Two more drafts worth a second look before anyone approves them.
+update public.arena_links set flag = 'FRAMESHIFT comes from an insertion or deletion, so some teachers don''t call it a point mutation. "Mutation types" may be a safer group name.'
+ where class_slug = 'ap-biology' and status = 'draft' and flag is null and groups::text like '%"FRAMESHIFT"%';
+update public.arena_links set flag = 'SECANT isn''t on the SAT. Consider a different trig word.'
+ where class_slug = 'sat-math' and status = 'draft' and flag is null and groups::text like '%"SECANT"%';
