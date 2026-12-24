@@ -7,6 +7,7 @@
 .aapp .muted{color:var(--a-mute)}
 .aapp .ey{font:700 .72rem/1 Figtree,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--a-gold);margin:0 0 8px}
 .apanel{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--a-line);border-radius:24px;padding:clamp(18px,3vw,30px)}
+a.abtn{display:inline-block;text-decoration:none}
 .abtn{border:1px solid var(--a-line);background:rgba(255,255,255,.07);border-radius:999px;padding:10px 18px;font-weight:700;color:var(--a-ink)}
 .abtn:hover{background:rgba(255,255,255,.12)}
 .abtn.gold{background:linear-gradient(135deg,#C89B3C,#F5D98B);color:#1A1406;border:0}
@@ -86,9 +87,9 @@
 .atile{width:clamp(30px,8.2vw,52px);height:clamp(30px,8.2vw,52px);border-radius:12px;border:2px solid rgba(255,255,255,.14);display:grid;place-items:center;font:800 clamp(1rem,3.2vw,1.55rem)/1 "Bricolage Grotesque",sans-serif;text-transform:uppercase;background:#0f1019;color:var(--a-ink)}
 .atile.fill{border-color:rgba(255,255,255,.42);animation:apop .12s ease}
 @keyframes apop{50%{transform:scale(1.08)}}
-.atile.g{background:linear-gradient(135deg,#C89B3C,#F5D98B);color:#1A1406;border-color:transparent}
-.atile.b{background:var(--a-blue);border-color:transparent;color:#fff}
-.atile.x{background:#23242f;border-color:transparent;color:rgba(255,255,255,.45)}
+.atile.g{background:#1F8A4C;color:#fff;border-color:transparent}
+.atile.b{background:#E9C46A;border-color:transparent;color:#1A1406}
+.atile.x{background:#4A4C5C;border-color:transparent;color:#fff}
 .atile.flip{animation:aflip .5s ease both}
 @keyframes aflip{50%{transform:rotateX(90deg)}}
 .awrow.shake{animation:ashake .4s}
@@ -97,8 +98,9 @@
 .akb div{display:flex;gap:5px;justify-content:center}
 .akb button{flex:1;max-width:44px;height:50px;border-radius:10px;border:0;background:#2a2b3a;font-weight:800;text-transform:uppercase;color:var(--a-ink)}
 .akb button.wide{max-width:72px;font-size:.75rem}
-.akb button.g{background:linear-gradient(135deg,#C89B3C,#F5D98B);color:#1A1406}.akb button.b{background:var(--a-blue)}.akb button.x{background:#15161f;color:rgba(255,255,255,.3)}
+.akb button.g{background:#1F8A4C;color:#fff}.akb button.b{background:#E9C46A;color:#1A1406}.akb button.x{background:#15161f;color:rgba(255,255,255,.3)}
 .alegend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:.85rem;color:var(--a-mute)}
+.alegend .lg{background:#1F8A4C}.alegend .lb{background:#E9C46A}.alegend .lx{background:#4A4C5C}
 .alegend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
 
 /* Think Links */

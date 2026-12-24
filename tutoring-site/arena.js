@@ -28,7 +28,7 @@
   function boot(){
     rpc("arena_classes_list").then(function(c){
       classes=(c||[]).filter(function(x){return x.ladder||x.terminal||x.links});
-      if(!user)return loggedOut();
+      if(!user)return classes.length?loggedOut():closed(true);
       return rpc("arena_my_stats").then(function(s){stats=s||{};
         if(!stats.username)return pickName();
         if(!classes.length)return closed();
@@ -38,14 +38,15 @@
       });
     }).catch(fail);
   }
-  function closed(){
-    root.innerHTML='<div class="apanel" style="text-align:center"><p class="ey">Opening soon</p><h2>The Arena opens December 30.</h2><p class="muted" style="max-width:520px;margin:10px auto 0">We\'re checking every question with tutors who aced each class. SAT Math, AP Calculus BC, APUSH and AP Biology come first.</p></div>';
+  function closed(guest){
+    root.innerHTML='<div class="apanel" style="text-align:center"><p class="ey">Opening soon</p><h2>The Arena opens December 30.</h2><p class="muted" style="max-width:520px;margin:10px auto 0">We\'re checking every question with tutors who aced each class. SAT Math, AP Calculus BC, APUSH and AP Biology come first.</p>'+(guest?'<button class="alink" type="button" id="aLog" style="margin-top:12px">Log in</button>':'')+'</div>';
+    if(guest)$("#aLog").onclick=loggedOut;
   }
 
   /* ---------- logged out: log in or make a free account ---------- */
   function loggedOut(){
     root.innerHTML='<div class="agrid2"><div class="apanel alogin"><p class="ey">Free to play</p><h2>Log in to play</h2>'+
-      '<p class="muted" style="margin:8px 0 0">Daily Spark is free for everyone. Your account saves your streak, your scores and your Mistake Review. Use the same login as the student portal.</p>'+
+      '<p class="muted" style="margin:8px 0 0">A free account gets one game a day in any class. Your account saves your streak, your scores and your Mistake Review. Use the same login as the student portal.</p>'+
       '<form id="aIn" novalidate><label for="aEm">Email</label><input id="aEm" type="email" autocomplete="email" required><label for="aPw">Password</label><input id="aPw" type="password" autocomplete="current-password" required>'+
       '<div class="arow" style="margin-top:14px"><button class="abtn gold" type="submit">Log in</button><button class="alink" type="button" id="aNew">New here? Make a free account</button></div><p class="amsg" id="aMsg" role="alert"></p></form>'+
       '<form id="aNewF" novalidate hidden><label for="aNewEm">Your email</label><input id="aNewEm" type="email" autocomplete="email" required>'+
@@ -54,7 +55,7 @@
       '<div class="apanel"><p class="ey">How it works</p><h3>Three games, one class at a time</h3><ul class="muted" style="margin:10px 0 0;padding-left:18px">'+
       '<li><strong style="color:var(--a-ink)">Terminal</strong>: guess today\'s class term in 6 tries.</li><li><strong style="color:var(--a-ink)">Think Links</strong>: find 4 groups of 4.</li>'+
       '<li><strong style="color:var(--a-ink)">Thinkrillion</strong>: climb 15 questions to one Thinkrillion. The top 3 are niche concepts.</li></ul>'+
-      '<p class="muted" style="margin:12px 0 0">Leaderboards show usernames only, never real names.</p></div></div>';
+      '<p class="muted" style="margin:12px 0 0"><a href="#plus">Thinkr+</a> has no daily limit. Leaderboards show usernames only, never real names.</p></div></div>';
     $("#aIn").addEventListener("submit",function(e){e.preventDefault();var em=$("#aEm").value.trim(),pw=$("#aPw").value,m=$("#aMsg");m.className="amsg bad";
       if(!em||!pw){m.textContent="Enter your email and password.";return}
       sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){if(r.error){m.textContent=/rate|many/i.test(r.error.message)?"Too many tries. Wait a few minutes.":"That email and password don't match.";return}user=r.data.user;boot()})});
@@ -78,13 +79,23 @@
     $("#aUn").addEventListener("submit",function(e){e.preventDefault();rpc("portal_set_my_username",{p:inp.value}).then(function(){boot()}).catch(function(er){out.className="amsg bad";out.textContent=er.message})});
   }
 
+  /* ---------- the daily limit: free accounts get 1 game a day, Thinkr+ and cram pack classes have no limit ---------- */
+  function free(){return !!stats&&!stats.plus&&(stats.packs||[]).indexOf(cls)<0}
+  function locked(){return free()&&(stats.free_left||0)<=0}
+  function leftText(){return stats.plus?"Thinkr+":!free()?"Cram pack":stats.free_left>0?"1 free game today":"Free game played"}
+  function limitPanel(g){
+    g.innerHTML='<div class="aend"><p class="ey">'+esc(cur().name)+'</p><h2>You\'ve played your free game for today.</h2><p class="muted" style="max-width:480px;margin:10px auto 0">A new one opens at midnight Miami time, in any class. With Thinkr+ you can play every game in every class, every day.</p>'+
+      '<div class="arow" style="justify-content:center;margin-top:18px"><a class="abtn gold" href="#plus">See Thinkr+</a><button class="abtn" type="button" id="aToMis">Mistake Review</button></div></div>';
+    $("#aToMis",g).onclick=function(){tab="mistakes";render()};
+  }
+
   /* ---------- the hub ---------- */
   function cur(){return classes.filter(function(x){return x.slug===cls})[0]||{}}
   function render(){
     var c=cur(),admin=classes.some(function(x){return !x.live});
-    root.innerHTML=(admin?'<p class="amsg" style="margin:0 0 12px;color:var(--a-gold)">Admin preview: classes that aren\'t live yet show here only for you.</p>':'')+
+    root.innerHTML=(admin?'<p class="amsg" style="margin:0 0 12px;color:var(--a-gold)">Preview: classes that aren\'t open yet show here only for admins and testers.</p>':'')+
       '<div class="abar"><div class="achips" role="group" aria-label="Pick a class">'+classes.map(function(x){return '<button type="button" data-cls="'+esc(x.slug)+'" aria-pressed="'+(x.slug===cls)+'">'+esc(x.name)+(x.live?'':' (draft)')+'</button>'}).join("")+'</div>'+
-      '<div class="astreak"><span class="pill" title="Days in a row with both Daily Spark games done">🔥 '+(stats.streak||0)+' day'+((stats.streak||0)===1?'':'s')+'</span><span class="muted">@'+esc(stats.username)+'</span><button class="alink" type="button" id="aOut">Log out</button></div></div>'+
+      '<div class="astreak"><span class="pill" title="Days in a row you\'ve finished a game">🔥 '+(stats.streak||0)+' day'+((stats.streak||0)===1?'':'s')+'</span><span class="pill" id="aLeft">'+esc(leftText())+'</span><span class="muted">@'+esc(stats.username)+'</span><button class="alink" type="button" id="aOut">Log out</button></div></div>'+
       '<div class="atabs" role="tablist">'+
         (c.terminal?'<button role="tab" data-tab="terminal" aria-selected="'+(tab==="terminal")+'"><strong>Daily Spark: Terminal</strong><span>Guess today\'s class term</span></button>':'')+
         (c.links?'<button role="tab" data-tab="links" aria-selected="'+(tab==="links")+'"><strong>Daily Spark: Think Links</strong><span>Find the 4 groups of 4</span></button>':'')+
@@ -99,9 +110,8 @@
     ({terminal:terminal,links:links,tk:tkHome,mistakes:mistakes})[tab]();
     lb();
   }
-  function refreshStats(){return rpc("arena_my_stats").then(function(s){stats=s||stats;var p=$(".astreak .pill");if(p)p.textContent="🔥 "+(stats.streak||0)+" day"+((stats.streak||0)===1?"":"s")})}
+  function refreshStats(){return rpc("arena_my_stats").then(function(s){stats=s||stats;var f=$("#aLeft");if(f)f.textContent=leftText();var p=$(".astreak .pill");if(p)p.textContent="🔥 "+(stats.streak||0)+" day"+((stats.streak||0)===1?"":"s")})}
   function report(kind,id){
-    var note=window.prompt?null:null; // no browser dialogs: inline box instead
     var g=$("#aGame"),box=document.createElement("div");box.className="abox ahint";
     box.innerHTML='<label for="aRep" style="font-weight:700">What\'s wrong with it?</label><textarea id="aRep" rows="2" maxlength="500" style="width:100%;margin-top:6px;border-radius:10px;border:1px solid var(--a-line);background:#0d0e17;color:var(--a-ink);padding:8px;font:inherit" placeholder="Wrong answer, typo, two answers could be right…"></textarea><div class="arow" style="margin-top:8px"><button class="abtn gold" type="button" id="aRepGo">Send report</button><button class="alink" type="button" id="aRepNo">Cancel</button></div>';
     g.appendChild(box);$("#aRep",box).focus();
@@ -127,23 +137,23 @@
   /* ---------- Terminal ---------- */
   function terminal(){
     var g=$("#aGame");g.innerHTML='<p class="muted">Loading today\'s word…</p>';
-    rpc("arena_terminal",{p_class:cls}).then(function(d){state.t=d;state.cur="";drawT()}).catch(fail);
+    rpc("arena_terminal",{p_class:cls}).then(function(d){if(d.limit)return limitPanel(g);state.t=d;state.cur="";drawT()}).catch(fail);
   }
   function drawT(flip){
     var d=state.t,g=$("#aGame");if(!d||!g)return;
     if(d.none){g.innerHTML='<p>No Terminal word for this class yet. Check back soon.</p>';return}
     var L=d.length,rows="",keys={};
     (d.guesses||[]).forEach(function(x){x.w.split("").forEach(function(ch,i){var r=x.r[i],rk={x:1,b:2,g:3};if(!keys[ch]||rk[r]>rk[keys[ch]])keys[ch]=r})});
-    for(var r=0;r<d.tries;r++){var x=d.guesses[r],cells="";for(var c=0;c<L;c++){var ch=x?x.w[c]:(r===d.guesses.length&&!d.done?state.cur[c]||"":"");var cl=x?" "+x.r[c]+(r===flip?" flip":""):(ch?" fill":"");cells+='<div class="atile'+cl+'" style="'+(r===flip?'animation-delay:'+(c*.12)+'s':'')+'">'+esc(ch)+'</div>'}rows+='<div class="awrow" id="aw'+r+'">'+cells+'</div>'}
+    for(var r=0;r<d.tries;r++){var x=d.guesses[r],cells="";for(var c=0;c<L;c++){var ch=x?x.w[c]:(r===d.guesses.length&&!d.done?state.cur[c]||"":"");var cl=x?" "+x.r[c]+(r===flip?" flip":""):(ch?" fill":"");cells+='<div class="atile'+cl+'"'+(x?' aria-label="'+esc(ch)+", "+({g:"right spot",b:"in the word, wrong spot",x:"not in the word"})[x.r[c]]+'" role="img"':'')+' style="'+(r===flip?'animation-delay:'+(c*.12)+'s':'')+'">'+esc(ch)+'</div>'}rows+='<div class="awrow" id="aw'+r+'">'+cells+'</div>'}
     var K=["QWERTYUIOP","ASDFGHJKL","⏎ZXCVBNM⌫"];
     g.innerHTML='<p class="ey">Daily Spark · Terminal · '+esc(cur().name)+'</p><h2>Guess today\'s class term.</h2><p class="muted" style="margin:6px 0 0">'+L+' letters, '+d.tries+' tries. Every answer is a real term from the class.</p>'+
-      '<div class="alegend" style="margin-top:14px"><span><i style="background:#E9C46A"></i>Right spot</span><span><i style="background:#6C7BF0"></i>In the word, wrong spot</span><span><i style="background:#23242f"></i>Not in the word</span></div>'+
+      '<div class="alegend" style="margin-top:14px"><span><i class="lg"></i>Right spot</span><span><i class="lb"></i>In the word, wrong spot</span><span><i class="lx"></i>Not in the word</span></div>'+
       '<div class="awgrid">'+rows+'</div>'+(d.clue&&!d.done?'<div class="abox ahint" style="max-width:560px;margin:0 auto 14px"><strong>Clue unlocked:</strong> '+esc(d.clue)+'</div>':'')+
       (d.done?'<div class="aend" style="padding:8px"><h2>'+(d.win?["Genius","Brilliant","Sharp","Solid","Nice","Phew"][d.guesses.length-1]+"!":"The term was "+esc(d.word))+'</h2><p class="muted" style="max-width:520px;margin:8px auto">'+esc(d.clue||"")+'</p><p style="font-weight:700;color:var(--a-gold)">+'+d.score+' points</p>'+
         '<div class="arow" style="justify-content:center"><button class="abtn gold" id="aShare">Share result</button>'+(cur().links?'<button class="abtn" id="aNext">Play Think Links →</button>':'')+'</div><button class="areport" id="aRepT">Report this word</button></div>':
        '<div class="akb">'+K.map(function(row){return '<div>'+row.split("").map(function(k){return '<button type="button" class="'+(keys[k]||"")+(k==="⏎"||k==="⌫"?" wide":"")+'" data-k="'+k+'" aria-label="'+(k==="⏎"?"Enter":k==="⌫"?"Delete":k)+'">'+(k==="⏎"?"Enter":k)+'</button>'}).join("")+'</div>'}).join("")+'</div>');
     $$(".akb button",g).forEach(function(b){b.onclick=function(){tKey(b.dataset.k)}});
-    var s=$("#aShare",g);if(s)s.onclick=function(){share("Thinkr Daily Spark · Terminal · "+cur().name+" "+(d.win?d.guesses.length:"X")+"/"+d.tries+"\n"+d.guesses.map(function(x){return x.r.split("").map(function(c){return c==="g"?"🟨":c==="b"?"🟦":"⬛"}).join("")}).join("\n")+"\nthinkr.social/#arena")};
+    var s=$("#aShare",g);if(s)s.onclick=function(){share("Thinkr Daily Spark · Terminal · "+cur().name+" "+(d.win?d.guesses.length:"X")+"/"+d.tries+"\n"+d.guesses.map(function(x){return x.r.split("").map(function(c){return c==="g"?"🟩":c==="b"?"🟨":"⬛"}).join("")}).join("\n")+"\nthinkr.social/#arena")};
     var n=$("#aNext",g);if(n)n.onclick=function(){tab="links";render()};
     var rp=$("#aRepT",g);if(rp)rp.onclick=function(){report("word",d.item_id)};
   }
@@ -153,7 +163,7 @@
     if(k==="⏎"||k==="Enter"){
       if(state.cur.length<L){var r=document.getElementById("aw"+d.guesses.length);if(r){r.classList.remove("shake");void r.offsetWidth;r.classList.add("shake")}return toast("Needs "+L+" letters")}
       busy=true;rpc("arena_terminal_guess",{p_class:cls,p_guess:state.cur}).then(function(nd){busy=false;state.t=nd;state.cur="";drawT(nd.guesses.length-1);
-        if(nd.done){if(nd.win)burst($("#aGame .awgrid"));refreshStats();lb()}}).catch(fail);return;
+        if(nd.guesses.length===1||nd.done)refreshStats();if(nd.done){if(nd.win)burst($("#aGame .awgrid"));lb()}}).catch(fail);return;
     }
     if(/^[A-Z]$/i.test(k)&&state.cur.length<L){state.cur+=k.toUpperCase();drawT()}
   }
@@ -163,7 +173,7 @@
   /* ---------- Think Links ---------- */
   function links(){
     var g=$("#aGame");g.innerHTML='<p class="muted">Loading today\'s puzzle…</p>';
-    rpc("arena_links",{p_class:cls}).then(function(d){state.l=d;state.sel=[];drawL()}).catch(fail);
+    rpc("arena_links",{p_class:cls}).then(function(d){if(d.limit)return limitPanel(g);state.l=d;state.sel=[];state.tried=[];drawL()}).catch(fail);
   }
   function drawL(){
     var d=state.l,g=$("#aGame");if(!d||!g)return;
@@ -171,18 +181,18 @@
     var solved=(d.solved||[]).map(function(s){return '<div class="asolved ac'+s.i+'"><strong>'+esc(s.name)+'</strong><span>'+(s.words||[]).map(esc).join(" · ")+'</span><small>'+esc(s.why)+'</small></div>'}).join("");
     g.innerHTML='<p class="ey">Daily Spark · Think Links · '+esc(cur().name)+'</p><h2>Find the 4 groups of 4.</h2><p class="muted" style="margin:6px 0 0">Pick 4 terms that belong together. Some terms look like they fit more than one group.</p>'+
       '<div class="algrid">'+solved+(d.tiles||[]).map(function(t){return '<button type="button" class="alt'+(state.sel.indexOf(t)>-1?" sel":"")+'" data-t="'+esc(t)+'">'+esc(t)+'</button>'}).join("")+'</div>'+
-      (d.done?'<div class="aend" style="padding:6px"><h2>'+(d.mistakes<4?"You linked them all!":"Out of mistakes")+'</h2><p style="font-weight:700;color:var(--a-gold)">+'+d.score+' points</p><div class="arow" style="justify-content:center"><button class="abtn gold" id="aShare">Share result</button>'+(cur().ladder?'<button class="abtn" id="aNext">Try Thinkrillion →</button>':'')+'</div><button class="areport" id="aRepL">Report this puzzle</button></div>':
+      (d.done?'<div class="aend" style="padding:6px"><h2>'+(d.mistakes<4?"You linked them all!":"Out of tries")+'</h2><p style="font-weight:700;color:var(--a-gold)">+'+d.score+' points</p><div class="arow" style="justify-content:center"><button class="abtn gold" id="aShare">Share result</button>'+(cur().ladder?'<button class="abtn" id="aNext">Try Thinkrillion →</button>':'')+'</div><button class="areport" id="aRepL">Report this puzzle</button></div>':
        '<div class="arow" style="justify-content:center"><span class="muted" style="font-size:.9rem">Mistakes left</span><span class="adots">'+[0,1,2,3].map(function(k){return '<i class="'+(k<4-d.mistakes?"":"off")+'"></i>'}).join("")+'</span></div>'+
        '<div class="arow" style="justify-content:center;margin-top:14px"><button class="abtn" id="aShuf">Shuffle</button><button class="abtn" id="aClr"'+(state.sel.length?'':' disabled')+'>Deselect</button><button class="abtn gold" id="aSub"'+(state.sel.length===4?'':' disabled')+'>Submit</button></div>');
     $$(".alt",g).forEach(function(b){b.onclick=function(){var t=b.dataset.t,k=state.sel.indexOf(t);if(k>-1)state.sel.splice(k,1);else if(state.sel.length<4)state.sel.push(t);drawL()}});
     var e;
     if(e=$("#aShuf",g))e.onclick=function(){d.tiles.sort(function(){return Math.random()-.5});drawL()};
     if(e=$("#aClr",g))e.onclick=function(){state.sel=[];drawL()};
-    if(e=$("#aSub",g))e.onclick=function(){if(busy)return;busy=true;rpc("arena_links_guess",{p_class:cls,p_words:state.sel}).then(function(nd){busy=false;var kept=d.tiles;state.l=nd;state.sel=[];
+    if(e=$("#aSub",g))e.onclick=function(){if(busy)return;var key=state.sel.slice().sort().join("|");if(state.tried.indexOf(key)>-1)return toast("You already tried those 4");state.tried.push(key);busy=true;rpc("arena_links_guess",{p_class:cls,p_words:state.sel}).then(function(nd){busy=false;var kept=d.tiles;state.l=nd;state.sel=[];
       // keep the player's own order for the tiles still in play
       if(!nd.done)nd.tiles=kept.filter(function(t){return nd.tiles.indexOf(t)>-1});
       if(nd.hit!==null&&nd.hit!==undefined)toast(["Nice!","Linked!","Great find!","Perfect!"][Math.min(3,(nd.solved||[]).length-1)]);else toast(nd.one_away?"One away…":"Not a group");
-      drawL();if(nd.done){if(nd.mistakes<4)burst($("#aGame .algrid"));refreshStats();lb()}}).catch(fail)};
+      drawL();if((nd.guesses||[]).length===1||nd.done)refreshStats();if(nd.done){if(nd.mistakes<4)burst($("#aGame .algrid"));lb()}}).catch(function(er){state.tried.pop();fail(er)})};
     if(e=$("#aShare",g))e.onclick=function(){share("Thinkr Daily Spark · Think Links · "+cur().name+"\n"+(d.guesses||[]).map(function(gr){return gr.map(function(x){return ["🟨","🟦","🟪","🟩"][x]}).join("")}).join("\n")+"\nthinkr.social/#arena")};
     if(e=$("#aNext",g))e.onclick=function(){tab="tk";render()};
     if(e=$("#aRepL",g))e.onclick=function(){report("links",d.item_id)};
@@ -194,11 +204,12 @@
   function tkHome(){
     stopTimer();var g=$("#aGame"),left=stats.ranked_left==null?3:stats.ranked_left;
     if(state.run&&state.run.status==="playing"&&state.run.class===cls)return drawRun();
+    if(locked())return limitPanel(g);
     g.innerHTML='<p class="ey">Thinkrillion · '+esc(cur().name)+'</p><h2>Climb 15 questions to one Thinkrillion.</h2>'+
       '<p class="muted" style="margin:8px 0 0">Questions get harder as you climb. The top 3 rungs (✦) are niche concepts. Safe rungs at 1,000 and 32,000 keep what you banked. You get one 50:50, one tutor hint and one swap per run.</p>'+
-      '<div class="amodes"><button class="amode" type="button" data-mode="practice"><strong>Practice</strong><span>No timer, no leaderboard. Unlimited. Missed questions go to Mistake Review.</span></button>'+
+      '<div class="amodes"><button class="amode" type="button" data-mode="practice"><strong>Practice</strong><span>No timer and no leaderboard'+(free()?', and it\'s your free game for today':', as many times as you want')+'. Missed questions go to Mistake Review.</span></button>'+
       '<button class="amode" type="button" data-mode="ranked"'+(left<=0?' disabled':'')+'><strong>Ranked</strong><span>'+(left>0?left+' of 3 left today. ':'No Ranked runs left today. ')+'20 seconds a question (30 for the top rungs). Leaving this tab counts as a wrong answer.</span></button></div>';
-    $$("[data-mode]",g).forEach(function(b){b.onclick=function(){if(busy)return;busy=true;rpc("arena_run_start",{p_class:cls,p_mode:b.dataset.mode}).then(function(r){busy=false;state.run=r;state.hint=null;state.res=null;if(r.mode==="ranked")stats.ranked_left=Math.max(0,(stats.ranked_left||3)-1);drawRun()}).catch(fail)}});
+    $$("[data-mode]",g).forEach(function(b){b.onclick=function(){if(busy)return;busy=true;rpc("arena_run_start",{p_class:cls,p_mode:b.dataset.mode}).then(function(r){busy=false;state.run=r;state.hint=null;state.res=null;drawRun();refreshStats()}).catch(fail)}});
   }
   function drawQ(canvas,text){
     // The question is drawn as a picture so it can't be copied and pasted into another app.
@@ -227,7 +238,9 @@
     $$(".aopt",g).forEach(function(b){b.onclick=function(){answer(+b.dataset.k,b)}});
     $$("[data-l]",g).forEach(function(b){b.onclick=function(){if(busy)return;busy=true;rpc("arena_run_lifeline",{p_run:r.run,p_kind:b.dataset.l}).then(function(nr){busy=false;if(nr.hint)state.hint=nr.hint;else if(b.dataset.l==="swap")state.hint=null;state.run=nr;drawRun()}).catch(fail)}});
     var w=$("#aWalk",g);if(w)w.onclick=function(){if(busy)return;busy=true;rpc("arena_run_walk",{p_run:r.run}).then(function(nr){busy=false;state.run=nr;state.how="walk";endRun()}).catch(fail)};
-    var nx=$("#aNx",g);if(nx)nx.onclick=function(){var ns=res.state;state.res=null;state.hint=null;state.run=ns;if(ns.status!=="playing"){state.how=ns.status==="won"?"win":"miss";endRun()}else drawRun()};
+    var nx=$("#aNx",g);if(nx)nx.onclick=function(){var ns=res.state;state.res=null;state.hint=null;state.run=ns;if(ns.status!=="playing"){state.how=ns.status==="won"?"win":"miss";return endRun()}
+      // the server starts the clock when the next question opens
+      if(busy)return;busy=true;nx.disabled=true;rpc("arena_run_next",{p_run:r.run}).then(function(nr){busy=false;state.run=nr;drawRun()}).catch(function(e){state.res=res;state.run=r;nx.disabled=false;fail(e)})};
     $("#aRepQ",g).onclick=function(){report("question",res?res.question_id:qid)};
     if(r.mode==="ranked"&&!res){var left=r.seconds_left==null?r.seconds:r.seconds_left,t0=Date.now();
       timer=setInterval(function(){var s=Math.max(0,left-Math.floor((Date.now()-t0)/1000)),el=document.getElementById("aTime");if(el){el.textContent="⏱ "+s+"s";el.classList.toggle("low",s<=5)}if(s<=0){stopTimer();answer(-1)}},250);}
