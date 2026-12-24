@@ -92,11 +92,11 @@ body[data-view="tutoring"] .tlbars div:nth-child(2) i{animation-delay:.5s}
 body[data-view="tutoring"] .tlbars div:nth-child(3) i{animation-delay:.7s}
 
 /* ---- Think Tanks, Study Hall, Arena: the Thinkr+ galaxy ---- */
-body[data-view="tanks"],body[data-view="hall"],body[data-view="arena"]{--paper:#07070D;--paper-2:#0F0F1A;--ink:#F5F1E6;--ink-2:#B9B3A3;--rule:#2A2619;--card:#12111C;
+body[data-view="tanks"],body[data-view="hall"],body[data-view="arena"],body[data-view="thinky"]{--paper:#07070D;--paper-2:#0F0F1A;--ink:#F5F1E6;--ink-2:#B9B3A3;--rule:#2A2619;--card:#12111C;
   --pen:#E9C46A;--pen-2:#F7E3A1;--pen-ink:#140F03;--hl:#E9C46A;--hl-ink:#140F03;--pop:#B8862B;--pop-2:#F2CF6B;color-scheme:dark;background:#07070D}
-body[data-view="tanks"] header.site,body[data-view="hall"] header.site,body[data-view="arena"] header.site{background:color-mix(in srgb,#07070D 78%,transparent);border-bottom-color:rgba(233,196,106,.14)}
-body[data-view="tanks"] .btn.primary,body[data-view="hall"] .btn.primary,body[data-view="arena"] .btn.primary{color:#140F03}
-body[data-view="tanks"] footer,body[data-view="hall"] footer,body[data-view="arena"] footer{background:#07070D}
+body[data-view="tanks"] header.site,body[data-view="hall"] header.site,body[data-view="arena"] header.site,body[data-view="thinky"] header.site{background:color-mix(in srgb,#07070D 78%,transparent);border-bottom-color:rgba(233,196,106,.14)}
+body[data-view="tanks"] .btn.primary,body[data-view="hall"] .btn.primary,body[data-view="arena"] .btn.primary,body[data-view="thinky"] .btn.primary{color:#140F03}
+body[data-view="tanks"] footer,body[data-view="hall"] footer,body[data-view="arena"] footer,body[data-view="thinky"] footer{background:#07070D}
 .galaxy{position:relative;isolation:isolate;overflow:hidden;color:#F5F1E6;min-height:80vh}
 .galaxy section{position:relative;z-index:1}
 .galaxy .nebula{position:absolute;inset:-20% -10% auto;height:120vh;z-index:-1;pointer-events:none;filter:blur(60px);opacity:.75}
