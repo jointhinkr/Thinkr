@@ -83,7 +83,7 @@ async function runAlerts(env, { max = 8 } = {}) {
 // Each goes out as its own email, with no names or message text in it. It's marked sent only after the email goes out.
 const PLACE = { tanks: "Think Tanks", thinky: "a Thinky chat", hall: "Study Hall" };
 function describeSafety(i) {
-  const where = PLACE[i.source] || "Thinkr", url = `${ADMIN}/${i.kind === "report" ? "tkAdm" : "sfAdm"}`;
+  const where = PLACE[i.source] || "Thinkr", url = `${ADMIN}/${i.kind !== "report" ? "sfAdm" : i.source === "thinky" ? "thAdm" : "tkAdm"}`;
   if (i.kind === "report") return { subject: `Something was reported in ${where}`, lines: [`Someone reported something in ${where}. Please look at it and decide if it stays up.`], button: { label: "Review it in Admin", url } };
   return { subject: `Please check now: someone may need help (${where})`,
     lines: [i.kind === "crisis" ? `Someone wrote something in ${where} that sounds like they might be in danger. They were shown 988 and 911.` : `Someone reported that a person in ${where} might not be safe. It's hidden until you look.`,

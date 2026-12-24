@@ -268,8 +268,9 @@
     var g=$("#aGame");g.innerHTML='<p class="muted">Loading…</p>';
     rpc("arena_my_mistakes",{p_class:cls}).then(function(list){
       if(!list.length){g.innerHTML='<p class="ey">Mistake Review · '+esc(cur().name)+'</p><h2>Nothing to review.</h2><p class="muted" style="margin:8px 0 0">Questions you miss in Thinkrillion show up here with the answer and why, so you can study them.</p>';return}
-      g.innerHTML='<p class="ey">Mistake Review · '+esc(cur().name)+'</p><h2>'+list.length+' to review</h2><p class="muted" style="margin:6px 0 14px">Read the answer and why, then tap Got it.</p>'+
+      g.innerHTML='<p class="ey">Mistake Review · '+esc(cur().name)+'</p><h2>'+list.length+' to review</h2><p class="muted" style="margin:6px 0 14px">Read the answer and why, then tap Got it.<span id="aTy"></span></p>'+
         list.map(function(m){return '<div class="amist"><strong>'+esc(m.q)+'</strong><ol type="A">'+m.options.map(function(o,k){return '<li class="'+(k===m.answer?"ok":"")+'">'+esc(o)+(k===m.answer?" ✓":"")+'</li>'}).join("")+'</ol><p class="muted" style="margin:8px 0 0">'+esc(m.why||"")+'</p><button class="abtn" type="button" style="margin-top:10px" data-clear="'+m.id+'">Got it</button></div>'}).join("");
+      if(window.askThinky)rpc("thinky_me").then(function(t){var e=$("#aTy",g);if(!e||!t||!t.open||t.off)return;e.innerHTML=' <button class="alink" type="button">Or have Thinky quiz you on these</button>';$("button",e).onclick=function(){window.askThinky("Quiz me on what I missed in the Arena",{"sat-math":"SAT prep","ap-calculus-bc":"AP Calculus BC","apush":"AP US History","ap-biology":"AP Biology"}[cls])}}).catch(function(){});
       $$("[data-clear]",g).forEach(function(b){b.onclick=function(){rpc("arena_clear_mistake",{p_question:+b.dataset.clear}).then(function(){b.closest(".amist").remove();stats.mistakes=Math.max(0,(stats.mistakes||1)-1)}).catch(fail)}});
     }).catch(fail);
   }

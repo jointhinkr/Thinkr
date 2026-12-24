@@ -777,6 +777,7 @@ body.srch-open{overflow:hidden}
 <link rel="stylesheet" href="/motion.css">
 <link rel="stylesheet" href="/galaxy.css">
 <link rel="stylesheet" href="/arena.css?v=3">
+<link rel="stylesheet" href="/thinky.css?v=1">
 <link rel="stylesheet" href="/plus.css?v=2">
 </head>
 <body>
@@ -972,6 +973,16 @@ body.srch-open{overflow:hidden}
     <p class="glede">Ask questions, share what worked, and get answers from students and Thinkr tutors who aced it. Filter to just your school. Usernames only, and never any teacher names.</p>
   </div></section>
   <section><div class="wrap"><div id="tanksApp" class="aapp"></div></div></section>
+</div>
+
+<div class="view galaxy" id="v-thinky" data-view="thinky">
+  <div class="nebula" aria-hidden="true"><i></i><i></i><i></i></div><div class="stars" aria-hidden="true"></div>
+  <section><div class="wrap gx" style="padding-top:36px;padding-bottom:14px">
+    <p class="gey">Thinky ✦ Part of Thinkr+</p>
+    <h1>Stuck? <span class="gold">Ask Thinky</span>.</h1>
+    <p class="glede">An AI study buddy for your class, any time of day. It gives you the next hint, quizzes you on what you missed, and sends you to a real tutor when you need one.</p>
+  </div></section>
+  <section><div class="wrap"><div id="thinkyApp" class="aapp"></div></div></section>
 </div>
 
 <div class="view galaxy" id="v-hall" data-view="hall">
@@ -1188,7 +1199,20 @@ body.srch-open{overflow:hidden}
       </div>
 
       <div class="stop">
-        <span class="node" aria-hidden="true" id="plusHall">3</span>
+        <span class="node" aria-hidden="true" id="plusThinky">3</span>
+        <div class="card rv">
+          <div class="txt">
+            <span class="when" data-feat="thinky">Coming soon</span>
+            <h3>Thinky</h3>
+            <p>An AI study buddy that gives you the next hint instead of the whole answer, quizzes you on what you missed in the Arena, and sends you to a real tutor when you're stuck. Members get 40 messages a day. Free accounts can try 5.</p>
+            <a class="more" href="#thinky">Meet Thinky <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="demo" aria-hidden="true" style="padding:0;display:grid;place-items:center;background:#0B1633"><video src="/thinky/wave.mp4" poster="/thinky/wave.jpg" muted loop playsinline preload="none" data-thinkyvid style="width:100%;height:100%;max-height:340px;object-fit:contain"></video></div>
+        </div>
+      </div>
+
+      <div class="stop">
+        <span class="node" aria-hidden="true" id="plusHall">4</span>
         <div class="card rv">
           <div class="txt">
             <span class="when" data-feat="hall">Coming soon</span>
@@ -1274,6 +1298,7 @@ body.srch-open{overflow:hidden}
       <details data-when="open" hidden><summary>What's free?</summary><p>A free account can download one guide a week from the Vault and play one Arena game a day once the Arena is open.</p></details>
       <details data-when="soon"><summary>Do I pay anything today?</summary><p>No. Joining the list is free. On December 30 we'll email you a link to start, and you decide then.</p></details>
       <details><summary>How much is Thinkr+?</summary><p>$14.99 a month or $149.99 a year. Only need one class before a test? A cram pack is $29.99 for everything in that class until a few days after your test.</p></details>
+      <details><summary>What is Thinky?</summary><p>Thinky is an AI study buddy for your class. It gives hints before answers, it won't write essays or do graded work, and it can make mistakes, so check important answers. For students under 18, we email a parent a link that turns it off.</p></details>
       <details><summary>What are Thinkr Arena and Study Hall?</summary><p>Two parts of Thinkr+. Thinkr Arena is daily games and a 15-question climb for your classes, and Study Hall is live study rooms with a shared focus timer. The labels on this page show what's open now.</p></details>
       <details><summary>What's in a cram pack?</summary><p>Every guide, worksheet and set of flashcards we have for one class, open from the day you buy it until 3 days after your test, plus unlimited games for that class when it's in the Arena. It's one payment and doesn't renew.</p></details>
       <details><summary>Do I need a new login for the Vault?</summary><p>No. The Vault uses the same login as the student portal. Students 13 and older make their own account. For students under 13, a parent makes the account with their own email and logs in for them.</p></details>
@@ -2409,7 +2434,7 @@ body.srch-open{overflow:hidden}
   // Study Network switch. Set to true to bring it back (menu, home teaser, pricing note, footer link, #study page).
   var STUDY_NETWORK_ON=false;
   document.documentElement.classList.toggle("study-on",STUDY_NETWORK_ON);
-  var views=["home","tutoring","tanks","hall","arena","plus","how","why","tutors","find","apply","about","ambassadors"];
+  var views=["home","tutoring","tanks","hall","arena","thinky","plus","how","why","tutors","find","apply","about","ambassadors"];
   // Title and description for each page, for search results and browser tabs.
   var PAGES={
     home:["Thinkr | Learn from someone who just aced it.","Learn from someone who just aced it. Online tutoring from high school and college students who recently took your course and earned a top grade in it. 5th grade through college."],
@@ -2427,6 +2452,7 @@ body.srch-open{overflow:hidden}
     tanks:["Think Tanks | Thinkr","Coming soon: a community for every class, with a community for your school underneath, and answers from tutors who aced it."],
     hall:["Study Hall | Thinkr","Coming soon: live unit reviews and cram sessions from Thinkr tutors who aced the class."],
     arena:["Arena | Thinkr","Thinkrillion and Daily Spark, games built around your classes, checked by tutors who took them."],
+    thinky:["Thinky, the AI study buddy | Thinkr","Thinky is Thinkr's AI study buddy. It gives you the next hint instead of the whole answer, and sends you to a real tutor when you need one."],
     about:["About Us | Thinkr","Thinkr's mission, why it started, how tutors are chosen, our student ambassadors and how to reach us by email or Instagram."],
     study:["Study Network | Thinkr","A monthly membership for study partners."]
   };
@@ -3435,6 +3461,7 @@ body.srch-open{overflow:hidden}
 <script src="/vault.js?v=3" defer></script>
 <script src="/plus-buy.js?v=1" defer></script>
 <script src="/arena.js?v=3" defer></script>
+<script src="/thinky.js?v=1" defer></script>
 <script src="/tanks.js?v=2" defer></script>
 <script src="/review-thinkr.js?v=20261216a" defer></script>
 <script>

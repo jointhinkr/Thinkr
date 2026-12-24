@@ -117,4 +117,7 @@
   }
   document.addEventListener("thinkr:plus",load);
   if(T().sb) load();
+  // Thinky's clip on the Thinkr+ page plays only while it's on screen.
+  var tv=document.querySelector("[data-thinkyvid]");
+  if(tv&&"IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches)new IntersectionObserver(function(e){e[0].isIntersecting?tv.play().catch(function(){}):tv.pause()}).observe(tv);
 })();

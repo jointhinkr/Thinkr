@@ -3147,6 +3147,28 @@ async function renderTanksAdmin(){
     if (error) { b.disabled = false; return msg(`<p class="msg bad">${esc(error.message)}</p>`); } renderTanksAdmin(); });
 }
 
+// Thinky (Dec 27, 2026): open or close it, the monthly spending limit, answers students reported, and the switch for a parent who emails us.
+async function renderThinkyAdmin(msg){
+  const box = document.getElementById("thAdm"); if (!box) return;
+  const { data: d, error } = await sb.rpc("thinky_admin");
+  if (error || !d) { box.innerHTML = `<p class="msg bad">Thinky didn't load${error ? ": " + esc(error.message) : ""}.</p>`; return; }
+  const open = box.querySelector("details") ? box.querySelector("details").open : d.reports.length > 0, usd = m => "$" + (m / 1e6).toFixed(2);
+  box.innerHTML = `<details class="card soft" style="margin:0 0 24px" ${open ? "open" : ""}><summary style="cursor:pointer;font-weight:600">Thinky: ${d.open ? "open" : "closed"}${d.capped ? ` · <span style="color:var(--bad)">resting, spending limit reached</span>` : ""}${d.reports.length ? ` · <span style="color:var(--bad)">${d.reports.length} reported</span>` : ""}</summary>
+    <p class="muted" style="margin:10px 0 12px;font-size:.92rem">${d.open ? "Members and free accounts can chat with Thinky." : "Only admins and testers can open Thinky right now."} This month: ${d.month_messages} messages, about ${usd(d.month_micros)} in AI cost. Today: ${d.today} messages.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 14px"><button class="btn small ${d.open ? "" : "primary"}" id="thOpen">${d.open ? "Close Thinky" : "Open Thinky to everyone"}</button>
+      <form id="thCap" class="row" style="gap:6px;align-items:center"><label class="row" style="gap:6px;align-items:center">Stop at $<input name="cap" type="number" min="0" max="1000" step="1" value="${d.cap_cents / 100}" style="width:90px"> a month</label><button class="btn small" type="submit">Save</button></form></div>
+    <h3 style="margin:8px 0">Reported answers</h3>${d.reports.length ? d.reports.map(x => `<div class="card" style="margin:0 0 8px"><p style="margin:0 0 8px;white-space:pre-wrap">${esc(x.detail)}</p><button class="btn small" data-thdone="${x.id}">Done</button></div>`).join("") : `<p class="muted">Nothing reported.</p>`}
+    <h3 style="margin:16px 0 8px">When a parent emails you</h3><p class="muted" style="margin:0 0 8px;font-size:.92rem">Type the email on the student's account. Start over asks who uses the account again, for a wrong parent email.</p>
+    <form id="thPerson" class="row" style="gap:6px;flex-wrap:wrap"><input name="email" type="email" placeholder="student@email.com" required style="max-width:280px"><button class="btn small" value="off">Turn off</button><button class="btn small" value="on">Turn on</button><button class="btn small" value="reset">Start over</button></form>
+    ${d.off.length ? `<p class="muted" style="margin:10px 0 0;font-size:.92rem">Off now: ${d.off.map(o => `${esc(o.email)} (by ${o.by === "parent" ? "a parent" : o.by === "admin" ? "Thinkr" : "the account"})`).join(", ")}</p>` : ""}
+    <div id="thMsg">${msg || ""}</div></details>`;
+  const act = async (fn, args, done) => { const { error } = await sb.rpc(fn, args); renderThinkyAdmin(error ? `<p class="msg bad">${esc(error.message)}</p>` : done ? `<p class="msg ok">${done}</p>` : ""); };
+  document.getElementById("thOpen").onclick = () => act("thinky_admin_set", { p_open: !d.open, p_cap_cents: null });
+  document.getElementById("thCap").onsubmit = e => { e.preventDefault(); act("thinky_admin_set", { p_open: null, p_cap_cents: Math.round(+new FormData(e.target).get("cap") * 100) }, "Saved."); };
+  document.getElementById("thPerson").onsubmit = e => { e.preventDefault(); act("thinky_admin_person", { p_email: new FormData(e.target).get("email"), p_action: (e.submitter && e.submitter.value) || "off" }, "Done."); };
+  box.querySelectorAll("[data-thdone]").forEach(b => b.onclick = () => act("thinkr_admin_safety_done", { p_id: +b.dataset.thdone }));
+}
+
 // Arena review (Dec 22, 2026): approve, fix or retire Arena questions before they go live. Flagged ones first.
 const AR = { cls: null, kind: "question" };
 async function renderArenaAdmin(){
@@ -4251,8 +4273,8 @@ async function renderAdmin(){
     <div id="newApps"></div>
     <div id="waitLogin"></div>
     <div id="bkAdm"></div><div id="sbAdm"></div>
-    <div id="sfAdm"></div><div id="tkAdm"></div><div id="arAdm"></div><div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="unAdm"></div><div id="revAdm"></div><div id="plusPaidAdm"></div><div id="plusAdm"></div><div id="ntcAdm"></div>`;
-  renderSafetyAdmin(); renderTanksAdmin(); renderArenaAdmin(); renderPhonesAdmin(); renderBirthdaysAdmin(); renderUsernamesAdmin(); renderNoticesAdmin(); renderReviewsAdmin(); renderPlusPaidAdmin(); renderPlusAdmin(); renderAlertSetting(); siteReviewsAdm(); wireAdminJump(); renderAdminStats(); wireAdminFind();
+    <div id="sfAdm"></div><div id="tkAdm"></div><div id="arAdm"></div><div id="thAdm"></div><div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="unAdm"></div><div id="revAdm"></div><div id="plusPaidAdm"></div><div id="plusAdm"></div><div id="ntcAdm"></div>`;
+  renderSafetyAdmin(); renderTanksAdmin(); renderArenaAdmin(); renderThinkyAdmin(); renderPhonesAdmin(); renderBirthdaysAdmin(); renderUsernamesAdmin(); renderNoticesAdmin(); renderReviewsAdmin(); renderPlusPaidAdmin(); renderPlusAdmin(); renderAlertSetting(); siteReviewsAdm(); wireAdminJump(); renderAdminStats(); wireAdminFind();
   S.ambReady = renderAmbassadors();
   adminScrollTo();
   renderPending();

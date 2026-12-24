@@ -1,0 +1,39 @@
+/* Thinky (Dec 27, 2026). Uses the Arena's colors (.aapp). */
+.tycard{display:grid;grid-template-columns:minmax(180px,280px) minmax(0,1fr);gap:clamp(18px,4vw,40px);align-items:center}
+@media (max-width:720px){.tycard{grid-template-columns:1fr}.tycard .tyclip{max-width:220px;margin:0 auto}}
+.tyclip{width:100%;aspect-ratio:1;object-fit:cover;border-radius:24px;display:block;box-shadow:0 0 60px -10px rgba(255,190,80,.45)}
+.tyface{width:40px;height:40px;border-radius:12px;object-fit:cover;object-position:50% 38%;flex:none}
+.tyopts{display:grid;gap:8px;margin:14px 0}
+.aapp .tyopts label{display:flex;gap:10px;align-items:center;margin:0;padding:12px 14px;border:1px solid var(--a-line);border-radius:14px;font-weight:600;cursor:pointer}
+.tyopts label:has(:checked){border-color:var(--a-gold)}
+.tyopts input{width:18px;height:18px;accent-color:#E9C46A}
+.fine{font-size:.85rem;margin:6px 0 0}
+.tyrules{font-size:.9rem;padding-left:18px;margin:16px 0;line-height:1.55}
+.tychat{border:1px solid var(--a-line);border-radius:24px;background:#0d0e17;display:flex;flex-direction:column;height:min(720px,calc(100dvh - 120px));min-height:460px;overflow:hidden}
+.tyhead{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--a-line);background:rgba(255,255,255,.03)}
+.tyhead strong{display:block;font:800 1.05rem/1.1 "Bricolage Grotesque",sans-serif}.tyhead small{color:var(--a-mute)}
+.tyhead select{font:inherit;font-weight:600;color:var(--a-ink);background:#171827;border:1px solid var(--a-line);border-radius:12px;padding:10px 12px;max-width:min(260px,100%);margin-left:auto}
+.tyleft{font-size:.85rem;font-weight:600}
+@media (max-width:560px){.tyhead select{margin-left:0;flex:1 1 100%;max-width:none;order:3}.tyleft{margin-left:auto}}
+.tymsgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+.tyrow{display:flex;gap:8px;align-items:flex-end;max-width:min(88%,680px)}
+.tyrow.me{align-self:flex-end;justify-content:flex-end}
+.tym{padding:11px 15px;border-radius:18px;line-height:1.5;overflow-wrap:anywhere}
+.tyrow.me .tym{background:#4E5DDC;color:#fff;border-bottom-right-radius:6px}
+.tyrow.th .tym{background:#1a1b29;border:1px solid var(--a-line);border-bottom-left-radius:6px}
+.tym p{margin:0 0 8px}.tym p:last-of-type{margin:0}.tym ul{margin:6px 0;padding-left:20px}
+.tytut{margin-top:10px;font-size:.9rem;padding:8px 14px}
+.aapp .tym .areport{display:block;margin:8px 0 0;font-size:.75rem;color:var(--a-mute);background:none;border:0;padding:0;text-decoration:underline}
+.tyrep{margin-top:8px;font-size:.88rem}.tyrep input{display:block;width:100%;margin:6px 0;padding:8px 10px;border-radius:10px;border:1px solid var(--a-line);background:#0d0e17;color:var(--a-ink);font:inherit}
+.tydots{display:inline-flex;gap:5px;padding:16px}.tydots i{width:7px;height:7px;border-radius:50%;background:var(--a-gold);animation:tydot 1s infinite}.tydots i:nth-child(2){animation-delay:.15s}.tydots i:nth-child(3){animation-delay:.3s}
+@keyframes tydot{50%{transform:translateY(-5px);opacity:.4}}
+.tyrow.yay .tyface{animation:tyyay .5s ease 3}@keyframes tyyay{50%{transform:translateY(-8px) rotate(6deg)}}
+.tynote{align-self:center;text-align:center;font-size:.92rem;color:var(--a-mute);max-width:560px}.tynote a{color:var(--a-gold);font-weight:700}
+.tynote .tkhelp{text-align:left;color:var(--a-ink);border:1px solid var(--a-gold);border-radius:20px;padding:20px;background:#14151f}.tynote h3:focus{outline:none}
+.tychips{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px 0}.tychips[hidden],.tyform[hidden]{display:none}
+.tychips button{border:1px solid rgba(233,196,106,.45);background:transparent;border-radius:999px;padding:9px 14px;font-size:.9rem;font-weight:600;color:var(--a-gold)}
+.tyform{display:flex;gap:10px;align-items:flex-end;padding:12px 16px 6px}
+.tyform textarea{flex:1;resize:none;font:inherit;color:var(--a-ink);background:#171827;border:1px solid var(--a-line);border-radius:18px;padding:11px 15px;max-height:160px}
+.tyform textarea:focus,.tyhead select:focus{outline:2px solid var(--a-gold);outline-offset:1px}
+.tyfoot{display:flex;gap:14px;flex-wrap:wrap;padding:4px 16px 12px;font-size:.8rem;color:var(--a-mute)}.tyfoot span{flex:1 1 260px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
