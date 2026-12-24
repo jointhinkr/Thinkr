@@ -8,11 +8,11 @@ const Anthropic = require("@anthropic-ai/sdk");
 const { json, whoIs, rpc } = require("../lib/plus-stripe");
 const { FORMAT, PLAN_FORMAT, KINDS, system, classNote, context, planNote } = require("../lib/thinky-prompt");
 
-const DEFAULT_MODEL = "claude-opus-5-6";
+const DEFAULT_MODEL = "claude-haiku-5-5"; // the small one, picked by Cami on Dec 24, 2026
 // Dollars per million tokens: input, output, cache read. A model that isn't listed is counted at the highest price here, so the cap still holds.
 const PRICE = { "claude-opus-5-6": [4, 20, 0.2], "claude-sonnet-5-6": [2, 10, 0.1], "claude-haiku-5-5": [0.1, 0.5, 0.01] };
 function micros(model, u) {
-  const [i, o, r] = PRICE[model] || PRICE[DEFAULT_MODEL];
+  const [i, o, r] = PRICE[model] || PRICE["claude-opus-5-6"];
   return Math.ceil((u.input_tokens || 0) * i + (u.cache_creation_input_tokens || 0) * i * 1.25 + (u.cache_read_input_tokens || 0) * r + (u.output_tokens || 0) * o);
 }
 
