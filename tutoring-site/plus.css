@@ -14,7 +14,7 @@ nav.links a.pluspill:hover,nav.links a.pluspill[aria-current="page"]{color:#FFF4
 @keyframes plusTwinkle{0%,80%,100%{transform:none}88%{transform:scale(1.35) rotate(90deg)}}
 
 /* ---- the whole site goes dark and gold while you're in the Vault ---- */
-body[data-view="plus"]{--paper:#07070D;--paper-2:#0F0F1A;--ink:#F5F1E6;--ink-2:#B9B3A3;--rule:#2A2619;--tint:#1A1708;
+body[data-view="plus"]{--card:#12111C;--paper:#07070D;--paper-2:#0F0F1A;--ink:#F5F1E6;--ink-2:#B9B3A3;--rule:#2A2619;--tint:#1A1708;
   --pen:#E9C46A;--pen-2:#F7E3A1;--pen-ink:#140F03;--hl:#E9C46A;--hl-ink:#140F03;--ok:#E9C46A;--deep:#F5F1E6;--deep-ink:#07070D;
   --pop:#B8862B;--pop-2:#F2CF6B;--hl-soft:#5C4A14;color-scheme:dark}
 body[data-view="plus"] header.site{background:color-mix(in srgb,#07070D 78%,transparent);border-bottom-color:rgba(233,196,106,.14)}
