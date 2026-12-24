@@ -41,6 +41,8 @@ exports.handler = async (event) => {
   if (!types.includes(evt.type)) return { statusCode: 200, body: "Ignored" };
   const s = (evt.data && evt.data.object) || {};
   const ref = String(s.client_reference_id || "");
+  // Thinkr+ and cram packs are recorded by plus-webhook.js. They're never a tutoring payment.
+  if ((s.metadata && s.metadata.thinkr) || s.mode === "subscription" || ref.startsWith("plus_")) return { statusCode: 200, body: "Thinkr+" };
   if (s.payment_status !== "paid") return { statusCode: 200, body: "Not paid" };
 
   // Tips come from the "Tip your tutor" payment link. The family page adds tip_<token>,

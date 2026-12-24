@@ -14,6 +14,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const WHY = {
   admin: "Admin accounts can't be deleted here.",
   upcoming: "You have an upcoming paid session. You can delete your account once it's over, or message the Thinkr team to cancel it.",
+  plus: "You have a Thinkr+ membership that renews. Cancel it on the Thinkr+ page first, then you can delete your account.",
   pay: "Thinkr still owes you tutor pay. You can delete your account once it's paid out.",
 };
 const ROLE = { tutor: "Tutor", ambassador: "Ambassador", family: "Student or family" };
