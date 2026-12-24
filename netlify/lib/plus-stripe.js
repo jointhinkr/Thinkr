@@ -1,9 +1,9 @@
 // Shared by plus-checkout, plus-manage and plus-webhook (Dec 24, 2026): talking to Stripe and Supabase for paid Thinkr+.
 //
 // Setup (once), in Netlify's environment variables:
-//   STRIPE_PLUS_KEY             a Stripe secret key with only the permissions below. Start with a test one (rk_test_...).
-//                               Write: Checkout Sessions, Customer portal, Products, Prices. Read: Subscriptions, Customers.
-//   STRIPE_PLUS_WEBHOOK_SECRET  the signing secret of the plus-webhook endpoint in the same Stripe mode (whsec_...)
+//   STRIPE_PLUS_KEY   a Stripe secret key. Start with a test one. The live one should only have these permissions:
+//                     write Checkout Sessions, Customer portal, Products, Prices and Webhook Endpoints; read Subscriptions, Customers and Events.
+// That one key is the whole setup: products, prices, the cancel page and the webhook are made in Stripe the first time they're needed.
 // While the key is a test key, only admins and people on the testers list can check out, and nothing is charged.
 const SUPABASE_URL = "https://annjjvxxpfkxqzznwlcv.supabase.co";
 const SUPABASE_KEY = "sb_publishable_dK08uph5F6d0qx146CJi4g_VUDM-pHD";
@@ -60,6 +60,21 @@ async function priceId(key, which, opt = {}) {
   return made.id;
 }
 
+// Makes sure Stripe tells plus-webhook about payments, before anyone can pay. Made once per Stripe mode.
+const HOOK_URL = `${SITE}/.netlify/functions/plus-webhook`;
+const EVENTS = ["checkout.session.completed", "checkout.session.async_payment_succeeded", "customer.subscription.created",
+  "customer.subscription.updated", "customer.subscription.deleted", "charge.refunded", "charge.dispute.created"];
+let hooked = "";
+async function ensureWebhook(key, opt = {}) {
+  if (hooked === key) return;
+  const list = await stripe(key, "GET", "webhook_endpoints", { limit: 100 }, opt);
+  const mine = (list.data || []).find((w) => w.url === HOOK_URL);
+  if (!mine) await stripe(key, "POST", "webhook_endpoints", { url: HOOK_URL, enabled_events: EVENTS, description: "Thinkr+ and cram packs" }, opt);
+  else if (mine.status !== "enabled" || EVENTS.some((e) => !(mine.enabled_events || []).includes(e)))
+    await stripe(key, "POST", `webhook_endpoints/${mine.id}`, { enabled_events: EVENTS, disabled: false }, opt);
+  hooked = key;
+}
+
 // The signed-in person, checked with Supabase. Returns {id, email, auth} or null.
 async function whoIs(event, f = fetch) {
   const h = event.headers || {};
@@ -79,4 +94,4 @@ async function rpc(name, args, { auth, service, f = fetch } = {}) {
   return r.json();
 }
 
-module.exports = { SITE, PRICES, STRIPE_VERSION, UUID_RE, isLive, json, form, stripe, priceId, whoIs, rpc };
+module.exports = { SITE, PRICES, STRIPE_VERSION, UUID_RE, isLive, json, form, stripe, priceId, ensureWebhook, whoIs, rpc };

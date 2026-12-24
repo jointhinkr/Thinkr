@@ -1,7 +1,7 @@
 // Opens a Stripe payment page for Thinkr+ or a cram pack (Dec 24, 2026). The page posts { kind: "plus", plan: "monthly" | "yearly" }
 // or { kind: "cram", class: <id>, test_date: "YYYY-MM-DD" } with the person's own sign-in. The database decides whether they can buy
 // (thinkr_plus_can_buy). Prices live here on the server, never in the page. Access opens from plus-webhook, not from this file.
-const { SITE, UUID_RE, isLive, json, stripe, priceId, whoIs, rpc } = require("../lib/plus-stripe");
+const { SITE, UUID_RE, isLive, json, stripe, priceId, ensureWebhook, whoIs, rpc } = require("../lib/plus-stripe");
 
 const ET = { timeZone: "America/New_York", month: "long", day: "numeric" };
 
@@ -21,6 +21,7 @@ async function handler(event, { env = process.env, f = fetch } = {}) {
     if (!can || !can.ok) return json(409, { ok: false, error: (can && can.error) || "That didn't go through. Try again." });
 
     const meta = { thinkr: kind, user_id: me.id, ...(kind === "cram" ? { class: cls, test_date: date } : { plan }) };
+    await ensureWebhook(key, { f });
     const price = await priceId(key, kind === "cram" ? "cram" : plan, { f });
     const until = kind === "cram" ? new Date(Date.parse(can.expires_at) - 1000).toLocaleDateString("en-US", ET) : "";
     const s = await stripe(key, "POST", "checkout/sessions", {

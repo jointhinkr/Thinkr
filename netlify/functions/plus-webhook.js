@@ -1,8 +1,7 @@
 // Stripe tells us here when Thinkr+ or a cram pack is paid, renewed, cancelled or refunded (Dec 24, 2026).
-// Setup (once per Stripe mode): add a webhook endpoint for https://thinkr.social/.netlify/functions/plus-webhook with
-//   checkout.session.completed, checkout.session.async_payment_succeeded, customer.subscription.created,
-//   customer.subscription.updated, customer.subscription.deleted, charge.refunded, charge.dispute.created
-// and put its signing secret in Netlify as STRIPE_PLUS_WEBHOOK_SECRET.
+// plus-checkout makes the webhook in Stripe by itself, so there is no signing secret to copy. What arrives here is only a hint:
+// we take the event's id and read that event back from Stripe with our own key, so a made-up request does nothing.
+// (If STRIPE_PLUS_WEBHOOK_SECRET is ever set, the signature is checked first too.)
 // For a subscription we always ask Stripe how it stands right now, so late or repeated events can't undo a newer one.
 const verify = require("../lib/stripe-signature");
 const { SITE, stripe, rpc, isLive } = require("../lib/plus-stripe");
@@ -51,12 +50,15 @@ async function syncSub(subId, email, ctx) {
 async function handler(event, { env = process.env, f = fetch } = {}) {
   if (event.httpMethod !== "POST") return { statusCode: 405, body: "" };
   const secret = env.STRIPE_PLUS_WEBHOOK_SECRET, service = env.SUPABASE_SERVICE_ROLE_KEY, key = env.STRIPE_PLUS_KEY;
-  if (!secret || !service || !key) return { statusCode: 503, body: "Not set up" };
+  if (!service || !key) return { statusCode: 503, body: "Not set up" };
   const raw = event.isBase64Encoded ? Buffer.from(event.body || "", "base64").toString("utf8") : event.body || "";
   const h = event.headers || {};
-  if (!verify(raw, h["stripe-signature"] || h["Stripe-Signature"], secret)) return { statusCode: 400, body: "Bad signature" };
+  if (secret && !verify(raw, h["stripe-signature"] || h["Stripe-Signature"], secret)) return { statusCode: 400, body: "Bad signature" };
   let evt; try { evt = JSON.parse(raw); } catch (_) { return { statusCode: 400, body: "Bad JSON" }; }
+  if (!evt || !/^evt_[A-Za-z0-9_]{4,}$/.test(String(evt.id || ""))) return { statusCode: 400, body: "Not an event" };
   if (!!evt.livemode !== isLive(key)) return { statusCode: 200, body: "Other mode" };
+  try { evt = await stripe(key, "GET", `events/${evt.id}`, null, { f }); }
+  catch (e) { return e.status === 404 ? { statusCode: 400, body: "No such event" } : { statusCode: 500, body: "Try again" }; }
   const o = (evt.data && evt.data.object) || {}, ctx = { env, f, key, service };
   try {
     if (/^checkout\.session\.(completed|async_payment_succeeded)$/.test(evt.type)) {
