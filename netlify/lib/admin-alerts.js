@@ -79,4 +79,33 @@ async function runAlerts(env, { max = 8 } = {}) {
   return { sent: r.ok ? 1 : 0, items: items.length, digest: true };
 }
 
-module.exports = { runAlerts, describe };
+// Safety alerts (Dec 26, 2026): someone in Think Tanks, Thinky or Study Hall may need help, or something was reported.
+// Each goes out as its own email, with no names or message text in it. It's marked sent only after the email goes out.
+const PLACE = { tanks: "Think Tanks", thinky: "a Thinky chat", hall: "Study Hall" };
+function describeSafety(i) {
+  const where = PLACE[i.source] || "Thinkr", url = `${ADMIN}/${i.kind === "report" ? "tkAdm" : "sfAdm"}`;
+  if (i.kind === "report") return { subject: `Something was reported in ${where}`, lines: [`Someone reported something in ${where}. Please look at it and decide if it stays up.`], button: { label: "Review it in Admin", url } };
+  return { subject: `Please check now: someone may need help (${where})`,
+    lines: [i.kind === "crisis" ? `Someone wrote something in ${where} that sounds like they might be in danger. They were shown 988 and 911.` : `Someone reported that a person in ${where} might not be safe. It's hidden until you look.`,
+      "Open Admin to see what was written and who to reach. If anyone is in danger right now, call 911."],
+    button: { label: "Open it in Admin", url } };
+}
+async function rpc(env, fn, body) {
+  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+  if (!res.ok) throw new Error("Supabase " + res.status);
+  const t = await res.text(); return t ? JSON.parse(t) : null;
+}
+async function runSafety(env) {
+  if (!env.RESEND_API_KEY || !env.SUPABASE_SERVICE_ROLE_KEY) return { off: true };
+  const data = await rpc(env, "thinkr_safety_claim"), to = (data && data.to) || "jointhinkr@gmail.com";
+  let sent = 0, failed = 0;
+  for (const i of (data && data.items) || []) {
+    const d = describeSafety(i);
+    const r = await send(env.RESEND_API_KEY, to, d.subject, render({ hi: "Hi,", lines: d.lines, rows: [], button: d.button })).catch(() => ({ ok: false }));
+    if (r.ok) { sent++; await rpc(env, "thinkr_safety_sent", { p_id: i.id }); } else failed++;
+  }
+  return { sent, failed };
+}
+
+module.exports = { runAlerts, describe, runSafety, describeSafety };

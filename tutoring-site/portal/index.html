@@ -3103,6 +3103,20 @@ async function renderPhonesAdmin(){
 }
 
 // Think Tanks moderation (Dec 22, 2026): reports first, then the newest posts. Remove, put back, or pause an account.
+// Safety (Dec 26, 2026): anyone who may need help, from Think Tanks, Thinky or Study Hall. Stays here until someone marks it handled.
+async function renderSafetyAdmin(){
+  const box = document.getElementById("sfAdm"); if (!box) return;
+  const { data, error } = await sb.rpc("thinkr_admin_safety");
+  if (error) { box.innerHTML = `<p class="msg bad">Safety alerts didn't load: ${esc(error.message)}. Refresh the page.</p>`; return; }
+  if (!data.length) { box.innerHTML = ""; return; }
+  const P = { tanks: "Think Tanks", thinky: "Thinky", hall: "Study Hall" };
+  box.innerHTML = `<div class="card" style="margin:0 0 24px;border:2px solid var(--bad)"><h2 style="margin:0 0 6px;color:var(--bad)">Someone may need help (${data.length})</h2>
+    <p style="margin:0 0 12px">Read each one now. If someone is in danger, call 911. Reach out to the family, and call or text 988 if you want advice on what to say.</p>
+    ${data.map(a => `<div class="card" style="margin:0 0 10px"><div class="row" style="gap:8px;flex-wrap:wrap;font-size:.9rem"><strong>@${esc(a.username || "no username")}</strong><span>${esc(a.email || "")}</span><span class="muted">${P[a.source] || ""} · ${a.kind === "crisis" ? "They wrote this" : "Someone reported this"} · ${new Date(a.at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</span></div>
+      <p style="margin:6px 0">${esc(a.detail || "")}</p><button class="btn small" data-sfdone="${a.id}">I've handled it</button></div>`).join("")}<div id="sfMsg"></div></div>`;
+  box.querySelectorAll("[data-sfdone]").forEach(b => b.onclick = async () => { b.disabled = true; const { error } = await sb.rpc("thinkr_admin_safety_done", { p_id: +b.dataset.sfdone }); if (error) { b.disabled = false; document.getElementById("sfMsg").innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; } renderSafetyAdmin(); });
+}
+
 async function renderTanksAdmin(){
   const box = document.getElementById("tkAdm"); if (!box) return;
   const { data, error } = await sb.rpc("tank_admin_queue");
@@ -3114,13 +3128,14 @@ async function renderTanksAdmin(){
     <div class="row" style="gap:6px;flex-wrap:wrap;margin:0 0 12px">${data.hubs.map(h => `<button class="btn small${h.live ? " primary" : ""}" data-tkhub="${esc(h.slug)}" data-live="${h.live}">${esc(h.name)}: ${h.live ? "Live" : "Off"}</button>`).join("")}</div>
     <h3 style="margin:8px 0">Reports</h3>
     ${data.reports.length ? data.reports.map(r => `<div class="card" style="margin:0 0 10px${r.reasons.includes("unsafe") ? ";border-color:var(--bad)" : ""}">
-      <div class="row" style="gap:8px;flex-wrap:wrap;font-size:.88rem"><strong>@${esc(r.author || "?")}</strong><span class="muted">${r.post_id ? "Post" : "Reply"} · ${r.count} report${r.count === 1 ? "" : "s"} · ${r.reasons.map(x => esc(R[x] || x)).join(", ")}</span>${r.held ? `<span style="color:var(--bad);font-weight:700">Hidden</span>` : ""}${r.removed ? `<span class="muted">Removed</span>` : ""}</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;font-size:.88rem"><strong>@${esc(r.author || "?")}</strong><span>${esc(r.email || "")}</span><span class="muted">${r.post_id ? "Post" : "Reply"} · ${r.count} report${r.count === 1 ? "" : "s"} · ${r.reasons.map(x => esc(R[x] || x)).join(", ")}</span>${r.held ? `<span style="color:var(--bad);font-weight:700">Hidden</span>` : ""}${r.removed ? `<span class="muted">Removed</span>` : ""}</div>
       <p style="margin:6px 0">${esc(r.text || "")}</p>${(r.notes || []).length ? `<p class="muted" style="margin:0;font-size:.88rem">Notes: ${r.notes.map(esc).join(" · ")}</p>` : ""}
       <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn small primary" data-tkact="remove" data-p="${r.post_id || ""}" data-r="${r.reply_id || ""}">Remove</button><button class="btn small" data-tkact="dismiss" data-p="${r.post_id || ""}" data-r="${r.reply_id || ""}">It's fine, keep it up</button>
         <button class="btn small" data-tkpause="${esc(r.author_id)}" data-days="7">Pause @${esc(r.author || "")} 7 days</button><button class="btn small" data-tkpause="${esc(r.author_id)}" data-days="3650">Pause for good</button></div></div>`).join("") : `<p class="muted">No open reports.</p>`}
-    <h3 style="margin:16px 0 8px">Newest posts</h3>
+    ${(data.paused || []).length ? `<h3 style="margin:16px 0 8px">Paused accounts</h3>${data.paused.map(u => `<div class="row" style="gap:8px;margin:0 0 6px"><strong>@${esc(u.username || "?")}</strong><span class="muted">${new Date(u.until) > new Date(Date.now() + 9e10) ? "for good" : "until " + new Date(u.until).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span><button class="btn small" data-tkpause="${esc(u.id)}" data-days="0">Unpause</button></div>`).join("")}` : ""}
+    <h3 style="margin:16px 0 8px">Newest posts and replies</h3>
     ${data.recent.length ? data.recent.map(p => `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:8px;font-size:.88rem"><strong>@${esc(p.author || "?")}</strong><span class="muted">${esc(p.hub)} · ${new Date(p.created_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</span>${p.held ? `<span style="color:var(--bad);font-weight:700">Hidden</span>` : ""}</div>
-      <p style="margin:4px 0 0"><strong>${esc(p.title)}</strong> ${esc(p.body.slice(0, 220))}${p.body.length > 220 ? "…" : ""}</p><div class="row" style="gap:6px;margin-top:6px"><button class="btn small" data-tkact="remove" data-p="${p.id}" data-r="">Remove</button>${p.held ? `<button class="btn small" data-tkact="restore" data-p="${p.id}" data-r="">Show it again</button>` : ""}</div></div>`).join("") : `<p class="muted">No posts yet.</p>`}
+      <p style="margin:4px 0 0"><strong>${esc(p.title)}</strong> ${esc(p.body.slice(0, 220))}${p.body.length > 220 ? "…" : ""}</p><div class="row" style="gap:6px;margin-top:6px"><button class="btn small" data-tkact="remove" data-p="${p.id || ""}" data-r="${p.reply_id || ""}">Remove</button>${p.held ? `<button class="btn small" data-tkact="restore" data-p="${p.id || ""}" data-r="${p.reply_id || ""}">Show it again</button>` : ""}</div></div>`).join("") : `<p class="muted">No posts yet.</p>`}
     <div id="tkAdmMsg"></div></details>`;
   const msg = t => { document.getElementById("tkAdmMsg").innerHTML = t; };
   box.querySelectorAll("[data-tkhub]").forEach(b => b.onclick = async () => { const { error } = await sb.rpc("tank_admin_set_hub", { p_hub: b.dataset.tkhub, p_live: b.dataset.live !== "true" }); if (error) return msg(`<p class="msg bad">${esc(error.message)}</p>`); renderTanksAdmin(); });
@@ -3129,7 +3144,7 @@ async function renderTanksAdmin(){
     if (error) { b.disabled = false; return msg(`<p class="msg bad">${esc(error.message)}</p>`); } renderTanksAdmin(); });
   box.querySelectorAll("[data-tkpause]").forEach(b => b.onclick = async () => { b.disabled = true;
     const { error } = await sb.rpc("tank_admin_pause", { p_user: b.dataset.tkpause, p_days: +b.dataset.days, p_reason: "Broke the Think Tanks rules" });
-    if (error) { b.disabled = false; return msg(`<p class="msg bad">${esc(error.message)}</p>`); } msg(`<p class="msg ok">Paused.</p>`); });
+    if (error) { b.disabled = false; return msg(`<p class="msg bad">${esc(error.message)}</p>`); } renderTanksAdmin(); });
 }
 
 // Arena review (Dec 22, 2026): approve, fix or retire Arena questions before they go live. Flagged ones first.
@@ -4236,8 +4251,8 @@ async function renderAdmin(){
     <div id="newApps"></div>
     <div id="waitLogin"></div>
     <div id="bkAdm"></div><div id="sbAdm"></div>
-    <div id="tkAdm"></div><div id="arAdm"></div><div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="unAdm"></div><div id="revAdm"></div><div id="plusPaidAdm"></div><div id="plusAdm"></div><div id="ntcAdm"></div>`;
-  renderTanksAdmin(); renderArenaAdmin(); renderPhonesAdmin(); renderBirthdaysAdmin(); renderUsernamesAdmin(); renderNoticesAdmin(); renderReviewsAdmin(); renderPlusPaidAdmin(); renderPlusAdmin(); renderAlertSetting(); siteReviewsAdm(); wireAdminJump(); renderAdminStats(); wireAdminFind();
+    <div id="sfAdm"></div><div id="tkAdm"></div><div id="arAdm"></div><div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="unAdm"></div><div id="revAdm"></div><div id="plusPaidAdm"></div><div id="plusAdm"></div><div id="ntcAdm"></div>`;
+  renderSafetyAdmin(); renderTanksAdmin(); renderArenaAdmin(); renderPhonesAdmin(); renderBirthdaysAdmin(); renderUsernamesAdmin(); renderNoticesAdmin(); renderReviewsAdmin(); renderPlusPaidAdmin(); renderPlusAdmin(); renderAlertSetting(); siteReviewsAdm(); wireAdminJump(); renderAdminStats(); wireAdminFind();
   S.ambReady = renderAmbassadors();
   adminScrollTo();
   renderPending();

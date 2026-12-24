@@ -155,3 +155,5 @@ a.abtn{display:inline-block;text-decoration:none}
 .tkform label{display:block;font-weight:600;margin:12px 0 4px}
 .tkform input:not([type=checkbox]):not([type=radio]),.tkform textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--a-line);background:#0d0e17;color:var(--a-ink);font:inherit}
 .tkrules ol{margin:12px 0 0;padding-left:20px;line-height:1.6}.tkrules li{margin:6px 0}
+
+.tkhelp ul{margin:12px 0;padding-left:20px;line-height:1.6}.tkhelp li{margin:8px 0}.tkhelp a{color:var(--a-gold);font-weight:700}.tkhelp h2:focus{outline:none}
