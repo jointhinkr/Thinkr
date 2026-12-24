@@ -9,13 +9,15 @@
   var sb=null,started=false,user=null,stats=null,classes=[],cls=null,tab="terminal",board="daily",state={},busy=false;
   // Animations and sound live in arena-fx.js. Without it (or with Effects off) every call below does nothing and the games play the same.
   var FX=(function(){var no=function(){},yes=function(){return Promise.resolve(0)},f={can:false,on:function(){return false},effects:function(){return false},sound:function(){return false},busy:function(){return false},comet:function(a,b,o){if(o&&o.done)o.done()},catchStar:function(e,d){d()},count:function(e,n){e.textContent=Number(n).toLocaleString()+" pts"}};
-    ["beep","burst","buddy","react","reveal","fuse","snap","right","wrong"].forEach(function(k){f[k]=no});["dive","tumble","nova","constellation","unite"].forEach(function(k){f[k]=yes});return window.ArenaFX||f})();
+    ["climb","thinky","beep","burst","buddy","react","reveal","fuse","snap","right","wrong"].forEach(function(k){f[k]=no});["dive","tumble","nova","constellation","unite","levelUp"].forEach(function(k){f[k]=yes});return window.ArenaFX||f})();
   var extras=null,LVL=function(n){return n>=13?4:n>=11?3:n>=6?2:1};
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   var toastT;function toast(t){var e=document.getElementById("arenaToast");if(!e){e=document.createElement("div");e.id="arenaToast";e.className="atoast";e.setAttribute("role","status");document.body.appendChild(e)}e.textContent=t;e.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove("on")},2200)}
   function rpc(fn,args){return sb.rpc(fn,args||{}).then(function(r){if(r.error)throw new Error(r.error.message||"Something went wrong.");return r.data})}
   function fail(e){busy=false;var g=$("#aGame");if(g)g.classList.remove("aswap");toast((e&&e.message)||"That didn't go through. Try again.")}
   function lib(){if(window.supabase&&window.supabase.createClient)return Promise.resolve();return new Promise(function(ok,no){var s=document.createElement("script");s.src=LIB;s.async=true;s.onload=ok;s.onerror=function(){no(new Error("lib"))};document.head.appendChild(s)})}
+  // Levels, scores, leaderboards, profiles and avatars live in arena-players.js.
+  var PL=window.ArenaPlayers&&window.ThinkrAvatar?window.ArenaPlayers({FX:FX,esc:esc,rpc:function(f,a){return rpc(f,a)},toast:function(t){toast(t)},copy:function(t){share(t)},cls:function(){return cls},cur:function(){return cur()},stats:function(){return stats||{}},playing:function(){return !!(state.run&&state.run.status==="playing")||busy}}):null;
   function onArena(){return document.body.getAttribute("data-view")==="arena"}
 
   /* ---------- start ---------- */
@@ -42,7 +44,7 @@
     }).catch(fail);
   }
   function closed(guest){
-    root.innerHTML='<div class="apanel" style="text-align:center"><p class="ey">Opening soon</p><h2>The Arena opens December 30.</h2><p class="muted" style="max-width:520px;margin:10px auto 0">We\'re checking every question with tutors who aced each class. SAT Math, AP Calculus BC, APUSH and AP Biology come first.</p>'+(guest?'<button class="alink" type="button" id="aLog" style="margin-top:12px">Log in</button>':'')+'</div>';
+    root.innerHTML='<div class="apanel" style="text-align:center"><p class="ey">Opening soon</p><h2>The Arena opens December 30.</h2><p class="muted" style="max-width:520px;margin:10px auto 0">Someone who aced the class checks every question before it goes in. SAT Math, AP Calculus BC, APUSH and AP Biology come first.</p>'+(guest?'<button class="alink" type="button" id="aLog" style="margin-top:12px">Log in</button>':'')+'</div>';
     if(guest)$("#aLog").onclick=loggedOut;
   }
 
@@ -98,7 +100,7 @@
     var c=cur(),admin=classes.some(function(x){return !x.live});
     root.innerHTML=(admin?'<p class="amsg" style="margin:0 0 12px;color:var(--a-gold)">Preview: classes that aren\'t open yet show here only for admins and testers.</p>':'')+
       '<div class="abar"><div class="achips" role="group" aria-label="Pick a class">'+classes.map(function(x){return '<button type="button" data-cls="'+esc(x.slug)+'" aria-pressed="'+(x.slug===cls)+'">'+esc(x.name)+(x.live?'':' (draft)')+'</button>'}).join("")+'</div>'+
-      '<div class="astreak"><span class="pill" title="Days in a row you\'ve finished a game">🔥 '+(stats.streak||0)+' day'+((stats.streak||0)===1?'':'s')+'</span><span class="pill" id="aLeft">'+esc(leftText())+'</span><span class="muted">@'+esc(stats.username)+'</span><button class="alink" type="button" id="aOut">Log out</button></div></div>'+
+      '<div class="astreak"><span class="pill" title="Days in a row you\'ve finished a game">🔥 '+(stats.streak||0)+' day'+((stats.streak||0)===1?'':'s')+'</span><span class="pill" id="aLeft">'+esc(leftText())+'</span><button class="alink" type="button" id="aOut">Log out</button></div></div>'+(PL?PL.row:'')+
       (FX.can?'<div class="atools"><button type="button" id="aFx" aria-pressed="'+FX.effects()+'">✦ Effects <b>'+(FX.effects()?"on":"off")+'</b></button><button type="button" id="aSnd" aria-pressed="'+FX.sound()+'">♪ Sound <b>'+(FX.sound()?"on":"off")+'</b></button></div>':'')+
       '<div class="atabs" role="tablist">'+
         (c.terminal?'<button role="tab" data-tab="terminal" aria-selected="'+(tab==="terminal")+'"><strong>Daily Spark: Terminal</strong><span>Guess today\'s class term</span></button>':'')+
@@ -109,12 +111,12 @@
       '<p class="anote">Questions are written by Thinkr and checked by tutors who aced the class. See something wrong? Tap Report under any question.</p>';
     $$("[data-cls]").forEach(function(b){b.onclick=function(){cls=b.dataset.cls;try{localStorage.setItem("arenaClass",cls)}catch(e){}state={};render()}});
     $$("[data-tab]").forEach(function(b){b.onclick=function(){if(state.run&&state.run.status==="playing"&&state.run.mode==="ranked"&&tab==="tk"){toast("Finish your Ranked dive or come up first.");return}tab=b.dataset.tab;render()}});
-    $("#aOut").onclick=function(){sb.auth.signOut().then(function(){user=null;state={};boot()})};
+    $("#aOut").onclick=function(){sb.auth.signOut().then(function(){user=null;state={};if(PL)PL.reset();boot()})};
     if(!$("[data-tab=\""+tab+"\"]")){var f=$("[data-tab]");tab=f?f.dataset.tab:"mistakes";$$("[data-tab]").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===tab)})}
     var x=$("#aFx");if(x)x.onclick=function(){FX.effects(!FX.effects());render()};if(x=$("#aSnd"))x.onclick=function(){FX.sound(!FX.sound());x.setAttribute("aria-pressed",FX.sound());$("b",x).textContent=FX.sound()?"on":"off"};
     root.classList.toggle("acalm",FX.can&&!FX.on());FX.buddy($("#aDaily"));daily();loadExtras();
     ({terminal:terminal,links:links,tk:tkHome,mistakes:mistakes})[tab]();
-    lb();
+    lb();if(PL){PL.paint();PL.load()}
   }
   /* ---------- today's challenge, personal bests and the last 7 days ---------- */
   var CH={terminal4:["Solve Terminal in 4 tries or fewer","terminal"],links1:["Finish Think Links with 1 mistake or less","links"],dive5:["Get 5 right in one Thinkrillion dive","tk"],dive8:["Get 8 right in one Thinkrillion dive","tk"]};
@@ -127,7 +129,7 @@
   }
   function loadExtras(){var c=cls,was=extras&&extras.cls===c&&extras.challenge?extras.challenge.done:null;return rpc("arena_extras",{p_class:c}).then(function(x){if(!x||c!==cls)return;x.cls=c;extras=x;daily();bestLine();
     if(was===false&&x.challenge&&x.challenge.done){FX.comet($("#aGame"),$("#aChal i"),{dur:700,r:10,tail:14,done:function(){FX.burst($("#aChal i"),22)}});FX.react("cheer","Challenge done!",2400);toast("Today's challenge: done!")}}).catch(function(){})}
-  function refreshStats(){loadExtras();return rpc("arena_my_stats").then(function(s){stats=s||stats;var f=$("#aLeft");if(f)f.textContent=leftText();var p=$(".astreak .pill");if(p)p.textContent="🔥 "+(stats.streak||0)+" day"+((stats.streak||0)===1?"":"s")})}
+  function refreshStats(){loadExtras();if(PL)PL.load();return rpc("arena_my_stats").then(function(s){stats=s||stats;var f=$("#aLeft");if(f)f.textContent=leftText();var p=$(".astreak .pill");if(p)p.textContent="🔥 "+(stats.streak||0)+" day"+((stats.streak||0)===1?"":"s")})}
   function report(kind,id){
     var g=$("#aGame"),box=document.createElement("div");box.className="abox ahint";
     box.innerHTML='<label for="aRep" style="font-weight:700">What\'s wrong with it?</label><textarea id="aRep" rows="2" maxlength="500" style="width:100%;margin-top:6px;border-radius:10px;border:1px solid var(--a-line);background:#0d0e17;color:var(--a-ink);padding:8px;font:inherit" placeholder="Wrong answer, typo, two answers could be right…"></textarea><div class="arow" style="margin-top:8px"><button class="abtn gold" type="button" id="aRepGo">Send report</button><button class="alink" type="button" id="aRepNo">Cancel</button></div>';
@@ -135,11 +137,13 @@
     $("#aRepNo",box).onclick=function(){box.remove()};
     $("#aRepGo",box).onclick=function(){rpc("arena_report",{p_kind:kind,p_item:id,p_note:$("#aRep",box).value}).then(function(){box.remove();toast("Thanks! The Thinkr team will check it.")}).catch(fail)};
   }
+  // With avatars loaded, sharing opens a picture of the score. Without them it copies the text, like before.
+  function sharing(card,text){if(!PL)return share(text);card.text=text;PL.share(card)}
   function share(text){(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(function(){toast("Copied! Paste it anywhere.")},function(){toast("Couldn't copy here.")})}
 
   /* ---------- leaderboard ---------- */
   function lb(){
-    var b=$("#aBoard");if(!b)return;
+    var b=$("#aBoard");if(!b)return;if(PL)return PL.boards();
     b.innerHTML='<p class="ey">Today\'s leaderboard · '+esc(cur().name||"")+'</p><div class="aseg" role="group"><button type="button" data-b="daily" aria-pressed="'+(board==="daily")+'">Daily Spark</button><button type="button" data-b="thinkrillion" aria-pressed="'+(board==="thinkrillion")+'">Thinkrillion</button></div><ol class="alb" id="aLb"><li class="muted">Loading…</li></ol>'+
       '<p class="muted" style="font-size:.85rem;margin:12px 0 0">'+(board==="daily"?"Terminal plus Think Links points today.":"Best Ranked run today. Practice runs don't count.")+' Resets at midnight Miami time.</p>';
     $$("[data-b]",b).forEach(function(x){x.onclick=function(){board=x.dataset.b;lb()}});
@@ -165,11 +169,13 @@
     g.innerHTML='<p class="ey">Daily Spark · Terminal · '+esc(cur().name)+'</p><h2>Guess today\'s class term.</h2><p class="muted" style="margin:6px 0 0">'+L+' letters, '+d.tries+' tries. Every answer is a real term from the class.</p>'+
       '<div class="alegend" style="margin-top:14px"><span><i class="lg"></i>Right spot</span><span><i class="lb"></i>In the word, wrong spot</span><span><i class="lx"></i>Not in the word</span></div>'+
       '<div class="awgrid">'+rows+'</div>'+(d.clue&&!d.done&&!hold?'<div class="abox ahint" style="max-width:560px;margin:0 auto 14px"><strong>Clue unlocked:</strong> '+esc(d.clue)+'</div>':'')+
-      (done?'<div class="aend" style="padding:8px"><h2>'+(d.win?["Genius","Brilliant","Sharp","Solid","Nice","Phew"][d.guesses.length-1]+"!":"The term was "+esc(d.word))+'</h2><p class="muted" style="max-width:520px;margin:8px auto">'+esc(d.clue||"")+'</p><p style="font-weight:700;color:var(--a-gold)">+'+d.score+' points</p>'+
+      (done?'<div class="aend" style="padding:8px"><h2>'+(d.win?["Genius","Brilliant","Sharp","Solid","Nice","Phew"][d.guesses.length-1]+"!":"The term was "+esc(d.word))+'</h2><p class="muted" style="max-width:520px;margin:8px auto">'+esc(d.clue||"")+'</p><p style="font-weight:700;color:var(--a-gold)">+'+d.score+' points</p><div class="ares" id="aRes" hidden></div>'+
         '<div class="arow" style="justify-content:center"><button class="abtn gold" id="aShare">Share result</button>'+(cur().links?'<button class="abtn" id="aNext">Play Think Links →</button>':'')+'</div><button class="areport" id="aRepT">Report this word</button></div>':
        '<div class="akb">'+K.map(function(row){return '<div>'+row.split("").map(function(k){return '<button type="button" class="'+(keys[k]||"")+(k==="⏎"||k==="⌫"?" wide":"")+'" data-k="'+k+'" aria-label="'+(k==="⏎"?"Enter":k==="⌫"?"Delete":k)+'">'+(k==="⏎"?"Enter":k)+'</button>'}).join("")+'</div>'}).join("")+'</div>');
     $$(".akb button",g).forEach(function(b){b.onclick=function(){tKey(b.dataset.k)}});
-    var s=$("#aShare",g);if(s)s.onclick=function(){share("Thinkr Daily Spark · Terminal · "+cur().name+" "+(d.win?d.guesses.length:"X")+"/"+d.tries+"\n"+d.guesses.map(function(x){return x.r.split("").map(function(c){return c==="g"?"🟩":c==="b"?"🟨":"⬛"}).join("")}).join("\n")+"\nthinkr.social/#arena")};
+    var s=$("#aShare",g);var cardT={game:"Terminal",big:d.win?["Genius","Brilliant","Sharp","Solid","Nice","Phew"][d.guesses.length-1]+"!":"So close",sub:d.win?"Solved in "+d.guesses.length+(d.guesses.length===1?" try":" tries"):"All "+d.tries+" tries used",grid:d.guesses.map(function(x){return x.r.split("").map(function(c){return{g:"#1F8A4C",b:"#E9C46A",x:"#4A4C5C"}[c]})})};
+    if(done&&PL){PL.result("terminal",state.fresh==="terminal",cardT);state.fresh=null}
+    if(s)s.onclick=function(){sharing(cardT,"Thinkr Daily Spark · Terminal · "+cur().name+" "+(d.win?d.guesses.length:"X")+"/"+d.tries+"\n"+d.guesses.map(function(x){return x.r.split("").map(function(c){return c==="g"?"🟩":c==="b"?"🟨":"⬛"}).join("")}).join("\n")+"\nthinkr.social/#arena")};
     var n=$("#aNext",g);if(n)n.onclick=function(){tab="links";render()};
     var rp=$("#aRepT",g);if(rp)rp.onclick=function(){report("word",d.item_id)};
   }
@@ -178,7 +184,7 @@
     if(k==="⌫"||k==="Backspace"){state.cur=state.cur.slice(0,-1);FX.beep("dull");return drawT()}
     if(k==="⏎"||k==="Enter"){
       if(state.cur.length<L){var r=document.getElementById("aw"+d.guesses.length);if(r){r.classList.remove("shake");void r.offsetWidth;r.classList.add("shake")}return toast("Needs "+L+" letters")}
-      busy=true;rpc("arena_terminal_guess",{p_class:cls,p_guess:state.cur}).then(function(nd){busy=false;state.t=nd;state.cur="";var n=nd.guesses.length-1,last=nd.guesses[n],mine=function(){return state.t===nd&&tab==="terminal"&&onArena()};
+      busy=true;rpc("arena_terminal_guess",{p_class:cls,p_guess:state.cur}).then(function(nd){busy=false;state.t=nd;state.cur="";if(nd.done){state.fresh="terminal";if(PL)PL.settle()}var n=nd.guesses.length-1,last=nd.guesses[n],mine=function(){return state.t===nd&&tab==="terminal"&&onArena()};
         drawT(n);var after=function(){if(nd.guesses.length===1||nd.done)refreshStats();if(nd.done)lb()};
         if(!FX.on())return after();
         // each letter answers one at a time, then the board opens up again
@@ -203,7 +209,7 @@
     var solved=(d.solved||[]).map(function(s){return '<div class="asolved ac'+s.i+(state.pop===s.i?" new":"")+'"><strong>'+esc(s.name)+'</strong><span>'+(s.words||[]).map(esc).join(" · ")+'</span><small>'+esc(s.why)+'</small></div>'}).join("");
     g.innerHTML='<p class="ey">Daily Spark · Think Links · '+esc(cur().name)+'</p><h2>Find the 4 groups of 4.</h2><p class="muted" style="margin:6px 0 0">Pick 4 terms that belong together. Some terms look like they fit more than one group. Tap them, or drag from one to the next.</p>'+
       '<div class="algrid">'+solved+(d.tiles||[]).map(function(t){return '<button type="button" class="alt'+(state.sel.indexOf(t)>-1?" sel":"")+'" data-t="'+esc(t)+'">'+esc(t)+'</button>'}).join("")+'<svg class="athread" aria-hidden="true"><path></path></svg></div>'+
-      (d.done?'<div class="aend" style="padding:6px"><h2>'+(d.mistakes<4?"You linked them all!":"Out of tries")+'</h2><p style="font-weight:700;color:var(--a-gold)">+'+d.score+' points</p><div class="arow" style="justify-content:center"><button class="abtn gold" id="aShare">Share result</button>'+(cur().ladder?'<button class="abtn" id="aNext">Try Thinkrillion →</button>':'')+'</div><button class="areport" id="aRepL">Report this puzzle</button></div>':
+      (d.done?'<div class="aend" style="padding:6px"><h2>'+(d.mistakes<4?"You linked them all!":"Out of tries")+'</h2><p style="font-weight:700;color:var(--a-gold)">+'+d.score+' points</p><div class="ares" id="aRes" hidden></div><div class="arow" style="justify-content:center"><button class="abtn gold" id="aShare">Share result</button>'+(cur().ladder?'<button class="abtn" id="aNext">Try Thinkrillion →</button>':'')+'</div><button class="areport" id="aRepL">Report this puzzle</button></div>':
        '<div class="arow" style="justify-content:center"><span class="muted" style="font-size:.9rem">Mistakes left</span><span class="adots">'+[0,1,2,3].map(function(k){return '<i class="'+(k<4-d.mistakes?"":"off")+'"></i>'}).join("")+'</span></div>'+
        '<div class="arow" style="justify-content:center;margin-top:14px"><button class="abtn" id="aShuf">Shuffle</button><button class="abtn" id="aClr"'+(state.sel.length?'':' disabled')+'>Deselect</button><button class="abtn gold" id="aSub"'+(state.sel.length===4?'':' disabled')+'>Submit</button></div>');
     var grid=$(".algrid",g),tile=function(t){return $$(".alt",g).filter(function(b){return b.dataset.t===t})[0]},from=null,drag=false,quiet=false;
@@ -220,7 +226,7 @@
     var e;
     if(e=$("#aShuf",g))e.onclick=function(){var o=spots();d.tiles.sort(function(){return Math.random()-.5});FX.beep("tap");drawL();glide(o)};
     if(e=$("#aClr",g))e.onclick=function(){state.sel=[];paint()};
-    if(e=$("#aSub",g))e.onclick=function(){if(busy)return;var key=state.sel.slice().sort().join("|");if(state.tried.indexOf(key)>-1)return toast("You already tried those 4");state.tried.push(key);busy=true;rpc("arena_links_guess",{p_class:cls,p_words:state.sel}).then(function(nd){var kept=d.tiles,old=spots(),sel=state.sel.slice(),els=sel.map(tile),hit=nd.hit!==null&&nd.hit!==undefined,mine=function(){return state.l===nd&&tab==="links"&&onArena()};state.l=nd;
+    if(e=$("#aSub",g))e.onclick=function(){if(busy)return;var key=state.sel.slice().sort().join("|");if(state.tried.indexOf(key)>-1)return toast("You already tried those 4");state.tried.push(key);busy=true;rpc("arena_links_guess",{p_class:cls,p_words:state.sel}).then(function(nd){var kept=d.tiles,old=spots(),sel=state.sel.slice(),els=sel.map(tile),hit=nd.hit!==null&&nd.hit!==undefined,mine=function(){return state.l===nd&&tab==="links"&&onArena()};state.l=nd;if(nd.done){state.fresh="links";if(PL)PL.settle()}
       // keep the player's own order for the tiles still in play
       if(!nd.done)nd.tiles=kept.filter(function(t){return nd.tiles.indexOf(t)>-1});
       var after=function(){if((nd.guesses||[]).length===1||nd.done)refreshStats();if(nd.done)lb()},ghosts=els.filter(Boolean).map(function(b){return{text:b.dataset.t,r:b.getBoundingClientRect()}});
@@ -233,7 +239,9 @@
       if(hit){if(!nd.done||!FX.on())toast(["Nice!","Linked!","Great find!","Perfect!"][Math.min(3,(nd.solved||[]).length-1)]);FX.react("cheer",["That's one.","Two down.","Three down!","All linked!"][Math.min(3,(nd.solved||[]).length-1)]);show()}
       else{toast(nd.one_away?"One away…":"Not a group");FX.react(nd.one_away?"oh":"think",nd.one_away?"Swap just one.":"Look for another link.");
         if(!FX.on())return show();busy=true;FX.snap(els);$(".athread",g).classList.add("snap");els.forEach(function(b){if(b)b.classList.add("nope")});setTimeout(show,520)}}).catch(function(er){state.tried.pop();fail(er)})};
-    if(e=$("#aShare",g))e.onclick=function(){share("Thinkr Daily Spark · Think Links · "+cur().name+"\n"+(d.guesses||[]).map(function(gr){return gr.map(function(x){return ["🟨","🟦","🟪","🟩"][x]}).join("")}).join("\n")+"\nthinkr.social/#arena")};
+    var cardL={game:"Think Links",big:d.mistakes<4?"All linked!":"Out of tries",sub:d.mistakes<4?(d.mistakes?d.mistakes+(d.mistakes===1?" mistake":" mistakes"):"No mistakes"):(d.guesses||[]).filter(function(q){return q.every(function(z){return z===q[0]})}).length+" of 4 groups found",grid:(d.guesses||[]).map(function(gr){return gr.map(function(x){return ["#F5D98B","#8C99FF","#B795FF","#6FE0CC"][x]})})};
+    if(d.done&&PL){PL.result("links",state.fresh==="links",cardL);state.fresh=null}
+    if(e=$("#aShare",g))e.onclick=function(){sharing(cardL,"Thinkr Daily Spark · Think Links · "+cur().name+"\n"+(d.guesses||[]).map(function(gr){return gr.map(function(x){return ["🟨","🟦","🟪","🟩"][x]}).join("")}).join("\n")+"\nthinkr.social/#arena")};
     if(e=$("#aNext",g))e.onclick=function(){tab="tk";render()};
     if(e=$("#aRepL",g))e.onclick=function(){report("links",d.item_id)};
   }
@@ -311,9 +319,11 @@
     stopTimer();var r=state.run,g=$("#aGame");g.className="apanel";var how=state.how||(r.status==="won"?"win":r.status==="walked"?"walk":"miss");
     var bw=extras&&extras.cls===r["class"]&&extras.best?extras.best[r.mode]:null,rec=bw!==null&&r.points>bw&&r.points>0,dust=state.dust||0;
     g.innerHTML='<div class="aend">'+(rec?'<p class="arec">★ New personal best</p>':'')+'<p class="ey">'+(how==="win"?"You did it":"Dive over")+' · '+(r.mode==="ranked"?"Ranked":"Practice")+'</p><h2>'+(how==="win"?"You reached a Thinkrillion!":how==="walk"?"You came up with":"You leave with")+'</h2>'+
-      '<div class="big">'+(how==="win"?"1 Thinkrillion":Number(r.points).toLocaleString()+" pts")+'</div><p class="muted">'+(how==="miss"?"Safe levels at 1,000 and 32,000 keep what you earned. ":"")+'Missed questions are waiting in Mistake Review.</p>'+(dust?'<p class="adust">✦ '+dust+' stardust caught on the way down</p>':'')+
-      '<div class="arow" style="justify-content:center;margin-top:16px"><button class="abtn gold" id="aAgain">Dive again</button><button class="abtn" id="aMis">Mistake Review</button></div></div>';
-    state.run=null;state.how=null;refreshStats();lb();
+      '<div class="big">'+(how==="win"?"1 Thinkrillion":Number(r.points).toLocaleString()+" pts")+'</div><div class="ares" id="aRes" hidden></div><p class="muted">'+(how==="miss"?"Safe levels at 1,000 and 32,000 keep what you earned. ":"")+'Missed questions are waiting in Mistake Review.</p>'+(dust?'<p class="adust">✦ '+dust+' stardust caught on the way down</p>':'')+
+      '<div class="arow" style="justify-content:center;margin-top:16px"><button class="abtn gold" id="aAgain">Dive again</button><button class="abtn" id="aShare">Share</button><button class="abtn" id="aMis">Mistake Review</button></div></div>';
+    var deep=how==="win"?15:r.rung-1,cardR={game:"Thinkrillion",big:how==="win"?"1 Thinkrillion":Number(r.points).toLocaleString()+" pts",sub:deep+" of 15 right"};
+    state.run=null;state.how=null;if(PL){PL.settle();PL.result(r.mode,true,cardR)}refreshStats();lb();
+    $("#aShare",g).onclick=function(){sharing(cardR,"Thinkrillion · "+cur().name+"\n"+cardR.big+", "+cardR.sub+"\nthinkr.social/#arena")};
     $("#aAgain",g).onclick=tkHome;$("#aMis",g).onclick=function(){tab="mistakes";render()};
     if(how!=="win")FX.count($(".big",g),r.points,1000);if(rec||how==="win"){FX.burst($(".big",g),40,null,1.5);FX.react("cheer",rec?"Your best yet!":"One Thinkrillion!",3000)}
   }
