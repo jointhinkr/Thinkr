@@ -123,6 +123,11 @@ create or replace function public.thinkr_plus_shop() returns jsonb
 as $f$
   select jsonb_build_object('open', public.thinkr_plus_sales_open(),
     'tester', auth.uid() is not null and public.thinkr_plus_is_tester(),
+    -- which parts are open right now, so the page never says "open" about something that isn't
+    'features', jsonb_build_object('arena', exists (select 1 from public.arena_classes a where a.live),
+      'tanks', exists (select 1 from public.tank_hubs h where h.live),
+      'thinky', coalesce((select value = 'true'::jsonb from public.thinkr_settings where key = 'thinky_open'), false),
+      'hall', coalesce((select value = 'true'::jsonb from public.thinkr_settings where key = 'hall_open'), false)),
     'cram', coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'name', c.name, 'guides', c.guides, 'arena', c.arena)) from public.thinkr_cram_classes() c), '[]'::jsonb))
 $f$;
 

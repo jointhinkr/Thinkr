@@ -18,7 +18,7 @@ function welcome(r, plan) {
     "You're on the Thinkr+ list.",
     "Thinkr+ is $14.99 a month or $149.99 a year. You don't pay anything now. On December 30, we'll email you a link to start, and you decide then.",
   ];
-  const soon = "Coming in early 2027: Thinkr Arena, trivia games built around your classes, and Study Hall, live study rooms with a shared focus timer. Both are part of Thinkr+.";
+  const soon = "Thinkr+ also includes Thinkr Arena, daily games built around your classes, and Study Hall, live study rooms with a shared focus timer. The Thinkr+ page shows which parts are open.";
   const free = "Want something to study with now? Our Geometry right triangles and trig guide is free to open:";
   const freeUrl = "https://thinkr.social/free-worksheet";
   const foot = "If you didn't sign up for Thinkr+, you can ignore this email. We won't email you again until Thinkr+ opens.";

@@ -777,7 +777,7 @@ body.srch-open{overflow:hidden}
 <link rel="stylesheet" href="/motion.css">
 <link rel="stylesheet" href="/galaxy.css">
 <link rel="stylesheet" href="/arena.css?v=2">
-<link rel="stylesheet" href="/plus.css">
+<link rel="stylesheet" href="/plus.css?v=2">
 </head>
 <body>
 
@@ -1011,9 +1011,9 @@ body.srch-open{overflow:hidden}
     <div class="copy">
       <span class="wordmark">Thinkr+ <span class="star" aria-hidden="true">✦</span></span>
       <h1 id="plusTitle">Study guides from students who <span class="gold">aced your class.</span></h1>
-      <p class="lede">Thinkr+ is our membership for students. It starts with the Vault, where every Made by Thinkr study guide lives. Thinkr Arena and Study Hall are coming in early 2027. Thinkr+ opens December 30.</p>
+      <p class="lede">Thinkr+ is our membership for students. It opens the whole Vault, where every Made by Thinkr study guide lives, plus every cram pack and the rest of Thinkr as each part opens.<span data-when="soon"> Thinkr+ opens December 30.</span></p>
       <div class="ctas">
-        <a class="btn primary" href="#plusjoin" data-plusjump>Join the list <span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn primary" href="#plusjoin" data-plusjump><span data-when="soon">Join the list</span><span data-when="open" hidden>Start Thinkr+</span> <span class="arr" aria-hidden="true">→</span></a>
         <a class="btn ghost" href="/free-worksheet" target="_blank" rel="noopener">Open a free guide</a>
       </div>
       <span class="chip"><span class="dot" aria-hidden="true"></span><span>$14.99 a month or $149.99 a year</span></span>
@@ -1051,8 +1051,8 @@ body.srch-open{overflow:hidden}
 
   <section class="soon" aria-labelledby="plusSoonH"><div class="wrap">
     <div class="head c">
-      <p class="eyebrow"><span class="live" aria-hidden="true"></span>Coming in early 2027</p>
-      <h2 id="plusSoonH">Two more reasons to <span class="gold">join early.</span></h2>
+      <p class="eyebrow">More than study guides</p>
+      <h2 id="plusSoonH">Play your classes. <span class="gold">Study together.</span></h2>
     </div>
     <div class="soongrid">
       <a class="tease arena rv" href="#plusArena" data-plusjump>
@@ -1064,9 +1064,9 @@ body.srch-open{overflow:hidden}
           <span class="bar"><i class="x"></i><i class="y"></i></span>
         </div>
         <div class="txt">
-          <span class="when">Coming in early 2027</span>
+          <span class="when" data-feat="arena">Coming soon</span>
           <h3>Thinkr Arena</h3>
-          <p>Trivia games built around your class and the unit you're on. Warm up solo or take on your friends the night before the test.</p>
+          <p>A new word game and puzzle for your class every day, plus Thinkrillion: 15 questions that climb to the niche concepts tests love.</p>
           <span class="more">See it in action <span aria-hidden="true">→</span></span>
         </div>
       </a>
@@ -1077,7 +1077,7 @@ body.srch-open{overflow:hidden}
           <span class="mid"><b>25:00</b><small>Focus</small></span>
         </div>
         <div class="txt">
-          <span class="when">Coming in early 2027</span>
+          <span class="when" data-feat="hall">Coming soon</span>
           <h3>Study Hall</h3>
           <p>Live study rooms where you get work done next to other students, with a shared focus timer and short videos that are only about studying.</p>
           <span class="more">See it in action <span aria-hidden="true">→</span></span>
@@ -1087,17 +1087,27 @@ body.srch-open{overflow:hidden}
   </div></section>
 
   <section class="found" id="plusjoin"><div class="wrap">
-    <div class="head">
+    <div class="paidnote" data-paidnote role="status" hidden></div>
+    <div class="head" data-when="open" hidden>
+      <p class="eyebrow">Join Thinkr+</p>
+      <h2>Pick what fits your year.</h2>
+      <p class="lede">Need one class before a test? Get its cram pack. Taking more than one? Thinkr+ covers all of them.</p>
+    </div>
+    <div class="grid" data-when="open" hidden>
+      <div class="card hot plan" data-buyplus></div>
+      <div class="card plan" data-buycram></div>
+    </div>
+    <div class="head" data-when="soon">
       <p class="eyebrow">Early access</p>
       <h2>Get on the list before Thinkr+ opens.</h2>
       <p class="lede">Join the list now. You pay nothing today. When Thinkr+ opens on December 30, we'll email you a link to start.</p>
     </div>
-    <div class="grid">
+    <div class="grid" data-when="soon">
       <div class="card spots rv">
         <p class="eyebrow" style="margin:0 0 4px">What it costs</p>
         <p style="margin:0 0 6px;font:800 2rem/1.15 var(--font-display);letter-spacing:-.02em"><span class="gold">$14.99</span> a month<br><span style="font-size:1.2rem;font-weight:700;color:var(--ink-2)">or $149.99 a year</span></p>
         <div class="rules">
-          <p>One membership for every class: the whole Vault, cram material, and Thinkr Arena when it arrives.</p>
+          <p>One membership for every class: the whole Vault, cram material, and everything else in Thinkr+ as it opens.</p>
           <p>Only need one class before a test? A cram pack is $29.99 for everything in that class until a few days after your test.</p>
           <p>Thinkr tutors and ambassadors already have the Vault, so they don't need to join.</p>
           <p>Book 10 sessions in a month and you're Thinkr Gold the next month: your requests go to the top of the list our tutors see, and Thinkr+ is free.</p>
@@ -1148,8 +1158,8 @@ body.srch-open{overflow:hidden}
           <div class="txt">
             <span class="when now">Open now</span>
             <h3>The Vault</h3>
-            <p>Study guides, worksheets and practice made by Thinkr tutors who took your class and earned a top grade in it. Our Geometry right triangles and trig guide is free to open today, and more classes are on the way.</p>
-            <p>Once Thinkr+ opens, a free account can download one worksheet a week. Members get the whole Vault.</p>
+            <p>Study guides, worksheets and practice made by Thinkr tutors who took your class and earned a top grade in it. Our Geometry right triangles and trig guide is free to open, no account needed.</p>
+            <p><span data-when="soon">Once Thinkr+ opens, a</span><span data-when="open" hidden>A</span> free account can download one guide a week. Members get the whole Vault.</p>
             <a class="btn ghost" href="/free-worksheet" target="_blank" rel="noopener">Open the free guide</a>
           </div>
           <div class="demo" aria-hidden="true">
@@ -1162,9 +1172,9 @@ body.srch-open{overflow:hidden}
         <span class="node" aria-hidden="true" id="plusArena">2</span>
         <div class="card rv">
           <div class="txt">
-            <span class="when">Coming in early 2027</span>
+            <span class="when" data-feat="arena">Coming soon</span>
             <h3>Thinkr Arena</h3>
-            <p>Trivia games built around your class and the unit you're on. Warm up solo, or take on your friends the night before the test.</p>
+            <p>Guess the class word in Terminal, sort the groups in Think Links, then climb Thinkrillion. Free accounts play one game a day. Members play as much as they want.</p>
           </div>
           <div class="demo arena" aria-hidden="true" data-arena>
             <div class="top"><span>Round <b data-round>1</b> of 5</span><span class="score">Score <b data-score>0</b></span></div>
@@ -1181,7 +1191,7 @@ body.srch-open{overflow:hidden}
         <span class="node" aria-hidden="true" id="plusHall">3</span>
         <div class="card rv">
           <div class="txt">
-            <span class="when">Coming in early 2027</span>
+            <span class="when" data-feat="hall">Coming soon</span>
             <h3>Study Hall</h3>
             <p>Live study rooms where you get work done next to other students, with a shared focus timer. Plus short videos that are only about studying, so you can scroll without losing the night.</p>
           </div>
@@ -1260,9 +1270,12 @@ body.srch-open{overflow:hidden}
     <div class="head c"><p class="eyebrow">Questions</p><h2>Good to know</h2></div>
     <div class="pfaq">
       <details><summary>Who is Thinkr+ for?</summary><p>Students from 5th grade through college, and parents who want it for their student. Thinkr tutors and ambassadors already have the Vault.</p></details>
-      <details><summary>Do I pay anything today?</summary><p>No. Joining the list is free. On December 30 we'll email you a link to start, and you decide then.</p></details>
+      <details data-when="open" hidden><summary>How do I cancel?</summary><p>Log in on this page and press Manage or cancel. It takes a minute, and you keep Thinkr+ through the time you already paid for.</p></details>
+      <details data-when="open" hidden><summary>What's free?</summary><p>A free account can download one guide a week from the Vault and play one Arena game a day once the Arena is open.</p></details>
+      <details data-when="soon"><summary>Do I pay anything today?</summary><p>No. Joining the list is free. On December 30 we'll email you a link to start, and you decide then.</p></details>
       <details><summary>How much is Thinkr+?</summary><p>$14.99 a month or $149.99 a year. Only need one class before a test? A cram pack is $29.99 for everything in that class until a few days after your test.</p></details>
-      <details><summary>What are Thinkr Arena and Study Hall?</summary><p>Two parts of Thinkr+ coming in early 2027. Thinkr Arena is trivia games for your classes, and Study Hall is live study rooms with a shared focus timer.</p></details>
+      <details><summary>What are Thinkr Arena and Study Hall?</summary><p>Two parts of Thinkr+. Thinkr Arena is daily games and a 15-question climb for your classes, and Study Hall is live study rooms with a shared focus timer. The labels on this page show what's open now.</p></details>
+      <details><summary>What's in a cram pack?</summary><p>Every guide, worksheet and set of flashcards we have for one class, open from the day you buy it until 3 days after your test, plus unlimited games for that class when it's in the Arena. It's one payment and doesn't renew.</p></details>
       <details><summary>Do I need a new login for the Vault?</summary><p>No. The Vault uses the same login as the student portal. Students 13 and older make their own account. For students under 13, a parent makes the account with their own email and logs in for them.</p></details>
       <details><summary>What is Thinkr Gold?</summary><p>Book 10 sessions in a month and you're Thinkr Gold the next month: your requests go to the top of the list our tutors see, and Thinkr+ is free. That makes it more likely a Star tutor, one of our most experienced, picks yours up. We can't promise which tutor takes a session.</p></details>
       <details><summary>Can I try something before I join?</summary><p>Yes. Our Geometry right triangles and trig guide is free to open now, no account needed.</p></details>
@@ -1271,9 +1284,9 @@ body.srch-open{overflow:hidden}
 
   <section class="pend"><div class="wrap">
     <div class="box rv">
-      <p class="eyebrow">Thinkr+ opens December 30</p>
+      <p class="eyebrow"><span data-when="soon">Thinkr+ opens December 30</span><span data-when="open" hidden>Thinkr+ is open</span></p>
       <h2>Every class. Every cram pack. <span class="gold">One membership.</span></h2>
-      <a class="btn primary" href="#plusjoin" data-plusjump>Join the list <span class="arr" aria-hidden="true">→</span></a>
+      <a class="btn primary" href="#plusjoin" data-plusjump><span data-when="soon">Join the list</span><span data-when="open" hidden>Start Thinkr+</span> <span class="arr" aria-hidden="true">→</span></a>
     </div>
   </div></section>
 </div>
@@ -2400,7 +2413,7 @@ body.srch-open{overflow:hidden}
   // Title and description for each page, for search results and browser tabs.
   var PAGES={
     home:["Thinkr | Learn from someone who just aced it.","Learn from someone who just aced it. Online tutoring from high school and college students who recently took your course and earned a top grade in it. 5th grade through college."],
-    plus:["Thinkr+ | Study guides and the Vault | Thinkr","Thinkr+ is a membership for students: the Vault of study guides made by Thinkr tutors, with Thinkr Arena and Study Hall coming in early 2027. Thinkr+ opens December 30."],
+    plus:["Thinkr+ | Study guides and the Vault | Thinkr","Thinkr+ is a membership for students: the Vault of study guides made by Thinkr tutors, every cram pack, and games and study rooms for your classes. $14.99 a month or $149.99 a year."],
     how:["How It Works and Pricing | Thinkr Online Tutoring","Start with a free 10-minute call, choose a tutor who fits how you learn, and pay per session from $50 an hour. Parents approve the tutor, and every session is recorded."],
     pricing:["Tutoring Prices | Thinkr","One-on-one tutoring from $50 an hour, classes of 3 to 30 at $30 per student. Pay per session by secure link, or save with a package."],
     why:["Why Thinkr | Online Tutoring","Tutors who took your exact class and aced it, from $50 an hour. Study materials made by Thinkr, last-minute sessions, recorded sessions and lower prices for loyal families."],
@@ -3418,8 +3431,9 @@ body.srch-open{overflow:hidden}
 </script>
 <script src="/helper.js?v=20261216b" defer></script>
 <script src="/motion.js" defer></script>
-<script src="/plus.js" defer></script>
-<script src="/vault.js?v=un1" defer></script>
+<script src="/plus.js?v=2" defer></script>
+<script src="/vault.js?v=3" defer></script>
+<script src="/plus-buy.js?v=1" defer></script>
 <script src="/arena.js?v=2" defer></script>
 <script src="/tanks.js?v=1" defer></script>
 <script src="/review-thinkr.js?v=20261216a" defer></script>

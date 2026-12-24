@@ -903,7 +903,7 @@ function renderAccount(){
   const del = document.getElementById("acDel"); if (!del) return;
   document.getElementById("acDelGo").onclick = async () => {
     const { data } = await sb.rpc("account_delete_check");
-    const why = {upcoming: "You have an upcoming paid session. You can delete your account once it's over, or message the Thinkr team at jointhinkr@gmail.com to cancel it.",
+    const why = {plus: "You have a Thinkr+ membership that renews. Cancel it on the Thinkr+ page first, then you can delete your account.", upcoming: "You have an upcoming paid session. You can delete your account once it's over, or message the Thinkr team at jointhinkr@gmail.com to cancel it.",
       pay: "Thinkr still owes you tutor pay. You can delete your account once it's paid out.", admin: "Admin accounts can't be deleted here."};
     if (data && !data.ok && why[data.reason]) { del.innerHTML = `<p class="msg info" style="margin:0">${why[data.reason]}</p>`; return; }
     del.innerHTML = `<p style="margin:0 0 10px"><strong>Are you sure?</strong> Your login will stop working right away.</p>
@@ -3534,6 +3534,31 @@ function schoolPicker(input, schools, first){
   sel.onchange = () => { sync(); if (sel.value === "__other") input.focus(); };
 }
 // Thinkr+ founding list (Dec 10). Emails are admin-only in the database (RLS: is_portal_admin).
+// Paid Thinkr+ (Dec 24, 2026): open or close sales, see members and cram packs, and pick testers. Emails are admin-only.
+async function renderPlusPaidAdmin(){
+  const box = document.getElementById("plusPaidAdm"); if (!box) return;
+  const { data: d, error } = await sb.rpc("thinkr_plus_admin");
+  if (error || !d) { box.innerHTML = `<h2 id="thinkrpluspaid" style="margin-top:34px">Thinkr+ members</h2><p class="msg bad">Thinkr+ didn't load${error ? ": " + esc(error.message) : ""}.</p>`; return; }
+  const day = x => x ? new Date(x).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/New_York" }) : "";
+  const ST = { active: "Active", trialing: "Trial", past_due: "Payment failed", unpaid: "Unpaid", canceled: "Ended", incomplete: "Not finished", incomplete_expired: "Not finished", paused: "Paused" };
+  const live = d.members.filter(m => m.live && ["active", "trialing", "past_due"].includes(m.status)).length, packs = d.packs.filter(p => p.live && !p.refunded).length;
+  const tag = r => r.live ? "" : ` <span class="pill">Test</span>`, warn = r => r.matched ? "" : ` <span class="pill" style="color:var(--bad)">No account matched</span>`;
+  box.innerHTML = `<h2 id="thinkrpluspaid" style="margin-top:34px">Thinkr+ members</h2>
+    <p class="muted">Sales are <strong>${d.open ? "open" : "closed"}</strong>. ${live} paying ${live === 1 ? "member" : "members"} and ${packs} paid cram ${packs === 1 ? "pack" : "packs"}. Refunds and receipts are in Stripe. A full refund of a cram pack closes it here by itself.</p>
+    <div class="row" style="margin:10px 0 14px"><button class="btn small ${d.open ? "quiet" : "primary"}" type="button" id="ppOpen">${d.open ? "Close sales" : "Open Thinkr+ to everyone"}</button><span class="muted" id="ppMsg" style="font-size:.9rem"></span></div>
+    ${d.members.length ? `<div style="overflow-x:auto"><table><thead><tr><th>Member</th><th>Plan</th><th>Status</th><th>Renews or ends</th><th>Joined</th></tr></thead><tbody>${d.members.map(m => `<tr><td>${m.username ? "@" + esc(m.username) + "<br>" : ""}${esc(m.email || "")}${tag(m)}${warn(m)}</td><td>${m.plan === "yearly" ? "Yearly" : "Monthly"}</td><td>${esc(ST[m.status] || m.status)}${m.cancel_at_end && m.status !== "canceled" ? ", cancelled" : ""}</td><td>${esc(day(m.period_end))}</td><td>${esc(day(m.since))}</td></tr>`).join("")}</tbody></table></div>` : ""}
+    ${d.packs.length ? `<h3 style="margin:18px 0 6px">Cram packs</h3><div style="overflow-x:auto"><table><thead><tr><th>Student</th><th>Class</th><th>Test</th><th>Open through</th><th>Bought</th></tr></thead><tbody>${d.packs.map(p => `<tr><td>${p.username ? "@" + esc(p.username) + "<br>" : ""}${esc(p.email || "")}${tag(p)}${warn(p)}</td><td>${esc(p.class)}</td><td>${esc(day(p.test_date + "T12:00:00"))}</td><td>${p.refunded ? "Refunded" : esc(day(new Date(p.expires_at) - 1000))}</td><td>${esc(day(p.since))}</td></tr>`).join("")}</tbody></table></div>` : ""}
+    <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Testers${d.testers.length ? ` (${d.testers.length})` : ""}</summary><p class="muted" style="margin:8px 0">Testers can go through a test purchase with Stripe's test card before Thinkr+ opens. Take them off once you're open.</p>
+      ${d.testers.map(t => `<div class="row" style="margin:4px 0"><span>${esc(t.email)}</span><button class="btn small quiet" type="button" data-pptoff="${esc(t.email)}">Remove</button></div>`).join("")}
+      <form class="row" id="ppAdd" style="margin-top:8px"><input type="email" placeholder="Their Thinkr login email" aria-label="Tester's email" required style="max-width:300px"><button class="btn small" type="submit">Add tester</button></form></details>`;
+  const msg = document.getElementById("ppMsg"), bad = e => { msg.textContent = e.message; };
+  const op = document.getElementById("ppOpen");
+  op.onclick = async () => { if (op.dataset.sure !== "1") { op.dataset.sure = "1"; op.textContent = d.open ? "Press again to close sales" : "Press again to open to everyone"; return; }
+    op.disabled = true; const { error: e } = await sb.rpc("thinkr_plus_admin_open", { p_open: !d.open }); if (e) { op.disabled = false; return bad(e); } renderPlusPaidAdmin(); };
+  const tester = async (email, on) => { const { error: e } = await sb.rpc("thinkr_plus_admin_tester", { p_email: email, p_on: on }); if (e) return bad(e); renderPlusPaidAdmin(); };
+  box.querySelectorAll("[data-pptoff]").forEach(b => b.onclick = () => tester(b.dataset.pptoff, false));
+  document.getElementById("ppAdd").onsubmit = e => { e.preventDefault(); tester(e.target.querySelector("input").value.trim(), true); };
+}
 async function renderPlusAdmin(){
   const box = document.getElementById("plusAdm"); if (!box) return;
   const [{ data, error }, { data: left }] = await Promise.all([
@@ -3542,11 +3567,11 @@ async function renderPlusAdmin(){
   if (error) { box.innerHTML = `<h2 id="thinkrplus" style="margin-top:34px">Thinkr+ list</h2><p class="msg bad">The Thinkr+ list didn't load: ${esc(error.message)}</p>`; return; }
   const all = data || [], rows = all.filter(r => !r.left_at), gone = all.length - rows.length, founding = rows.filter(r => r.founding).length;
   const day = d => new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  box.innerHTML = `<h2 id="thinkrplus" style="margin-top:34px">Thinkr+ list</h2>
-    <p class="muted">${rows.length ? `${rows.length} ${rows.length === 1 ? "person" : "people"} on the list, ${founding} at the founding price. ${typeof left === "number" ? `${left} founding ${left === 1 ? "spot" : "spots"} left.` : ""}` : "No one is on the list yet. People join from the Thinkr+ page."}${gone ? ` ${gone} left the list.` : ""} Only admins can see these emails. If someone replies STOP, press Mark as left next to their email.</p>
+  box.innerHTML = `<h2 id="thinkrplus" style="margin-top:34px">Thinkr+ early list</h2>
+    <p class="muted">${rows.length ? `${rows.length} ${rows.length === 1 ? "person" : "people"} on the list.` : "No one is on the list yet. People join from the Thinkr+ page."}${gone ? ` ${gone} left the list.` : ""} Only admins can see these emails. If someone replies STOP, press Mark as left next to their email.</p>
     ${rows.length ? `<div class="row" style="margin:10px 0 14px"><button class="btn small quiet" type="button" data-pluscopy>Copy all emails</button><span class="muted" data-plusmsg style="font-size:.9rem"></span></div>
-    <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Email</th><th>Who</th><th>Plan</th><th>Price</th><th>Joined</th><th></th></tr></thead><tbody>
-    ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.email)}</td><td>${r.who === "parent" ? "Parent" : "Student"}</td><td>${r.plan === "yearly" ? "Yearly" : "Monthly"}</td><td>${r.founding ? `<span class="pill go">Founding</span>` : "Regular"}</td><td>${esc(day(r.created_at))}</td><td><button class="btn small quiet" type="button" data-plusleave="${esc(r.email)}">Mark as left</button></td></tr>`).join("")}
+    <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Email</th><th>Who</th><th>Plan</th><th>Joined</th><th></th></tr></thead><tbody>
+    ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.email)}</td><td>${r.who === "parent" ? "Parent" : "Student"}</td><td>${r.plan === "yearly" ? "Yearly" : "Monthly"}</td><td>${esc(day(r.created_at))}</td><td><button class="btn small quiet" type="button" data-plusleave="${esc(r.email)}">Mark as left</button></td></tr>`).join("")}
     </tbody></table></div>` : ""}`;
   const msg = box.querySelector("[data-plusmsg]");
   const cp = box.querySelector("[data-pluscopy]");
@@ -4152,8 +4177,8 @@ async function renderAdmin(){
     <div id="newApps"></div>
     <div id="waitLogin"></div>
     <div id="bkAdm"></div><div id="sbAdm"></div>
-    <div id="tkAdm"></div><div id="arAdm"></div><div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="unAdm"></div><div id="revAdm"></div><div id="plusAdm"></div><div id="ntcAdm"></div>`;
-  renderTanksAdmin(); renderArenaAdmin(); renderPhonesAdmin(); renderBirthdaysAdmin(); renderUsernamesAdmin(); renderNoticesAdmin(); renderReviewsAdmin(); renderPlusAdmin(); renderAlertSetting(); siteReviewsAdm(); wireAdminJump(); renderAdminStats(); wireAdminFind();
+    <div id="tkAdm"></div><div id="arAdm"></div><div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="unAdm"></div><div id="revAdm"></div><div id="plusPaidAdm"></div><div id="plusAdm"></div><div id="ntcAdm"></div>`;
+  renderTanksAdmin(); renderArenaAdmin(); renderPhonesAdmin(); renderBirthdaysAdmin(); renderUsernamesAdmin(); renderNoticesAdmin(); renderReviewsAdmin(); renderPlusPaidAdmin(); renderPlusAdmin(); renderAlertSetting(); siteReviewsAdm(); wireAdminJump(); renderAdminStats(); wireAdminFind();
   S.ambReady = renderAmbassadors();
   adminScrollTo();
   renderPending();

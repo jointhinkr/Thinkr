@@ -30,9 +30,11 @@
   }
 
   /* ---------- the guide list ---------- */
+  function inPack(it){ return !!(info&&it.folder_id&&(info.packs||[]).indexOf(it.folder_id)>=0) }
   function canTake(it){
     if(!info||info.level==="guest") return false;
     if(info.level==="member") return true;
+    if(inPack(it)) return true;
     if(!info.founding_open) return false;
     return !info.next_free_at || (info.taken||[]).indexOf(it.id)>=0;
   }
@@ -58,10 +60,10 @@
     var p=$("[data-vlevel]",box); if(!p||!info) return;
     var t="";
     if(info.level==="member") t="You have the whole Vault.";
-    else if(!info.founding_open) t=info.founder?"You're on the Thinkr+ list. Your whole Vault opens December 30.":"Thinkr+ opens December 30. Then a free account can download one guide a week.";
-    else if(info.founder) t="You're on the Thinkr+ list. Start your membership from the link we emailed you to open the whole Vault.";
+    else if(!info.founding_open) t="Thinkr+ opens December 30. Then a free account can download one guide a week.";
     else if(!info.next_free_at) t="You can download 1 free guide this week.";
     else t="You've used this week's free guide. Your next one opens "+day(info.next_free_at)+".";
+    if(info.level!=="member"&&(info.packs||[]).length) t="Your cram pack is open below. "+t;
     p.textContent=t;
   }
   function load(){
@@ -83,6 +85,9 @@
     }).catch(function(e){ busy(btn,false); err.textContent=e&&e.message&&!/^(http|Failed)/.test(e.message)?e.message:"That didn't work. Try again."; show(err,true); });
   }
 
+  /* someone who pressed a buy button logs in here and stays here to finish (plus-buy.js sets this) */
+  function buying(){ try{ return Date.now()-Number(localStorage.getItem("thinkrBuy")||0)<864e5 }catch(e){ return false } }
+
   /* ---------- logged in or not ---------- */
   function signedIn(u){
     user=u||null;
@@ -92,6 +97,8 @@
     if(user) $("[data-vwho]",box).textContent="Logged in as "+(user.email||"");
     load();
     if(user) username();
+    window.ThinkrPlus={sb:sb,user:user,reload:load};
+    document.dispatchEvent(new CustomEvent("thinkr:plus"));
   }
 
   /* ---------- Thinkr username (Dec 21, 2026): everyone with an account picks one ---------- */
@@ -138,7 +145,7 @@
         fin.password.value="";
         // people land where their account was made: a portal or tutor account goes to the portal
         var made=(r.data.user&&r.data.user.user_metadata||{}).made_in;
-        if(made!=="vault"){ location.href="/portal/"; return; }
+        if(made!=="vault"&&!buying()){ location.href="/portal/"; return; }
         signedIn(r.data.user);
       }).catch(function(){ busy(b,false); say(fin,"err","That didn't work. Check your connection and try again."); });
     });

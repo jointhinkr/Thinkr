@@ -353,3 +353,20 @@ html.motion #v-plus .rv.in{opacity:1;transform:none;filter:none}
   nav.links a.pluspill,.mobilemenu a.pluspill,.pluspill .pl,#v-plus *,#v-plus *::before,#v-plus *::after{animation:none!important;transition:none!important}
   #v-plus .nebula{display:none}
 }
+
+/* ---------- buying Thinkr+ and cram packs (Dec 24, 2026) ---------- */
+#v-plus [hidden]{display:none!important}
+#v-plus .found .plan{display:grid;gap:14px;align-content:start}
+#v-plus .found .have{font:800 clamp(1.5rem,3vw,2rem)/1.1 var(--font-display);letter-spacing:-.02em;margin:0}
+#v-plus .found .plan p{margin:0}
+#v-plus .found .muted2{color:var(--ink-2)}
+#v-plus .found .plan label{font-weight:600;font-size:.92rem;color:var(--ink-2)}
+#v-plus .found .plan select,#v-plus .found .plan input[type=date]{width:100%;min-height:52px;padding:0 14px;border-radius:14px;border:1.5px solid var(--gline);background:#0d0c16;color:var(--ink);font:500 1rem var(--font-body);color-scheme:dark}
+#v-plus .found .plan select:focus-visible,#v-plus .found .plan input:focus-visible{outline:3px solid var(--g3);outline-offset:2px}
+#v-plus .found .adult{display:flex;gap:10px;align-items:flex-start;line-height:1.4}
+#v-plus .found .adult input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--g3)}
+#v-plus .found .plan .go{min-height:56px;justify-content:center;width:100%}
+#v-plus .found .plan .go[disabled]{opacity:.7;cursor:progress}
+#v-plus .found .plan a:not(.btn){color:var(--g4)}
+#v-plus .found .testnote{border:1px dashed var(--g3);border-radius:12px;padding:10px 12px;font-size:.9rem;color:var(--g3)}
+#v-plus .paidnote{margin:0 0 22px;padding:16px 20px;border-radius:16px;border:1.5px solid var(--g3);background:rgba(233,196,106,.12);font-weight:600}
