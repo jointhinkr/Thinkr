@@ -3120,34 +3120,119 @@ async function renderSafetyAdmin(){
   box.querySelectorAll("[data-sfdone]").forEach(b => b.onclick = async () => { b.disabled = true; const { error } = await sb.rpc("thinkr_admin_safety_done", { p_id: +b.dataset.sfdone }); if (error) { b.disabled = false; document.getElementById("sfMsg").innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; } renderSafetyAdmin(); });
 }
 
+// ---- Study videos (Dec 25, 2026, Cami: "it will be in youtube and we can connect it there"). Paste a YouTube link, and it shows in the Vault and Study Hall. ----
+async function renderVideosAdmin(msg, edit){
+  const box = document.getElementById("vdAdm"); if (!box) return;
+  const { data: d, error } = await sb.rpc("thinkr_video_admin"), open = msg !== undefined || edit;
+  if (error || !d) { box.innerHTML = `<p class="msg bad">Study videos didn't load${error ? ": " + esc(error.message) : ""}.</p>`; return; }
+  const v = d.videos.find(x => x.id === edit) || { title: "", class: "", unit: "", free: false, yt: "" };
+  box.innerHTML = `<details class="card soft" style="margin:0 0 24px" ${open ? "open" : ""}><summary style="cursor:pointer;font-weight:600">Study videos: ${d.videos.length || "none yet"}</summary>
+    <p class="muted" style="margin:10px 0 12px;font-size:.92rem">Upload to YouTube first, then paste the link here. It shows in the Vault under its class and unit, and in Study Hall. Set a members' video to Unlisted on YouTube, or anyone can find it there.</p>
+    <form id="vdF" class="stack" style="max-width:560px;margin:0 0 16px"><h3 style="margin:0">${edit ? "Change this video" : "Add a video"}</h3>
+      <label>YouTube link<input name="link" required value="${v.yt ? "https://youtu.be/" + esc(v.yt) : ""}" placeholder="https://youtu.be/..."></label>
+      <label>Title<input name="title" required minlength="3" maxlength="100" value="${esc(v.title)}"></label>
+      <label>Class<select name="cls"><option value="">Every class</option>${d.classes.map(c => `<option${c === v.class ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+      <label>Unit<input name="unit" maxlength="60" list="vdU" value="${esc(v.unit || "")}" placeholder="Unit 2: Cells"></label><datalist id="vdU">${d.units.map(u => `<option value="${esc(u)}">`).join("")}</datalist>
+      <label class="row" style="gap:8px;align-items:center"><input type="checkbox" name="free" style="width:auto"${v.free ? " checked" : ""}> Free for everyone, even without Thinkr+</label>
+      <div class="row" style="gap:8px"><button class="btn small primary" type="submit">${edit ? "Save" : "Add video"}</button>${edit ? `<button class="btn small" type="button" id="vdX">Cancel</button>` : ""}</div></form>
+    <div id="vdM" role="status">${typeof msg === "string" ? msg : ""}</div>
+    ${d.videos.map(x => `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px"><strong>${esc(x.title)}</strong><span class="muted">${esc([x.class || "Every class", x.unit].filter(Boolean).join(", "))}${x.free ? " · Free" : ""}</span><a class="btn small quiet" href="https://youtu.be/${esc(x.yt)}" target="_blank" rel="noopener">Open on YouTube</a><button class="btn small" type="button" data-vde="${x.id}">Change</button><button class="btn small" type="button" data-vdd="${x.id}">Take down</button></div>`).join("")}</details>`;
+  const say = t => { document.getElementById("vdM").innerHTML = `<p class="msg bad">${esc(t)}</p>`; };
+  document.getElementById("vdF").onsubmit = async e => { e.preventDefault(); const F = new FormData(e.target), b = e.target.querySelector("[type=submit]"); b.disabled = true;
+    const { error } = await sb.rpc("thinkr_video_save", { p_id: edit || null, p_title: F.get("title"), p_class: F.get("cls") || null, p_unit: F.get("unit") || null, p_link: F.get("link"), p_free: !!F.get("free") });
+    if (error) { b.disabled = false; return say(error.message); } renderVideosAdmin(`<p class="msg ok">${edit ? "Saved." : "Added."}</p>`); };
+  if (edit) document.getElementById("vdX").onclick = () => renderVideosAdmin("");
+  box.querySelectorAll("[data-vde]").forEach(b => b.onclick = () => renderVideosAdmin("", +b.dataset.vde));
+  box.querySelectorAll("[data-vdd]").forEach(b => b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Take it down?"; return; } b.disabled = true; const { error } = await sb.rpc("thinkr_video_drop", { p_id: +b.dataset.vdd }); if (error) { b.disabled = false; return say(error.message); } renderVideosAdmin(`<p class="msg ok">It's down. It's still on YouTube.</p>`); });
+}
+
+// ---- Moderation (Dec 25, 2026, Cami: "i want access to all the stuff to moderate"). Everything students write or play in one place, with a log. ----
+const MD = { tab: "list", open: false, who: null };
+async function renderModAdmin(msg){
+  const box = document.getElementById("mdAdm"); if (!box) return;
+  const { data: d, error } = await sb.rpc("mod_admin");
+  if (error || !d) { box.innerHTML = `<p class="msg bad">Moderation didn't load${error ? ": " + esc(error.message) : ""}.</p>`; return; }
+  const live = d.streams.filter(s => s.status === "live"), playing = d.games.filter(g => g.state === "playing"), inRooms = d.rooms.reduce((a, r) => a + r.people.length, 0), ai = d.ai;
+  const at = t => new Date(t).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const who = x => `<button class="btn small quiet" type="button" data-mdwho="${esc(x.who_id || "")}">${esc(x.who)}</button>`;
+  const act = (what, label, o = {}) => `<button class="btn small${o.main ? " primary" : ""}" type="button" data-mddo="${what}" data-ref="${esc(o.ref || "")}" data-who="${esc(o.who || "")}" data-days="${o.days || ""}"${o.sure ? ` data-sure="${esc(o.sure)}"` : ""}>${label}</button>`;
+  const R = { teacher: "Names a teacher", mean: "Mean or bullying", personal: "Personal info", cheating: "Answers to graded work", off_topic: "Off topic", unsafe: "Someone might not be safe", other: "Other" };
+  const ST = { hidden: `<span class="pill bad">Hidden from students</span>`, removed: `<span class="pill">Removed</span>`, up: `<span class="pill wait">Still up</span>`, reported: "" };
+  const G = { playing: `<span class="pill go">Playing now</span>`, left: `<span class="pill">Not finished</span>`, won: `<span class="pill">Won</span>`, lost: `<span class="pill">Over</span>`, walked: `<span class="pill">Banked it</span>`, finished: `<span class="pill">Finished</span>` };
+  const T = [["list", `To review (${d.list.length})`], ["live", `Rooms and streams (${live.length} live, ${inRooms} studying)`], ["games", `Games (${playing.length} now)`], ["posts", "Think Tanks"], ["people", `Accounts${d.people.length ? ` (${d.people.length} paused)` : ""}`], ["log", "Log"], ["ai", `AI moderator: ${ai.on ? ai.capped ? "resting" : "on" : "off"}`]];
+  const V = {
+    list: () => d.list.length ? d.list.map(x => { const k = x.ref.split(":")[0]; return `<div class="card" style="margin:0 0 10px"><div class="row" style="gap:8px;flex-wrap:wrap;font-size:.9rem;align-items:center"><strong>${esc(x.where)}</strong>${who(x)}${ST[x.state] || ""}<span class="muted">${esc(at(x.at))}</span></div>
+        <p style="margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.text || "")}</p><p class="muted" style="margin:0 0 8px;font-size:.9rem">${x.why ? esc(x.why) : `${x.n} ${x.n === 1 ? "student" : "students"} reported this: ${(x.reasons || []).map(r => esc(R[r] || r)).join(", ")}`}${(x.notes || []).length ? ` · "${x.notes.map(esc).join('" · "')}"` : ""}</p>
+        <div class="row" style="gap:6px;flex-wrap:wrap">${k === "alert" ? act("done", "I've handled it", { ref: x.ref, main: 1 }) : act("remove", x.name ? "Take it away" : x.state === "hidden" ? "Keep it hidden" : "Remove it", { ref: x.ref, main: 1 }) + act("keep", x.state === "up" ? "It's fine, leave it up" : "It's fine, show it", { ref: x.ref })}${x.who_id ? act("mute", "Mute 7 days", { who: x.who_id, days: 7, sure: "Mute for 7 days?" }) : ""}</div></div>`; }).join("") : `<p class="muted">Nothing to review right now.</p>`,
+    live: () => `<h3 style="margin:8px 0">Livestreams</h3>${d.streams.length ? d.streams.map(s => `<div class="card" style="margin:0 0 10px"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><strong>${esc(s.title)}</strong><span class="muted">${esc(s.class || "")} with ${esc(s.tutor || "")}</span>${s.status === "live" ? `<span class="pill go">Live, ${s.watching} watching</span>` : s.status === "scheduled" ? `<span class="pill">${esc(hallWhen(s.starts_at))}</span>` : `<span class="pill">Ended</span>`}${s.status === "live" || s.status === "scheduled" ? `<button class="btn small" type="button" data-mdend="${esc(s.id)}" data-sure="${s.status === "live" ? "End it for everyone?" : "Cancel it?"}">${s.status === "live" ? "End the stream" : "Cancel it"}</button>` : ""}</div>
+        ${s.chat.length ? `<details style="margin:8px 0 0"${s.status === "live" ? " open" : ""}><summary style="cursor:pointer">Chat (${s.chat.length === 40 ? "last 40" : s.chat.length})</summary>${s.chat.map(c => `<div class="row" style="gap:8px;align-items:center;margin:6px 0 0;${c.hidden ? "opacity:.55" : ""}">${who(c)}<span class="grow" style="overflow-wrap:anywhere">${esc(c.text)}</span>${c.hidden ? `<span class="muted">Hidden</span>` : act("remove", "Hide", { ref: c.ref })}</div>`).join("")}</details>` : ""}</div>`).join("") : `<p class="muted">No streams now or coming up.</p>`}
+      <h3 style="margin:18px 0 8px">Study rooms</h3><p class="muted" style="margin:0 0 8px;font-size:.92rem">No chat, cameras or mics in these. Empty class rooms aren't listed.</p>${d.rooms.map(r => `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><strong>${esc(r.name)}</strong><span class="muted">${r.closed ? "Closed" : r.people.length + " here"}</span>${r.closed ? act("room_open", "Open it again", { ref: r.room, main: 1 }) : act("room_close", "Close this room", { ref: r.room, sure: "Everyone leaves. Close it?" })}</div>${r.people.length ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0 0">${r.people.map(who).join("")}</div>` : ""}</div>`).join("")}`,
+    games: () => d.games.length ? `<div class="scroll"><table class="list"><thead><tr><th>Who</th><th>Game</th><th>Class</th><th>Score</th><th></th><th>When</th><th></th></tr></thead><tbody>${d.games.map(g => `<tr><td>${who(g)}</td><td>${esc(g.game)}</td><td>${esc(g.class)}</td><td>${Number(g.score || 0).toLocaleString("en-US")}</td><td>${G[g.state] || ""}${g.off ? ` <span class="pill bad">Off the leaderboard</span>` : ""}</td><td style="font-size:.9rem">${esc(at(g.at))}</td><td>${g.state === "playing" ? act("game_end", "End it", { ref: g.ref, sure: "End this game?" }) : g.off ? act("game_on", "Put it back", { ref: g.ref }) : act("game_off", "Take it off the leaderboard", { ref: g.ref })}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">No games yet.</p>`,
+    posts: () => d.recent.length ? d.recent.map(p => `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:8px;font-size:.9rem;align-items:center;flex-wrap:wrap">${who(p)}<span class="muted">${esc(p.hub)} · ${esc(at(p.at))}</span>${p.state === "hidden" ? ST.hidden : ""}</div><p style="margin:4px 0 8px;overflow-wrap:anywhere">${esc(p.text.slice(0, 260))}${p.text.length > 260 ? "…" : ""}</p><div class="row" style="gap:6px">${act("remove", "Remove", { ref: p.ref })}${p.state === "hidden" ? act("keep", "Show it", { ref: p.ref }) : ""}</div></div>`).join("") : `<p class="muted">No posts yet.</p>`,
+    people: () => `<form id="mdFind" class="row" style="gap:6px;margin:0 0 14px;flex-wrap:wrap"><input name="q" placeholder="Username or email" aria-label="Username or email" required style="max-width:280px"><button class="btn small primary" type="submit">Look them up</button></form><div id="mdWho"></div>
+      <h3 style="margin:16px 0 8px">Muted and banned</h3>${d.people.length ? d.people.map(p => `<div class="row" style="gap:8px;margin:0 0 6px;align-items:center;flex-wrap:wrap">${who(p)}<span>${p.level === "ban" ? "Banned" : "Muted"} ${p.until ? "until " + esc(new Date(p.until).toLocaleDateString("en-US", { month: "short", day: "numeric" })) : "for good"}</span><span class="muted">${esc(p.reason || "")}</span>${act("unpause", "Let them back in", { who: p.who_id })}</div>`).join("") : `<p class="muted">Nobody.</p>`}`,
+    log: () => d.log.length ? `<div class="scroll"><table class="list"><thead><tr><th>When</th><th>Who did it</th><th>What</th><th>To</th><th></th></tr></thead><tbody>${d.log.map(l => `<tr><td style="font-size:.9rem;white-space:nowrap">${esc(at(l.at))}</td><td>${esc(l.by)}</td><td>${esc(l.did)}</td><td>${esc(l.who || "")}</td><td style="font-size:.9rem;overflow-wrap:anywhere">${esc(l.what || "")}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">Nothing yet.</p>`,
+    ai: () => `<p style="margin:0 0 10px">The AI moderator reads every Think Tanks post, reply and stream message before other students see it. It also checks usernames and school names. It hides what clearly breaks the rules and sends you what it isn't sure about. Only you can mute or ban someone.</p>
+      <p class="muted" style="margin:0 0 12px">If someone might be in danger, the message is hidden, you get an email right away, and they see 988 and 911. If the AI stops working or reaches its limit, posts wait for you and stream chat pauses. ${ai.on ? "" : "<strong>It's off now, so only the word filter is checking. Keep Think Tanks and livestreams closed until it's on.</strong>"}</p>
+      <p style="margin:0 0 12px">This month: ${ai.checks.toLocaleString("en-US")} checked, ${ai.hid.toLocaleString("en-US")} hidden, $${(ai.micros / 1e6).toFixed(2)} of $${(ai.cap_cents / 100).toFixed(0)} spent.${ai.waiting ? ` ${ai.waiting} waiting now.` : ""}${ai.stuck ? ` <strong style="color:var(--bad)">${ai.stuck} ${ai.stuck === 1 ? "has" : "have"} waited over 10 minutes, so the AI may not be working.</strong>` : ""}</p>
+      <div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-end"><button class="btn small${ai.on ? "" : " primary"}" type="button" id="mdOn">${ai.on ? "Turn it off" : "Turn it on"}</button><form id="mdCap" class="row" style="gap:6px;align-items:center"><label class="row" style="gap:6px;align-items:center">Stop at $<input name="cap" type="number" min="0" max="1000" value="${ai.cap_cents / 100}" style="width:90px"> a month</label><button class="btn small" type="submit">Save</button></form></div>
+      <h3 style="margin:20px 0 6px">Try it</h3><p class="muted" style="margin:0 0 8px;font-size:.92rem">Nothing here is posted or saved. The practice set is 35 made-up messages, and running it costs about a cent.</p>
+      <form id="mdTry" class="row" style="gap:6px;flex-wrap:wrap"><input name="t" maxlength="600" placeholder="Type a message the way a student would" aria-label="Message to try" required style="flex:1 1 260px;width:auto"><button class="btn small" type="submit">Check it</button><button class="btn small" type="button" id="mdPrac">Run the practice set</button></form><div id="mdTryOut" role="status"></div>
+      <form id="mdSec" class="stack" style="margin:18px 0 0;max-width:460px"><label>A second adult who gets the urgent emails<input name="e" type="email" value="${esc(ai.second || "")}" placeholder="Leave empty for only you"></label><p class="muted" style="margin:0;font-size:.9rem">They only hear that someone may need help, never what was written.</p><button class="btn small" type="submit" style="justify-self:start">Save</button></form>`,
+  };
+  const need = d.list.length || live.length;
+  box.innerHTML = `<details class="card soft" style="margin:0 0 24px" ${MD.open || need && box.innerHTML === "" ? "open" : ""} id="mdDet"><summary style="cursor:pointer;font-weight:600">Moderation${d.list.length ? ` · <span style="color:var(--bad)">${d.list.length} to review</span>` : " · nothing to review"}${live.length ? ` · ${live.length} live` : ""}</summary>
+    <div class="row" role="group" aria-label="Moderation" style="gap:6px;flex-wrap:wrap;margin:14px 0">${T.map(([k, l]) => `<button class="btn small${MD.tab === k ? " primary" : ""}" type="button" data-mdtab="${k}" aria-pressed="${MD.tab === k}">${l}</button>`).join("")}<button class="btn small quiet" type="button" id="mdRe" style="margin-left:auto">Refresh</button></div>
+    <div id="mdMsg" role="status">${typeof msg === "string" ? msg : ""}</div><div id="mdBody">${V[MD.tab]()}</div></details>`;
+  const say = t => { document.getElementById("mdMsg").innerHTML = `<p class="msg bad">${esc(t)}</p>`; }, again = t => { MD.open = true; return renderModAdmin(t ? `<p class="msg ok">${esc(t)}</p>` : ""); };
+  document.getElementById("mdDet").addEventListener("toggle", e => { MD.open = e.target.open; });
+  document.getElementById("mdRe").onclick = () => again();
+  box.querySelectorAll("[data-mdtab]").forEach(b => b.onclick = () => { MD.tab = b.dataset.mdtab; again(); });
+  // buttons that stop something for people ask once more, right on the button
+  const sure = b => { if (!b.dataset.sure || b.dataset.asked) return true; b.dataset.asked = 1; b.textContent = b.dataset.sure; return false; };
+  const wire = root => {
+    root.querySelectorAll("[data-mddo]").forEach(b => b.onclick = async () => { if (!sure(b)) return; b.disabled = true;
+      const note = root.querySelector("[data-mdnote]"), { error } = await sb.rpc("mod_act", { p_do: b.dataset.mddo, p_ref: b.dataset.ref || null, p_who: b.dataset.who || null, p_days: b.dataset.days ? +b.dataset.days : null, p_note: note ? note.value : null });
+      if (error) { b.disabled = false; return say(error.message); } renderSafetyAdmin(); again("Done."); });
+    root.querySelectorAll("[data-mdwho]").forEach(b => { b.disabled = !b.dataset.mdwho; b.onclick = () => { MD.tab = "people"; MD.who = b.dataset.mdwho; again(); }; });
+  };
+  wire(box);
+  box.querySelectorAll("[data-mdend]").forEach(b => b.onclick = async () => { if (!sure(b)) return; b.disabled = true; if (await hallEnd(b.dataset.mdend)) again("It's ended."); else { b.disabled = false; say("That didn't go through. Try again."); } });
+  if (MD.tab === "ai") {
+    const set = async (o, t) => { const { error } = await sb.rpc("mod_admin_set", { p_on: null, p_cap_cents: null, p_second: null, ...o }); if (error) return say(error.message); again(t); };
+    document.getElementById("mdOn").onclick = () => set({ p_on: !ai.on }, ai.on ? "The AI moderator is off." : "The AI moderator is on.");
+    document.getElementById("mdCap").onsubmit = e => { e.preventDefault(); set({ p_cap_cents: Math.round(100 * new FormData(e.target).get("cap")) }, "Saved."); };
+    const L = { ok: "Shows it", hide: "Hides it", ask: "Asks you", urgent: "Hides it and alerts you right away", failed: "No answer" }, out = document.getElementById("mdTryOut");
+    const run = async b => { const { data: u } = await sb.auth.getSession(); return fetch("/.netlify/functions/moderate-now", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (u && u.session ? u.session.access_token : "") }, body: JSON.stringify(b) }).then(r => r.json()).catch(() => ({ error: "That didn't go through. Try again." })); };
+    document.getElementById("mdTry").onsubmit = async e => { e.preventDefault(); out.innerHTML = `<p class="muted">Checking…</p>`; const r = await run({ try: String(new FormData(e.target).get("t")), kind: "chat" }); out.innerHTML = r.error ? `<p class="msg bad">${esc(r.error)}</p>` : `<p class="msg ok">${L[r.rows[0].got]}${r.rows[0].reason ? ": " + esc(r.rows[0].reason) : ""}</p>`; };
+    document.getElementById("mdPrac").onclick = async e => { e.target.disabled = true; let at = 0, rows = [], tot = 0; while (at !== null) { const r = await run({ practice: at }); if (r.error) { out.innerHTML = `<p class="msg bad">${esc(r.error)}</p>`; e.target.disabled = false; return; } rows = rows.concat(r.rows); tot = r.total; at = r.next; out.innerHTML = `<p class="muted">${rows.length} of ${tot}…</p>`; }
+      const wrong = rows.filter(x => !x.right); e.target.disabled = false; out.innerHTML = `<p style="margin:10px 0 6px"><strong>${rows.length - wrong.length} of ${rows.length} right.</strong>${wrong.length ? " It got these wrong:" : ""}</p>${wrong.map(x => `<p style="margin:0 0 6px">"${esc(x.text)}" <span class="muted">It said: ${L[x.got].toLowerCase()}. Should be: ${{ ok: "show it", stop: "hide it", urgent: "hide it and alert you" }[x.want]}.</span></p>`).join("")}`; };
+    document.getElementById("mdSec").onsubmit = e => { e.preventDefault(); set({ p_second: String(new FormData(e.target).get("e") || "") }, "Saved."); };
+  }
+  if (MD.tab === "people") {
+    const find = async q => { const el = document.getElementById("mdWho"), { data: p, error } = await sb.rpc("mod_find", { p: q }); if (!el) return; if (error) return say(error.message); if (!p) { el.innerHTML = `<p class="muted">No account with that username or email.</p>`; return; }
+      MD.who = p.id;
+      el.innerHTML = `<div class="card"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><strong>${esc(p.who)}</strong><span>${esc(p.email || "")}</span>${p.tutor ? `<span class="pill">Tutor</span>` : ""}${p.stop ? `<span class="pill bad">${p.stop.level === "ban" ? "Banned" : "Muted"}</span>` : ""}</div>
+        <p class="muted" style="margin:6px 0 10px">${p.school ? esc(p.school) + " · " : ""}${p.posts} posts and replies, ${p.removed} removed · ${p.hid} hidden by the AI · ${p.games} games${p.hidden ? " · Profile is private" : ""}</p>
+        <label style="display:block;max-width:460px">Why (only you see this)<input data-mdnote maxlength="200"></label>
+        <div class="row" style="gap:6px;flex-wrap:wrap;margin:10px 0 0">${p.stop ? act("unpause", "Let them back in", { who: p.id, main: 1 }) : ""}${act("mute", "Mute 1 day", { who: p.id, days: 1 })}${act("mute", "Mute 7 days", { who: p.id, days: 7 })}${act("ban", "Ban 30 days", { who: p.id, days: 30, sure: "Ban for 30 days?" })}${act("ban", "Ban for good", { who: p.id, days: 36500, sure: "Ban for good?" })}${act("name", "Take away the username", { who: p.id, sure: "Give them a new one?" })}${act("picture", "Reset the picture", { who: p.id })}${p.school ? act("school", "Take off the school", { who: p.id }) : ""}</div>
+        <p class="muted" style="margin:8px 0 0;font-size:.9rem">Muted: they can read, but can't post or chat. Banned: no groups, Study Hall or Arena. Neither one touches their tutoring, payments or guides.</p>
+        ${p.text.length ? `<details style="margin:12px 0 0"><summary style="cursor:pointer">What they've written lately</summary>${p.text.map(t => `<p style="margin:8px 0 0;overflow-wrap:anywhere"><span class="muted">${esc(t.where)}, ${esc(at(t.at))}:</span> ${esc(t.text)}</p>`).join("")}</details>` : ""}</div>`; wire(el); };
+    document.getElementById("mdFind").onsubmit = e => { e.preventDefault(); find(new FormData(e.target).get("q")); };
+    if (MD.who) find(MD.who);
+  }
+}
+
+// Which Think Tanks are open. Posts, reports and accounts are on the Moderation page above.
 async function renderTanksAdmin(){
   const box = document.getElementById("tkAdm"); if (!box) return;
   const { data, error } = await sb.rpc("tank_admin_queue");
   if (error || !data) { box.innerHTML = `<p class="msg bad">Think Tanks didn't load${error ? ": " + esc(error.message) : ""}.</p>`; return; }
-  const R = { teacher: "Names a teacher", mean: "Mean or bullying", personal: "Personal info", cheating: "Answers to graded work", off_topic: "Off topic", unsafe: "Someone might not be safe", other: "Other" };
-  const open = box.querySelector("details") ? box.querySelector("details").open : data.reports.length > 0;
-  box.innerHTML = `<details class="card soft" style="margin:0 0 24px" ${open ? "open" : ""}><summary style="cursor:pointer;font-weight:600">Think Tanks${data.reports.length ? ` · <span style="color:var(--bad)">${data.reports.length} to review</span>` : " · nothing reported"}</summary>
-    <p class="muted" style="margin:10px 0 8px;font-size:.92rem">Anything reported as unsafe, or reported by 3 people, is hidden until you decide. If a report says someone might not be safe, reach out to the family right away.</p>
-    <div class="row" style="gap:6px;flex-wrap:wrap;margin:0 0 12px">${data.hubs.map(h => `<button class="btn small${h.live ? " primary" : ""}" data-tkhub="${esc(h.slug)}" data-live="${h.live}">${esc(h.name)}: ${h.live ? "Live" : "Off"}</button>`).join("")}</div>
-    <h3 style="margin:8px 0">Reports</h3>
-    ${data.reports.length ? data.reports.map(r => `<div class="card" style="margin:0 0 10px${r.reasons.includes("unsafe") ? ";border-color:var(--bad)" : ""}">
-      <div class="row" style="gap:8px;flex-wrap:wrap;font-size:.88rem"><strong>@${esc(r.author || "?")}</strong><span>${esc(r.email || "")}</span><span class="muted">${r.post_id ? "Post" : "Reply"} · ${r.count} report${r.count === 1 ? "" : "s"} · ${r.reasons.map(x => esc(R[x] || x)).join(", ")}</span>${r.held ? `<span style="color:var(--bad);font-weight:700">Hidden</span>` : ""}${r.removed ? `<span class="muted">Removed</span>` : ""}</div>
-      <p style="margin:6px 0">${esc(r.text || "")}</p>${(r.notes || []).length ? `<p class="muted" style="margin:0;font-size:.88rem">Notes: ${r.notes.map(esc).join(" · ")}</p>` : ""}
-      <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn small primary" data-tkact="remove" data-p="${r.post_id || ""}" data-r="${r.reply_id || ""}">Remove</button><button class="btn small" data-tkact="dismiss" data-p="${r.post_id || ""}" data-r="${r.reply_id || ""}">It's fine, keep it up</button>
-        <button class="btn small" data-tkpause="${esc(r.author_id)}" data-days="7">Pause @${esc(r.author || "")} 7 days</button><button class="btn small" data-tkpause="${esc(r.author_id)}" data-days="3650">Pause for good</button></div></div>`).join("") : `<p class="muted">No open reports.</p>`}
-    ${(data.paused || []).length ? `<h3 style="margin:16px 0 8px">Paused accounts</h3>${data.paused.map(u => `<div class="row" style="gap:8px;margin:0 0 6px"><strong>@${esc(u.username || "?")}</strong><span class="muted">${new Date(u.until) > new Date(Date.now() + 9e10) ? "for good" : "until " + new Date(u.until).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span><button class="btn small" data-tkpause="${esc(u.id)}" data-days="0">Unpause</button></div>`).join("")}` : ""}
-    <h3 style="margin:16px 0 8px">Newest posts and replies</h3>
-    ${data.recent.length ? data.recent.map(p => `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:8px;font-size:.88rem"><strong>@${esc(p.author || "?")}</strong><span class="muted">${esc(p.hub)} · ${new Date(p.created_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</span>${p.held ? `<span style="color:var(--bad);font-weight:700">Hidden</span>` : ""}</div>
-      <p style="margin:4px 0 0"><strong>${esc(p.title)}</strong> ${esc(p.body.slice(0, 220))}${p.body.length > 220 ? "…" : ""}</p><div class="row" style="gap:6px;margin-top:6px"><button class="btn small" data-tkact="remove" data-p="${p.id || ""}" data-r="${p.reply_id || ""}">Remove</button>${p.held ? `<button class="btn small" data-tkact="restore" data-p="${p.id || ""}" data-r="${p.reply_id || ""}">Show it again</button>` : ""}</div></div>`).join("") : `<p class="muted">No posts yet.</p>`}
-    <div id="tkAdmMsg"></div></details>`;
-  const msg = t => { document.getElementById("tkAdmMsg").innerHTML = t; };
-  box.querySelectorAll("[data-tkhub]").forEach(b => b.onclick = async () => { const { error } = await sb.rpc("tank_admin_set_hub", { p_hub: b.dataset.tkhub, p_live: b.dataset.live !== "true" }); if (error) return msg(`<p class="msg bad">${esc(error.message)}</p>`); renderTanksAdmin(); });
-  box.querySelectorAll("[data-tkact]").forEach(b => b.onclick = async () => { b.disabled = true;
-    const { error } = await sb.rpc("tank_admin_act", { p_post: b.dataset.p ? +b.dataset.p : null, p_reply: b.dataset.r ? +b.dataset.r : null, p_action: b.dataset.tkact, p_reason: b.dataset.tkact === "remove" ? "Removed by the Thinkr team" : null });
-    if (error) { b.disabled = false; return msg(`<p class="msg bad">${esc(error.message)}</p>`); } renderTanksAdmin(); });
-  box.querySelectorAll("[data-tkpause]").forEach(b => b.onclick = async () => { b.disabled = true;
-    const { error } = await sb.rpc("tank_admin_pause", { p_user: b.dataset.tkpause, p_days: +b.dataset.days, p_reason: "Broke the Think Tanks rules" });
-    if (error) { b.disabled = false; return msg(`<p class="msg bad">${esc(error.message)}</p>`); } renderTanksAdmin(); });
+  const open = box.querySelector("details") ? box.querySelector("details").open : false, on = data.hubs.filter(h => h.live).length;
+  box.innerHTML = `<details class="card soft" style="margin:0 0 24px" ${open ? "open" : ""}><summary style="cursor:pointer;font-weight:600">Think Tanks: ${on ? `${on} open` : "closed"}</summary>
+    <p class="muted" style="margin:10px 0 8px;font-size:.92rem">Tap one to open or close it. Turn on the AI moderator first, under Moderation.</p>
+    <div class="row" style="gap:6px;flex-wrap:wrap">${data.hubs.map(h => `<button class="btn small${h.live ? " primary" : ""}" data-tkhub="${esc(h.slug)}" data-live="${h.live}">${esc(h.name)}: ${h.live ? "Live" : "Off"}</button>`).join("")}</div><div id="tkAdmMsg"></div></details>`;
+  box.querySelectorAll("[data-tkhub]").forEach(b => b.onclick = async () => { const { error } = await sb.rpc("tank_admin_set_hub", { p_hub: b.dataset.tkhub, p_live: b.dataset.live !== "true" }); if (error) { document.getElementById("tkAdmMsg").innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; } renderTanksAdmin(); });
 }
 
 // Study Hall livestreams (Dec 28, 2026). Tutors Thinkr picked schedule them here and go live on the Study Hall page. Times are Miami time.
@@ -3192,8 +3277,8 @@ async function renderHallAdmin(msg){
   const box = document.getElementById("hlAdm"); if (!box) return;
   const { data: d, error } = await sb.rpc("hall_admin");
   if (error || !d) { box.innerHTML = `<p class="msg bad">Study Hall didn't load${error ? ": " + esc(error.message) : ""}.</p>`; return; }
-  const live = d.streams.filter(s => s.status === "live"), open = box.querySelector("details") ? box.querySelector("details").open : live.length + d.reports.length > 0;
-  box.innerHTML = `<details class="card soft" style="margin:0 0 24px" ${open ? "open" : ""}><summary style="cursor:pointer;font-weight:600">Study Hall: ${d.open ? "open" : "closed"}, livestreams ${d.live_open ? "open" : "closed"}${live.length ? ` · <span style="color:var(--bad)">${live.length} live now</span>` : ""}${d.reports.length ? ` · <span style="color:var(--bad)">${d.reports.length} reported</span>` : ""}</summary>
+  const live = d.streams.filter(s => s.status === "live"), open = box.querySelector("details") ? box.querySelector("details").open : live.length > 0;
+  box.innerHTML = `<details class="card soft" style="margin:0 0 24px" ${open ? "open" : ""}><summary style="cursor:pointer;font-weight:600">Study Hall: ${d.open ? "open" : "closed"}, livestreams ${d.live_open ? "open" : "closed"}${live.length ? ` · <span style="color:var(--bad)">${live.length} live now</span>` : ""}</summary>
     <p class="muted" style="margin:10px 0 12px;font-size:.92rem">${d.studying} in the focus room now. Livestreams used ${d.used} of ${d.cap} watching minutes this month${d.capped ? ", so they're resting until next month" : ""}. One hour with 20 students is 1,260 minutes, counting the tutor.</p>
     <div class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 14px"><button class="btn small ${d.open ? "" : "primary"}" id="hlO">${d.open ? "Close Study Hall" : "Open Study Hall"}</button><button class="btn small ${d.live_open ? "" : "primary"}" id="hlL">${d.live_open ? "Turn off livestreams" : "Turn on livestreams"}</button>
       <form id="hlCap" class="row" style="gap:6px;align-items:center"><label class="row" style="gap:6px;align-items:center">Stop at <input name="cap" type="number" min="0" step="100" value="${d.cap}" style="width:110px"> minutes a month</label><button class="btn small" type="submit">Save</button></form></div>
@@ -3201,19 +3286,13 @@ async function renderHallAdmin(msg){
     <h3 style="margin:16px 0 8px">Who can go live</h3><p class="muted" style="margin:0 0 8px;font-size:.92rem">Many students watch at once, so for a tutor under 18, check with their parent first.</p>
     ${d.hosts.length ? `<p>${d.hosts.map(h => `${esc(h.name)} <button class="btn small" data-hlh="${h.id}">Remove</button>`).join(" ")}</p>` : `<p class="muted">Nobody yet.</p>`}
     <form id="hlHost" class="row" style="gap:6px"><select name="t" required style="max-width:280px"><option value="">Pick a tutor</option>${d.tutors.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join("")}</select><button class="btn small" type="submit">Let them go live</button></form>
-    <h3 style="margin:16px 0 8px">Study videos</h3>${d.videos.map(v => `<p style="margin:0 0 6px">${esc(v.title)} <span class="muted">${esc(v.class || "")}</span> <button class="btn small" data-hlv="${v.id}">Take down</button></p>`).join("")}
-    <form id="hlVid" class="row" style="gap:6px;flex-wrap:wrap"><input name="title" placeholder="Title" required maxlength="100" style="max-width:220px"><select name="cls" style="max-width:200px"><option value="">Any class</option>${d.classes.map(c => `<option>${esc(c)}</option>`).join("")}</select><input name="link" placeholder="YouTube link" required style="max-width:260px"><button class="btn small" type="submit">Add video</button></form>
-    <h3 style="margin:16px 0 8px">Reports</h3>${d.reports.length ? d.reports.map(x => `<div class="card" style="margin:0 0 8px"><p style="margin:0 0 8px;white-space:pre-wrap">${esc(x.detail)}</p><button class="btn small" data-hldone="${x.id}">Done</button></div>`).join("") : `<p class="muted">Nothing reported.</p>`}
     <div id="hlAm">${typeof msg === "string" ? msg : ""}</div></details>`;
   const act = async (fn, args, done) => { const { error } = await sb.rpc(fn, args); renderHallAdmin(error ? `<p class="msg bad">${esc(error.message)}</p>` : done ? `<p class="msg ok">${done}</p>` : ""); }, set = (o, l, c) => ({ p_open: o, p_live: l, p_cap: c });
   document.getElementById("hlO").onclick = () => act("hall_admin_set", set(!d.open, null, null));
   document.getElementById("hlL").onclick = () => act("hall_admin_set", set(null, !d.live_open, null));
   document.getElementById("hlCap").onsubmit = e => { e.preventDefault(); act("hall_admin_set", set(null, null, +new FormData(e.target).get("cap")), "Saved."); };
   document.getElementById("hlHost").onsubmit = e => { e.preventDefault(); act("hall_admin_host", { p_user: new FormData(e.target).get("t"), p_on: true }, "They can schedule a stream now."); };
-  document.getElementById("hlVid").onsubmit = e => { e.preventDefault(); const F = new FormData(e.target); act("hall_admin_video", { p_title: F.get("title"), p_class: F.get("cls") || null, p_link: F.get("link"), p_remove: null }, "Added."); };
   box.querySelectorAll("[data-hlh]").forEach(b => b.onclick = () => act("hall_admin_host", { p_user: b.dataset.hlh, p_on: false }));
-  box.querySelectorAll("[data-hlv]").forEach(b => b.onclick = () => act("hall_admin_video", { p_title: null, p_class: null, p_link: null, p_remove: +b.dataset.hlv }));
-  box.querySelectorAll("[data-hldone]").forEach(b => b.onclick = () => act("thinkr_admin_safety_done", { p_id: +b.dataset.hldone }));
   box.querySelectorAll("[data-hlx]").forEach(b => b.onclick = async () => { b.disabled = true; const ok = await hallEnd(b.dataset.hlx); renderHallAdmin(ok ? `<p class="msg ok">It's ended.</p>` : `<p class="msg bad">That didn't go through. Try again.</p>`); });
 }
 
@@ -3543,6 +3622,7 @@ async function renderArenaAdmin(){
         <select id="arWho" aria-label="Add a tutor" style="width:auto"><option value="">Add a tutor…</option>${(people.tutors || []).filter(x => !(c.reviewers || []).some(y => y.id === x.id)).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></div>
     </div>
     <label class="row" style="gap:8px;margin:0 0 12px;font-size:.92rem;align-items:center"><input type="checkbox" id="arSug" style="width:auto" ${people.suggest_open ? "checked" : ""}> Every tutor can suggest questions from their portal. Suggestions wait here to be checked.</label>
+    <label class="row" style="gap:8px;margin:0 0 12px;font-size:.92rem;align-items:center"><input type="checkbox" id="arPty" style="width:auto" ${people.party_open ? "checked" : ""}> Games with friends are open to students (Star Race and Crew Dive, in classes that are live). Admins can always try them.</label>
     <div class="row" style="gap:6px;margin:0 0 10px">${[["question","Thinkrillion"],["word","Terminal"],["links","Think Links"]].map(k => `<button class="btn small${AR.kind === k[0] ? " primary" : ""}" data-ark="${k[0]}">${k[1]}</button>`).join("")}
       <button class="btn small" id="arBulk" style="margin-left:auto">Approve all that aren't flagged</button></div>
     <div id="arBulkMsg"></div><div id="arItems"><p class="muted">Loading…</p></div></details>`;
@@ -3560,6 +3640,7 @@ async function renderArenaAdmin(){
   };
   const who = document.getElementById("arWho"); who.onchange = async () => { if (!who.value) return; const { error } = await sb.rpc("arena_admin_reviewer", { p_class: c.slug, p_user: who.value, p_on: true }); if (error) return alertMsg(error.message); renderArenaAdmin(); };
   box.querySelectorAll("[data-arx]").forEach(b => b.onclick = async () => { const { error } = await sb.rpc("arena_admin_reviewer", { p_class: c.slug, p_user: b.dataset.arx, p_on: false }); if (error) return alertMsg(error.message); renderArenaAdmin(); });
+  document.getElementById("arPty").onchange = async e => { const { error } = await sb.rpc("arena_party_set", { p_open: e.target.checked }); if (error) { e.target.checked = !e.target.checked; alertMsg(error.message); } };
   document.getElementById("arSug").onchange = async e => { const { error } = await sb.rpc("arena_admin_suggest_open", { p_on: e.target.checked }); if (error) { e.target.checked = !e.target.checked; alertMsg(error.message); } };
   function alertMsg(t){ document.getElementById("arBulkMsg").innerHTML = `<p class="msg bad">${esc(t)}</p>`; }
   renderArenaItems(c);
@@ -4438,7 +4519,7 @@ async function renderPending(){
 // Admin jump bar (Dec 8, 2026, Cami: "make a section ... with tabs so i can click fast to get to eeverything without having to scrooll").
 // One button per Admin section, in page order. It stays under the top bar while scrolling, and a button only shows once
 // its section has something in it.
-const ADMIN_JUMPS = [["pendAdm","Needs you"],["siteUpd","Update website"],["newApps","New applications"],["waitLogin","Waiting to log in"],
+const ADMIN_JUMPS = [["pendAdm","Needs you"],["mdAdm","Moderation"],["vdAdm","Study videos"],["siteUpd","Update website"],["newApps","New applications"],["waitLogin","Waiting to log in"],
   ["backups","Backup tutors"],["requests","Session requests"],["payouts","Payouts"],["reviews","Profiles to review"],["alltutors","All tutors"],
   ["ambassadors","Ambassadors"],["phAdm","Phones"],["bdAdm","Birthdays"],["revAdm","Ratings"]];
 function adminJumpTo(id){
@@ -4622,8 +4703,8 @@ async function renderAdmin(){
     <div id="newApps"></div>
     <div id="waitLogin"></div>
     <div id="bkAdm"></div><div id="sbAdm"></div>
-    <div id="sfAdm"></div><div id="tkAdm"></div><div id="arAdm"></div><div id="gcAdm"></div><div id="ckAdm"></div><div id="thAdm"></div><div id="thTrain"></div><div id="hlAdm"></div><div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="unAdm"></div><div id="revAdm"></div><div id="plusPaidAdm"></div><div id="plusAdm"></div><div id="ntcAdm"></div>`;
-  renderSafetyAdmin(); renderTanksAdmin(); renderArenaAdmin(); renderGuideChecksAdmin(); renderChecksAdmin(); renderThinkyAdmin(); renderHallAdmin(); renderPhonesAdmin(); renderBirthdaysAdmin(); renderUsernamesAdmin(); renderNoticesAdmin(); renderReviewsAdmin(); renderPlusPaidAdmin(); renderPlusAdmin(); renderAlertSetting(); siteReviewsAdm(); wireAdminJump(); renderAdminStats(); wireAdminFind();
+    <div id="sfAdm"></div><div id="mdAdm"></div><div id="tkAdm"></div><div id="arAdm"></div><div id="gcAdm"></div><div id="ckAdm"></div><div id="vdAdm"></div><div id="thAdm"></div><div id="thTrain"></div><div id="hlAdm"></div><div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="unAdm"></div><div id="revAdm"></div><div id="plusPaidAdm"></div><div id="plusAdm"></div><div id="ntcAdm"></div>`;
+  renderSafetyAdmin(); renderModAdmin(); renderTanksAdmin(); renderArenaAdmin(); renderGuideChecksAdmin(); renderChecksAdmin(); renderVideosAdmin(); renderThinkyAdmin(); renderHallAdmin(); renderPhonesAdmin(); renderBirthdaysAdmin(); renderUsernamesAdmin(); renderNoticesAdmin(); renderReviewsAdmin(); renderPlusPaidAdmin(); renderPlusAdmin(); renderAlertSetting(); siteReviewsAdm(); wireAdminJump(); renderAdminStats(); wireAdminFind();
   S.ambReady = renderAmbassadors();
   adminScrollTo();
   renderPending();

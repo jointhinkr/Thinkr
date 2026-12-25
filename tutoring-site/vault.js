@@ -38,23 +38,42 @@
     if(!info.founding_open) return false;
     return !info.next_free_at || (info.taken||[]).indexOf(it.id)>=0;
   }
+  function li(cls,text){ var e=document.createElement("li"); e.className=cls; if(text) e.textContent=text; return e; }
+  function guide(it){
+    var row=li("g"),t=document.createElement("span"); t.className="t"; t.textContent=it.title||it.file_name||"Guide";
+    var k=document.createElement("small"); k.textContent=it.kind||""; t.appendChild(k);
+    if(it.checked){ var c=document.createElement("small"); c.className="ck"; c.textContent="✓ Checked by a student who aced this class"; t.appendChild(c); }
+    row.appendChild(t);
+    var b=document.createElement("button"); b.type="button"; b.className="btn small "+(canTake(it)?"primary":"ghost");
+    if(canTake(it)){ b.textContent=(info.taken||[]).indexOf(it.id)>=0?"Download again":"Download"; b.addEventListener("click",function(){ take(it,b) }); }
+    else { b.disabled=true; b.textContent=!user?"Log in to download":(info.founding_open?"Next week":"Opens Dec 30"); }
+    row.appendChild(b); return row;
+  }
+  /* a video plays right here in YouTube's privacy player. Nothing loads from YouTube until someone presses Watch. */
+  function video(v){
+    var row=li("g vid"),t=document.createElement("span"); t.className="t"; t.textContent=v.title;
+    var k=document.createElement("small"); k.className="ck"; k.textContent="Video"+(v.free?" · Free for everyone":""); t.appendChild(k); row.appendChild(t);
+    var b=document.createElement("button"); b.type="button"; b.className="btn small "+(v.yt?"primary":"ghost");
+    if(!v.yt){ b.disabled=true; b.textContent="With Thinkr+"; row.appendChild(b); return row; }
+    b.textContent="Watch"; b.setAttribute("aria-label","Watch "+v.title); b.setAttribute("aria-expanded","false");
+    b.addEventListener("click",function(){ var on=$(".vidbox",row); $$(".vidbox",box).forEach(function(x){ var y=$("button",x.parentNode); y.textContent="Watch"; y.setAttribute("aria-expanded","false"); x.parentNode.removeChild(x); }); if(on) return;
+      var w=document.createElement("div"),f=document.createElement("iframe"); w.className="vidbox"; f.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(v.yt)+"?autoplay=1&rel=0&playsinline=1&iv_load_policy=3"; f.title=v.title; f.allow="autoplay; encrypted-media; fullscreen"; f.referrerPolicy="strict-origin-when-cross-origin"; f.allowFullscreen=true;
+      w.appendChild(f); row.appendChild(w); b.textContent="Close"; b.setAttribute("aria-expanded","true"); });
+    row.appendChild(b); return row;
+  }
   function list(){
     var ul=$("[data-vlist]",box); if(!ul) return;
-    var items=(info&&info.items)||[];
+    var items=(info&&info.items)||[],vids=(info&&info.videos)||[];
     ul.textContent="";
-    if(!items.length){ var li=document.createElement("li"); li.className="muted"; li.textContent="New guides are on the way."; ul.appendChild(li); return; }
-    var last="";
-    items.forEach(function(it){
-      if(it.class_name!==last){ last=it.class_name; var h=document.createElement("li"); h.className="cls"; h.textContent=it.class_name||"More guides"; ul.appendChild(h); }
-      var li=document.createElement("li"); li.className="g";
-      var t=document.createElement("span"); t.className="t"; t.textContent=it.title||it.file_name||"Guide";
-      var k=document.createElement("small"); k.textContent=it.kind||""; t.appendChild(k);
-      if(it.checked){ var c=document.createElement("small"); c.className="ck"; c.textContent="✓ Checked by a student who aced this class"; t.appendChild(c); }
-      li.appendChild(t);
-      var b=document.createElement("button"); b.type="button"; b.className="btn small "+(canTake(it)?"primary":"ghost");
-      if(canTake(it)){ b.textContent=(info.taken||[]).indexOf(it.id)>=0?"Download again":"Download"; b.addEventListener("click",function(){ take(it,b) }); }
-      else { b.disabled=true; b.textContent=!user?"Log in to download":(info.founding_open?"Next week":"Opens Dec 30"); }
-      li.appendChild(b); ul.appendChild(li);
+    /* pages say something about study videos only once there is one */
+    $$("[data-hasvideo]").forEach(function(e){ show(e,vids.length>0) });
+    if(!items.length&&!vids.length){ ul.appendChild(li("muted","New guides are on the way.")); return; }
+    var names=[],key=function(n){ return n||"" }; items.forEach(function(i){ if(names.indexOf(key(i.class_name))<0) names.push(key(i.class_name)) }); vids.forEach(function(v){ if(names.indexOf(key(v["class"]))<0) names.push(key(v["class"])) });
+    names.sort(function(x,y){ return !x?1:!y?-1:x.localeCompare(y) }).forEach(function(n){
+      ul.appendChild(li("cls",n||"More for every class"));
+      items.forEach(function(it){ if(key(it.class_name)===n) ul.appendChild(guide(it)) });
+      var mine=vids.filter(function(v){ return key(v["class"])===n }),unit=null; if(!mine.length) return;
+      mine.forEach(function(v){ var u=v.unit||"Videos"; if(u!==unit){ unit=u; ul.appendChild(li("unit",v.unit?"Videos: "+v.unit:u)) } ul.appendChild(video(v)) });
     });
   }
   function level(){

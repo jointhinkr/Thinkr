@@ -324,6 +324,9 @@ html.motion #v-plus .folders:not(.on) .fold{opacity:0;transform:translateY(16px)
 #v-plus .glist .t small{color:var(--ink-2);font-weight:500;font-size:.82rem;text-transform:capitalize}
 #v-plus .glist .t small.ck{color:var(--g4);text-transform:none}
 #v-plus .glist .btn{flex:none}
+#v-plus .glist .unit{padding:14px 0 6px;color:var(--ink-2);font-weight:700;font-size:.9rem}
+#v-plus .glist .vid{flex-wrap:wrap}#v-plus .glist .vid .t{flex:1 1 180px}
+#v-plus .glist .vidbox{flex:0 0 100%}#v-plus .glist .vidbox iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:16px;background:#000}
 #v-plus .glist .btn[disabled]{opacity:.6;cursor:default}
 #v-plus .glist .muted{color:var(--ink-2);padding:12px 0}
 

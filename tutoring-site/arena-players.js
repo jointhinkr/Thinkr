@@ -9,6 +9,7 @@ window.ArenaPlayers=function(C){
   function q(sel,r){return (r||document).querySelector(sel)}
   function qa(sel,r){return Array.prototype.slice.call((r||document).querySelectorAll(sel))}
   function pic(a,c){return '<span class="apic'+(c?" "+c:"")+'">'+(a?A.svg(a):"")+'</span>'}
+  function hm(x){x=Math.floor((x||0)/60);return x<60?x+" min":Math.floor(x/60)+"h"+(x%60?" "+x%60+"m":"")}
   function lname(l){return A.levels[Math.max(1,l||1)-1]}
   function left(m){return m.next?n(m.next-m.xp)+" XP to "+lname(m.level+1):"Top level reached"}
   function bar(m){var p=m.next?Math.round(100*(m.xp-m.at)/(m.next-m.at)):100;return '<span class="axpb" role="img" aria-label="'+p+' percent of the way to the next level"><i style="width:'+Math.max(3,p)+'%"></i></span>'}
@@ -64,7 +65,7 @@ window.ArenaPlayers=function(C){
       '</tbody></table><div class="astk"><span><b>'+me.streak+'</b> day streak</span><span><b>'+me.best_streak+'</b> best streak</span></div>';
   }
   function boards(){
-    var b=q("#aBoard");if(!b)return;
+    var b=q("#aBoard");if(!b||C.hall)return;
     b.innerHTML='<div class="abcols"><section id="aScores" aria-label="Your scores"></section><section aria-label="Leaderboard"><p class="ey">Leaderboard · '+esc(C.cur().name||"")+'</p>'+
       '<div class="aseg" role="group" aria-label="Which game">'+[["daily","Daily Spark"],["thinkrillion","Thinkrillion"]].map(function(x){return '<button type="button" data-b="'+x[0]+'" aria-pressed="'+(board===x[0])+'">'+x[1]+'</button>'}).join("")+'</div> '+
       '<div class="aseg" role="group" aria-label="How far back">'+[["today","Today"],["week","This week"],["all","All time"]].map(function(x){return '<button type="button" data-r="'+x[0]+'" aria-pressed="'+(range===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>'+
@@ -103,22 +104,29 @@ window.ArenaPlayers=function(C){
     C.rpc("thinkr_profile",{p_username:name}).then(function(p){
       if(!p){win('<p>That player isn\'t here anymore.</p>',"Player profile");return}
       if(p.parts)PARTS=p.parts;
-      if(p.hidden&&!p.me){win('<div class="aprof"><span class="apic off big"></span><h2>@'+esc(p.username)+'</h2><p class="muted">This player keeps their profile hidden.</p></div>',"@"+p.username);return}
+      if(p.hidden&&!p.me){friend(win('<div class="aprof"><span class="apic off big"></span><h2>@'+esc(p.username)+'</h2><p class="muted">This player keeps their profile hidden.</p><div id="aFr"></div></div>',"@"+p.username),p);return}
       profile(p);
     }).catch(function(e){win('<p>'+esc(e.message||"That didn't load. Try again.")+'</p>',"Player profile")});
   }
   function profile(p){
     var keys=Object.keys(A.badges),b=win('<div class="aprof">'+pic(p.avatar,"big")+'<h2>@'+esc(p.username)+'</h2><p class="aplv">'+A.mark(p.level)+'Level '+p.level+' · '+lname(p.level)+'</p>'+
       (p.me?'<div class="axp">'+bar(p)+'<small>'+n(p.xp)+' XP · '+left(p)+'</small></div>':'')+
-      '<div class="atiles"><div><b>🔥 '+p.streak+'</b><span>day streak</span></div><div><b>'+p.best_streak+'</b><span>best streak</span></div><div><b>'+p.badges.length+'</b><span>of '+keys.length+' badges</span></div></div>'+
-      (p.me?'<div class="arow" style="justify-content:center"><button class="abtn gold" type="button" id="aPic">Change my picture</button></div>':'')+'</div>'+
+      '<div class="atiles"><div><b>🔥 '+p.streak+'</b><span>day streak</span></div><div><b>'+p.best_streak+'</b><span>best streak</span></div><div><b>'+p.badges.length+'</b><span>of '+keys.length+' badges</span></div>'+(p.study_week!=null?'<div><b>'+hm(p.study_week)+'</b><span>studied this week</span></div>':'')+'</div>'+
+      (p.me?'<div class="arow" style="justify-content:center"><button class="abtn gold" type="button" id="aPic">Change my picture</button></div>':'<div id="aFr"></div>')+'</div>'+
       '<h3>Best scores</h3>'+(p.bests.length?'<table class="ascore"><thead><tr><th></th><th>Daily Spark</th><th>Ranked dive</th></tr></thead><tbody>'+p.bests.map(function(x){return '<tr><th>'+esc(x["class"])+'</th><td>'+(x.daily?n(x.daily):"–")+'</td><td>'+(x.dive?n(x.dive):"–")+'</td></tr>'}).join("")+'</tbody></table>':'<p class="muted">'+(p.me?"Finish a game and your best scores show up here.":"No scores yet.")+'</p>')+
       '<h3>Badges</h3><ul class="abadges">'+keys.filter(function(k){return p.me||p.badges.indexOf(k)>-1}).map(function(k){var on=p.badges.indexOf(k)>-1;return '<li class="'+(on?"on":"")+'"><i>'+A.badge(k)+'</i><strong>'+A.badges[k][0]+'</strong><span>'+A.badges[k][1]+(on?"":'<span class="sr"> (not earned yet)</span>')+'</span></li>'}).join("")+'</ul>'+(!p.me&&!p.badges.length?'<p class="muted">No badges yet.</p>':'')+
       (p.me?'<h3>Levels</h3><p class="muted" style="margin:0 0 10px">You earn XP by finishing games and getting questions right, up to 500 a day. A level is yours for good, even if your streak ends.</p><ol class="alevels">'+A.levels.map(function(x,k){var l=k+1,o=opens(l).filter(function(z){return l>1}).map(function(z){return piece(z[0],z[1])}).filter(function(z,i,a){return a.indexOf(z)===i});return '<li class="'+(l<=p.level?"on":"")+(l===p.level?" now":"")+'">'+A.mark(l)+'<div><strong>'+x+'</strong><span>'+(o.length?"Unlocks "+esc(o.join(", ")):l===1?"Where everyone starts":"")+'</span></div><em>'+n(XPS[k])+' XP</em></li>'}).join("")+'</ol>'+
         '<label class="ahide"><input type="checkbox" id="aHide"'+(p.hidden?" checked":"")+'><span><strong>Hide my profile</strong><small>Other players will only see your username and your leaderboard scores.</small></span></label><p class="amsg" id="aHideM" role="status"></p>':''),"@"+p.username);
-    if(!p.me)return;
+    if(!p.me){friend(b,p);return}
     q("#aPic",b).onclick=function(){maker(p)};
     q("#aHide",b).onchange=function(){var t=this,m=q("#aHideM",b);t.disabled=true;C.rpc("thinkr_profile_save",{p_avatar:null,p_hidden:t.checked}).then(function(){t.disabled=false;p.hidden=t.checked;m.className="amsg ok";m.textContent=t.checked?"Hidden. Other players can't open it.":"Other players can see your profile again.";boards()}).catch(function(e){t.disabled=false;t.checked=!t.checked;m.className="amsg bad";m.textContent=e.message})};
+  }
+  // Friends (Study Hall): ask, answer, remove or block. Friends can see when you're studying and send kudos or a nudge, never a message.
+  function friend(b,p){
+    var e=q("#aFr",b);if(!e||!p.friends_on)return;var s=p.friend;
+    e.innerHTML='<div class="arow" style="justify-content:center;margin-top:14px">'+(s==="friends"?'<span class="afr">✓ Friends</span><button class="abtn" type="button" data-f="remove">Remove friend</button>':s==="sent"?'<span class="afr">Friend request sent</span><button class="abtn" type="button" data-f="remove">Take it back</button>':s==="asked"?'<button class="abtn gold" type="button" data-f="add">Accept friend request</button><button class="abtn" type="button" data-f="remove">No thanks</button>':s==="blocked"?'<span class="afr">Blocked</span><button class="abtn" type="button" data-f="unblock">Unblock</button>':p.hidden?'':'<button class="abtn gold" type="button" data-f="add">Add friend</button>')+(s==="blocked"?'':'<button class="alink" type="button" data-f="block">Block</button>')+'</div><p class="amsg" id="aFrM" role="status"></p>';
+    qa("[data-f]",e).forEach(function(x){x.onclick=function(){var d=x.dataset.f;if(d==="block"&&!x.dataset.sure){x.dataset.sure=1;x.textContent="Block them? They won't be told.";return}
+      x.disabled=true;C.rpc("thinkr_friend",{p_username:p.username,p_do:d}).then(function(r){p.friend=r;friend(b,p);if(C.friends)C.friends()}).catch(function(y){x.disabled=false;var m=q("#aFrM",e);m.className="amsg bad";m.textContent=y.message})}});
   }
   var XPS=[0,150,500,1200,2500,5000,9000,15000,25000,40000];
 

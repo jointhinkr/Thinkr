@@ -17,7 +17,13 @@
   function fail(e){busy=false;var g=$("#aGame");if(g)g.classList.remove("aswap");toast((e&&e.message)||"That didn't go through. Try again.")}
   function lib(){if(window.supabase&&window.supabase.createClient)return Promise.resolve();return new Promise(function(ok,no){var s=document.createElement("script");s.src=LIB;s.async=true;s.onload=ok;s.onerror=function(){no(new Error("lib"))};document.head.appendChild(s)})}
   // Levels, scores, leaderboards, profiles and avatars live in arena-players.js.
-  var PL=window.ArenaPlayers&&window.ThinkrAvatar?window.ArenaPlayers({FX:FX,esc:esc,rpc:function(f,a){return rpc(f,a)},toast:function(t){toast(t)},copy:function(t){share(t)},cls:function(){return cls},cur:function(){return cur()},stats:function(){return stats||{}},playing:function(){return !!(state.run&&state.run.status==="playing")||busy}}):null;
+  var PL=window.ArenaPlayers&&window.ThinkrAvatar?window.ArenaPlayers({FX:FX,esc:esc,rpc:function(f,a){return rpc(f,a)},toast:function(t){toast(t)},copy:function(t){share(t)},cls:function(){return cls},cur:function(){return cur()},stats:function(){return stats||{}},playing:function(){return !!(state.run&&state.run.status==="playing")||busy||party}}):null;
+  // Games with friends live in arena-party.js. While one is on, it owns the whole Arena panel.
+  var party=false,PT=window.ArenaParty?window.ArenaParty({FX:FX,esc:esc,root:root,rpc:function(f,a){return rpc(f,a)},toast:function(t){toast(t)},copy:function(t){share(t)},cur:function(){return cur()},free:function(){return free()},drawQ:function(c,t){drawQ(c,t)},
+    busy:function(x){if(x!==undefined)party=x;return party},home:function(){state={};render();refreshStats()},refresh:function(){return rpc("arena_my_stats").then(function(s){stats=s||stats}).catch(function(){})}}):null;
+  // a friend's link: thinkr.social/?party=CODE#arena. It's kept while they log in or make an account.
+  var CODE=(function(){var c=(location.search.match(/[?&]party=([A-Za-z0-9]{6})(?:&|$)/)||[])[1]||null;try{if(c)sessionStorage.setItem("arenaParty",c);else c=sessionStorage.getItem("arenaParty")}catch(e){}return c})();
+  function used(){CODE=null;try{sessionStorage.removeItem("arenaParty");if(/[?&]party=/.test(location.search))history.replaceState(null,"",location.pathname+location.hash)}catch(e){}}
   function onArena(){return document.body.getAttribute("data-view")==="arena"}
 
   /* ---------- start ---------- */
@@ -25,7 +31,7 @@
     if(started)return;started=true;root.innerHTML='<p class="muted">Loading the Arena…</p>';
     lib().then(function(){
       sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
-      sb.auth.onAuthStateChange(function(ev,s){var u=s?s.user:null;if((u&&u.id)!==(user&&user.id)){user=u;boot()}});
+      sb.auth.onAuthStateChange(function(ev,s){var u=s?s.user:null;if((u&&u.id)!==(user&&user.id)){user=u;if(PT)PT.off();boot()}});
       return sb.auth.getSession();
     }).then(function(r){user=r&&r.data&&r.data.session?r.data.session.user:null;boot()})
       .catch(function(){root.innerHTML='<div class="apanel"><p>The Arena didn\'t load. Check your connection and refresh the page.</p></div>'});
@@ -39,7 +45,7 @@
         if(!classes.length)return closed();
         var saved=null;try{saved=localStorage.getItem("arenaClass")}catch(e){}
         cls=(classes.filter(function(x){return x.slug===saved})[0]||classes[0]).slug;
-        render();
+        render();if(PT&&CODE){var c=CODE;used();PT.join(c)}
       });
     }).catch(fail);
   }
@@ -50,7 +56,7 @@
 
   /* ---------- logged out: log in or make a free account ---------- */
   function loggedOut(){
-    root.innerHTML='<div class="agrid2"><div class="apanel alogin"><p class="ey">Free to play</p><h2>Log in to play</h2>'+
+    root.innerHTML='<div class="agrid2"><div class="apanel alogin"><p class="ey">'+(CODE?"A friend invited you":"Free to play")+'</p><h2>'+(CODE?"Log in to join their game":"Log in to play")+'</h2>'+
       '<p class="muted" style="margin:8px 0 0">A free account gets one game a day in any class. Your account saves your streak, your scores and your Mistake Review. Use the same login as the student portal.</p>'+
       '<form id="aIn" novalidate><label for="aEm">Email</label><input id="aEm" type="email" autocomplete="email" required><label for="aPw">Password</label><input id="aPw" type="password" autocomplete="current-password" required>'+
       '<div class="arow" style="margin-top:14px"><button class="abtn gold" type="submit">Log in</button><button class="alink" type="button" id="aNew">New here? Make a free account</button></div><p class="amsg" id="aMsg" role="alert"></p></form>'+
@@ -81,7 +87,7 @@
     var inp=$("#aUnIn"),out=$("#aUnChk"),tm=null,seq=0;
     inp.addEventListener("input",function(){inp.value=inp.value.replace(/\s/g,"").toLowerCase();clearTimeout(tm);var v=inp.value;if(!v){out.textContent="";return}
       tm=setTimeout(function(){var my=++seq;rpc("portal_username_available",{p:v}).then(function(d){if(my!==seq)return;out.className="amsg "+(d&&d.ok?"ok":"bad");out.textContent=d&&d.ok?"@"+d.username+" is available ✓":(d&&d.reason)||""})},300)});
-    $("#aUn").addEventListener("submit",function(e){e.preventDefault();rpc("portal_set_my_username",{p:inp.value}).then(function(){boot()}).catch(function(er){out.className="amsg bad";out.textContent=er.message})});
+    $("#aUn").addEventListener("submit",function(e){e.preventDefault();rpc("portal_set_my_username",{p:inp.value}).then(function(){fetch("/.netlify/functions/moderate-now",{method:"POST"}).catch(function(){});boot()}).catch(function(er){out.className="amsg bad";out.textContent=er.message})});
   }
 
   /* ---------- the daily limit: free accounts get 1 game a day, Thinkr+ and cram pack classes have no limit ---------- */
@@ -100,7 +106,7 @@
     var c=cur(),admin=classes.some(function(x){return !x.live});
     root.innerHTML=(admin?'<p class="amsg" style="margin:0 0 12px;color:var(--a-gold)">Preview: classes that aren\'t open yet show here only for admins and testers.</p>':'')+
       '<div class="abar"><div class="achips" role="group" aria-label="Pick a class">'+classes.map(function(x){return '<button type="button" data-cls="'+esc(x.slug)+'" aria-pressed="'+(x.slug===cls)+'">'+esc(x.name)+(x.live?'':' (draft)')+'</button>'}).join("")+'</div>'+
-      '<div class="astreak"><span class="pill" title="Days in a row you\'ve finished a game">🔥 '+(stats.streak||0)+' day'+((stats.streak||0)===1?'':'s')+'</span><span class="pill" id="aLeft">'+esc(leftText())+'</span><button class="alink" type="button" id="aOut">Log out</button></div></div>'+(PL?PL.row:'')+
+      '<div class="astreak"><span class="pill" title="Days in a row you\'ve finished a game or studied for 5 minutes">🔥 '+(stats.streak||0)+' day'+((stats.streak||0)===1?'':'s')+'</span><span class="pill" id="aLeft">'+esc(leftText())+'</span><button class="alink" type="button" id="aOut">Log out</button></div></div>'+(PL?PL.row:'')+(PT?'<div id="aParty"></div>':'')+
       (FX.can?'<div class="atools"><button type="button" id="aFx" aria-pressed="'+FX.effects()+'">✦ Effects <b>'+(FX.effects()?"on":"off")+'</b></button><button type="button" id="aSnd" aria-pressed="'+FX.sound()+'">♪ Sound <b>'+(FX.sound()?"on":"off")+'</b></button></div>':'')+
       '<div class="atabs" role="tablist">'+
         (c.terminal?'<button role="tab" data-tab="terminal" aria-selected="'+(tab==="terminal")+'"><strong>Daily Spark: Terminal</strong><span>Guess today\'s class term</span></button>':'')+
@@ -111,12 +117,12 @@
       '<p class="anote">Questions are written by Thinkr and checked by someone who aced the class. See something wrong? Tap Report under any question.</p>';
     $$("[data-cls]").forEach(function(b){b.onclick=function(){cls=b.dataset.cls;try{localStorage.setItem("arenaClass",cls)}catch(e){}state={};render()}});
     $$("[data-tab]").forEach(function(b){b.onclick=function(){if(state.run&&state.run.status==="playing"&&state.run.mode==="ranked"&&tab==="tk"){toast("Finish your Ranked dive or come up first.");return}tab=b.dataset.tab;render()}});
-    $("#aOut").onclick=function(){sb.auth.signOut().then(function(){user=null;state={};if(PL)PL.reset();boot()})};
+    $("#aOut").onclick=function(){sb.auth.signOut().then(function(){user=null;state={};if(PL)PL.reset();if(PT)PT.off();boot()})};
     if(!$("[data-tab=\""+tab+"\"]")){var f=$("[data-tab]");tab=f?f.dataset.tab:"mistakes";$$("[data-tab]").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===tab)})}
     var x=$("#aFx");if(x)x.onclick=function(){FX.effects(!FX.effects());render()};if(x=$("#aSnd"))x.onclick=function(){FX.sound(!FX.sound());x.setAttribute("aria-pressed",FX.sound());$("b",x).textContent=FX.sound()?"on":"off"};
     root.classList.toggle("acalm",FX.can&&!FX.on());FX.buddy($("#aDaily"));daily();loadExtras();
     ({terminal:terminal,links:links,tk:tkHome,mistakes:mistakes})[tab]();
-    lb();if(PL){PL.paint();PL.load()}
+    lb();if(PL){PL.paint();PL.load()}if(PT){PT.paint();PT.load()}
   }
   /* ---------- today's challenge, personal bests and the last 7 days ---------- */
   var CH={terminal4:["Solve Terminal in 4 tries or fewer","terminal"],links1:["Finish Think Links with 1 mistake or less","links"],dive5:["Get 5 right in one Thinkrillion dive","tk"],dive8:["Get 8 right in one Thinkrillion dive","tk"]};
@@ -195,7 +201,7 @@
     }
     if(/^[A-Z]$/i.test(k)&&state.cur.length<L){state.cur+=k.toUpperCase();FX.beep("key");drawT();var at=state.cur.length-1;FX.comet($('.akb [data-k="'+k.toUpperCase()+'"]'),$$("#aw"+d.guesses.length+" .atile")[at],{dur:170,r:4,tail:6,lift:10,bend:0})}
   }
-  document.addEventListener("keydown",function(e){if(!onArena()||tab!=="terminal"||e.metaKey||e.ctrlKey||e.altKey)return;var t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"))return;
+  document.addEventListener("keydown",function(e){if(!onArena()||party||tab!=="terminal"||e.metaKey||e.ctrlKey||e.altKey)return;var t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"))return;
     if(/^[a-z]$/i.test(e.key)||e.key==="Enter"||e.key==="Backspace"){e.preventDefault();tKey(e.key)}});
 
   /* ---------- Think Links ---------- */
@@ -276,7 +282,7 @@
     lines.forEach(function(l,i){ctx.fillText(l,0,i*lh+2)});canvas.setAttribute("aria-label",text);canvas.setAttribute("role","img");
   }
   function drawRun(){
-    stopTimer();var r=state.run,g=$("#aGame");if(!r)return tkHome();
+    stopTimer();if(party)return;var r=state.run,g=$("#aGame");if(!r)return tkHome();
     if(r.status!=="playing")return endRun();
     var q=r.question||{},L=r.ladder,res=state.res,fresh=state.seen!==(q.id||0)+":"+r.rung;state.seen=(q.id||0)+":"+r.rung;g.className="apanel ad"+LVL(r.rung)+(fresh?" arrive":"");
     g.innerHTML='<div class="atk"><div><p class="aqn"><span>Level '+r.rung+' of 15 · for '+Number(L[r.rung-1]).toLocaleString()+'</span>'+(r.rung>=13?'<span style="color:#B795FF">✦ Niche concept</span>':'')+

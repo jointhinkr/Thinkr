@@ -83,7 +83,7 @@ async function runAlerts(env, { max = 8 } = {}) {
 // Each goes out as its own email, with no names or message text in it. It's marked sent only after the email goes out.
 const PLACE = { tanks: "Think Tanks", thinky: "a Thinky chat", hall: "Study Hall" };
 function describeSafety(i) {
-  const where = PLACE[i.source] || "Thinkr", url = `${ADMIN}/${i.kind !== "report" ? "sfAdm" : ({ thinky: "thAdm", hall: "hlAdm" })[i.source] || "tkAdm"}`;
+  const where = PLACE[i.source] || "Thinkr", url = `${ADMIN}/${i.kind !== "report" ? "sfAdm" : "mdAdm"}`;
   if (i.kind === "report") return { subject: `Something was reported in ${where}`, lines: [`Someone reported something in ${where}. Please look at it and decide if it stays up.`], button: { label: "Review it in Admin", url } };
   return { subject: `Please check now: someone may need help (${where})`,
     lines: [i.kind === "crisis" ? `Someone wrote something in ${where} that sounds like they might be in danger. They were shown 988 and 911.` : `Someone reported that a person in ${where} might not be safe. ${i.source === "hall" ? "If the stream is still live, you can end it in Admin." : "It's hidden until you look."}`,
@@ -102,6 +102,8 @@ async function runSafety(env) {
   let sent = 0, failed = 0;
   for (const i of (data && data.items) || []) {
     const d = describeSafety(i);
+    // Something urgent also goes to the second adult Cami picked, who may not have a login here.
+    if (data.second && i.kind !== "report") await send(env.RESEND_API_KEY, data.second, d.subject, render({ hi: "Hi,", lines: [d.lines[0], "You get this because Thinkr listed you as a second adult to reach. Please check that someone on the Thinkr team is on it. If anyone is in danger right now, call 911."], rows: [] })).catch(() => {});
     const r = await send(env.RESEND_API_KEY, to, d.subject, render({ hi: "Hi,", lines: d.lines, rows: [], button: d.button })).catch(() => ({ ok: false }));
     if (r.ok) { sent++; await rpc(env, "thinkr_safety_sent", { p_id: i.id }); } else failed++;
   }

@@ -116,11 +116,20 @@
     }).catch(fail);
   }
   function card(p){
-    return '<article class="apanel tkpost" data-post="'+p.id+'" tabindex="0"><div class="tkmeta"><span class="tkkind tk-'+p.kind+'">'+KIND[p.kind]+'</span><strong>@'+esc(p.username)+'</strong>'+(p.tutor?'<span class="tktutor">Thinkr tutor</span>':'')+'<span class="muted">· '+ago(p.created_at)+'</span>'+(p.school?'<span class="muted">· '+esc(p.school)+' only</span>':'')+(p.held?'<span class="tkheld">Hidden while we review it</span>':'')+'</div>'+
+    return '<article class="apanel tkpost" data-post="'+p.id+'" tabindex="0"><div class="tkmeta"><span class="tkkind tk-'+p.kind+'">'+KIND[p.kind]+'</span><strong>@'+esc(p.username)+'</strong>'+(p.tutor?'<span class="tktutor">Thinkr tutor</span>':'')+'<span class="muted">· '+ago(p.created_at)+'</span>'+(p.school?'<span class="muted">· '+esc(p.school)+' only</span>':'')+(p.held?'<span class="tkheld">Only you can see this until it\'s checked</span>':'')+'</div>'+
       '<h3>'+esc(p.title)+'</h3><p class="muted tkclip">'+esc(p.body)+'</p><div class="tkacts"><button type="button" class="tklike'+(p.liked?' on':'')+'" data-like="'+p.id+'" aria-pressed="'+p.liked+'">✦ '+p.likes+'</button><span class="muted">💬 '+p.replies+' repl'+(p.replies===1?'y':'ies')+'</span></div></article>';
   }
   function likeBtn(b){b.onclick=function(e){e.stopPropagation();var isReply=b.hasAttribute("data-reply");rpc("tank_like",isReply?{p_post:null,p_reply:+b.dataset.like}:{p_post:+b.dataset.like,p_reply:null}).then(function(on){var n=parseInt(b.textContent.replace(/\D/g,""),10)||0;n+=on?1:-1;b.textContent="✦ "+Math.max(0,n);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}).catch(fail)}}
 
+  /* The AI moderator reads it before anyone else does. This asks how it went, for up to half a minute. */
+  function checked(kind,id,redraw,done){
+    var n=0;fetch("/.netlify/functions/moderate-now",{method:"POST"}).catch(function(){});
+    (function look(){setTimeout(function(){rpc("mod_mine",{p_kind:kind,p_ref:String(id)}).then(function(m){
+      if(m.state==="checking"&&++n<10)return look();
+      if(m.help){redraw();return help()}
+      if(m.state==="up"){toast(done);redraw()}else{toast(m.state==="held"?"Only you can see this one until someone at Thinkr looks at it.":"Still checking. It goes up as soon as that's done.")}
+    }).catch(function(){})},n?2500:1500)})();
+  }
   function compose(){
     if(!me.rules_ok)return rules(false);
     var box=$("#tkCompose");if(box.innerHTML){box.innerHTML="";return}
@@ -132,7 +141,7 @@
     $("#tkCancel",box).onclick=function(){box.innerHTML=""};
     $("form",box).onsubmit=function(e){e.preventDefault();var btn=$("button[type=submit]",box);btn.disabled=true;
       rpc("tank_post_create",{p_hub:hub,p_kind:kind,p_title:$("#tkT",box).value,p_body:$("#tkB",box).value,p_school_only:!!($("#tkMine",box)&&$("#tkMine",box).checked)})
-        .then(function(p){box.innerHTML="";if(p.help)return help();toast("Posted!");openPost(p.id)}).catch(function(er){btn.disabled=false;$("#tkPErr",box).textContent=er.message})};
+        .then(function(p){box.innerHTML="";if(p.help)return help();if(p.held){toast("Checking your post…");openPost(p.id);return checked("post",p.id,function(){openPost(p.id)},"Posted!")}toast("Posted!");openPost(p.id)}).catch(function(er){btn.disabled=false;$("#tkPErr",box).textContent=er.message})};
     $("#tkT",box).focus();
   }
 
@@ -143,11 +152,11 @@
   function drawPost(){
     var p=post;
     root.innerHTML=head()+'<div class="apanel tkthread"><button class="alink" type="button" id="tkBackHub">← Back to '+esc((hubs.filter(function(x){return x.slug===hub})[0]||{}).name||"the Think Tank")+'</button>'+
-      '<div class="tkmeta" style="margin-top:14px"><span class="tkkind tk-'+p.kind+'">'+KIND[p.kind]+'</span><strong>@'+esc(p.username)+'</strong>'+(p.tutor?'<span class="tktutor">Thinkr tutor</span>':'')+'<span class="muted">· '+ago(p.created_at)+'</span>'+(p.school?'<span class="muted">· '+esc(p.school)+' only</span>':'')+(p.held?'<span class="tkheld">Hidden while we review it</span>':'')+'</div>'+
+      '<div class="tkmeta" style="margin-top:14px"><span class="tkkind tk-'+p.kind+'">'+KIND[p.kind]+'</span><strong>@'+esc(p.username)+'</strong>'+(p.tutor?'<span class="tktutor">Thinkr tutor</span>':'')+'<span class="muted">· '+ago(p.created_at)+'</span>'+(p.school?'<span class="muted">· '+esc(p.school)+' only</span>':'')+(p.held?'<span class="tkheld">Only you can see this until it\'s checked</span>':'')+'</div>'+
       '<h2 style="margin:8px 0 10px">'+esc(p.title)+'</h2><div class="tkbody"><p>'+para(p.body)+'</p></div>'+
       '<div class="tkacts"><button type="button" class="tklike'+(p.liked?' on':'')+'" data-like="'+p.id+'" aria-pressed="'+p.liked+'">✦ '+p.likes+'</button>'+(p.mine?'<button type="button" class="alink" data-del-post="'+p.id+'">Delete</button>':'<button type="button" class="alink" data-rep-post="'+p.id+'">Report</button>')+'</div>'+
       '<h3 style="margin:22px 0 8px">'+p.thread.length+' repl'+(p.thread.length===1?'y':'ies')+'</h3>'+
-      p.thread.map(function(r){return '<div class="tkreply"><div class="tkmeta"><strong>@'+esc(r.username)+'</strong>'+(r.tutor?'<span class="tktutor">Thinkr tutor</span>':'')+'<span class="muted">· '+ago(r.created_at)+'</span>'+(r.held?'<span class="tkheld">Hidden while we review it</span>':'')+'</div><p>'+para(r.body)+'</p>'+
+      p.thread.map(function(r){return '<div class="tkreply"><div class="tkmeta"><strong>@'+esc(r.username)+'</strong>'+(r.tutor?'<span class="tktutor">Thinkr tutor</span>':'')+'<span class="muted">· '+ago(r.created_at)+'</span>'+(r.held?'<span class="tkheld">Only you can see this until it\'s checked</span>':'')+'</div><p>'+para(r.body)+'</p>'+
         '<div class="tkacts"><button type="button" class="tklike'+(r.liked?' on':'')+'" data-like="'+r.id+'" data-reply aria-pressed="'+r.liked+'">✦ '+r.likes+'</button>'+(r.mine?'<button type="button" class="alink" data-del-reply="'+r.id+'">Delete</button>':'<button type="button" class="alink" data-rep-reply="'+r.id+'">Report</button>')+'</div></div>'}).join("")+
       (p.held?'':'<form class="tkform" id="tkRe" novalidate style="margin-top:16px"><label for="tkReB">Your reply</label><textarea id="tkReB" rows="3" maxlength="1500" placeholder="Explain how you\'d think about it. No answers to graded work."></textarea><div class="arow" style="margin-top:10px"><button class="abtn gold" type="submit">Reply</button><span class="amsg bad" id="tkReErr"></span></div></form>')+
       '<div id="tkRepBox"></div></div>';
@@ -155,7 +164,7 @@
     $("#tkBackHub").onclick=function(){openHub(hub)};
     $$("[data-like]").forEach(likeBtn);
     var f=$("#tkRe");if(f)f.onsubmit=function(e){e.preventDefault();if(!me.rules_ok)return rules(false);var b=$("button[type=submit]",f);b.disabled=true;
-      rpc("tank_reply_create",{p_post:p.id,p_body:$("#tkReB").value}).then(function(np){if(np.help)return help();post=np;drawPost();toast("Replied!")}).catch(function(er){b.disabled=false;$("#tkReErr").textContent=er.message})};
+      rpc("tank_reply_create",{p_post:p.id,p_body:$("#tkReB").value}).then(function(np){if(np.help)return help();post=np;drawPost();var mine=np.thread.filter(function(r){return r.mine&&r.held}).pop();if(mine){toast("Checking your reply…");return checked("reply",mine.id,function(){if(post&&post.id===np.id)openPost(np.id)},"Replied!")}toast("Replied!")}).catch(function(er){b.disabled=false;$("#tkReErr").textContent=er.message})};
     $$("[data-del-post]").forEach(function(b){b.onclick=function(){confirmBox("Delete your post?",function(){rpc("tank_delete_mine",{p_post:+b.dataset.delPost,p_reply:null}).then(function(){toast("Deleted.");openHub(hub)}).catch(fail)})}});
     $$("[data-del-reply]").forEach(function(b){b.onclick=function(){confirmBox("Delete your reply?",function(){rpc("tank_delete_mine",{p_post:null,p_reply:+b.dataset.delReply}).then(function(){openPost(p.id)}).catch(fail)})}});
     $$("[data-rep-post]").forEach(function(b){b.onclick=function(){reportBox(+b.dataset.repPost,null)}});

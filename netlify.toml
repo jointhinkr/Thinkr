@@ -23,6 +23,10 @@
 [functions."chat-moderate"]
   schedule = "*/5 * * * *"
 
+# The AI moderator for Think Tanks and stream chat (moderate.js). Pages ping moderate-now.js too, so this only catches what that missed. Off until an admin turns it on.
+[functions."moderate"]
+  schedule = "*/5 * * * *"
+
 # Alert emails to the Thinkr team for new applications, accounts, booking requests and payments (admin-alerts.js).
 [functions."admin-alerts"]
   schedule = "*/5 * * * *"

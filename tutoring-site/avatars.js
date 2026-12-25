@@ -143,7 +143,7 @@
   function mark(n){n=Math.max(1,Math.min(10,n||1));return '<svg class="tlv" viewBox="0 0 24 24" aria-hidden="true">'+MARK[n-1](LC[n-1])+'</svg>'}
 
   /* ---------- badges ---------- */
-  var BADGES={liftoff:["Liftoff","Finish your first game"],orbit3:["Three orbits","Play 3 days in a row"],week:["Full week","Play 7 days in a row"],moon:["Full moon","Play 30 days in a row"],quick:["Quick think","Solve Terminal in 2 tries or fewer"],clean:["Clean links","Finish Think Links with no mistakes"],
+  var BADGES={liftoff:["Liftoff","Finish your first game"],orbit3:["Three orbits","Play or study 3 days in a row"],week:["Full week","Play or study 7 days in a row"],moon:["Full moon","Play or study 30 days in a row"],quick:["Quick think","Solve Terminal in 2 tries or fewer"],clean:["Clean links","Finish Think Links with no mistakes"],
     deep:["Deep dive","Get 10 right in one dive"],thinkrillion:["Thinkrillion","Reach a Thinkrillion"],second:["Second look","Get 10 missed questions right in Mistake Review"],explorer:["Explorer","Play 3 different classes"]};
   var BI={liftoff:'<path d="M12 3Q17 8 16 15H8Q7 8 12 3Z" fill="#FFF1C2"/><circle cx="12" cy="9" r="2" fill="#5566F0"/><path d="M8 12L5 17L8 16M16 12L19 17L16 16" fill="#F07A6C"/><path d="M10 16L12 22L14 16Z" fill="#F5C04A"/>',
     orbit3:'<circle cx="12" cy="12" r="3.200" fill="#F5C04A"/><g fill="none" stroke="#8C99FF" stroke-width="1.300"><ellipse cx="12" cy="12" rx="9" ry="3.400"/><ellipse cx="12" cy="12" rx="9" ry="3.400" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.400" transform="rotate(120 12 12)"/></g>',
