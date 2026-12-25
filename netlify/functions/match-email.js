@@ -16,7 +16,6 @@ const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 const PRICE = { hs: 5000, college: 6500, grad: 7500, group: 3000, class: 3000, hw: 6000 };
 
 const json = (statusCode, body) => ({ statusCode, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-const esc = (v) => String(v || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const firstName = (n) => String(n || "").trim().split(/\s+/)[0].replace(/[<>&"]/g, "").slice(0, 40);
 const B = require("../lib/brand-mail");
 const money = (c) => "$" + (c / 100).toFixed(c % 100 ? 2 : 0);
@@ -104,7 +103,6 @@ async function sendMatchEmail(id, reader, key) {
   const [c] = await sbGet(`session_request_contacts?request_id=eq.${id}&select=*`, reader);
   const to = String((c && c.email) || "").trim();
   if (!EMAIL_RE.test(to)) return { status: 400, error: "This family has no valid email address." };
-  const [t] = r.claimed_by ? await sbGet(`portal_tutors?user_id=eq.${r.claimed_by}&select=first_name`, reader) : [];
 
   const minutes = r.session_minutes || 60;
   const cents = PRICE[r.price_key] ? Math.round((PRICE[r.price_key] * minutes) / 60) : 0;

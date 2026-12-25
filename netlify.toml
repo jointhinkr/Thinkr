@@ -31,6 +31,10 @@
 [functions."session-reminders"]
   schedule = "*/5 * * * *"
 
+# Unpaid booking: one reminder, then the time goes back on the board 12 hours before the session (unpaid-hold.js).
+[functions."unpaid-hold"]
+  schedule = "*/15 * * * *"
+
 # Review request emails to the booking contact about an hour after each paid session ends (review-request.js).
 [functions."review-request"]
   schedule = "@hourly"

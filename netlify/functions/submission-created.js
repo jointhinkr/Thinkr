@@ -405,6 +405,34 @@ async function makeStudentLogin(email, fetchFn = fetch) {
 // New requests: email active tutors so they know to check the board (Dec 4, 2026). Reading the
 // tutor list needs SUPABASE_SERVICE_ROLE_KEY in Netlify. Without it, nothing is sent and Cami can
 // press "Email tutors" on the request in Admin instead.
+// Exact times live on the row as session_slots once the migration is applied.
+// The booking form also stores them in availability (S:...) so pricing works before that.
+async function saveSlots(token, data) {
+  const service = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!service || !token) return;
+  let slots = [];
+  try { slots = JSON.parse(data.session_slots || "[]"); } catch (_) { slots = []; }
+  if (!Array.isArray(slots) || !slots.length) {
+    try { slots = require("../lib/pricing").parseSlots(data.availability); } catch (_) { slots = []; }
+  }
+  if (!slots.length) return;
+  const body = {
+    session_slots: slots.map((s) => ({ start: s.start, minutes: Number(s.minutes) || 60 })).slice(0, 8),
+  };
+  if (data.preferred_time) body.preferred_time = String(data.preferred_time).slice(0, 500);
+  if (data.availability) body.availability = String(data.availability).slice(0, 800);
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/session_requests?family_token=eq.${token}`, {
+      method: "PATCH",
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${service}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) console.log("Exact times not stored on the request:", res.status);
+  } catch (err) {
+    console.log("Exact times not stored:", err && err.message);
+  }
+}
+
 async function emailTutors(token) {
   const service = process.env.SUPABASE_SERVICE_ROLE_KEY, key = process.env.RESEND_API_KEY;
   if (!token) return;
@@ -445,7 +473,7 @@ function familySections(first, student, course, direct, token, email, isNew, slo
     sessions: slots && slots.length > 1 ? slots.map((x) => x.label) : [],
     family: token ? familyLink(token) : "",
     good: [
-      "Payment is due before each session, by secure link. Your Google Meet link shows once you've paid.",
+      "Nothing is charged when you book. You pay after a tutor accepts, with the link we email you. Your Google Meet link shows once you've paid.",
       "Cancel at least 24 hours before a session for a full refund. Later cancellations can't be refunded.",
       "Tutoring sessions are recorded on Google Meet and the recording is shared with you. The free call isn't recorded.",
       "Please keep all messages with your tutor in Thinkr chat.",

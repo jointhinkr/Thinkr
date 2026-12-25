@@ -281,7 +281,23 @@ const HW_PKG = {5:"bJe7sL2bHapyb6Y35P2cg0S", 10:"4gM14n17DbtC8YQbCl2cg0T", 20:"d
 // Loyal families: after 10 paid hours the $5 Thinkr fee is waived on one-hour and longer sessions,
 // so they pay with the no-fee links below (Dec 5, 2026; was after 5 sessions).
 const PAY_NOFEE = {hs:'https://buy.stripe.com/4gM28rdUp1T27UM0XH2cg0I', college:'https://buy.stripe.com/8x2bJ17w1eFO5ME49T2cg0J', grad:'https://buy.stripe.com/00wbJ117D55e4IAgWF2cg0K'};     // $50, $65, $75 per hour, Qty = hours
-const isHW = v => v.price_key === "hw";
+const isHW = v => v.price_key === "hw" || /^homework help/i.test(v.tutor_type || "");
+const FAMILY_RATE = {hs:5000, college:6500, grad:7500};
+const LOYAL_RATE = FAMILY_RATE;
+const LEVEL_WORD = {hs:"high school", college:"college", grad:"graduate"};
+let PAYQ = null;
+function levelKeyOf(v){
+  const lv = (v.tutor && v.tutor.level) || "";
+  if (/^high/i.test(lv)) return "hs";
+  if (/^college/i.test(lv)) return "college";
+  if (/^grad/i.test(lv)) return "grad";
+  if (v.price_key === "hs" || v.price_key === "college" || v.price_key === "grad") return v.price_key;
+  return "";
+}
+function owedOf(v){
+  if (PAYQ && PAYQ.ready) return PAYQ;
+  return null;
+}
 const feeFor = v => v.fee_cents != null ? v.fee_cents
   : isHW(v) ? HW_FEE : v.fee_waived ? 0 : FEE(v.price_key);
 function payUrlFor(v){
@@ -459,6 +475,7 @@ function render(v){
       if (!v.agreed) wireAgreement(app, token, load);
       return;
     }
+    const whenOpen = v.preferred_time && !/^S:/.test(v.availability || "") ? v.preferred_time : (v.availability && /^S:/.test(v.availability) ? "" : (v.availability || ""));
     app.innerHTML = head + `<div class="fsteps">
       ${step(1, "We have your request", isHW(v)
         ? `<p>Your homework help request went to every Thinkr tutor. The first one who's free claims it and sets the time.</p>
@@ -488,10 +505,14 @@ function render(v){
     return;
   }
   const pay = PAY[v.price_key];
+  const owed = owedOf(v);
   const start = v.session_start ? new Date(v.session_start) : null;
   const mins = v.session_minutes || 60, hours = mins / 60, whole = Number.isInteger(hours);
-  const fee = feeFor(v), payUrl = payUrlFor(v), hw = isHW(v) || (mins === 30 && FEE(v.price_key) > 0);
-  const total = v.hourly_cents ? Math.round(v.hourly_cents * hours) + fee : null;
+  const fee = owed ? 0 : feeFor(v), payUrl = (owed && owed.url) || payUrlFor(v) || "", hw = isHW(v);
+  const total = owed ? owed.due_cents : (v.hourly_cents ? Math.round(v.hourly_cents * hours) + fee : null);
+  const paidCents = owed ? owed.paid_cents : 0;
+  const fullCents = owed ? owed.total_cents : total;
+  const shortfall = paidCents > 0 && total > 0;
   const t = v.tutor;
   // Weekly families pay before each session, and each session has its own Meet link.
   const later = v.weekly && v.session_no > 1;
@@ -511,8 +532,9 @@ function render(v){
   const payBy = EXTRA.pay_by ? `<p class="msg info" style="margin:0 0 14px">Please pay by <strong>${esc(whenText(new Date(EXTRA.pay_by)))}</strong> to keep this time. If it isn't paid by then, we give the time back to the tutor, and nothing is charged.</p>` : "";
   const hwLeft = isHW(v) && v.hw_left > 0 ? `<p style="margin:12px 0 0"><strong>${v.hw_left} homework help ${v.hw_left === 1 ? "session" : "sessions"} left</strong> on your package. Book another one any time from thinkr.social, and it's covered.</p>` : "";
   const left = Math.max(0, (v.sessions_paid || 0) - (v.session_no || 1));
-  if (isHW(v) && v.paid) payBody = details + `<p class="msg ok" style="margin:0">Paid. Thank you! Your Google Meet link is below.</p>${hwLeft}${v.hw_left > 0 ? "" : hwPkgHTML("Need help again soon? Buy a few sessions:")}`;
-  else if (v.paid && left > 0) payBody = details + `<p class="msg ok" style="margin:0">Paid. Thank you! ${later ? "This week's" : "Your"} Google Meet link is below.</p>
+  const showPaid = v.paid && !shortfall;
+  if (isHW(v) && showPaid) payBody = details + `<p class="msg ok" style="margin:0">Paid. Thank you! Your Google Meet link is below.</p>${hwLeft}${v.hw_left > 0 ? "" : hwPkgHTML("Need help again soon? Buy a few sessions:")}`;
+  else if (showPaid && left > 0) payBody = details + `<p class="msg ok" style="margin:0">Paid. Thank you! ${later ? "This week's" : "Your"} Google Meet link is below.</p>
       <p style="margin:12px 0 0"><strong>${left} prepaid ${left === 1 ? "session" : "sessions"} left</strong> after this one. Each week's Meet link shows up here on its own, with nothing more to pay until they're used.</p>`;
   else if (v.paid) payBody = details + `<p class="msg ok" style="margin:0">Paid. Thank you! ${later ? "This week's" : "Your"} Google Meet link is below.</p>${shortHTML}${v.weekly ? `<p class="muted" style="margin:12px 0 0;font-size:.95rem">For weekly sessions, pay before each one with the same button. Each payment covers one session and unlocks that session's Meet link. Nothing is charged automatically.${pay ? ` ${payUrl ? `<a href="${esc(payUrl + "?client_reference_id=" + encodeURIComponent(token))}" target="_blank" rel="noopener">Pay for the next session</a>` : "Reply to our email for the next session's payment link."}${whole && hours > 1 ? ` On the Stripe page, set Qty to ${hours}.` : ""}` : ""}</p>${pkgHTML(v, "Or prepay several weeks at once and save:")}` : ""}`;
   else if (isHW(v)) payBody = details + `<p style="margin:0 0 14px">Please pay before the session. Your Google Meet link, Thinkr chat and your tutor's profile open once it's paid.</p>
@@ -667,6 +689,11 @@ function reviewMissing(){
     <p class="lead">Check that you opened the whole link from our email. If it still doesn't work, email us at <a href="mailto:jointhinkr@gmail.com">jointhinkr@gmail.com</a>.</p>`;
 }
 async function load(){
+  if (/[?&]preview=family/.test(location.search)) {
+    PAYQ = /short=1/.test(location.search) ? {ready:true, level:"college", level_phrase:"a college tutor", total_cents:7000, paid_cents:5500, due_cents:1500, url:"", note:"You paid $55. Please pay the remaining $15."} : null;
+    render({status:"matched", course:"Algebra 1", student_first_name:"Sam", student_grade:"10th grade", session_start:new Date(Date.now()+3*86400000).toISOString(), session_minutes:60, price_key:"college", hourly_cents:6500, fee_cents:500, agreed:true, paid:false, recording_ok:true, tutor:{level:"College", first_name:"Jordan", unlocked:false, classes:[]}, family_hours:0, tutor_type:"College tutor, one-on-one ($65 / hour)"});
+    return;
+  }
   if (CONSENT) return loadConsent();
   if (REVIEW) return loadReview();
   if (!/^[0-9a-f]{48}$/.test(token)) return render(null);

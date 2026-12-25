@@ -2076,12 +2076,27 @@ function meetFor(r, n, meets){
   const m = (meets || []).find(x => x.request_id === r.id && x.session_no === n);
   return m ? m.meet_link : "";
 }
+function firstSlot(r){
+  if (r.wanted_at) return r.wanted_at;
+  if (Array.isArray(r.session_slots) && r.session_slots[0] && r.session_slots[0].start) return r.session_slots[0].start;
+  const m = /^S:([^/,]+)/.exec(r.availability || "");
+  return m ? m[1] : "";
+}
 function timesText(r){
   const parts = [];
-  if (r.availability) parts.push(r.availability);
-  if (r.preferred_time && !r.wanted_at) parts.push("First session: " + r.preferred_time);
-  if (r.wanted_at) parts.push("They'd like " + fmtDay(new Date(r.wanted_at)) + ", " + fmtTime(new Date(r.wanted_at)));
+  if (r.preferred_time) parts.push(r.preferred_time);
+  else if (r.availability && !/^S:/.test(r.availability)) parts.push(r.availability);
+  if (!r.preferred_time && r.wanted_at) parts.push(fmtDay(new Date(r.wanted_at)) + ", " + fmtTime(new Date(r.wanted_at)) + " Eastern");
   return parts.join(". ") || "Flexible. Thinkr sets the time with the family.";
+}
+function waShare(r){
+  const msg = ["New Thinkr session to claim",
+    "Subject: " + classesOf(r),
+    r.student_grade ? "Grade: " + r.student_grade : "",
+    "When: " + timesText(r),
+    (r.session_minutes || r.hours_requested) ? "Length: " + (r.session_minutes === 30 ? "30 minutes" : hrsText(r.hours_requested || 1)) : "",
+    "Claim it here: https://thinkr.social/portal/?for=tutor#board"].filter(Boolean).join("\n");
+  return "https://wa.me/?text=" + encodeURIComponent(msg);
 }
 // A test or quiz date (YYYY-MM-DD) as a readable day. Sessions have to be on or before it.
 function testDay(d){ if (!d) return ""; const [y, m, day] = String(d).split("-").map(Number); return new Date(y, m - 1, day).toLocaleDateString([], {weekday:"short", month:"short", day:"numeric"}); }
@@ -2160,7 +2175,7 @@ function drawBoard(){
 
   app.innerHTML = `
     <p class="eyebrow">Session board</p><h1>Students looking for a tutor</h1>
-    <p class="lead">${t ? "Claim a booking to make it yours. Set the first session time and the family gets their pay link right away. Thinkr makes the Google Meet link and adds it to your board. The first tutor to claim a booking gets it. Every session you teach is paid, including your first one with a new student. If a student needs a get-to-know session first, the Thinkr team does it and shares the notes with you. Free-call requests and classes still go to the Thinkr team first. Family emails and phone numbers stay private."
+    <p class="lead">${t ? "Claim a booking to make it yours. The family already picked the day and time. Claiming it emails them a payment link for your level's rate. Thinkr makes the Google Meet link and adds it to your board. The first tutor to claim a booking gets it. Every session you teach is paid, including your first one with a new student. If a student needs a get-to-know session first, the Thinkr team does it and shares the notes with you. Free-call requests and classes still go to the Thinkr team first. Family emails and phone numbers stay private."
       : "This is what ready tutors see. Bookings are matched when a tutor claims them. Free-call requests and classes still need you in the Admin tab."}</p>
 
     <div class="row" style="justify-content:space-between">
@@ -2214,13 +2229,15 @@ function reqCard(r){
     r.status === "matched" && r.paid ? `<span class="pill go">Paid</span>` : ""].join("");
   let action = "";
   const hw = /^homework help/i.test(r.tutor_type || "");
+  const promise = "I can teach at this exact date and time. If I miss it or show up late, I lose the session and may lose access to claiming sessions.";
   if (r.status === "open" && S.tutor && r.auto && r.fixed_time && r.wanted_at) action = `
     <div data-pickbox hidden style="display:grid;gap:8px">
       <p style="margin:0">The family booked <strong>${esc(fmtDay(new Date(r.wanted_at)))}, ${esc(fmtTime(new Date(r.wanted_at)))}</strong> (your time zone).</p>
       <input type="hidden" data-start value="${localInput(r.wanted_at)}">
       <label>Note for the Thinkr team <small>Optional</small><textarea data-note maxlength="400"></textarea></label>
       <p class="muted" style="margin:0;font-size:.88rem">Claiming emails the family their pay link. Thinkr makes the Google Meet link and adds it here.</p>
-      <div class="row"><button class="btn primary small" data-take>Claim this session</button><button class="btn small quiet" data-cancel>Cancel</button></div>
+      <label class="check"><input type="checkbox" data-promise> <span>${promise}</span></label>
+      <div class="row"><button class="btn primary small" data-take disabled>Claim this session</button><button class="btn small quiet" data-cancel>Cancel</button></div>
     </div>
     <div data-offerbox hidden style="display:grid;gap:8px">
       <label>A time you can teach <small>Your time zone. The family gets an email to approve it. Until they do, the booking stays on the board at their time.</small><input type="datetime-local" data-newstart ${r.test_date ? `max="${testMax(r.test_date)}"` : ""} required></label>
@@ -2234,7 +2251,9 @@ function reqCard(r){
       ${hw ? "" : `<label class="check"><input type="checkbox" data-weekly> <span>Every week at this time</span></label>`}
       <label>Note for the Thinkr team <small>Optional</small><textarea data-note maxlength="400"></textarea></label>
       <p class="muted" style="margin:0;font-size:.88rem">Claiming emails the family their pay link. Thinkr makes the Google Meet link and adds it here. The family sees it once they pay.</p>
-      <div class="row"><button class="btn primary small" data-take>Claim this session</button><button class="btn small quiet" data-cancel>Cancel</button></div>
+      <p style="margin:0"><strong data-claim-when>${r.wanted_at ? esc(fmtDay(new Date(r.wanted_at)) + ", " + fmtTime(new Date(r.wanted_at))) : "Pick the session date and time above."}</strong></p>
+      <label class="check"><input type="checkbox" data-promise> <span>${promise}</span></label>
+      <div class="row"><button class="btn primary small" data-take disabled>Claim this session</button><button class="btn small quiet" data-cancel>Cancel</button></div>
     </div>
     <div class="row"><button class="btn primary small" data-pick>Claim</button>${r.asked_me ? `<button class="btn small quiet" data-pass>I can't take it</button>` : ""}</div>`;
   else if (r.status === "open" && S.tutor) action = `
@@ -2302,6 +2321,19 @@ function wireReqs(){
       if (!out.ok) { sendnew.disabled = false; return bad(out.error || "That didn't go through. Try again."); }
       obox.innerHTML = `<p class="msg ok" style="margin:0">Sent. The family gets an email to approve ${esc(fmtDay(at))}, ${esc(fmtTime(at))}. If they approve, the session is yours and it shows here.</p>`;
     };
+    const promiseBox = card.querySelector("[data-promise]");
+    const claimBtn = card.querySelector("[data-take]");
+    if (promiseBox && claimBtn) {
+      const sync = () => { claimBtn.disabled = !promiseBox.checked; };
+      promiseBox.onchange = sync;
+      sync();
+    }
+    const whenInput = card.querySelector("[data-start]");
+    const whenLabel = card.querySelector("[data-claim-when]");
+    if (whenInput && whenLabel && whenInput.type !== "hidden") whenInput.onchange = () => {
+      const at = whenInput.value ? new Date(whenInput.value) : null;
+      whenLabel.textContent = at && !isNaN(at) ? fmtDay(at) + ", " + fmtTime(at) : "Pick the session date and time above.";
+    };
     const take = card.querySelector("[data-take]");
     if (take) take.onclick = async () => {
       box.querySelectorAll(".msg").forEach(x => x.remove());
@@ -2310,6 +2342,7 @@ function wireReqs(){
       const at = sv ? new Date(sv) : null;
       if (!at || isNaN(at)) return bad("Pick the date and time of the first session.");
       if (at < new Date(Date.now() - 30 * 6e4)) return bad("That time has already passed.");
+      if (!card.querySelector("[data-promise]") || !card.querySelector("[data-promise]").checked) return bad("Check the box that says you can teach at this exact date and time.");
       take.disabled = true;
       const wk = card.querySelector("[data-weekly]");
       const { error } = await sb.rpc("portal_claim_and_match", {p_id:id, p_start:at.toISOString(), p_weekly:!!(wk && wk.checked), p_meet:null,
@@ -2923,7 +2956,7 @@ async function renderRequestsAdmin(tutors){
     ${needsYouHTML(nd, tutors, tName)}
     <h2 id="requests" style="margin-top:8px">Session requests</h2>
     ${heardCounts.length ? `<p class="muted" style="font-size:.92rem" data-heard>How families heard about Thinkr: ${heardCounts.map(([k, n]) => `${esc(k)} ${n}`).join(", ")}</p>` : ""}
-    <p class="muted">Families who booked on thinkr.social land here and on the tutors' session board. Direct bookings match themselves: the first tutor to claim one sets the time, and the family gets their pay link by email. Thinkr makes each session's Google Meet link: paste it in the Meet link row under the booking. A booking for a level goes only to tutors at that level, and "Any available tutor" and homework help go to every tutor. You only step in for free-call requests, classes, and what shows under Needs you: a named tutor who passed or went quiet, a booking nobody claimed in time, or a test coming up soon. Tutors never see the family's email or phone number.</p>
+    <p class="muted">Families who booked on thinkr.social land here and on the tutors' session board. They pick the exact day and time, and nothing is charged yet. The first tutor to claim a booking gets it, and the family is emailed a payment link for that tutor's rate. Use Share on WhatsApp to post a request yourself. Thinkr makes each session's Google Meet link: paste it in the Meet link row under the booking. A booking for a level goes only to tutors at that level, and "Any available tutor" and homework help go to every tutor. You only step in for free-call requests, classes, and what shows under Needs you: a named tutor who passed or went quiet, a booking nobody claimed in time, or a test coming up soon. Tutors never see the family's email or phone number.</p>
     ${claimed.length ? `<h3>Sent to you by a tutor, waiting for you</h3><div style="display:grid;gap:18px;margin:14px 0 30px">${claimed.map(r => `
       <div class="card grid2" data-req="${r.id}" style="align-items:start">
         <div><h3 style="margin:0 0 8px">${esc(classesOf(r))}</h3><dl class="diff">
@@ -2950,7 +2983,7 @@ async function renderRequestsAdmin(tutors){
     <div class="scroll" style="margin:10px 0 24px"><table class="list"><thead><tr><th>Course</th><th>When</th><th>Family</th><th>Posted</th><th></th></tr></thead><tbody>
       ${openLive.length ? openLive.map(r => `<tr data-req="${r.id}"><td><strong>${esc(classesOf(r))}</strong><br><span class="muted" style="font-size:.85rem">${esc(r.session_minutes === 30 ? "30 min homework help" : hrsText(r.hours_requested))} · ${esc(r.student_grade || "")}${r.last_minute ? " · within 24 hours" : ""}</span>${r.test_date ? `<br><span class="pill wait">Test ${esc(testDay(r.test_date))}</span>` : ""}</td>
         <td style="font-size:.9rem">${when(r)}</td><td style="font-size:.9rem">${fam(r)}</td>
-        <td style="font-size:.85rem">${esc(new Date(r.created_at).toLocaleDateString())}${unclaimed.includes(r) ? `<br><span class="pill wait">Nobody yet</span>` : ""}<br><span class="muted">${r.tutors_alerted_at ? "Tutors emailed" : "Tutors not emailed"}</span></td><td><div class="row">${r.tutors_alerted_at ? "" : `<button class="btn small" data-alert>Email tutors</button>`}<button class="btn small" data-assignopen>Assign a tutor</button><button class="btn small quiet" data-copy>Copy family link</button><button class="btn small quiet" data-close>Close</button></div>
+        <td style="font-size:.85rem">${esc(new Date(r.created_at).toLocaleDateString())}${unclaimed.includes(r) ? `<br><span class="pill wait">Nobody yet</span>` : ""}<br><span class="muted">${r.tutors_alerted_at ? "Tutors emailed" : "Tutors not emailed"}</span></td><td><div class="row">${r.tutors_alerted_at ? "" : `<button class="btn small" data-alert>Email tutors</button>`}<a class="btn small" href="${esc(waShare(r))}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn small" data-assignopen>Assign a tutor</button><button class="btn small quiet" data-copy>Copy family link</button><button class="btn small quiet" data-close>Close</button></div>
           <div data-assignbox hidden style="display:grid;gap:6px;margin-top:8px;min-width:220px">
             <select data-assigntutor aria-label="Tutor"><option value="">Pick a tutor</option>${(tutors || []).filter(t => t.active).sort((a, b) => String(a.first_name).localeCompare(b.first_name)).map(t => `<option value="${esc(t.user_id)}">${esc(t.first_name)} ${esc(t.last_initial || "")}.${t.level ? " · " + esc(t.level) : ""}</option>`).join("")}</select>
             <label style="font-size:.85rem">Time <small>${r.wanted_at ? "The family's time unless you change it" : "Your time zone"}</small><input type="datetime-local" data-assignstart ${r.wanted_at ? `value="${localInput(r.wanted_at)}"` : ""}></label>

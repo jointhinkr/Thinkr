@@ -381,6 +381,22 @@ legend{font-weight:600;margin-bottom:6px;padding:0}
 .booksteps .tag{font-family:var(--font-mono);font-size:.8rem;color:var(--pen)}
 .booksteps p{color:var(--ink-2);font-size:.95rem}
 @media (max-width:760px){.booksteps{grid-template-columns:1fr}.booksteps > div + div{border-left:0;border-top:1px solid var(--rule)}}
+.bkcal{border:1px solid var(--rule);border-radius:var(--r);padding:16px;display:grid;gap:12px;background:var(--card)}
+.bkcal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bkcal-nav strong{font:700 1.05rem var(--font-display)}
+.bkcal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.bkcal-dow{text-align:center;font-size:.75rem;color:var(--ink-2);padding:4px 0}
+.bkcal-day,.bkcal-empty{min-height:44px;border-radius:10px}
+.bkcal-day{font:600 1rem var(--font-body);border:1px solid transparent;background:var(--paper-2);color:var(--ink);cursor:pointer}
+.bkcal-day.is-past{opacity:.35;cursor:not-allowed}
+.bkcal-day.is-on{background:var(--pen);color:var(--pen-ink)}
+.bkcal-day.has{box-shadow:inset 0 -3px 0 var(--hl)}
+.bkcal-add{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.bkcal-add label{flex:1;min-width:160px}
+.bkcal-add select{font-size:1rem;min-height:44px}
+.bkcal-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.bkcal-list li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--rule)}
+.bkcal-list button{font:inherit;background:none;border:0;color:var(--pen);cursor:pointer;min-height:44px}
 .scheduler{border:1.5px dashed var(--pen);border-radius:var(--r);padding:24px;display:grid;gap:12px;max-width:760px}
 .calendly-inline-widget{min-width:0;width:100%;height:700px;max-width:100%}
 .paysteps{margin:0;padding-left:1.2em;color:var(--ink-2);display:grid;gap:8px}
@@ -1975,9 +1991,22 @@ body.srch-open{overflow:hidden}
             <label><input type="checkbox" value="Sundays"> Sundays</label>
           </div>
         </fieldset>
-        <div class="two">
-          <label><span id="bk-wantt">Specific date and time you want (optional)</span><input type="datetime-local" name="wanted_time" id="bk-want"></label>
-          <label>Test or quiz date (optional)<input type="date" name="test_date" id="bk-test"></label>
+        <input type="hidden" name="wanted_time" id="bk-want" value="">
+        <span id="bk-wantt" hidden>Date and time of the session</span>
+        <div id="bk-cal" class="bkcal">
+          <p class="hint" id="bk-calhint" style="margin:0">Pick the exact day and start time. You can add more than one day. All times are Eastern time (New York).</p>
+          <div class="bkcal-nav">
+            <button type="button" class="btn small quiet" id="bk-cal-prev" aria-label="Previous month">←</button>
+            <strong id="bk-cal-label"></strong>
+            <button type="button" class="btn small quiet" id="bk-cal-next" aria-label="Next month">→</button>
+          </div>
+          <div class="bkcal-grid" id="bk-cal-grid" role="grid" aria-label="Choose a day"></div>
+          <div class="bkcal-add">
+            <label>Start time, Eastern<select id="bk-cal-time"></select></label>
+            <button type="button" class="btn" id="bk-cal-add">Add this time</button>
+          </div>
+          <ul id="bk-cal-list" class="bkcal-list"></ul>
+          <p class="note" id="bk-cal-err" hidden></p>
         </div>
         <div id="bk-slots" class="bkgroup" hidden>
           <div id="bk-more"></div>
@@ -1987,6 +2016,7 @@ body.srch-open{overflow:hidden}
         </div>
         <input type="hidden" name="wanted_at" id="bk-wantat" value="">
         <input type="hidden" name="slots" id="bk-slotsv" value="">
+        <label>Test or quiz date (optional)<input type="date" name="test_date" id="bk-test"></label>
         <p class="hint">Have a test or quiz coming up? Add its date and we'll only book sessions before it.</p>
         <p class="hint" id="bk-onehint" hidden>This books one session at the time you pick. After it, book your next session any time from your Thinkr account, under My sessions.</p>
       </div>
@@ -1997,7 +2027,7 @@ body.srch-open{overflow:hidden}
         <label>Did a Thinkr ambassador tell you about us? Write their full name (optional).<input name="ambassador" maxlength="120" autocomplete="off" placeholder="First and last name" list="amb-names"></label><datalist id="amb-names"><option value="Cristian Veloso"><option value="Lal Yolbulan"></datalist>
         <label class="check"><input type="checkbox" name="confirm" value="yes" required> <span id="bk-confirmt">I am the student's parent or guardian, or I am a student who is 18 or older.</span></label>
         <label class="check"><input type="checkbox" name="recording_consent" value="yes" required> <span id="bk-rect">I understand that tutoring sessions are recorded on Google Meet and the recording is shared with me. After each session, Thinkr uses AI to review it and email the tutor feedback on their teaching. The free call is not recorded.</span></label>
-        <p class="hint" style="margin:0">The call is free. Payment is due before each tutoring session, by secure link. Cancel at least 24 hours before a session for a full refund. Later cancellations cannot be refunded.</p>
+        <p class="hint" style="margin:0">The call is free. For a tutoring session, nothing is charged when you book. You pay after a tutor accepts, with the link we email. Cancel at least 24 hours before a session for a full refund. Later cancellations cannot be refunded.</p>
       </div>
 
       <div class="bknav"><button class="btn" type="button" data-back>Back</button> <button class="btn primary" type="button" id="bk-next">Next</button> <button class="btn primary" type="submit" id="bk-submit" hidden>Book the free call</button></div>
@@ -2434,6 +2464,7 @@ body.srch-open{overflow:hidden}
 </div></footer>
 
 <script src="/classes.js?v=1"></script>
+<script src="/book-time.js?v=1"></script>
 <script>
 (function(){
   // Study Network switch. Set to true to bring it back (menu, home teaser, pricing note, footer link, #study page).
@@ -2789,11 +2820,7 @@ body.srch-open{overflow:hidden}
   (function(){var bf=document.getElementById("bookform");if(!bf)return;
     bf.addEventListener("submit",function(){var r=bf.querySelector('input[name="request_type"]:checked'),direct=r&&r.value!=="Free 10-minute call",fn=bf.querySelector('input[name="form-name"]');
       if(fn)fn.value=direct?"tutor-request":"diagnostic-call";bf.setAttribute("name",fn?fn.value:"diagnostic-call");
-      var w=$("bk-want"),d=w&&w.value?new Date(w.value):null,ok=d&&!isNaN(d);$("bk-wantat").value=ok?d.toISOString():"";
-      $("bk-ptime").value=direct&&ok?bkLabel(d):"";
-      var sl=direct&&!$("bk-slots").hidden?bkSlots():[];
-      $("bk-slotsv").value=sl.length>1?JSON.stringify(sl.map(function(x){return{at:x.toISOString(),label:bkLabel(x)}})):"";
-      if(sl.length){$("bk-wantat").value=sl[0].toISOString();$("bk-ptime").value=bkLabel(sl[0])}
+      if(window.ThinkrBookTime)ThinkrBookTime.fill();
       if(direct&&!$("bk-ttype").value)$("bk-ttype").value=BK_ANY;});
   })();
   // Booking times (Dec 14, 2026): each time a family picks is its own session that a tutor claims at that exact time.
@@ -2817,6 +2844,7 @@ body.srch-open{overflow:hidden}
     form.addEventListener("submit",function(e){
       e.preventDefault();
       form.querySelectorAll(".checks[data-for]").forEach(function(g){
+        if(g.dataset.for==="rq-avail"&&window.ThinkrBookTime&&ThinkrBookTime.slots().length)return;
         var v=[];g.querySelectorAll("input:checked").forEach(function(x){v.push(x.value)});$(g.dataset.for).value=v.join(", ");
       });
       var err=form.querySelector("[data-err]"),bad=null;
@@ -2864,13 +2892,13 @@ body.srch-open{overflow:hidden}
   // booked again from the portal. The free call keeps the usual times and an optional exact time.
   function bkWhen(){
     var d=isDirect(),pk=$("bk-pkg")&&$("bk-pkg").value!=="Pay per session";
-    $("bk-want").required=d;$("bk-availf").hidden=d;
-    $("bk-wantt").textContent=d?(pk?"Date and time of your first session":"Date and time of the session"):"Specific date and time you want (optional)";
-    var hw=$("bk-hours").value==="0.5",multi=d&&!pk&&!hw;
-    $("bk-slots").hidden=!multi;$("bk-onehint").hidden=!d||pk;
+    $("bk-availf").hidden=d;
+    if($("bk-wantt"))$("bk-wantt").textContent=d?(pk?"Date and time of your first session":"Date and time of the session"):"Specific date and time you want (optional)";
+    var hw=$("bk-hours").value==="0.5";
+    $("bk-slots").hidden=true;$("bk-onehint").hidden=!d||pk;
     $("bk-onehint").textContent=hw?"Homework help is one 30-minute session at the time you pick.":"Need more than one session? Add another time, or repeat it every week for 4 weeks to book a month.";
     $("bk-anyhint").hidden=!d||hw||!!$("bk-ptid").value;
-    var now=new Date(Date.now()-new Date().getTimezoneOffset()*6e4);$("bk-want").min=now.toISOString().slice(0,16);bkCount();
+    bkCount();
   }
   $("bk-pkg").addEventListener("change",bkWhen);
   bkWhen();
@@ -3013,20 +3041,16 @@ body.srch-open{overflow:hidden}
   })});
   // The optional specific time must be in the future, the test date today or later, and the time before the test.
   function bkDateMsg(box){
-    var w=box.querySelector("#bk-want"),t=box.querySelector("#bk-test");if(!w||!t)return null;
+    var t=box.querySelector("#bk-test");
     var today=new Date();today.setHours(0,0,0,0);
-    var wd=w.value?new Date(w.value):null,td=t.value?new Date(t.value+"T00:00"):null;
-    if(wd&&(isNaN(wd)||wd<new Date()))return["Pick a date and time that hasn't passed yet.",w];
+    var td=t&&t.value?new Date(t.value+"T00:00"):null;
+    if(window.ThinkrBookTime&&box.querySelector("#bk-cal")){
+      var msg=ThinkrBookTime.error(isDirect());
+      if(msg)return[msg,document.getElementById("bk-cal-add")||t];
+      var slots=ThinkrBookTime.slots();
+      if(td&&slots.some(function(s){return new Date(s.start)>=new Date(td.getTime()+864e5)}))return["Pick a session time before the test or quiz date.",document.getElementById("bk-cal-add")];
+    }
     if(td&&(isNaN(td)||td<today))return["The test or quiz date has already passed.",t];
-    if(wd&&td&&wd>=new Date(td.getTime()+864e5))return["Pick a session time before the test or quiz date.",w];
-    if($("bk-slots").hidden||!isDirect())return null;
-    var xs=box.querySelectorAll("#bk-more .bk-x"),seen={};if(wd)seen[wd.getTime()]=1;
-    for(var i=0;i<xs.length;i++){var xd=xs[i].value?new Date(xs[i].value):null;
-      if(!xd)return["Pick a date and time for each extra session, or tap Remove.",xs[i]];
-      if(isNaN(xd)||xd<new Date())return["Pick a date and time that hasn't passed yet.",xs[i]];
-      if(seen[xd.getTime()])return["You picked the same time twice.",xs[i]];seen[xd.getTime()]=1;}
-    var all=bkSlots();if(all.length>BK_MAX)return["You can book up to "+BK_MAX+" sessions at once.",$("bk-addslot")];
-    if(td){var late=all.filter(function(x){return x>=new Date(td.getTime()+864e5)});if(late.length)return["Some of these sessions are after the test or quiz date. Pick times before it, or turn off the weekly repeat.",$("bk-weekly")]}
     return null;
   }
   // Who is booking (Dec 4, 2026). Students say if they are under 18; under 18 must add a parent or
@@ -3074,6 +3098,16 @@ body.srch-open{overflow:hidden}
     if(BK.pane==="choose")bkShow("acct");else if(BK.step>1)bkShow("form",BK.step-1);else bkShow("choose");
   })});
   bkShow("acct");
+  if(/[?&]preview=book(?:&|$)/.test(location.search)){
+    var pr=document.querySelector('input[name="request_type"][value="Book a tutor directly"]');
+    if(pr){pr.checked=true;pr.dispatchEvent(new Event("change"))}
+    bkShow("form",3);
+  }
+  if(/[?&]preview=done(?:&|$)/.test(location.search)){
+    $("bk-acct").hidden=true;$("bk-choose").hidden=true;$("bookform").hidden=true;$("bookdone").hidden=false;
+    $("done-h").textContent="We have your request.";
+    $("done-p").textContent="Nothing is charged yet. When a tutor accepts the time you picked, we email you a payment link for that tutor's rate. The email names the tutor's level and the amount. Your Google Meet link shows on your family page after you pay.";
+  }
   wire("bookform","bookdone",function(){
     $("bk-count").parentNode.hidden=true;$("bk-prog").hidden=true;
     if(BK.newAcct){var n=document.createElement("p");n.className="note";n.innerHTML='Your Thinkr account is ready. Check your email for a link to set your password. It works for one hour, and you can get a new one any time from <a href="/portal/?for=family">Log in</a>.';$("bookdone").appendChild(n)}
