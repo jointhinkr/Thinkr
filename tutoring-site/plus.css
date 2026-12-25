@@ -322,6 +322,7 @@ html.motion #v-plus .folders:not(.on) .fold{opacity:0;transform:translateY(16px)
 #v-plus .glist .g{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--gline)}
 #v-plus .glist .t{min-width:0;display:grid;gap:2px;font-weight:600}
 #v-plus .glist .t small{color:var(--ink-2);font-weight:500;font-size:.82rem;text-transform:capitalize}
+#v-plus .glist .t small.ck{color:var(--g4);text-transform:none}
 #v-plus .glist .btn{flex:none}
 #v-plus .glist .btn[disabled]{opacity:.6;cursor:default}
 #v-plus .glist .muted{color:var(--ink-2);padding:12px 0}

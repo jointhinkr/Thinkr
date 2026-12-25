@@ -49,6 +49,7 @@
       var li=document.createElement("li"); li.className="g";
       var t=document.createElement("span"); t.className="t"; t.textContent=it.title||it.file_name||"Guide";
       var k=document.createElement("small"); k.textContent=it.kind||""; t.appendChild(k);
+      if(it.checked){ var c=document.createElement("small"); c.className="ck"; c.textContent="✓ Checked by a student who aced this class"; t.appendChild(c); }
       li.appendChild(t);
       var b=document.createElement("button"); b.type="button"; b.className="btn small "+(canTake(it)?"primary":"ghost");
       if(canTake(it)){ b.textContent=(info.taken||[]).indexOf(it.id)>=0?"Download again":"Download"; b.addEventListener("click",function(){ take(it,b) }); }
@@ -66,8 +67,14 @@
     if(info.level!=="member"&&(info.packs||[]).length) t="Your cram pack is open below. "+t;
     p.textContent=t;
   }
+  /* once every guide in the Vault has been checked, the headline says so */
+  function headline(){
+    var h=$("#plusTitle"); if(!h||!info||!info.all_checked||h.dataset.checked) return;
+    h.dataset.checked="1"; h.innerHTML='Made by Thinkr and checked by students who <span class="gold">aced your class.</span>';
+    h.setAttribute("aria-label",h.textContent);
+  }
   function load(){
-    return sb.rpc("thinkr_vault").then(function(r){ if(r.error) throw r.error; info=r.data; level(); list(); })
+    return sb.rpc("thinkr_vault").then(function(r){ if(r.error) throw r.error; info=r.data; level(); list(); headline(); })
       .catch(function(){ var ul=$("[data-vlist]",box); if(ul){ ul.innerHTML='<li class="muted">The Vault didn\'t load. Refresh the page to try again.</li>' } });
   }
   function take(it,btn){

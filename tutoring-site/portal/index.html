@@ -466,7 +466,7 @@ async function loadMe(){
   S.progress = new Set((p.data || []).map(r => r.slug));
   await checkReady();
   // Arena tab (Dec 25, 2026): shows for tutors who check a class, and for every tutor once suggestions are open.
-  if (S.tutor) { const h = await sb.rpc("arena_tutor_home"); S.arena = h.data && h.data.show ? h.data : null; const l = await sb.rpc("hall_tutor_home"); S.hall = !!(l.data && l.data.show); }
+  if (S.tutor) { const h = await sb.rpc("arena_tutor_home"); S.arena = h.data && h.data.show ? h.data : null; const l = await sb.rpc("hall_tutor_home"); S.hall = !!(l.data && l.data.show); const g = await sb.rpc("study_check_home"); S.gcheck = !!(g.data && g.data.show); }
   buildTabs();
   const startTab = location.hash.replace("#","");
   go(startTab && !startTab.includes("=") ? startTab : AMB_ONLY() ? "amb" : (S.ready ? "board" : "home"));
@@ -722,6 +722,7 @@ function buildTabs(){
   if (S.tutor) tabs.push(["earnings","Earnings"],["recordings","Recordings"]);
   if (S.amb) tabs.push(["amb","Ambassador"],["ourtutors","Our tutors"]);
   if (S.arena) tabs.push(["arena","Arena"]);
+  if (S.gcheck) tabs.push(["checkguides","Check guides"]);
   if (S.hall) tabs.push(["live","Go live"]);
   if (S.tutor) tabs.push(["profile","My profile"]);
   tabs.push(["guide","Guide"],["guidelines","Guidelines"],["training","Training"],["templates","Templates"]);
@@ -748,7 +749,7 @@ function go(tab){
   if (t === "arena" && !S.arena) return go("home");
   if (t === "live" && !S.hall) return go("home");
   ({amb:renderAmbassador, ambhow:renderAmbHow, home:renderHome, board:renderBoard, profile:renderProfile, guide:renderReading, guidelines:renderReading, training:renderReading,
-    templates:renderTemplates, likethinkr:renderLikeThinkr, account:renderAccount, admin:renderAdmin, earnings:renderEarnings, recordings:renderRecordings, messages:renderMessages, mysessions:renderMySessions, ourtutors:renderOurTutors, admintutors:renderAdminTutors, studybank:renderStudyBank, notes:renderNotes, arena:renderArenaTutor, live:renderHallTutor}[t] || renderHome)();
+    checkguides:renderCheckGuides, templates:renderTemplates, likethinkr:renderLikeThinkr, account:renderAccount, admin:renderAdmin, earnings:renderEarnings, recordings:renderRecordings, messages:renderMessages, mysessions:renderMySessions, ourtutors:renderOurTutors, admintutors:renderAdminTutors, studybank:renderStudyBank, notes:renderNotes, arena:renderArenaTutor, live:renderHallTutor}[t] || renderHome)();
 }
 window.addEventListener("hashchange", () => { if (S.user && (S.content.length || FAM_ONLY())) { const t = location.hash.slice(1); if (t && t !== S.tab + (S.page[S.tab] ? "/" + S.page[S.tab] : "")) go(t); } });
 
@@ -2419,7 +2420,7 @@ function drawStudyBank(){
   const d = S.study, items = d.items || [], f = S.sf, folders = d.folders || [];
   if (!d.access) {
     app.innerHTML = `<p class="eyebrow">Study bank</p><h1>Study bank</h1>
-      <p class="lead">Notes, practice problems and slides from Thinkr tutors who took the same classes, sorted by class and school.</p>
+      <p class="lead">Study guides and practice made by Thinkr, plus notes tutors share from their own classes, sorted by class and school.</p>
       <div class="card soft row" style="justify-content:space-between"><span><strong>It opens once your first session is paid.</strong> <span class="muted">Book a tutor, and the study bank, Thinkr chat and session notes open as soon as you pay.</span></span><a class="btn primary small" href="/#book">Book a tutor</a></div>`;
     return;
   }
@@ -2438,7 +2439,7 @@ function drawStudyBank(){
   const folderSel = (sel, attrs, none) => `<select ${attrs}><option value="">${none}</option>${folders.map(x => `<option value="${esc(x.id)}" ${x.id === sel ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>`;
   const itemHTML = i => `<li class="sbitem" data-sb="${esc(i.id)}">
       <div class="grow"><strong>${esc(i.title)}</strong> <span class="pill">${esc(i.kind)}</span>${i.status === "pending" ? ` <span class="pill wait">Waiting for review</span>` : ""}
-        <br><span class="muted" style="font-size:.88rem">${i.thinkr ? `<span class="pill go">Made by Thinkr</span>` : "Shared by " + esc(i.by)} · ${esc(new Date(i.created_at).toLocaleDateString([], {month:"short", day:"numeric", year:"numeric"}))}${i.size ? " · " + kb(i.size) : ""}${inFolder(i) && i.school !== "Thinkr materials" ? " · from " + esc(i.school) : ""}</span></div>
+        <br><span class="muted" style="font-size:.88rem">${i.thinkr ? `<span class="pill go">Made by Thinkr</span>${i.checked ? ` <span class="pill gold">✓ Checked by a student who aced this class</span>` : ""}` : "Shared by " + esc(i.by)} · ${esc(new Date(i.created_at).toLocaleDateString([], {month:"short", day:"numeric", year:"numeric"}))}${i.size ? " · " + kb(i.size) : ""}${inFolder(i) && i.school !== "Thinkr materials" ? " · from " + esc(i.school) : ""}</span></div>
       <div class="row"><button class="btn small" data-open="${esc(i.path)}">Open</button>
         ${S.admin ? `<label class="sbfold">Folder ${folderSel(i.folder_id || "", "data-setfolder", "No folder (school list)")}</label>` : ""}
         ${S.admin ? `<label class="check sbthinkr" style="margin:0;font-size:.88rem"><input type="checkbox" data-thinkr${i.thinkr ? " checked" : ""}> <span>Made by Thinkr</span></label>` : ""}
@@ -2469,7 +2470,7 @@ function drawStudyBank(){
   app.innerHTML = `
     <p class="eyebrow">Study bank</p><h1>Study bank</h1>
     <p class="lead">${S.tutor || S.admin ? "Notes, practice problems and slides from Thinkr tutors, sorted by class and school. Share yours and they help every student in that class."
-      : "Notes, practice problems and slides from Thinkr tutors who took the same classes, sorted by class and school."}</p>
+      : "Study guides and practice made by Thinkr, plus notes tutors share from their own classes, sorted by class and school."}</p>
     ${S.admin && pending.length ? `<p class="msg">${pending.length} ${pending.length === 1 ? "file is" : "files are"} waiting for your review. Open each one, pick its folder, then approve it.</p>` : ""}
     <div class="filters"><label>Search<input id="sbQ" value="${esc(f.q)}" placeholder="Derivatives, unit 4…"></label></div>
     <section style="margin:10px 0 44px"><p class="eyebrow" style="margin:0">Thinkr materials</p><h2 style="margin:2px 0 6px">Class folders</h2>
@@ -3307,6 +3308,76 @@ async function renderThinkyTrain(msg){
     $("#ttC").onchange = e => { TT.cls = e.target.value; TT.chat = []; renderThinkyTrain(); };
     tab.querySelectorAll("[data-rfix]").forEach(b => b.onclick = () => { const x = d.recent.find(y => y.id === +b.dataset.rfix); teach(tab.querySelector(`[data-slot="${x.id}"]`), x.asked, x.said, x.class_id); });
   }
+}
+
+// Guide checks (Dec 25, 2026): a tutor who aced the class opens each Made by Thinkr guide and marks it checked, or says what to fix.
+const GC = { folder: null, open: false };
+async function renderGuideChecksAdmin(){
+  const box = document.getElementById("gcAdm"); if (!box) return;
+  const { data, error } = await sb.rpc("study_check_admin");
+  if (error || !data) { box.innerHTML = `<p class="msg bad">Guide checks didn't load${error ? ": " + esc(error.message) : ""}.</p>`; return; }
+  const F = data.folders || [], sum = k => F.reduce((a, x) => a + x[k], 0), c = F.find(x => x.id === GC.folder) || F[0];
+  if (!c) { box.innerHTML = ""; return; }
+  GC.folder = c.id;
+  box.innerHTML = `<details class="card soft" style="margin:0 0 24px" ${GC.open ? "open" : ""} id="gcDet"><summary style="cursor:pointer;font-weight:600">Study guides: ${sum("checked")} of ${sum("total")} checked${sum("noted") ? ` · <span style="color:var(--bad)">${sum("noted")} to fix</span>` : ""}</summary>
+    <p class="muted" style="margin:10px 0 12px;font-size:.92rem">Pick a tutor who aced the class to check its guides. A checked guide says "Checked by a student who aced this class" in the Vault and the study bank. ${data.all_checked ? "Every guide is checked, so the Thinkr+ page says so at the top." : "Once every guide is checked, the top of the Thinkr+ page changes to \"Made by Thinkr and checked by students who aced your class.\""}</p>
+    <label>Class<select id="gcF">${F.map(x => `<option value="${esc(x.id)}" ${x.id === c.id ? "selected" : ""}>${esc(x.name)} (${x.checked} of ${x.total}${x.noted ? `, ${x.noted} to fix` : ""})</option>`).join("")}</select></label>
+    <p style="margin:14px 0 6px;font-size:.92rem"><strong>Who checks this class</strong> <span class="muted">They get a Check guides tab in their portal, for this class only.</span></p>
+    <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 14px">${c.checkers.map(x => `<span class="btn small" style="cursor:default">${esc(x.name || "Tutor")} <button type="button" data-gcx="${esc(x.id)}" aria-label="Remove ${esc(x.name || "tutor")}" style="border:0;background:none;font:inherit;cursor:pointer;padding:0 0 0 6px">✕</button></span>`).join("") || `<span class="muted" style="font-size:.9rem">Nobody yet.</span>`}
+      <select id="gcWho" aria-label="Add a tutor" style="width:auto"><option value="">Add a tutor…</option>${(data.tutors || []).filter(x => !c.checkers.some(y => y.id === x.id)).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select>
+      ${c.checked + c.noted < c.total ? `<button class="btn small" id="gcAll" style="margin-left:auto">Mark the rest as checked</button>` : ""}</div>
+    <div id="gcMsg" role="status"></div><div id="gcItems"><p class="muted">Loading…</p></div></details>`;
+  const say = t => { document.getElementById("gcMsg").innerHTML = `<p class="msg bad">${esc(t)}</p>`; };
+  document.getElementById("gcDet").addEventListener("toggle", e => { GC.open = e.target.open; });
+  document.getElementById("gcF").onchange = e => { GC.folder = e.target.value; GC.open = true; renderGuideChecksAdmin(); };
+  const person = async (id, on) => { const { error } = await sb.rpc("study_check_person", { p_folder: c.id, p_user: id, p_on: on }); if (error) return say(error.message); GC.open = true; renderGuideChecksAdmin(); };
+  document.getElementById("gcWho").onchange = e => { if (e.target.value) person(e.target.value, true); };
+  box.querySelectorAll("[data-gcx]").forEach(b => b.onclick = () => person(b.dataset.gcx, false));
+  const all = document.getElementById("gcAll"); if (all) all.onclick = () => {
+    const m = document.getElementById("gcMsg");
+    m.innerHTML = `<div class="card" style="margin:0 0 10px;border-color:var(--gold,#E9C46A)"><p style="margin:0 0 8px">Students will see "Checked by a student who aced this class" on every ${esc(c.name)} guide that doesn't have a note. Only do this if someone who aced the class already read them.</p>
+      <div class="row" style="gap:8px"><button class="btn small primary" id="gcAllGo">Yes, they've been checked</button><button class="btn small" id="gcAllNo">Cancel</button></div></div>`;
+    document.getElementById("gcAllNo").onclick = () => { m.innerHTML = ""; };
+    document.getElementById("gcAllGo").onclick = async () => { const { error } = await sb.rpc("study_check_folder", { p_folder: c.id }); if (error) return say(error.message); GC.open = true; renderGuideChecksAdmin(); };
+  };
+  renderGuideItems(c.id, renderGuideChecksAdmin);
+}
+async function renderGuideItems(folder, again){
+  const el = document.getElementById("gcItems"); if (!el) return;
+  const { data, error } = await sb.rpc("study_check_items", { p_folder: folder });
+  if (error) { el.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
+  el.innerHTML = `<ul class="sblist">${data.map(x => `<li class="sbitem" data-gi="${esc(x.id)}"><div class="grow"><strong>${esc(x.title)}</strong> <span class="pill">${esc(x.kind)}</span> ${x.checked_at ? `<span class="pill go">✓ Checked${x.checked_by ? " by " + esc(x.checked_by) : ""}</span>` : x.note ? `<span class="pill bad">To fix</span>` : `<span class="pill wait">To check</span>`}
+      ${x.note ? `<p style="margin:6px 0 0;font-size:.9rem;white-space:pre-line"><strong>${esc(x.noted_by || "Note")}:</strong> ${esc(x.note)}</p>` : ""}</div>
+      <div class="row" style="gap:6px"><button class="btn small" data-gopen>Open</button>${x.checked_at ? "" : `<button class="btn small primary" data-gok>It's right</button>`}<button class="btn small" data-gfix>${x.note ? "Change the note" : "Something's wrong"}</button>${S.admin && (x.checked_at || x.note) ? `<button class="btn small quiet" data-gclear>${x.note ? "Clear the note" : "Undo the check"}</button>` : ""}</div><div data-slot style="flex-basis:100%"></div></li>`).join("")}</ul>` || "";
+  el.querySelectorAll("[data-gi]").forEach(li => {
+    const x = data.find(i => i.id === li.dataset.gi), slot = li.querySelector("[data-slot]"), bad = t => { slot.innerHTML = `<p class="msg bad" style="margin:0">${esc(t)}</p>`; };
+    const save = async (what, note) => { const { error } = await sb.rpc("study_check_save", { p_id: x.id, p_do: what, p_note: note || null }); if (error) return bad(error.message); again(); };
+    li.querySelector("[data-gopen]").onclick = async () => { const w = window.open("", "_blank");
+      const { data: u, error } = await sb.storage.from("study-bank").createSignedUrl(x.path, 600);
+      if (error || !u) { if (w) w.close(); return bad("That file didn't open. Try again."); }
+      if (w) w.location = u.signedUrl; else location.href = u.signedUrl; };
+    const ok = li.querySelector("[data-gok]"); if (ok) ok.onclick = () => save("ok");
+    const cl = li.querySelector("[data-gclear]"); if (cl) cl.onclick = () => save("clear");
+    li.querySelector("[data-gfix]").onclick = () => {
+      slot.innerHTML = `<form class="stack card soft" style="margin-top:8px"><label>What's wrong, and what should it say?<textarea rows="3" maxlength="800" required style="width:100%" placeholder="Page 2, problem 4: the answer should be 12, not 14.">${esc(x.note || "")}</textarea></label><div class="row" style="gap:6px"><button class="btn small primary" type="submit">Send it to the Thinkr team</button><button class="btn small" type="button">Cancel</button></div></form>`;
+      const f = slot.querySelector("form"); f.querySelector("[type=button]").onclick = () => { slot.innerHTML = ""; };
+      f.onsubmit = e => { e.preventDefault(); save("fix", f.querySelector("textarea").value); };
+    };
+  });
+}
+async function renderCheckGuides(){
+  app.innerHTML = `<p class="eyebrow">The Vault</p><h1>Check guides</h1><div id="gcT"><p class="muted">Loading…</p></div>`;
+  const { data: h, error } = await sb.rpc("study_check_home"), box = document.getElementById("gcT"); if (!box) return;
+  if (error || !h) { box.innerHTML = `<p class="msg bad">This page didn't load. Refresh the page to try again.</p>`; return; }
+  if (!h.show) { box.innerHTML = `<p class="card soft muted">You don't have guides to check right now.</p>`; return; }
+  const c = h.folders.find(x => x.id === GC.folder) || h.folders[0]; GC.folder = c.id;
+  box.innerHTML = `<p class="lead">Open each guide and work through it the way a student would. Check every fact, step and answer. If it's all right, tap It's right. If something's off, tell us the page and what it should say.</p>
+    <p class="muted">Guides you check say "Checked by a student who aced this class". Your name isn't shown to students.</p>
+    ${h.folders.length > 1 ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin:0 0 12px">${h.folders.map(x => `<button class="btn small${x.id === c.id ? " primary" : ""}" data-gcf="${esc(x.id)}">${esc(x.name)}</button>`).join("")}</div>` : ""}
+    <p><strong>${esc(c.name)}</strong> <span class="muted">· ${c.checked} of ${c.total} checked${c.noted ? `, ${c.noted} waiting for a fix` : ""}</span></p>
+    <div id="gcItems"><p class="muted">Loading…</p></div>`;
+  box.querySelectorAll("[data-gcf]").forEach(b => b.onclick = () => { GC.folder = b.dataset.gcf; renderCheckGuides(); });
+  renderGuideItems(c.id, renderCheckGuides);
 }
 
 // Arena review (Dec 22, 2026): approve, fix or retire Arena questions before they go live. Flagged ones first.
@@ -4413,8 +4484,8 @@ async function renderAdmin(){
     <div id="newApps"></div>
     <div id="waitLogin"></div>
     <div id="bkAdm"></div><div id="sbAdm"></div>
-    <div id="sfAdm"></div><div id="tkAdm"></div><div id="arAdm"></div><div id="thAdm"></div><div id="thTrain"></div><div id="hlAdm"></div><div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="unAdm"></div><div id="revAdm"></div><div id="plusPaidAdm"></div><div id="plusAdm"></div><div id="ntcAdm"></div>`;
-  renderSafetyAdmin(); renderTanksAdmin(); renderArenaAdmin(); renderThinkyAdmin(); renderHallAdmin(); renderPhonesAdmin(); renderBirthdaysAdmin(); renderUsernamesAdmin(); renderNoticesAdmin(); renderReviewsAdmin(); renderPlusPaidAdmin(); renderPlusAdmin(); renderAlertSetting(); siteReviewsAdm(); wireAdminJump(); renderAdminStats(); wireAdminFind();
+    <div id="sfAdm"></div><div id="tkAdm"></div><div id="arAdm"></div><div id="gcAdm"></div><div id="thAdm"></div><div id="thTrain"></div><div id="hlAdm"></div><div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="unAdm"></div><div id="revAdm"></div><div id="plusPaidAdm"></div><div id="plusAdm"></div><div id="ntcAdm"></div>`;
+  renderSafetyAdmin(); renderTanksAdmin(); renderArenaAdmin(); renderGuideChecksAdmin(); renderThinkyAdmin(); renderHallAdmin(); renderPhonesAdmin(); renderBirthdaysAdmin(); renderUsernamesAdmin(); renderNoticesAdmin(); renderReviewsAdmin(); renderPlusPaidAdmin(); renderPlusAdmin(); renderAlertSetting(); siteReviewsAdm(); wireAdminJump(); renderAdminStats(); wireAdminFind();
   S.ambReady = renderAmbassadors();
   adminScrollTo();
   renderPending();

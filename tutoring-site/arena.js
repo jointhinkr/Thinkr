@@ -108,7 +108,7 @@
         (c.ladder?'<button role="tab" data-tab="tk" aria-selected="'+(tab==="tk")+'"><strong>Thinkrillion</strong><span>15 questions to a Thinkrillion</span></button>':'')+
         '<button role="tab" data-tab="mistakes" aria-selected="'+(tab==="mistakes")+'"><strong>Mistake Review</strong><span>'+(stats.mistakes||0)+' to review</span></button></div>'+
       '<div class="'+(tab==="tk"?"agrid1":"agrid2")+'"><div class="agstage"><div class="adaily" id="aDaily"></div><div class="apanel" id="aGame" aria-live="polite"></div></div><div class="apanel" id="aBoard"></div></div>'+
-      '<p class="anote">Questions are written by Thinkr and checked by tutors who aced the class. See something wrong? Tap Report under any question.</p>';
+      '<p class="anote">Questions are written by Thinkr and checked by someone who aced the class. See something wrong? Tap Report under any question.</p>';
     $$("[data-cls]").forEach(function(b){b.onclick=function(){cls=b.dataset.cls;try{localStorage.setItem("arenaClass",cls)}catch(e){}state={};render()}});
     $$("[data-tab]").forEach(function(b){b.onclick=function(){if(state.run&&state.run.status==="playing"&&state.run.mode==="ranked"&&tab==="tk"){toast("Finish your Ranked dive or come up first.");return}tab=b.dataset.tab;render()}});
     $("#aOut").onclick=function(){sb.auth.signOut().then(function(){user=null;state={};if(PL)PL.reset();boot()})};

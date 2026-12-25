@@ -165,7 +165,7 @@
   }
 
   /* ---------- Vault demo ---------- */
-  var FOLDERS=[["Geometry","1 guide",1],["Algebra 2","Soon",0],["Precalculus","Soon",0],["Chemistry","Soon",0],["Biology","Soon",0],["SAT","Soon",0],["AP World History","Soon",0],["Spanish","Soon",0]];
+  var FOLDERS=["Geometry","Algebra 2","Precalculus","Chemistry","Biology","SAT","AP World History","Spanish"].map(function(n){return [n,"Guides ready",1]});
   var LOCK='<svg class="lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0',OPEN='<svg class="lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2';
   function folders(){ var g=$("[data-folders]",view); if(!g||g.children.length) return;
     g.innerHTML=FOLDERS.map(function(f,i){return '<div class="fold'+(f[2]?" open":"")+'" style="--i:'+i+'">'+(f[2]?'<span class="peek"></span>':"")+(f[2]?OPEN:LOCK)+'"/></svg><b>'+f[0]+'</b><small>'+f[1]+'</small></div>'}).join(""); }
