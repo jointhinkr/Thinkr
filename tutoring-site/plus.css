@@ -123,6 +123,7 @@ html.motion #v-plus .dots:not(.on) i{transform:scale(0)}
 #v-plus .seg{position:relative;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:5px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--gline);justify-self:start}
 #v-plus .seg button{position:relative;z-index:1;appearance:none;border:0;background:none;color:var(--ink-2);font:700 .95rem/1 var(--font-body);padding:12px 20px;border-radius:999px;cursor:pointer;transition:color .3s;min-height:44px}
 #v-plus .seg button[aria-pressed="true"]{color:#140F03}
+#v-plus [data-buyplus] .seg button[aria-pressed="true"]{background:linear-gradient(135deg,var(--g4),var(--g3) 50%,var(--g2))} /* no sliding pill here */
 #v-plus .seg .pill{position:absolute;z-index:0;top:5px;bottom:5px;left:5px;border-radius:999px;background:linear-gradient(135deg,var(--g4),var(--g3) 50%,var(--g2));box-shadow:0 6px 20px -6px rgba(233,196,106,.8);transition:transform .45s var(--spring),width .45s var(--spring)}
 #v-plus .seg .save{font:700 .62rem/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;margin-left:6px;color:var(--g3)}
 #v-plus .seg button[aria-pressed="true"] .save{color:#5A410A}
@@ -221,6 +222,7 @@ html.motion #v-plus .folders:not(.on) .fold{opacity:0;transform:translateY(16px)
 @keyframes talk{40%,60%{box-shadow:inset 0 0 0 1.5px rgba(233,196,106,.65)}}
 #v-plus .seat .bar{position:absolute;left:8px;bottom:7px;right:8px;height:4px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
 #v-plus .seat .bar b{display:block;height:100%;width:var(--w,30%);background:var(--g3);opacity:.7}
+#v-plus .reel[hidden]{display:none}
 #v-plus .reel{grid-column:1/-1;display:flex;gap:8px;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 #v-plus .reel span{flex:none;font:600 .74rem/1 var(--font-mono);letter-spacing:.04em;padding:8px 10px;border-radius:999px;border:1px solid var(--gline);color:var(--g4);white-space:nowrap}
 #v-plus .reel .track{display:flex;gap:8px;animation:marq 22s linear infinite}

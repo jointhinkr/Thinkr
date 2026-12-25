@@ -50,7 +50,7 @@
     }).catch(fail);
   }
   function closed(guest){
-    root.innerHTML='<div class="apanel" style="text-align:center"><p class="ey">Opening soon</p><h2>The Arena opens December 30.</h2><p class="muted" style="max-width:520px;margin:10px auto 0">Someone who aced the class checks every question before it goes in. SAT Math, AP Calculus BC, APUSH and AP Biology come first.</p>'+(guest?'<button class="alink" type="button" id="aLog" style="margin-top:12px">Log in</button>':'')+'</div>';
+    root.innerHTML='<div class="apanel" style="text-align:center"><p class="ey">Opening soon</p><h2>The Arena opens December 30.</h2><p class="muted" style="max-width:520px;margin:10px auto 0">SAT Math, AP Calculus BC, APUSH and AP Biology come first.</p>'+(guest?'<button class="alink" type="button" id="aLog" style="margin-top:12px">Log in</button>':'')+'</div>';
     if(guest)$("#aLog").onclick=loggedOut;
   }
 
@@ -114,7 +114,7 @@
         (c.ladder?'<button role="tab" data-tab="tk" aria-selected="'+(tab==="tk")+'"><strong>Thinkrillion</strong><span>15 questions to a Thinkrillion</span></button>':'')+
         '<button role="tab" data-tab="mistakes" aria-selected="'+(tab==="mistakes")+'"><strong>Mistake Review</strong><span>'+(stats.mistakes||0)+' to review</span></button></div>'+
       '<div class="'+(tab==="tk"?"agrid1":"agrid2")+'"><div class="agstage"><div class="adaily" id="aDaily"></div><div class="apanel" id="aGame" aria-live="polite"></div></div><div class="apanel" id="aBoard"></div></div>'+
-      '<p class="anote">Questions are written by Thinkr and checked by someone who aced the class. See something wrong? Tap Report under any question.</p>';
+      '<p class="anote">Questions are written by Thinkr. Once a tutor has checked one, it says so. See something wrong? Tap Report and we\'ll look at it.</p>';
     $$("[data-cls]").forEach(function(b){b.onclick=function(){cls=b.dataset.cls;try{localStorage.setItem("arenaClass",cls)}catch(e){}state={};render()}});
     $$("[data-tab]").forEach(function(b){b.onclick=function(){if(state.run&&state.run.status==="playing"&&state.run.mode==="ranked"&&tab==="tk"){toast("Finish your Ranked dive or come up first.");return}tab=b.dataset.tab;render()}});
     $("#aOut").onclick=function(){sb.auth.signOut().then(function(){user=null;state={};if(PL)PL.reset();if(PT)PT.off();boot()})};
@@ -136,6 +136,15 @@
   function loadExtras(){var c=cls,was=extras&&extras.cls===c&&extras.challenge?extras.challenge.done:null;return rpc("arena_extras",{p_class:c}).then(function(x){if(!x||c!==cls)return;x.cls=c;extras=x;daily();bestLine();
     if(was===false&&x.challenge&&x.challenge.done){FX.comet($("#aGame"),$("#aChal i"),{dur:700,r:10,tail:14,done:function(){FX.burst($("#aChal i"),22)}});FX.react("cheer","Challenge done!",2400);toast("Today's challenge: done!")}}).catch(function(){})}
   function refreshStats(){loadExtras();if(PL)PL.load();return rpc("arena_my_stats").then(function(s){stats=s||stats;var f=$("#aLeft");if(f)f.textContent=leftText();var p=$(".astreak .pill");if(p)p.textContent="🔥 "+(stats.streak||0)+" day"+((stats.streak||0)===1?"":"s")})}
+  // only a real check by a tutor puts this line on a question
+  function CKD(x){return x&&x.checked?'<p class="ackd">✓ Checked by a Thinkr tutor</p>':""}
+  // we took this one out while it was open: carry on with a new one, and nothing is lost
+  var SWAP="We took that one out, so here's a new one. You didn't lose any points.";
+  function stale(kind,e){
+    if(kind==="run"){if(!/next question first/.test((e&&e.message)||""))return fail(e);return rpc("arena_run_next",{p_run:state.run.run}).then(function(r){busy=false;state.run=r;state.hint=null;state.res=null;drawRun();toast(SWAP)}).catch(fail)}
+    var t=kind==="terminal",old=t?state.t:state.l;
+    rpc(t?"arena_terminal":"arena_links",{p_class:cls}).then(function(d){if(!d||!old||!d.item_id||d.item_id===old.item_id)return fail(e);busy=false;if(t){state.t=d;state.cur="";drawT()}else{state.l=d;state.sel=[];state.tried=[];drawL()}toast(SWAP)}).catch(function(){fail(e)});
+  }
   function report(kind,id){
     var g=$("#aGame"),box=document.createElement("div");box.className="abox ahint";
     box.innerHTML='<label for="aRep" style="font-weight:700">What\'s wrong with it?</label><textarea id="aRep" rows="2" maxlength="500" style="width:100%;margin-top:6px;border-radius:10px;border:1px solid var(--a-line);background:#0d0e17;color:var(--a-ink);padding:8px;font:inherit" placeholder="Wrong answer, typo, two answers could be right…"></textarea><div class="arow" style="margin-top:8px"><button class="abtn gold" type="button" id="aRepGo">Send report</button><button class="alink" type="button" id="aRepNo">Cancel</button></div>';
@@ -176,7 +185,7 @@
       '<div class="alegend" style="margin-top:14px"><span><i class="lg"></i>Right spot</span><span><i class="lb"></i>In the word, wrong spot</span><span><i class="lx"></i>Not in the word</span></div>'+
       '<div class="awgrid">'+rows+'</div>'+(d.clue&&!d.done&&!hold?'<div class="abox ahint" style="max-width:560px;margin:0 auto 14px"><strong>Clue unlocked:</strong> '+esc(d.clue)+'</div>':'')+
       (done?'<div class="aend" style="padding:8px"><h2>'+(d.win?["Genius","Brilliant","Sharp","Solid","Nice","Phew"][d.guesses.length-1]+"!":"The term was "+esc(d.word))+'</h2><p class="muted" style="max-width:520px;margin:8px auto">'+esc(d.clue||"")+'</p><p style="font-weight:700;color:var(--a-gold)">+'+d.score+' points</p><div class="ares" id="aRes" hidden></div>'+
-        '<div class="arow" style="justify-content:center"><button class="abtn gold" id="aShare">Share result</button>'+(cur().links?'<button class="abtn" id="aNext">Play Think Links →</button>':'')+'</div><button class="areport" id="aRepT">Report this word</button></div>':
+        '<div class="arow" style="justify-content:center"><button class="abtn gold" id="aShare">Share result</button>'+(cur().links?'<button class="abtn" id="aNext">Play Think Links →</button>':'')+'</div>'+CKD(d)+'<button class="areport" id="aRepT">Report this word</button></div>':
        '<div class="akb">'+K.map(function(row){return '<div>'+row.split("").map(function(k){return '<button type="button" class="'+(keys[k]||"")+(k==="⏎"||k==="⌫"?" wide":"")+'" data-k="'+k+'" aria-label="'+(k==="⏎"?"Enter":k==="⌫"?"Delete":k)+'">'+(k==="⏎"?"Enter":k)+'</button>'}).join("")+'</div>'}).join("")+'</div>');
     $$(".akb button",g).forEach(function(b){b.onclick=function(){tKey(b.dataset.k)}});
     var s=$("#aShare",g);var cardT={game:"Terminal",big:d.win?["Genius","Brilliant","Sharp","Solid","Nice","Phew"][d.guesses.length-1]+"!":"So close",sub:d.win?"Solved in "+d.guesses.length+(d.guesses.length===1?" try":" tries"):"All "+d.tries+" tries used",grid:d.guesses.map(function(x){return x.r.split("").map(function(c){return{g:"#1F8A4C",b:"#E9C46A",x:"#4A4C5C"}[c]})})};
@@ -197,7 +206,7 @@
         busy=true;var row=$$("#aw"+n+" .atile"),near=(last.r.match(/[gb]/g)||[]).length;FX.reveal(row,last.r.split(""));
         setTimeout(function(){busy=false;if(!mine())return after();
           if(nd.win)return FX.constellation(row,last.w).then(function(){after();if(!mine())return;drawT();FX.react("cheer",nd.guesses.length<=3?"Brilliant!":"You got it!",2600)});
-          drawT();after();if(nd.done)FX.react("shy","A new word opens tomorrow.",2600);else FX.react(near>L/2?"cheer":"think",near>L/2?"So close!":near?"Good clue.":"Try new letters.")},L*120+420)}).catch(fail);return;
+          drawT();after();if(nd.done)FX.react("shy","A new word opens tomorrow.",2600);else FX.react(near>L/2?"cheer":"think",near>L/2?"So close!":near?"Good clue.":"Try new letters.")},L*120+420)}).catch(function(e){stale("terminal",e)});return;
     }
     if(/^[A-Z]$/i.test(k)&&state.cur.length<L){state.cur+=k.toUpperCase();FX.beep("key");drawT();var at=state.cur.length-1;FX.comet($('.akb [data-k="'+k.toUpperCase()+'"]'),$$("#aw"+d.guesses.length+" .atile")[at],{dur:170,r:4,tail:6,lift:10,bend:0})}
   }
@@ -215,7 +224,7 @@
     var solved=(d.solved||[]).map(function(s){return '<div class="asolved ac'+s.i+(state.pop===s.i?" new":"")+'"><strong>'+esc(s.name)+'</strong><span>'+(s.words||[]).map(esc).join(" · ")+'</span><small>'+esc(s.why)+'</small></div>'}).join("");
     g.innerHTML='<p class="ey">Daily Spark · Think Links · '+esc(cur().name)+'</p><h2>Find the 4 groups of 4.</h2><p class="muted" style="margin:6px 0 0">Pick 4 terms that belong together. Some terms look like they fit more than one group. Tap them, or drag from one to the next.</p>'+
       '<div class="algrid">'+solved+(d.tiles||[]).map(function(t){return '<button type="button" class="alt'+(state.sel.indexOf(t)>-1?" sel":"")+'" data-t="'+esc(t)+'">'+esc(t)+'</button>'}).join("")+'<svg class="athread" aria-hidden="true"><path></path></svg></div>'+
-      (d.done?'<div class="aend" style="padding:6px"><h2>'+(d.mistakes<4?"You linked them all!":"Out of tries")+'</h2><p style="font-weight:700;color:var(--a-gold)">+'+d.score+' points</p><div class="ares" id="aRes" hidden></div><div class="arow" style="justify-content:center"><button class="abtn gold" id="aShare">Share result</button>'+(cur().ladder?'<button class="abtn" id="aNext">Try Thinkrillion →</button>':'')+'</div><button class="areport" id="aRepL">Report this puzzle</button></div>':
+      (d.done?'<div class="aend" style="padding:6px"><h2>'+(d.mistakes<4?"You linked them all!":"Out of tries")+'</h2><p style="font-weight:700;color:var(--a-gold)">+'+d.score+' points</p><div class="ares" id="aRes" hidden></div><div class="arow" style="justify-content:center"><button class="abtn gold" id="aShare">Share result</button>'+(cur().ladder?'<button class="abtn" id="aNext">Try Thinkrillion →</button>':'')+'</div>'+CKD(d)+'<button class="areport" id="aRepL">Report this puzzle</button></div>':
        '<div class="arow" style="justify-content:center"><span class="muted" style="font-size:.9rem">Mistakes left</span><span class="adots">'+[0,1,2,3].map(function(k){return '<i class="'+(k<4-d.mistakes?"":"off")+'"></i>'}).join("")+'</span></div>'+
        '<div class="arow" style="justify-content:center;margin-top:14px"><button class="abtn" id="aShuf">Shuffle</button><button class="abtn" id="aClr"'+(state.sel.length?'':' disabled')+'>Deselect</button><button class="abtn gold" id="aSub"'+(state.sel.length===4?'':' disabled')+'>Submit</button></div>');
     var grid=$(".algrid",g),tile=function(t){return $$(".alt",g).filter(function(b){return b.dataset.t===t})[0]},from=null,drag=false,quiet=false;
@@ -244,7 +253,7 @@
         busy=true;setTimeout(function(){nd.done=true;if(!mine()){busy=false;return after()}FX.unite($$(".asolved")).then(function(){busy=false;after();if(mine()){drawL();FX.react("cheer",nd.mistakes?"All linked!":"No mistakes!",2600)}})},900)};
       if(hit){if(!nd.done||!FX.on())toast(["Nice!","Linked!","Great find!","Perfect!"][Math.min(3,(nd.solved||[]).length-1)]);FX.react("cheer",["That's one.","Two down.","Three down!","All linked!"][Math.min(3,(nd.solved||[]).length-1)]);show()}
       else{toast(nd.one_away?"One away…":"Not a group");FX.react(nd.one_away?"oh":"think",nd.one_away?"Swap just one.":"Look for another link.");
-        if(!FX.on())return show();busy=true;FX.snap(els);$(".athread",g).classList.add("snap");els.forEach(function(b){if(b)b.classList.add("nope")});setTimeout(show,520)}}).catch(function(er){state.tried.pop();fail(er)})};
+        if(!FX.on())return show();busy=true;FX.snap(els);$(".athread",g).classList.add("snap");els.forEach(function(b){if(b)b.classList.add("nope")});setTimeout(show,520)}}).catch(function(er){state.tried.pop();stale("links",er)})};
     var cardL={game:"Think Links",big:d.mistakes<4?"All linked!":"Out of tries",sub:d.mistakes<4?(d.mistakes?d.mistakes+(d.mistakes===1?" mistake":" mistakes"):"No mistakes"):(d.guesses||[]).filter(function(q){return q.every(function(z){return z===q[0]})}).length+" of 4 groups found",grid:(d.guesses||[]).map(function(gr){return gr.map(function(x){return ["#F5D98B","#8C99FF","#B795FF","#6FE0CC"][x]})})};
     if(d.done&&PL){PL.result("links",state.fresh==="links",cardL);state.fresh=null}
     if(e=$("#aShare",g))e.onclick=function(){sharing(cardL,"Thinkr Daily Spark · Think Links · "+cur().name+"\n"+(d.guesses||[]).map(function(gr){return gr.map(function(x){return ["🟨","🟦","🟪","🟩"][x]}).join("")}).join("\n")+"\nthinkr.social/#arena")};
@@ -292,12 +301,12 @@
       (state.hint&&!res?'<div class="abox ahint"><strong>🧑‍🏫 Tutor hint:</strong> '+esc(state.hint)+'</div>':'')+
       (res?'<div class="abox awhy"><strong>'+(res.correct?"Correct!":res.late?"Time's up.":"Not quite.")+'</strong> '+esc(res.why||"")+'<div class="arow" style="margin-top:12px"><button class="abtn gold" id="aNx">'+(res.correct?(r.rung===15&&res.state.status==="won"?"Claim your Thinkrillion":"Dive to level "+(r.rung+1)+" →"):"See your score")+'</button></div></div>':
        '<div class="alife"><button type="button" data-l="ff"'+(r.lifelines.ff?'':' disabled')+'>50:50</button><button type="button" data-l="hint"'+(r.lifelines.hint?'':' disabled')+'>Ask a tutor</button><button type="button" data-l="swap"'+(r.lifelines.swap?'':' disabled')+'>Swap question</button><button type="button" class="walk" id="aWalk">Come up and keep '+Number(r.walk).toLocaleString()+'</button></div>')+
-      '<button class="areport" id="aRepQ">Report this question</button></div>'+
+      CKD(q)+'<button class="areport" id="aRepQ">Report this question</button></div>'+
       '<ol class="aladder" aria-label="How deep you are">'+L.map(function(v,k){return '<li class="'+(k<r.rung-1?"done ":"")+(k===r.rung-1?"now ":"")+(k===4||k===9?"safe ":"")+(k>=12?"niche":"")+'"><span>'+(k+1)+'</span><span>'+(k===14?"1 Thinkrillion":Number(v).toLocaleString())+'</span></li>'}).join("")+'</ol></div>';
     drawQ($("#aQ",g),q.q||"");
     var qid=q.id;
     $$(".aopt",g).forEach(function(b){b.onclick=function(){answer(+b.dataset.k,b)}});
-    $$("[data-l]",g).forEach(function(b){b.onclick=function(){if(busy)return;busy=true;rpc("arena_run_lifeline",{p_run:r.run,p_kind:b.dataset.l}).then(function(nr){busy=false;if(nr.hint)state.hint=nr.hint;else if(b.dataset.l==="swap")state.hint=null;state.run=nr;drawRun()}).catch(fail)}});
+    $$("[data-l]",g).forEach(function(b){b.onclick=function(){if(busy)return;busy=true;rpc("arena_run_lifeline",{p_run:r.run,p_kind:b.dataset.l}).then(function(nr){busy=false;if(nr.hint)state.hint=nr.hint;else if(b.dataset.l==="swap")state.hint=null;state.run=nr;drawRun()}).catch(function(e){stale("run",e)})}});
     var w=$("#aWalk",g);if(w)w.onclick=function(){if(busy)return;busy=true;rpc("arena_run_walk",{p_run:r.run}).then(function(nr){busy=false;state.run=nr;state.how="walk";FX.beep("safe");endRun()}).catch(fail)};
     var nx=$("#aNx",g);if(nx)nx.onclick=function(){if(busy)return;busy=true;nx.disabled=true;var ns=res.state,here=function(){return tab==="tk"&&onArena()};
       if(ns.status!=="playing"){var won=ns.status==="won";return(won?FX.nova():FX.tumble({level:r.rung,bank:ns.points})).then(function(){busy=false;state.res=null;state.hint=null;state.run=ns;state.how=won?"win":"miss";if(here())endRun()})}
@@ -317,7 +326,7 @@
       // a short held breath after you lock in, then the answer
       setTimeout(function(){busy=false;if(tab!=="tk"||!onArena()||state.run!==r)return;drawRun();var n=r.rung;
         if(res.correct){FX.right($("#aGame .aopt.right"),n);FX.react("cheer",n===15?"You did it!":n===3||n===5||n===8||n===10||n===12?n+" in a row!":["Got it!","Yes!","Nice one.","Right on."][n%4])}
-        else{FX.wrong($("#aGame .aopt.wrong")||$("#aGame .awhy"));FX.react("shy",res.late?"Time ran out.":n>1?"Good run. See why below.":"See why below.",2600)}},FX.on()?Math.max(0,650-(Date.now()-t0)):0)}).catch(fail);
+        else{FX.wrong($("#aGame .aopt.wrong")||$("#aGame .awhy"));FX.react("shy",res.late?"Time ran out.":n>1?"Good run. See why below.":"See why below.",2600)}},FX.on()?Math.max(0,650-(Date.now()-t0)):0)}).catch(function(e){stale("run",e)});
   }
   // Ranked: leaving the tab during a question counts as a wrong answer.
   document.addEventListener("visibilitychange",function(){if(document.hidden&&state.run&&state.run.mode==="ranked"&&state.run.status==="playing"&&!state.res&&tab==="tk"&&onArena())answer(-1)});

@@ -115,15 +115,15 @@
       if(fresh){
         if(!r)sent=null;clearInterval(tickT);
         root.innerHTML='<div class="apanel apq'+(r?" shown":"")+'"><div class="aphead"><p class="aqn"><span>Question '+s.n+' of '+s.total+'</span><span class="atimer" id="aPTime" role="timer"></span>'+(mine.streak>1?'<span style="color:#B795FF">🔥 '+mine.streak+' in a row</span>':'')+'</p><button class="alink" type="button" id="aPLeave">Leave</button></div>'+(r?'':'<i class="atbar" id="aPBar"></i>')+
-          (s.mode==="crew"?crew():'')+'<canvas class="aq" id="aPQ"></canvas><div class="aopts">'+Q.options.map(function(o,k){var c="aopt";if(r){if(k===r.answer)c+=" right";else if(k===s.chose)c+=" wrong"}else if(k===s.chose)c+=" pick";
+          (s.mode==="crew"?crew():'')+'<canvas class="aq" id="aPQ"></canvas><div class="aopts">'+Q.options.map(function(o,k){var c="aopt";if(r){if(k===r.answer)c+=" right";else if(k===s.chose&&!r.out)c+=" wrong"}else if(k===s.chose)c+=" pick";
             return '<button type="button" class="'+c+'" data-k="'+k+'"'+(r||s.chose!=null?" disabled":"")+'><b>'+"ABCD"[k]+'</b><span>'+esc(o)+'</span></button>'}).join("")+'</div>'+
-          '<div id="aPNote" aria-live="polite">'+(r?'<div class="abox awhy"><strong>'+(r.ok?"Correct!"+(r.points?" +"+r.points:""):s.chose==null?"Time's up.":"Not quite.")+'</strong> '+esc(r.why||"")+'<p class="muted" style="margin:8px 0 0;font-size:.9rem">'+r.right+' of '+s.players.filter(function(p){return !p.left}).length+' got it.</p></div>':s.chose!=null?'<p class="muted apwait">Locked in. Waiting for the others.</p>':'')+'</div>'+
-          (r&&s.mode==="race"?lanes():'<ul class="apstrip" id="aPStrip">'+strip()+'</ul>')+(r?sayRow()+'<button class="areport" id="aPRep">Report this question</button>':'')+'</div>';
+          '<div id="aPNote" aria-live="polite">'+(r?'<div class="abox awhy"><strong>'+(r.out?"We took this question out, so everyone gets it.":r.ok?"Correct!"+(r.points?" +"+r.points:""):s.chose==null?"Time's up.":"Not quite.")+'</strong> '+esc(r.why||"")+'<p class="muted" style="margin:8px 0 0;font-size:.9rem">'+r.right+' of '+s.players.filter(function(p){return !p.left}).length+' got it.</p></div>':s.chose!=null?'<p class="muted apwait">Locked in. Waiting for the others.</p>':'')+'</div>'+
+          (r&&s.mode==="race"?lanes():'<ul class="apstrip" id="aPStrip">'+strip()+'</ul>')+(r?sayRow()+(Q.checked&&!r.out?'<p class="ackd">✓ Checked by a Thinkr tutor</p>':'')+(r.out?'':'<button class="areport" id="aPRep">Report this question</button>'):'')+'</div>';
         C.drawQ(q("#aPQ"),Q.q||"");wire();
         qa(".aopt").forEach(function(b){b.onclick=function(){answer(+b.dataset.k)}});
         var rp=q("#aPRep");if(rp)rp.onclick=function(){rp.disabled=true;C.rpc("arena_report",{p_kind:"question",p_item:Q.id,p_note:"Reported in a game with friends"}).then(function(){rp.textContent="Thanks! The Thinkr team will check it."}).catch(function(e){rp.disabled=false;C.toast(e.message)})};
         if(r){
-          if(r.ok)FX.right(q(".aopt.right"),mine.streak||1);else FX.wrong(q(".aopt.wrong")||q(".awhy"));
+          if(r.ok)FX.right(q(".aopt.right")||q(".awhy"),mine.streak||1);else FX.wrong(q(".aopt.wrong")||q(".awhy"));
           if(s.mode==="race"){was.w=was.w||{};qa(".aplane").forEach(function(e){was.w[e.parentNode.getAttribute("data-pl")]=+e.dataset.w})}
           else{if(was.sh!=null&&s.shields<was.sh)C.toast("The crew lost a shield.");was.sh=s.shields}
         }else if(was.sh==null)was.sh=s.shields;

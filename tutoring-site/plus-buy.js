@@ -35,14 +35,17 @@
   function who(){ return T().user?'<p class="fine">It goes on the account you\'re logged in with: '+esc(T().user.email||"")+'. A student uses this same login to study.</p>':
     '<p class="fine">You\'ll log in or make a free account first. A parent can pay on the student\'s account.</p>' }
 
+  // an admin who has a test membership sees it the way a member does, to try "Manage or cancel"
+  function mine(){ return me.why==="admin"&&shop.tester&&!shop.open&&me.plan?"membership":me.why }
+
   function plus(){
-    var box=$("[data-buyplus]"),test=shop.tester&&!shop.open;
+    var box=$("[data-buyplus]"),test=shop.tester&&!shop.open,why=mine();
     // an admin still sees the button while sales are closed, to try the whole thing with a test card
-    if(me.plus&&!(me.why==="admin"&&test)){
+    if(me.plus&&!(why==="admin"&&test)){
       box.innerHTML='<p class="eyebrow" style="margin:0">Your membership</p><h3 class="have">You have Thinkr+ <span class="gold">✦</span></h3>'+
-        (me.why==="membership"?'<p>'+(me.plan==="yearly"?"$149.99 a year":"$14.99 a month")+'. '+(me.status==="past_due"?'Your last payment didn\'t go through. Update your card to keep Thinkr+.':
+        (why==="membership"?'<p>'+(me.why==="admin"?"Test membership. ":"")+(me.plan==="yearly"?"$149.99 a year":"$14.99 a month")+'. '+(me.status==="past_due"?'Your last payment didn\'t go through. Update your card to keep Thinkr+.':
           me.cancel_at_end?'You cancelled, so it ends on '+esc(day(me.period_end))+'. You won\'t be charged again.':'It renews on '+esc(day(me.period_end))+'.')+'</p>'+
-          '<button class="btn ghost" type="button" data-manage>'+(me.status==="past_due"?"Update my card":me.cancel_at_end?"Manage membership":"Manage or cancel")+'</button>':'<p>'+esc(WHY[me.why]||"")+'</p>')+
+          '<button class="btn ghost" type="button" data-manage>'+(me.status==="past_due"?"Update my card":me.cancel_at_end?"Manage membership":"Manage or cancel")+'</button>':'<p>'+esc(WHY[why]||"")+'</p>')+
         '<a class="btn primary" href="#plusvault" data-tovault>Open the Vault</a><p class="err" role="alert" hidden></p>';
       var m=$("[data-manage]",box); if(m) m.onclick=function(){ go(box,m,"plus-manage",{}) };
       $("[data-tovault]",box).onclick=toVault; return;
@@ -59,10 +62,10 @@
   }
 
   function cram(){
-    var box=$("[data-buycram]"),mine=me.packs||[];
-    var have=mine.length?'<div class="rules">'+mine.map(function(p){return '<p><span><strong>'+esc(p.name)+'</strong> is open through '+esc(day(Date.parse(p.expires_at)-1000))+'</span></p>'}).join("")+'</div>':'';
-    if(me.why==="membership"||me.why==="gold"||me.why==="tutor"||me.why==="ambassador"){ box.innerHTML='<h3 class="have">Cram packs</h3><p>You already have every cram pack with Thinkr+.</p>'+have; return; }
-    var ids=mine.map(function(p){return p.id}),list=(shop.cram||[]).filter(function(c){return ids.indexOf(c.id)<0});
+    var box=$("[data-buycram]"),packs=me.packs||[],why=mine();
+    var have=packs.length?'<div class="rules">'+packs.map(function(p){return '<p><span><strong>'+esc(p.name)+'</strong> is open through '+esc(day(Date.parse(p.expires_at)-1000))+'</span></p>'}).join("")+'</div>':'';
+    if(why==="membership"||why==="gold"||why==="tutor"||why==="ambassador"){ box.innerHTML='<h3 class="have">Cram packs</h3><p>You already have every cram pack with Thinkr+.</p>'+have; return; }
+    var ids=packs.map(function(p){return p.id}),list=(shop.cram||[]).filter(function(c){return ids.indexOf(c.id)<0});
     var now=new Date(),iso=function(d){return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
     box.innerHTML='<h3 class="have">Cram pack</h3><p class="muted2">One class, until 3 days after your test.</p>'+have+
       '<div class="price"><span class="amt">$29.99</span><span class="per">one time</span></div>'+
