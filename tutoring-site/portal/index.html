@@ -1535,10 +1535,10 @@ function payExplainHTML(){
   const sizes = [3, 4, 5, 10, 20, 30];
   return `<h2 id="how-pay-works">How your pay works</h2>
     <div class="card soft" style="margin:12px 0 18px">
-      <p style="margin:0"><strong>The Loyalty Ladder: the more you teach with Thinkr, the more you keep.</strong>${S.ladder && S.ladder.founding ? " As a founding tutor, you keep the founding Ladder: up to 90%." : ""} Your share of each one-on-one session goes up as you teach more paid hours, and it never goes back down.</p>
+      <p style="margin:0"><strong>The Loyalty Ladder: the more you teach with Thinkr, the more you keep.</strong>${S.ladder && S.ladder.founding ? " As a founding tutor, you keep the founding Ladder: up to 90%." : ""} Your share of each one-on-one session goes up as you teach more paid hours. Checking guides and questions moves you up too.</p>
       <div class="ladder">${ladderSteps().map(l => { const done = S.ladder ? S.ladder.done : null, on = done != null && done + 1 >= l.from && (l.to == null || done + 1 <= l.to);
         return `<div class="${on ? "on" : ""}"><span class="muted" style="font-size:.85rem">${l.title} · ${l.to ? `hours ${l.from} to ${l.to}` : `hour ${l.from} and on`}</span><strong>You keep ${l.pct}%</strong><span class="muted" style="font-size:.85rem">${on ? "You're here" : "&nbsp;"}</span></div>`; }).join("")}</div>
-      <p class="muted" style="margin:0;font-size:.9rem">${S.ladder ? `You've taught ${S.ladder.done} paid one-on-one ${S.ladder.done === 1 ? "hour" : "hours"}, so you're a ${ladderTitle(S.ladder.done)} tutor and your next hour pays ${S.ladder.pct}%. ` : ""}The Ladder counts hours: a one-hour session counts as 1, a 30-minute session as 0.5 and a two-hour session as 2. Stripe's card fee (2.9% plus 30 cents of what the family pays) comes out of your share, so on a $50 high school hour you take home ${dollars(tutorCents("hs", 60, null, 1))} for your first 3 hours, ${dollars(tutorCents("hs", 60, null, 4))} for hours 4 to 9, and ${dollars(tutorCents("hs", 60, null, 10))} from hour 10 on. 30-minute homework help always pays ${dollars(tutorCents("hw", 30))} per session after the card fee. Families see your title, and Trusted and Star tutors show first on Our tutors. Families also pay a $5 Thinkr fee on each one-on-one session, and it never comes out of your pay.</p>
+      <p class="muted" style="margin:0;font-size:.9rem">${S.ladder ? `You've taught ${ckNum(S.ladder.taught ?? S.ladder.done)} paid one-on-one ${(S.ladder.taught ?? S.ladder.done) === 1 ? "hour" : "hours"}${S.ladder.credits > 0 ? ` and earned ${ckNum(S.ladder.credits)} more from checking` : ""}, so you're a ${ladderTitle(S.ladder.done)} tutor and your next hour pays ${S.ladder.pct}%. ` : ""}The Ladder counts hours: a one-hour session counts as 1, a 30-minute session as 0.5 and a two-hour session as 2. Every 25 guides or questions you check count as 1. Checks don't pay by themselves, and we can take credit back for checks that weren't done carefully. Stripe's card fee (2.9% plus 30 cents of what the family pays) comes out of your share, so on a $50 high school hour you take home ${dollars(tutorCents("hs", 60, null, 1))} for your first 3 hours, ${dollars(tutorCents("hs", 60, null, 4))} for hours 4 to 9, and ${dollars(tutorCents("hs", 60, null, 10))} from hour 10 on. 30-minute homework help always pays ${dollars(tutorCents("hw", 30))} per session after the card fee. Families see your title, and Trusted and Star tutors show first on Our tutors. Families also pay a $5 Thinkr fee on each one-on-one session, and it never comes out of your pay.</p>
       <p style="margin:10px 0 0"><strong>Every session you teach is paid, including your first one with a new student.</strong> If a student needs a get-to-know session first, someone from the Thinkr team does it, not you, and shares the notes with you.</p>
       <p style="margin:10px 0 0"><strong>Add the recording after every session.</strong> After each session we email you a button that opens it on the Recordings tab, where you paste the link from Google's "recording is ready" email. The session counts as complete, and is paid, once it's in.</p>
     </div>
@@ -3340,25 +3340,26 @@ async function renderGuideChecksAdmin(){
     document.getElementById("gcAllNo").onclick = () => { m.innerHTML = ""; };
     document.getElementById("gcAllGo").onclick = async () => { const { error } = await sb.rpc("study_check_folder", { p_folder: c.id }); if (error) return say(error.message); GC.open = true; renderGuideChecksAdmin(); };
   };
-  renderGuideItems(c.id, renderGuideChecksAdmin);
+  renderGuideItems(c.id, renderGuideChecksAdmin, true);
 }
-async function renderGuideItems(folder, again){
+async function renderGuideItems(folder, again, quick){
   const el = document.getElementById("gcItems"); if (!el) return;
   const { data, error } = await sb.rpc("study_check_items", { p_folder: folder });
   if (error) { el.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
   el.innerHTML = `<ul class="sblist">${data.map(x => `<li class="sbitem" data-gi="${esc(x.id)}"><div class="grow"><strong>${esc(x.title)}</strong> <span class="pill">${esc(x.kind)}</span> ${x.checked_at ? `<span class="pill go">✓ Checked${x.checked_by ? " by " + esc(x.checked_by) : ""}</span>` : x.note ? `<span class="pill bad">To fix</span>` : `<span class="pill wait">To check</span>`}
       ${x.note ? `<p style="margin:6px 0 0;font-size:.9rem;white-space:pre-line"><strong>${esc(x.noted_by || "Note")}:</strong> ${esc(x.note)}</p>` : ""}</div>
-      <div class="row" style="gap:6px"><button class="btn small" data-gopen>Open</button>${x.checked_at ? "" : `<button class="btn small primary" data-gok>It's right</button>`}<button class="btn small" data-gfix>${x.note ? "Change the note" : "Something's wrong"}</button>${S.admin && (x.checked_at || x.note) ? `<button class="btn small quiet" data-gclear>${x.note ? "Clear the note" : "Undo the check"}</button>` : ""}</div><div data-slot style="flex-basis:100%"></div></li>`).join("")}</ul>` || "";
+      <div class="row" style="gap:6px">${quick ? `<button class="btn small" data-gopen>Open</button>${x.checked_at ? "" : `<button class="btn small primary" data-gok>It's right</button>`}<button class="btn small" data-gfix>${x.note ? "Change the note" : "Something's wrong"}</button>` : x.checked_at ? `<button class="btn small quiet" data-gopen>Open</button>` : x.note ? `<span class="muted" style="font-size:.9rem">Waiting for a fix</span>` : `<button class="btn small primary" data-gcheck>Check this one</button>`}${quick && (x.checked_at || x.note) ? `<button class="btn small quiet" data-gclear>${x.note ? "Clear the note" : "Undo the check"}</button>` : ""}</div><div data-slot style="flex-basis:100%"></div></li>`).join("")}</ul>` || "";
   el.querySelectorAll("[data-gi]").forEach(li => {
     const x = data.find(i => i.id === li.dataset.gi), slot = li.querySelector("[data-slot]"), bad = t => { slot.innerHTML = `<p class="msg bad" style="margin:0">${esc(t)}</p>`; };
     const save = async (what, note) => { const { error } = await sb.rpc("study_check_save", { p_id: x.id, p_do: what, p_note: note || null }); if (error) return bad(error.message); again(); };
-    li.querySelector("[data-gopen]").onclick = async () => { const w = window.open("", "_blank");
+    const gk = li.querySelector("[data-gcheck]"); if (gk) gk.onclick = () => openGuideCheck(li, x, again);
+    const op = li.querySelector("[data-gopen]"); if (op) op.onclick = async () => { const w = window.open("", "_blank");
       const { data: u, error } = await sb.storage.from("study-bank").createSignedUrl(x.path, 600);
       if (error || !u) { if (w) w.close(); return bad("That file didn't open. Try again."); }
       if (w) w.location = u.signedUrl; else location.href = u.signedUrl; };
     const ok = li.querySelector("[data-gok]"); if (ok) ok.onclick = () => save("ok");
     const cl = li.querySelector("[data-gclear]"); if (cl) cl.onclick = () => save("clear");
-    li.querySelector("[data-gfix]").onclick = () => {
+    const fx = li.querySelector("[data-gfix]"); if (fx) fx.onclick = () => {
       slot.innerHTML = `<form class="stack card soft" style="margin-top:8px"><label>What's wrong, and what should it say?<textarea rows="3" maxlength="800" required style="width:100%" placeholder="Page 2, problem 4: the answer should be 12, not 14.">${esc(x.note || "")}</textarea></label><div class="row" style="gap:6px"><button class="btn small primary" type="submit">Send it to the Thinkr team</button><button class="btn small" type="button">Cancel</button></div></form>`;
       const f = slot.querySelector("form"); f.querySelector("[type=button]").onclick = () => { slot.innerHTML = ""; };
       f.onsubmit = e => { e.preventDefault(); save("fix", f.querySelector("textarea").value); };
@@ -3371,13 +3372,150 @@ async function renderCheckGuides(){
   if (error || !h) { box.innerHTML = `<p class="msg bad">This page didn't load. Refresh the page to try again.</p>`; return; }
   if (!h.show) { box.innerHTML = `<p class="card soft muted">You don't have guides to check right now.</p>`; return; }
   const c = h.folders.find(x => x.id === GC.folder) || h.folders[0]; GC.folder = c.id;
-  box.innerHTML = `<p class="lead">Open each guide and work through it the way a student would. Check every fact, step and answer. If it's all right, tap It's right. If something's off, tell us the page and what it should say.</p>
+  box.innerHTML = `<div id="gcProg"></div><p class="lead">Go through every page the way a student would, and work a few problems yourself. If it's all right, tap It's right. If something's off, tell us the page and what it should say.</p>
     <p class="muted">Guides you check say "Checked by a student who aced this class". Your name isn't shown to students.</p>
     ${h.folders.length > 1 ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin:0 0 12px">${h.folders.map(x => `<button class="btn small${x.id === c.id ? " primary" : ""}" data-gcf="${esc(x.id)}">${esc(x.name)}</button>`).join("")}</div>` : ""}
     <p><strong>${esc(c.name)}</strong> <span class="muted">· ${c.checked} of ${c.total} checked${c.noted ? `, ${c.noted} waiting for a fix` : ""}</span></p>
     <div id="gcItems"><p class="muted">Loading…</p></div>`;
   box.querySelectorAll("[data-gcf]").forEach(b => b.onclick = () => { GC.folder = b.dataset.gcf; renderCheckGuides(); });
-  renderGuideItems(c.id, renderCheckGuides);
+  checkProgress("#gcProg"); renderGuideItems(c.id, renderCheckGuides);
+}
+
+// ---- Checking counts toward the Ladder (Dec 25, 2026, Cami: "make sure its verifiable and actually useful"). ----
+// A tutor answers each Arena question before they see ours, and opens every page of a guide and works a few of its problems. Now and then an Arena answer
+// is wrong on purpose. Missing one puts their credit on hold until an admin looks it over. Students never see those.
+const CK = { open: false, who: null };
+const ckNum = n => String(Math.round(n * 100) / 100);
+async function checkProgress(sel){
+  const { data: k } = await sb.rpc("portal_my_checks"), el = document.querySelector(sel); if (!el || !k) return;
+  const n = k.guides + k.questions, left = n % k.per, got = Math.floor(k.credits + 1e-6);
+  el.innerHTML = `<div class="card soft" style="margin:0 0 20px"><p style="margin:0 0 8px"><strong>${left} of ${k.per}</strong> toward your next session on the Loyalty Ladder${got ? ` <span class="muted">· ${got} ${got === 1 ? "session" : "sessions"} earned so far</span>` : ""}</p>
+    <div role="progressbar" aria-valuemin="0" aria-valuemax="${k.per}" aria-valuenow="${left}" aria-label="Checks toward your next Ladder session" style="height:8px;border-radius:9px;background:var(--rule);overflow:hidden"><span style="display:block;height:100%;width:${100 * left / k.per}%;background:var(--pen)"></span></div>
+    <p class="muted" style="margin:8px 0 0;font-size:.9rem">Every ${k.per} guides or questions you check, mixed however you like, count as one session. It's optional, so check as many or as few as you want.</p>
+    ${k.held ? `<p class="msg bad" style="margin:10px 0 0">${k.held} of your checks ${k.held === 1 ? "is" : "are"} waiting for the Thinkr team to look over, so ${k.held === 1 ? "it doesn't" : "they don't"} count yet.</p>` : ""}</div>`;
+}
+
+const CT = { t: null, groups: [], sel: [] };
+async function renderArenaCheck(c, flash){
+  const el = document.getElementById("arItems"); if (!el) return;
+  const { data: t, error } = await sb.rpc("arena_check_next", { p_class: c.slug, p_kind: AR.kind });
+  if (error) { el.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
+  CT.groups = []; CT.sel = []; CT.flash = flash || "";
+  if (!t) { el.innerHTML = `${CT.flash}<p class="card soft">You're caught up here. Anything left is waiting for someone else.</p>`; return; }
+  CT.t = t; drawCheck(c);
+}
+function drawCheck(c){
+  const el = document.getElementById("arItems"), t = CT.t; if (!el) return;
+  const AB = "ABCD", put = (t2, bad) => { const m = el.querySelector("[data-ckm]"); if (m) m.innerHTML = t2 ? `<p class="msg ${bad ? "bad" : "ok"}">${esc(t2)}</p>` : ""; };
+  const head = `<p class="muted" style="margin:0 0 6px;font-size:.88rem">${esc(t.unit || "")}${t.kind === "question" ? `${t.unit ? " · " : ""}Rung ${t.rung} of 15` : ""}</p>`;
+  let body = "";
+  if (t.kind === "question") body = `<p style="margin:0 0 10px;font-weight:600;font-size:1.05rem">${esc(t.q)}</p><div class="stack" style="gap:8px">${t.options.map((o, k) => `<button class="btn" data-pick="${k}" ${t.answered ? "disabled" : ""} style="text-align:left;justify-content:flex-start;white-space:normal;${t.answered && k === t.answer ? "border-color:#1a7f45;box-shadow:0 0 0 1px #1a7f45;opacity:1" : ""}"><strong>${AB[k]}.</strong>&nbsp;${esc(o)}${t.answered && k === t.answer ? "&nbsp;<em>our answer</em>" : ""}${t.answered && k === t.pick ? "&nbsp;<em>you</em>" : ""}</button>`).join("")}</div>`;
+  else if (t.kind === "word") body = `<p style="margin:0 0 10px;font-weight:600;font-size:1.05rem">${esc(t.clue)}</p>${t.answered ? `<p style="margin:0">Our word: <strong style="letter-spacing:.08em">${esc(t.word)}</strong> · You wrote: <strong style="letter-spacing:.08em">${esc(t.pick)}</strong></p>` : `<form class="row" data-wf style="gap:8px"><input name="w" maxlength="20" autocomplete="off" autocapitalize="characters" aria-label="Your answer, ${t.letters} letters" placeholder="${t.letters} letters" style="width:auto"><button class="btn primary" type="submit">Check</button></form>`}`;
+  else if (t.answered) body = t.groups.map(g => `<p style="margin:0 0 8px"><strong>${esc(g.name)}:</strong> ${g.words.map(esc).join(", ")}<br><span class="muted" style="font-size:.88rem">${esc(g.why || "")}</span></p>`).join("");
+  else { const left = t.tiles.filter(w => !CT.groups.flat().includes(w));
+    body = `<p style="margin:0 0 10px;font-weight:600">Sort the 16 words into four groups. Tap four that belong together.</p>${CT.groups.map((g, i) => `<p style="margin:0 0 6px">${g.map(esc).join(", ")} <button class="btn small quiet" type="button" data-un="${i}">Undo</button></p>`).join("")}
+      <div class="row" style="gap:6px;flex-wrap:wrap">${left.map(w => `<button class="btn small${CT.sel.includes(w) ? " primary" : ""}" type="button" data-tile="${esc(w)}" aria-pressed="${CT.sel.includes(w)}">${esc(w)}</button>`).join("")}</div>`; }
+  const after = t.answered ? `<div class="card soft" style="margin:12px 0 0"><p style="margin:0">${t.matched ? "<strong>You got the same answer we did.</strong>" : "<strong>You and Thinkr got different answers.</strong> Work it again before you decide who's right."}</p>
+      ${t.why ? `<p style="margin:8px 0 0">Our reason: ${esc(t.why)}</p>` : ""}${t.hint ? `<p class="muted" style="margin:6px 0 0;font-size:.92rem">Hint students can use: ${esc(t.hint)}</p>` : ""}${t.note ? `<p style="margin:6px 0 0;font-size:.92rem;color:#8a5a00"><strong>Look closely at this:</strong> ${esc(t.note)}</p>` : ""}
+      <p style="margin:10px 0 0">Is our answer right, and is it the only one that could be?</p><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn primary" data-do="ok">Yes, approve it</button><button class="btn" data-do="fix">Something's wrong</button><button class="btn quiet" data-do="skip">I'm not sure</button></div><div data-ckfix></div></div>`
+    : `<p style="margin:12px 0 0"><button class="btn small quiet" data-do="skip">Skip this one</button></p>`;
+  el.innerHTML = `${CT.flash}<div class="card" data-ck>${head}${body}${after}<div data-ckm role="status"></div></div>`;
+  const answer = async pick => { const { data, error } = await sb.rpc("arena_check_answer", { p_try: t.try, p_pick: pick }); if (error) return put(error.message, true); CT.flash = ""; CT.t = data; drawCheck(c); };
+  el.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => { el.querySelectorAll("[data-pick]").forEach(x => { x.disabled = true; }); answer(+b.dataset.pick); });
+  const wf = el.querySelector("[data-wf]"); if (wf) wf.onsubmit = e => { e.preventDefault(); answer({ word: wf.querySelector("input").value }); };
+  el.querySelectorAll("[data-un]").forEach(b => b.onclick = () => { CT.groups.splice(+b.dataset.un, 1); drawCheck(c); });
+  el.querySelectorAll("[data-tile]").forEach(b => b.onclick = () => { const w = b.dataset.tile; CT.sel = CT.sel.includes(w) ? CT.sel.filter(x => x !== w) : CT.sel.concat(w);
+    if (CT.sel.length === 4) { CT.groups.push(CT.sel); CT.sel = []; if (CT.groups.length === 3) CT.groups.push(t.tiles.filter(x => !CT.groups.flat().includes(x))); if (CT.groups.length === 4) return answer(CT.groups); } drawCheck(c); });
+  const finish = async (what, note, d) => {
+    const { data, error } = await sb.rpc("arena_check_finish", { p_try: t.try, p_do: what, p_note: note || null, p_data: d || null }); if (error) return error.message;
+    const say = data.gone ? "Someone changed that one while you had it open, so it didn't count. Here's the next." : data.planted ? data.caught ? "Good catch. That answer was wrong on purpose, and students never see it." : `That answer was wrong on purpose. The right one is "${data.right}". Your recent checks are waiting for the Thinkr team to look over before they count.` : what === "ok" ? "Approved. Thank you!" : what === "fix" ? "Thank you! It stays out of the games until someone checks the fix." : "";
+    await renderArenaCheck(c, say ? `<p class="msg ${data.planted && !data.caught ? "bad" : "ok"}" role="status">${esc(say)}</p>` : ""); checkProgress("#arProg"); return "";
+  };
+  el.querySelectorAll("[data-do]").forEach(b => b.onclick = async () => {
+    if (b.dataset.do === "fix") return fixForm();
+    b.disabled = true; const bad = await finish(b.dataset.do); if (bad) { b.disabled = false; put(bad, true); }
+  });
+  function fixForm(){
+    const slot = el.querySelector("[data-ckfix]"), ta = (n, v) => `<textarea name="${n}" rows="2" style="width:100%">${esc(v || "")}</textarea>`, inp = (n, v) => `<input name="${n}" value="${esc(v || "")}" style="width:100%">`;
+    const edit = t.kind === "question" ? `<label>Question${ta("q", t.q)}</label>${t.options.map((o, k) => `<label class="row" style="gap:6px;align-items:center;flex-wrap:nowrap"><input type="radio" name="answer" value="${k}" ${k === t.answer ? "checked" : ""} style="width:auto" aria-label="${AB[k]} is right"> ${AB[k]} ${inp("o" + k, o)}</label>`).join("")}<label>Why it's right${ta("why", t.why)}</label><label>Hint${inp("hint", t.hint)}</label>`
+      : t.kind === "word" ? `<label>Word (4 to 10 letters)${inp("word", t.word)}</label><label>Clue${ta("clue", t.clue)}</label>` : "";
+    slot.innerHTML = `<form class="stack" style="margin-top:12px"><label>What's wrong, and what should it be?<textarea name="note" rows="2" maxlength="500" required style="width:100%" placeholder="B is right, because the derivative of sin x is cos x."></textarea></label>
+      ${edit ? `<details><summary style="cursor:pointer">Fix the wording or the answer yourself (optional)</summary><div class="stack" style="margin-top:10px">${edit}</div></details>` : ""}<div class="row" style="gap:6px"><button class="btn primary" type="submit">Send it</button><button class="btn" type="button">Cancel</button></div><div data-err></div></form>`;
+    const f = slot.querySelector("form"); f.querySelector("[type=button]").onclick = () => { slot.innerHTML = ""; };
+    f.onsubmit = async e => { e.preventDefault(); const F = new FormData(f), v = n => String(F.get(n) || "").trim(); let d = null;
+      if (t.kind === "question") { const x = { q: v("q"), options: [0, 1, 2, 3].map(k => v("o" + k)), answer: +F.get("answer"), why: v("why"), hint: v("hint") }; if (x.q !== t.q || x.answer !== t.answer || x.options.some((o, k) => o !== t.options[k]) || x.why !== (t.why || "") || x.hint !== (t.hint || "")) d = x; }
+      else if (t.kind === "word") { const x = { word: v("word").toUpperCase(), clue: v("clue") }; if (x.word !== t.word || x.clue !== t.clue) d = x; }
+      const btn = f.querySelector("[type=submit]"); btn.disabled = true; const bad = await finish("fix", v("note"), d); if (bad) { btn.disabled = false; f.querySelector("[data-err]").innerHTML = `<p class="msg bad">${esc(bad)}</p>`; } };
+  }
+}
+
+// Shows a guide page by page inside the portal, so a check means every page was opened.
+const PDFV = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/";
+async function openPdf(url){
+  const lib = await import(PDFV + "legacy/build/pdf.min.mjs"); lib.GlobalWorkerOptions.workerSrc = PDFV + "legacy/build/pdf.worker.min.mjs";
+  const doc = await lib.getDocument({ url, cMapUrl: PDFV + "cmaps/", standardFontDataUrl: PDFV + "standard_fonts/", wasmUrl: PDFV + "wasm/" }).promise;
+  return { pages: doc.numPages, draw: async (n, canvas) => { const p = await doc.getPage(n), w = canvas.parentElement.clientWidth || 700, one = p.getViewport({ scale: 1 }), v = p.getViewport({ scale: Math.min(3, w / one.width * Math.min(2, window.devicePixelRatio || 1)) });
+    canvas.width = v.width; canvas.height = v.height; await p.render({ canvas, canvasContext: canvas.getContext("2d"), viewport: v }).promise; } };
+}
+async function openGuideCheck(li, x, again){
+  const slot = li.querySelector("[data-slot]"), bad = t => { slot.innerHTML = `<p class="msg bad" style="margin:0">${esc(t)}</p>`; };
+  slot.innerHTML = `<p class="muted">Opening the guide…</p>`;
+  const { data: u } = await sb.storage.from("study-bank").createSignedUrl(x.path, 3600); if (!u) return bad("That file didn't open. Try again.");
+  let pdf; try { pdf = await window.openPdf(u.signedUrl); } catch (e) { return bad("This guide didn't open on this device. Try again in Chrome or Safari on a computer."); }
+  let n = 1, st = null;
+  const need = Math.min(3, pdf.pages);
+  slot.innerHTML = `<div class="card soft" style="margin-top:8px"><div class="row" style="gap:8px;align-items:center;margin:0 0 10px"><button class="btn small" data-pv>Back</button><strong data-pn></strong><button class="btn small primary" data-nx>Next page</button><span class="muted" data-ps style="font-size:.9rem;margin-left:auto"></span></div>
+    <div style="border:1px solid var(--rule);background:#fff;overflow:auto"><canvas style="display:block;width:100%" aria-label="Guide page"></canvas></div>
+    <h3 style="margin:18px 0 4px">Work ${need === 1 ? "one thing" : `${need} things`} from it yourself</h3><p class="muted" style="margin:0 0 10px;font-size:.92rem">${need > 1 ? "Pick each from a different page. " : ""}Do a problem, a step or a card before you look at the guide's answer, then write what you got.</p>
+    ${Array.from({ length: need }, (_, i) => `<div class="row" data-wk style="gap:6px;margin:0 0 8px;flex-wrap:wrap"><input name="page" inputmode="numeric" maxlength="3" placeholder="Page" aria-label="Page for number ${i + 1}" style="width:70px"><input name="what" maxlength="200" placeholder="What you worked, like Example 2" aria-label="What you worked, number ${i + 1}" style="flex:2 1 200px;width:auto"><input name="got" maxlength="200" placeholder="What you got" aria-label="What you got, number ${i + 1}" style="flex:1 1 140px;width:auto"></div>`).join("")}
+    <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn primary" data-ok>It's right</button><button class="btn" data-fix>Something's wrong</button><button class="btn quiet" data-shut>Close</button></div><div data-m role="status"></div><div data-f></div></div>`;
+  const q = s => slot.querySelector(s), say = t => { q("[data-m]").innerHTML = t ? `<p class="msg bad">${esc(t)}</p>` : ""; };
+  const show = async () => { q("[data-pn]").textContent = `Page ${n} of ${pdf.pages}`; q("[data-pv]").disabled = n === 1; q("[data-nx]").disabled = n === pdf.pages;
+    try { await pdf.draw(n, q("canvas")); } catch (e) { return say("This page didn't load. Tap Back, then Next page to try again."); }
+    const r = await sb.rpc("study_check_page", { p_id: x.id, p_page: n, p_pages: pdf.pages }); if (r.error) return say(r.error.message);
+    const first = !st; st = r.data; q("[data-ps]").textContent = st.seen.length >= st.pages ? "You've opened every page" : `${st.seen.length} of ${st.pages} pages opened`;
+    if (first) (st.worked || []).forEach((w, i) => { const d = slot.querySelectorAll("[data-wk]")[i]; if (d) ["page", "what", "got"].forEach(k => { d.querySelector(`[name=${k}]`).value = w[k]; }); }); };
+  q("[data-pv]").onclick = () => { if (n > 1) { n--; show(); } }; q("[data-nx]").onclick = () => { if (n < pdf.pages) { n++; show(); } }; q("[data-shut]").onclick = () => { slot.innerHTML = ""; };
+  const rows = () => [...slot.querySelectorAll("[data-wk]")].map(d => ({ page: d.querySelector("[name=page]").value.trim(), what: d.querySelector("[name=what]").value.trim(), got: d.querySelector("[name=got]").value.trim() }));
+  const save = async (what, note) => { say(""); const w = await sb.rpc("study_check_worked", { p_id: x.id, p_rows: rows() }); if (w.error) return say(w.error.message);
+    const { error } = await sb.rpc("study_check_save", { p_id: x.id, p_do: what, p_note: note || null }); if (error) return say(error.message); again(); };
+  q("[data-ok]").onclick = () => save("ok");
+  q("[data-fix]").onclick = () => { q("[data-f]").innerHTML = `<form class="stack" style="margin-top:12px"><label>What's wrong, and what should it say?<textarea rows="3" maxlength="800" required style="width:100%" placeholder="Page 2, problem 4: the answer should be 12, not 14."></textarea></label><button class="btn primary" type="submit" style="justify-self:start">Send it to the Thinkr team</button></form>`;
+    q("[data-f] form").onsubmit = e => { e.preventDefault(); save("fix", q("[data-f] textarea").value); }; };
+  await show();
+}
+window.openPdf = openPdf;
+
+// Admin: who checked what, and the work behind it.
+async function renderChecksAdmin(){
+  const box = document.getElementById("ckAdm"); if (!box) return;
+  const { data, error } = await sb.rpc("portal_check_admin");
+  if (error || !data) { box.innerHTML = `<p class="msg bad">Checks didn't load${error ? ": " + esc(error.message) : ""}.</p>`; return; }
+  const T = data.tutors || [], wait = T.filter(x => x.held).length;
+  box.innerHTML = `<details class="card soft" style="margin:0 0 24px" ${CK.open ? "open" : ""} id="ckDet"><summary style="cursor:pointer;font-weight:600">Checks and Ladder credit: ${T.reduce((a, x) => a + x.guides + x.questions, 0)} done${wait ? ` · <span style="color:var(--bad)">${wait} ${wait === 1 ? "tutor" : "tutors"} to look over</span>` : ""}</summary>
+    <p class="muted" style="margin:10px 0 12px;font-size:.92rem">Every ${data.per} finished checks count as one session on that tutor's Loyalty Ladder. They don't pay anything by themselves. About 1 in 10 Arena answers is wrong on purpose. If a tutor approves one, their Arena checks since the last one they caught wait here for you.</p>
+    ${T.length ? `<div class="scroll"><table class="list"><thead><tr><th>Tutor</th><th>Guides</th><th>Questions</th><th>Fixes sent</th><th>Same answer as ours</th><th>Planted mistakes</th><th>Ladder credit</th><th></th></tr></thead><tbody>${T.map(x => `<tr><td><strong>${esc(x.name)}</strong>${x.held ? `<br><span class="pill bad">${x.held} on hold</span>` : ""}</td><td>${x.guides}</td><td>${x.questions}</td><td>${x.fixes}</td><td>${x.answered ? Math.round(100 * x.matched / x.answered) + "%" : ""}</td><td>${x.caught + x.missed ? `${x.caught} of ${x.caught + x.missed} caught` : "None yet"}</td><td>${ckNum(x.credits)} + ${ckNum(x.taught)} taught${x.title !== x.title_taught ? `<br><span class="muted" style="font-size:.85rem">${esc(x.title)}, was ${esc(x.title_taught)}</span>` : ""}</td><td><button class="btn small" data-ckw="${esc(x.id)}">See the checks</button></td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">Nobody has checked anything yet.</p>`}
+    <div id="ckOne"></div></details>`;
+  document.getElementById("ckDet").addEventListener("toggle", e => { CK.open = e.target.open; });
+  box.querySelectorAll("[data-ckw]").forEach(b => b.onclick = () => { CK.who = b.dataset.ckw; one(); });
+  if (CK.who && T.some(x => x.id === CK.who)) one();
+  async function one(){
+    const el = document.getElementById("ckOne"), who = T.find(x => x.id === CK.who); if (!el || !who) return;
+    const { data: d, error } = await sb.rpc("portal_check_admin", { p_tutor: CK.who }); if (error) { el.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
+    const held = d.checks.filter(x => x.state === "held"), K = { guide: "Guide", question: "Thinkrillion", word: "Terminal", links: "Think Links" }, AB = "ABCD";
+    const time = s => s < 90 ? s + " sec" : s < 5400 ? Math.round(s / 60) + " min" : s < 172800 ? Math.round(s / 3600) + " hr" : Math.round(s / 86400) + " days";
+    const proof = x => { const w = x.work || {}; if (x.kind === "guide") return `Opened ${w.seen} of ${w.pages} pages. ${(w.worked || []).map(r => `Page ${r.page}, ${esc(r.what)}: ${esc(r.got)}`).join(" · ")}`;
+      const c = w.was && w.now ? x.kind === "question" ? ` Answer was ${AB[w.was.answer]}, now ${AB[w.now.answer]}.${w.was.q !== w.now.q ? ` Question now: ${esc(w.now.q)}` : ""}` : x.kind === "word" ? ` Was ${esc(w.was.word)}, now ${esc(w.now.word)}.` : "" : ""; return (w.matched ? "Got the same answer first." : "Got a different answer first.") + c; };
+    el.innerHTML = `<div class="card" style="margin:14px 0 0"><h3 style="margin:0 0 8px">${esc(who.name)}</h3>
+      ${held.length ? `<div class="card" style="margin:0 0 12px;border-color:var(--bad)"><p style="margin:0 0 8px"><strong>${held.length} ${held.length === 1 ? "check is" : "checks are"} on hold</strong> because ${esc(who.name.split(" ")[0])} approved an answer that was wrong on purpose. Look a few over below, then decide.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small primary" data-hold="1">They look good, count them</button><button class="btn small" data-hold="0">Take them back and check those again</button></div></div>` : ""}
+      ${d.planted.length ? `<details style="margin:0 0 12px"><summary style="cursor:pointer">Planted mistakes: ${d.planted.filter(p => p.caught).length} of ${d.planted.length} caught</summary><ul style="padding-left:20px">${d.planted.map(p => `<li style="margin:6px 0">${p.caught ? "Caught" : `<strong style="color:var(--bad)">Missed</strong>`}: ${esc(p.text)} <span class="muted">We showed "${esc(p.said)}". Right: "${esc(p.right)}".</span></li>`).join("")}</ul></details>` : ""}
+      <div data-m></div><ul class="sblist">${d.checks.map(x => `<li class="sbitem"><div class="grow"><strong>${esc(x.label || "")}</strong> <span class="pill">${K[x.kind]}</span> ${x.did === "ok" ? `<span class="pill go">Approved</span>` : `<span class="pill bad">Sent a fix</span>`} ${x.state === "held" ? `<span class="pill wait">On hold</span>` : x.state === "taken" ? `<span class="pill">Doesn't count</span>` : ""}
+        <p class="muted" style="margin:4px 0 0;font-size:.88rem">${esc(new Date(x.at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }))} · ${time(x.secs || 0)} · ${proof(x)}</p>${x.did === "fix" ? `<p style="margin:4px 0 0;font-size:.9rem">${esc(x.note || "")}</p>` : ""}</div>
+        <button class="btn small" data-ckd="${x.id}" data-on="${x.state === "taken" ? 1 : 0}">${x.state === "taken" ? "Count it again" : "Take back the credit"}</button></li>`).join("")}</ul></div>`;
+    const go = async (ids, on, again) => { const { error } = await sb.rpc("portal_check_decide", { p_ids: ids, p_count: on, p_again: !!again }); if (error) { el.querySelector("[data-m]").innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; } CK.open = true; renderChecksAdmin(); };
+    el.querySelectorAll("[data-ckd]").forEach(b => b.onclick = () => go([+b.dataset.ckd], b.dataset.on === "1"));
+    el.querySelectorAll("[data-hold]").forEach(b => b.onclick = () => go(held.map(x => x.id), b.dataset.hold === "1", b.dataset.hold === "0"));
+  }
 }
 
 // Arena review (Dec 22, 2026): approve, fix or retire Arena questions before they go live. Flagged ones first.
@@ -3400,7 +3538,7 @@ async function renderArenaAdmin(){
         <button class="btn small ${c.live ? "" : "primary"}" id="arLive" ${!c.live && !ready ? "disabled" : ""}>${c.live ? "Take this class out of the Arena" : "Put this class in the Arena"}</button>
         ${!c.live && !ready ? `<span class="muted" style="font-size:.88rem">Needs at least one approved question on every rung, one Terminal word and one Think Links puzzle.</span>` : ""}
       </div>
-      <p style="margin:14px 0 6px;font-size:.92rem"><strong>Who checks this class</strong> <span class="muted">Pick tutors who aced it. They get an Arena tab in their portal where they can approve, fix and flag questions for this class only. You still decide when the class goes in the Arena.</span></p>
+      <p style="margin:14px 0 6px;font-size:.92rem"><strong>Who checks this class</strong> <span class="muted">Pick tutors who aced it. They get an Arena tab in their portal where they answer each question for this class, then approve it or fix it. You still decide when the class goes in the Arena.</span></p>
       <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${(c.reviewers || []).map(x => `<span class="btn small" style="cursor:default">${esc(x.name || "Tutor")} <button type="button" data-arx="${esc(x.id)}" aria-label="Remove ${esc(x.name || "tutor")}" style="border:0;background:none;font:inherit;cursor:pointer;padding:0 0 0 6px">✕</button></span>`).join("") || `<span class="muted" style="font-size:.9rem">Nobody yet.</span>`}
         <select id="arWho" aria-label="Add a tutor" style="width:auto"><option value="">Add a tutor…</option>${(people.tutors || []).filter(x => !(c.reviewers || []).some(y => y.id === x.id)).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></div>
     </div>
@@ -3432,8 +3570,7 @@ async function renderArenaItems(c){
   if (error) { el.innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
   const badge = s => `<span style="font-size:.78rem;font-weight:700;padding:2px 8px;border-radius:999px;${s === "live" ? "background:#dff3e7;color:#1a7f45" : s === "retired" ? "background:#eee;color:#666" : "background:#fff3d6;color:#8a5a00"}">${s === "live" ? "Approved" : s === "retired" ? "Retired" : "To check"}</span>`;
   const extra = x => `${x.by ? `<p class="muted" style="margin:6px 0 0;font-size:.88rem">Suggested by ${esc(x.by)}${x.own ? " (you)" : ""}</p>` : ""}${x.checked_by ? `<p class="muted" style="margin:6px 0 0;font-size:.88rem">Last checked by ${esc(x.checked_by)}</p>` : ""}${x.flag ? `<p style="margin:6px 0 0;font-size:.88rem;color:#8a5a00"><strong>Flag:</strong> ${esc(x.flag)}</p>` : ""}${(x.reports || []).length ? `<p style="margin:6px 0 0;font-size:.88rem;color:var(--bad)"><strong>Reports:</strong> ${x.reports.map(r => esc(r || "(no note)")).join(" · ")}</p>` : ""}`;
-  const own = x => x.own && !S.admin; // someone else checks a tutor's own question
-  const acts = x => own(x) ? `<p class="muted" style="margin:8px 0 0;font-size:.88rem">You wrote this one, so someone else checks it.</p>` : `<div class="row" style="gap:6px;margin-top:8px">${x.status !== "live" ? `<button class="btn small primary" data-st="live" data-id="${x.id}">Approve</button>` : ""}<button class="btn small" data-ed="${x.id}">Edit</button><button class="btn small" data-fl="${x.id}">Needs a second look</button>${x.status !== "retired" ? `<button class="btn small" data-st="retired" data-id="${x.id}">Retire</button>` : ""}${x.status === "retired" ? `<button class="btn small" data-st="draft" data-id="${x.id}">Bring back</button>` : ""}</div><div data-edbox="${x.id}"></div>`;
+  const acts = x => `<div class="row" style="gap:6px;margin-top:8px">${x.status !== "live" ? `<button class="btn small primary" data-st="live" data-id="${x.id}">Approve</button>` : ""}<button class="btn small" data-ed="${x.id}">Edit</button><button class="btn small" data-fl="${x.id}">Needs a second look</button>${x.status !== "retired" ? `<button class="btn small" data-st="retired" data-id="${x.id}">Retire</button>` : ""}${x.status === "retired" ? `<button class="btn small" data-st="draft" data-id="${x.id}">Bring back</button>` : ""}</div><div data-edbox="${x.id}"></div>`;
   let html = "";
   if (AR.kind === "question") html = data.map(x => `<div class="card" style="margin:0 0 10px"><div class="row" style="gap:8px;justify-content:space-between"><span class="muted" style="font-size:.85rem">Rung ${x.rung}${x.rung >= 13 ? " ✦ niche" : ""} · ${esc(x.unit || "")}</span>${badge(x.status)}</div>
       <p style="margin:6px 0;font-weight:600">${esc(x.q)}</p><ol type="A" style="margin:0;padding-left:22px">${x.options.map((o, k) => `<li style="${k === x.answer ? "color:#1a7f45;font-weight:700" : ""}">${esc(o)}${k === x.answer ? " ✓" : ""}</li>`).join("")}</ol>
@@ -3455,7 +3592,7 @@ async function renderArenaItems(c){
     if (AR.kind === "question") f = `<label>Question${inp("q", x.q, true)}</label>${x.options.map((o, k) => `<label class="row" style="gap:6px;align-items:center"><input type="radio" name="answer" value="${k}" ${k === x.answer ? "checked" : ""} style="width:auto"> Option ${"ABCD"[k]} ${inp("o" + k, o)}</label>`).join("")}<label>Why${inp("why", x.why, true)}</label><label>Hint${inp("hint", x.hint)}</label><label>Rung (1 is the easiest, 13 to 15 are niche)<select name="rung">${Array.from({length: 15}, (_, k) => `<option${k + 1 === x.rung ? " selected" : ""}>${k + 1}</option>`).join("")}</select></label>`;
     else if (AR.kind === "word") f = `<label>Word (4 to 10 letters)${inp("word", x.word)}</label><label>Clue${inp("clue", x.clue, true)}</label>`;
     else f = x.groups.map((g, i) => `<label>Group ${i + 1} name${inp("gn" + i, g.name)}</label><label>4 words, separated by commas${inp("gw" + i, g.words.join(", "))}</label><label>Why${inp("gy" + i, g.why)}</label>`).join("");
-    slot.innerHTML = `<form class="stack card soft" style="margin-top:8px">${f}<label class="row" style="gap:6px"><input type="checkbox" name="clearflag" style="width:auto" ${x.flag ? "" : "disabled"}> Clear the flag</label><div class="row" style="gap:6px"><button class="btn small primary" type="submit">Save and approve</button><button class="btn small" type="button" data-cancel>Cancel</button></div><div data-err></div></form>`;
+    slot.innerHTML = `<form class="stack card soft" style="margin-top:8px">${f}<label class="row" style="gap:6px"><input type="checkbox" name="clearflag" style="width:auto" ${x.flag ? "" : "disabled"}> Clear the flag</label><div class="row" style="gap:6px"><button class="btn small primary" type="submit">Save and approve</button><button class="btn small" type="submit" value="draft">Save for a fresh check</button><button class="btn small" type="button" data-cancel>Cancel</button></div><div data-err></div></form>`;
     const form = slot.querySelector("form");
     form.querySelector("[data-cancel]").onclick = () => { slot.innerHTML = ""; };
     form.onsubmit = async e => {
@@ -3464,8 +3601,8 @@ async function renderArenaItems(c){
       else if (AR.kind === "word") d = { word: F.get("word").trim().toUpperCase(), clue: F.get("clue") };
       else { d = { groups: x.groups.map((g, i) => ({ name: F.get("gn" + i).trim(), why: F.get("gy" + i).trim(), words: F.get("gw" + i).split(",").map(w => w.trim().toUpperCase()).filter(Boolean) })) };
         const all = d.groups.flatMap(g => g.words); if (d.groups.some(g => g.words.length !== 4) || new Set(all).size !== 16) { form.querySelector("[data-err]").innerHTML = `<p class="msg bad">Each group needs exactly 4 words, and no word can repeat.</p>`; return; } }
-      if (F.get("clearflag")) d.flag = "";
-      const { error } = await sb.rpc("arena_admin_save", { p_kind: AR.kind, p_id: x.id, p_status: "live", p_data: d });
+      if (F.get("clearflag") || (e.submitter && e.submitter.value === "draft")) d.flag = "";
+      const { error } = await sb.rpc("arena_admin_save", { p_kind: AR.kind, p_id: x.id, p_status: e.submitter && e.submitter.value === "draft" ? "draft" : "live", p_data: d });
       if (error) { form.querySelector("[data-err]").innerHTML = `<p class="msg bad">${esc(error.message)}</p>`; return; }
       renderArenaItems(c);
     };
@@ -3480,8 +3617,9 @@ async function renderArenaTutor(){
   S.arena = h; const rev = h.review || [], c = rev.find(x => x.slug === AR.cls) || rev[0];
   const lvl = [["1", "Easier (rungs 1 to 5)"], ["2", "Medium (rungs 6 to 10)"], ["3", "Hard (rungs 11 and 12)"], ["4", "Niche (rungs 13 to 15)"]];
   const st = s => s === "live" ? "In the Arena" : s === "retired" ? "Not used" : "Waiting to be checked";
-  box.innerHTML = `${c ? `<section style="margin:0 0 36px"><h2>Check questions</h2>
-      <p class="lead">Nothing goes into the games until someone who aced the class has checked it. Make sure the answer is right and only one option could be right. If you're not sure, tap Needs a second look and say why.</p>
+  box.innerHTML = `${c ? `<section style="margin:0 0 36px"><h2>Check questions</h2><div id="arProg"></div>
+      <p class="lead">Nothing goes into the games until someone who aced the class has checked it. Answer each one yourself first, then we'll show you ours. Approve it if our answer is right and no other one could be.</p>
+      <p class="muted">Now and then our answer is wrong on purpose, so read each one closely. Students never see those.</p>
       ${rev.length > 1 ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin:0 0 12px">${rev.map(x => `<button class="btn small${x.slug === c.slug ? " primary" : ""}" data-arc="${esc(x.slug)}">${esc(x.name)}</button>`).join("")}</div>` : ""}
       <p><strong>${esc(c.name)}</strong> <span class="muted">· ${c.q.draft + c.w.draft + c.l.draft} left to check, ${c.q.live + c.w.live + c.l.live} approved</span></p>
       <div class="row" style="gap:6px;flex-wrap:wrap;margin:0 0 10px">${[["question", "Thinkrillion", c.q], ["word", "Terminal", c.w], ["links", "Think Links", c.l]].map(k => `<button class="btn small${AR.kind === k[0] ? " primary" : ""}" data-ark="${k[0]}">${k[1]} (${k[2].draft} left)</button>`).join("")}</div>
@@ -3499,7 +3637,7 @@ async function renderArenaTutor(){
       ${h.mine.length ? `<h3 style="margin:24px 0 8px">What you've sent</h3><ul style="padding-left:20px;margin:0">${h.mine.map(m => `<li style="margin:0 0 6px">${esc(m.text)} <span class="muted">· ${esc(m.class)} · ${st(m.status)}</span></li>`).join("")}</ul>` : ""}</section>` : ""}`;
   box.querySelectorAll("[data-arc]").forEach(b => b.onclick = () => { AR.cls = b.dataset.arc; renderArenaTutor(); });
   box.querySelectorAll("[data-ark]").forEach(b => b.onclick = () => { AR.kind = b.dataset.ark; renderArenaTutor(); });
-  if (c) { AR.cls = c.slug; renderArenaItems(c); }
+  if (c) { AR.cls = c.slug; renderArenaCheck(c); checkProgress("#arProg"); }
   const f = document.getElementById("arS"); if (!f) return;
   const kind = f.querySelector("[name=kind]"); kind.onchange = () => f.querySelectorAll("[data-k]").forEach(d => { d.hidden = d.dataset.k !== kind.value; });
   f.onsubmit = async e => {
@@ -4484,8 +4622,8 @@ async function renderAdmin(){
     <div id="newApps"></div>
     <div id="waitLogin"></div>
     <div id="bkAdm"></div><div id="sbAdm"></div>
-    <div id="sfAdm"></div><div id="tkAdm"></div><div id="arAdm"></div><div id="gcAdm"></div><div id="thAdm"></div><div id="thTrain"></div><div id="hlAdm"></div><div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="unAdm"></div><div id="revAdm"></div><div id="plusPaidAdm"></div><div id="plusAdm"></div><div id="ntcAdm"></div>`;
-  renderSafetyAdmin(); renderTanksAdmin(); renderArenaAdmin(); renderGuideChecksAdmin(); renderThinkyAdmin(); renderHallAdmin(); renderPhonesAdmin(); renderBirthdaysAdmin(); renderUsernamesAdmin(); renderNoticesAdmin(); renderReviewsAdmin(); renderPlusPaidAdmin(); renderPlusAdmin(); renderAlertSetting(); siteReviewsAdm(); wireAdminJump(); renderAdminStats(); wireAdminFind();
+    <div id="sfAdm"></div><div id="tkAdm"></div><div id="arAdm"></div><div id="gcAdm"></div><div id="ckAdm"></div><div id="thAdm"></div><div id="thTrain"></div><div id="hlAdm"></div><div id="reqAdm"><p class="muted">Loading…</p></div><div id="adm"><p class="muted">Loading…</p></div><div id="ambAdm"></div><div id="phAdm"></div><div id="bdAdm"></div><div id="unAdm"></div><div id="revAdm"></div><div id="plusPaidAdm"></div><div id="plusAdm"></div><div id="ntcAdm"></div>`;
+  renderSafetyAdmin(); renderTanksAdmin(); renderArenaAdmin(); renderGuideChecksAdmin(); renderChecksAdmin(); renderThinkyAdmin(); renderHallAdmin(); renderPhonesAdmin(); renderBirthdaysAdmin(); renderUsernamesAdmin(); renderNoticesAdmin(); renderReviewsAdmin(); renderPlusPaidAdmin(); renderPlusAdmin(); renderAlertSetting(); siteReviewsAdm(); wireAdminJump(); renderAdminStats(); wireAdminFind();
   S.ambReady = renderAmbassadors();
   adminScrollTo();
   renderPending();
